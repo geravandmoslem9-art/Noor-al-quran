@@ -70,6 +70,10 @@
   <section class="card" id="quran">
     <h2>📖 جست‌وجوی کامل قرآن کریم</h2>
     <p>واژه یا عبارت عربی مورد نظر خود را جست‌وجو کنید تا آیات مرتبط از سوره‌های قرآن نمایش داده شوند.</p>
+    <select id="quranSearchMode" aria-label="زبان جست‌وجو">
+  <option value="arabic">جست‌وجو با واژه عربی</option>
+  <option value="persian">جست‌وجو با ترجمه فارسی</option>
+    </select>
     <input id="quranSearch" type="search" placeholder="مثلاً الله، الرحمن، الصبر" aria-label="عبارت جست‌وجو در قرآن">
     <button id="quranSearchButton" onclick="searchQuran()">جست‌وجو در قرآن</button>
     <div id="searchResult" aria-live="polite"><p class="muted">نتایج جست‌وجو اینجا نمایش داده می‌شود.</p></div>
