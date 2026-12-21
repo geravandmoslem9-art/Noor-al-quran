@@ -5,9 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#102b25">
+  <meta name="description" content="نورالقرآن؛ دانشنامه پژوهشی قرآن کریم، جست‌وجوی آیات و دستیار هوشمند قرآنی">
   <title>نورالقرآن | دانشنامه هوشمند قرآن کریم</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Tahoma, Arial, sans-serif;
@@ -15,14 +18,17 @@
       color: #20342c;
       line-height: 1.9;
     }
+
     header {
       background: linear-gradient(135deg,#102b25,#1e5140);
       color: white;
       padding: 28px 18px 35px;
       text-align: center;
     }
+
     .brand { font-size: 30px; font-weight: bold; }
     header p { color: #d7e8d9; margin: 5px 0; }
+
     nav {
       display: flex;
       justify-content: center;
@@ -35,13 +41,16 @@
       top: 0;
       z-index: 5;
     }
+
     nav a {
       color: #24513e;
       text-decoration: none;
       font-size: 13px;
       padding: 5px 9px;
     }
+
     main { max-width: 1050px; margin: auto; padding: 20px; }
+
     .hero {
       background: white;
       border-radius: 18px;
@@ -50,21 +59,26 @@
       box-shadow: 0 5px 20px #00000008;
       margin-bottom: 20px;
     }
+
     h1 { font-size: 23px; color: #174b37; }
     h2 { font-size: 19px; color: #174b37; }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
       gap: 14px;
       margin: 20px 0;
     }
+
     .card {
       background: white;
       border: 1px solid #e8e8dc;
       border-radius: 15px;
       padding: 18px;
     }
+
     .card h3 { margin-top: 0; color: #245d43; font-size: 17px; }
+
     input, textarea, select {
       width: 100%;
       padding: 13px;
@@ -74,6 +88,7 @@
       background: white;
       margin: 7px 0;
     }
+
     button {
       background: #1d6245;
       color: white;
@@ -83,8 +98,11 @@
       font: inherit;
       cursor: pointer;
     }
-    button:disabled { opacity: .6; }
+
+    button:disabled { opacity: .6; cursor: wait; }
+
     .secondary { background: #e7efe8; color: #24513e; }
+
     .chat-box {
       background: #fff;
       border: 1px solid #e5e9df;
@@ -94,10 +112,39 @@
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
+
     .message { padding: 10px 12px; margin: 8px 0; border-radius: 10px; }
     .user { background: #e9f2e9; }
     .assistant { background: #f5f2e8; }
     .muted { color: #68766d; font-size: 13px; }
+
+    .verse-result {
+      background: #fbfcf8;
+      border: 1px solid #e4e9df;
+      border-radius: 12px;
+      padding: 15px;
+      margin: 12px 0;
+    }
+
+    .verse-arabic {
+      font-family: Tahoma, serif;
+      font-size: 24px;
+      line-height: 2.2;
+      color: #174b37;
+      text-align: right;
+    }
+
+    .verse-meta {
+      color: #68766d;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    .search-status {
+      padding: 10px 0;
+      color: #68766d;
+    }
+
     footer {
       text-align: center;
       background: #102b25;
@@ -106,13 +153,16 @@
       margin-top: 30px;
       font-size: 13px;
     }
+
     @media(max-width:600px) {
       main { padding: 12px; }
       .brand { font-size: 25px; }
       nav { gap: 3px; }
+      .verse-arabic { font-size: 21px; }
     }
   </style>
 </head>
+
 <body>
 
 <header>
@@ -131,6 +181,7 @@
 </nav>
 
 <main>
+
   <section class="hero" id="home">
     <h1>به نورالقرآن خوش آمدید</h1>
     <p>در این دانشنامه، آیات قرآن را با نگاه پژوهشی، تفسیری و تاریخی بررسی کنید.</p>
@@ -144,16 +195,19 @@
       <p>جست‌وجو و بررسی سوره‌ها و آیات.</p>
       <a href="#quran">ورود به بخش قرآن</a>
     </div>
+
     <div class="card">
       <h3>📚 تفسیر شیعه</h3>
       <p>مطالعه دیدگاه مفسران و منابع معتبر.</p>
       <a href="#tafsir">مطالعه تفسیر</a>
     </div>
+
     <div class="card">
       <h3>🕊 شأن نزول</h3>
       <p>بررسی زمینه‌های تاریخی نزول آیات.</p>
       <a href="#history">بررسی تاریخی</a>
     </div>
+
     <div class="card">
       <h3>🌿 روایات اهل‌بیت</h3>
       <p>بررسی احادیث مرتبط با آیات.</p>
@@ -162,38 +216,73 @@
   </section>
 
   <section class="card" id="quran">
-    <h2>📖 جست‌وجوی قرآن و آیات</h2>
-    <p>نام سوره، شماره آیه یا موضوع مورد نظر را وارد کنید.</p>
-    <input id="quranSearch" placeholder="مثلاً سوره حمد، آیه ۲ یا صبر">
-    <button onclick="searchQuran()">جست‌وجو</button>
-    <div id="searchResult" class="muted"></div>
+    <h2>📖 جست‌وجوی کامل قرآن کریم</h2>
+
+    <p>واژه یا عبارت عربی مورد نظر خود را جست‌وجو کنید تا آیات مرتبط از سوره‌های قرآن نمایش داده شوند.</p>
+
+    <input
+      id="quranSearch"
+      type="search"
+      placeholder="مثلاً الله، الرحمن، الصبر"
+      aria-label="عبارت جست‌وجو در قرآن"
+    >
+
+    <button id="quranSearchButton" onclick="searchQuran()">
+      جست‌وجو در قرآن
+    </button>
+
+    <div id="searchResult" aria-live="polite">
+      <p class="muted">نتایج جست‌وجو اینجا نمایش داده می‌شود.</p>
+    </div>
   </section>
 
   <section class="grid">
+
     <div class="card" id="tafsir">
       <h2>📚 تفسیر و پژوهش</h2>
       <p>بررسی آیات با توجه به تفاسیر معتبر شیعه، از جمله المیزان، مجمع‌البیان و تفسیر نمونه.</p>
       <p class="muted">ارجاع دقیق به منابع باید در مرحله اتصال کتابخانه منابع تکمیل شود.</p>
     </div>
+
     <div class="card" id="history">
       <h2>🕊 شأن نزول و تاریخ</h2>
       <p>بررسی فضای تاریخی و گزارش‌های مربوط به نزول آیات با تفکیک گزارش معتبر از گزارش مورد اختلاف.</p>
     </div>
+
     <div class="card" id="hadith">
       <h2>🌿 روایات اهل‌بیت (ع)</h2>
       <p>بررسی روایات مرتبط با آیات و معرفی مأخذ حدیث برای امکان پیگیری و بررسی.</p>
     </div>
+
   </section>
 
   <section class="card" id="ai">
     <h2>🤖 دستیار هوشمند نورالقرآن</h2>
+
     <p>درباره یک آیه، مفهوم قرآنی یا موضوع تفسیری سؤال کنید.</p>
-    <input id="verse" placeholder="آیه یا موضوع مورد بررسی (اختیاری)">
-    <textarea id="question" rows="4" placeholder="پرسش خود را اینجا بنویسید..."></textarea>
+
+    <input
+      id="verse"
+      placeholder="آیه یا موضوع مورد بررسی (اختیاری)"
+    >
+
+    <textarea
+      id="question"
+      rows="4"
+      placeholder="پرسش خود را اینجا بنویسید..."
+    ></textarea>
+
     <button id="sendButton" onclick="askAI()">ارسال پرسش</button>
-    <p class="muted">پاسخ هوش مصنوعی نیازمند بررسی منابع اصلی است و جایگزین نظر تخصصی قرآن‌پژوهان نیست.</p>
-    <div id="chat" class="chat-box">پاسخ دستیار در این قسمت نمایش داده می‌شود.</div>
+
+    <p class="muted">
+      پاسخ هوش مصنوعی نیازمند بررسی منابع اصلی است و جایگزین نظر تخصصی قرآن‌پژوهان نیست.
+    </p>
+
+    <div id="chat" class="chat-box">
+      پاسخ دستیار در این قسمت نمایش داده می‌شود.
+    </div>
   </section>
+
 </main>
 
 <footer>
@@ -202,23 +291,116 @@
 </footer>
 
 <script>
-function searchQuran() {
-  const value = document.getElementById("quranSearch").value.trim();
+
+async function searchQuran() {
+  const input = document.getElementById("quranSearch");
   const result = document.getElementById("searchResult");
+  const button = document.getElementById("quranSearchButton");
+
+  const value = input.value.trim();
 
   if (!value) {
-    result.textContent = "لطفاً عبارت مورد نظر را وارد کنید.";
+    result.textContent = "لطفاً یک واژه عربی وارد کنید.";
     return;
   }
 
-  result.textContent =
-    "عبارت «" + value +
-    "» ثبت شد. اتصال جست‌وجوی کامل متن قرآن در مرحله بعد اضافه می‌شود.";
+  if (value.length > 80) {
+    result.textContent = "عبارت جست‌وجو بیش از حد طولانی است.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "در حال جست‌وجو...";
+  result.textContent = "در حال بررسی متن قرآن کریم...";
+
+  try {
+    const url =
+      "https://api.alquran.cloud/v1/search/" +
+      encodeURIComponent(value) +
+      "/all/quran-uthmani";
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("خطا در اتصال به سرویس قرآن");
+    }
+
+    const data = await response.json();
+
+    if (data.code !== 200 || !data.data) {
+      throw new Error("پاسخ سرویس معتبر نیست.");
+    }
+
+    const matches = data.data.matches || [];
+
+    result.replaceChildren();
+
+    const summary = document.createElement("p");
+    summary.textContent = "تعداد نتایج یافت‌شده: " + matches.length;
+    result.appendChild(summary);
+
+    if (matches.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "برای این عبارت نتیجه‌ای پیدا نشد.";
+      result.appendChild(empty);
+      return;
+    }
+
+    matches.forEach((verse) => {
+      const card = document.createElement("div");
+      card.className = "verse-result";
+
+      const arabic = document.createElement("div");
+      arabic.className = "verse-arabic";
+      arabic.dir = "rtl";
+      arabic.lang = "ar";
+      arabic.textContent = verse.text;
+
+      const info = document.createElement("p");
+      info.className = "verse-meta";
+
+      info.textContent =
+        verse.surah.name +
+        " | شماره سوره: " + verse.surah.number +
+        " | شماره آیه: " + verse.numberInSurah;
+
+      card.appendChild(arabic);
+      card.appendChild(info);
+
+      result.appendChild(card);
+    });
+
+    const source = document.createElement("p");
+    source.className = "muted";
+    source.textContent =
+      "منبع داده: AlQuran Cloud. برای استفاده پژوهشی، متن آیات را با مصحف معتبر مقابله کنید.";
+
+    result.appendChild(source);
+
+  } catch (error) {
+    result.textContent =
+      "خطا در دریافت نتایج: " + error.message +
+      " لطفاً اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.";
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "جست‌وجو در قرآن";
+  }
 }
+
+document
+  .getElementById("quranSearch")
+  .addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+      searchQuran();
+    }
+  });
+
 
 async function askAI() {
   const question = document.getElementById("question").value.trim();
   const verse = document.getElementById("verse").value.trim();
+
   const chat = document.getElementById("chat");
   const button = document.getElementById("sendButton");
 
@@ -229,29 +411,42 @@ async function askAI() {
 
   button.disabled = true;
   button.textContent = "در حال دریافت پاسخ...";
-  chat.textContent = "در حال ارتباط با دستیار هوشمند نورالقرآن...";
+
+  chat.textContent =
+    "در حال ارتباط با دستیار هوشمند نورالقرآن...";
 
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, verse })
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        question: question,
+        verse: verse
+      })
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "ارتباط با دستیار برقرار نشد.");
+      throw new Error(
+        data.error || "ارتباط با دستیار برقرار نشد."
+      );
     }
 
-    chat.textContent = data.answer;
+    chat.textContent =
+      data.answer || "پاسخی از دستیار دریافت نشد.";
+
   } catch (error) {
     chat.textContent = "خطا: " + error.message;
+
   } finally {
     button.disabled = false;
     button.textContent = "ارسال پرسش";
   }
 }
+
 </script>
 
 </body>
