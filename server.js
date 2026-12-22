@@ -180,19 +180,33 @@ async function getCachedQuranApiResponse(url) {
   if (memory && memory.expiresAt > now) return { data: memory.data, cache: "memory" };
 
   const diskPath = path.join(QURAN_CACHE_ROOT, key + ".json");
+  let staleDisk = null;
   try {
     const saved = JSON.parse(await fs.readFile(diskPath, "utf8"));
-    if (saved.expiresAt > now && saved.data && saved.data.code === 200) {
-      quranResponseCache.set(key, saved);
-      return { data: saved.data, cache: "disk" };
+    if (saved.data && saved.data.code === 200) {
+      if (saved.expiresAt > now) {
+        quranResponseCache.set(key, saved);
+        return { data: saved.data, cache: "disk" };
+      }
+      staleDisk = saved;
     }
   } catch (_) {}
 
-  const upstream = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
-    signal: AbortSignal.timeout(15000)
-  });
-  const raw = await upstream.text();
+  let upstream;
+  let raw;
+  try {
+    upstream = await fetch(url, {
+      headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
+      signal: AbortSignal.timeout(15000)
+    });
+    raw = await upstream.text();
+  } catch (error) {
+    if (staleDisk) {
+      quranResponseCache.set(key, staleDisk);
+      return { data: staleDisk.data, cache: "stale-disk" };
+    }
+    throw error;
+  }
   if (Buffer.byteLength(raw, "utf8") > 8 * 1024 * 1024) {
     throw new Error("حجم پاسخ قرآن بیش از حد مجاز است.");
   }
@@ -205,6 +219,10 @@ async function getCachedQuranApiResponse(url) {
 
   const saved = { expiresAt: now + QURAN_CACHE_TTL, data };
   quranResponseCache.set(key, saved);
+  if (quranResponseCache.size > 400) {
+    const oldestKey = quranResponseCache.keys().next().value;
+    if (oldestKey) quranResponseCache.delete(oldestKey);
+  }
   try {
     await fs.mkdir(QURAN_CACHE_ROOT, { recursive: true });
     await fs.writeFile(diskPath, JSON.stringify(saved), "utf8");
