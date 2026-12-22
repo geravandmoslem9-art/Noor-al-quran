@@ -1,0 +1,578 @@
+
+/* گزارش خطاهای جاوااسکریپت برای عیب‌یابی نورالقرآن */
+(function () {
+  function showScriptError(message) {
+    var box = document.getElementById("noorScriptError");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "noorScriptError";
+      box.style.cssText = "position:fixed;z-index:99999;bottom:10px;left:10px;right:10px;background:#fff0f0;color:#8b1e1e;border:2px solid #c33;border-radius:10px;padding:12px;font:14px/1.8 Tahoma,sans-serif;direction:rtl;max-height:35vh;overflow:auto";
+      document.body.appendChild(box);
+    }
+    box.textContent = "خطای اجرای نورالقرآن: " + String(message);
+  }
+  window.addEventListener("error", function (event) {
+    showScriptError(event.message || "خطای نامشخص جاوااسکریپت");
+  });
+  window.addEventListener("unhandledrejection", function (event) {
+    var reason = event.reason && event.reason.message ? event.reason.message : event.reason;
+    showScriptError("خطای ارتباط یا اجرای درخواست: " + String(reason || "نامشخص"));
+  });
+})();
+const API_BASE = "https://api.alquran.cloud/v1";
+
+async function fetchJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error("پاسخ سرویس معتبر نبود: " + response.status);
+  }
+
+  const data = await response.json();
+
+  if (data.code !== 200 || !data.data) {
+    throw new Error("اطلاعات دریافتی از سرویس کامل نیست.");
+  }
+
+  return data.data;
+}
+
+async function fetchAyah(globalNumber, edition) {
+  return await fetchJson(
+    API_BASE + "/ayah/" +
+    encodeURIComponent(globalNumber) + "/" +
+    encodeURIComponent(edition)
+  );
+}
+
+async function runWithLimit(items, limit, task) {
+  const results = new Array(items.length);
+  let nextIndex = 0;
+
+  async function worker() {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= items.length) return;
+
+      try {
+        results[index] = await task(items[index], index);
+      } catch (error) {
+        results[index] = null;
+      }
+    }
+  }
+
+  const workers = [];
+  for (let i = 0; i < Math.min(limit, items.length); i++) {
+    workers.push(worker());
+  }
+
+  await Promise.all(workers);
+  return results;
+}
+
+async function searchQuran() {
+  const input = document.getElementById("quranSearch");
+  const mode = document.getElementById("quranSearchMode").value;
+  const result = document.getElementById("searchResult");
+  const button = document.getElementById("quranSearchButton");
+  const value = input.value.trim();
+
+  if (!value) {
+    result.textContent = "لطفاً یک واژه یا عبارت برای جست‌وجو وارد کنید.";
+    return;
+  }
+
+  if (value.length > 80) {
+    result.textContent = "عبارت جست‌وجو بیش از حد طولانی است.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "در حال جست‌وجو...";
+  result.textContent = "در حال بررسی متن قرآن کریم...";
+
+  try {
+    const edition = mode === "persian" ? "fa.makarem" : "quran-uthmani";
+
+    const searchUrl = API_BASE + "/search/" +
+      encodeURIComponent(value) + "/all/" + edition;
+
+    const searchData = await fetchJson(searchUrl);
+    const matches = searchData.matches || [];
+
+    result.replaceChildren();
+
+    const summary = document.createElement("p");
+    summary.textContent = "تعداد نتایج یافت‌شده: " + matches.length;
+    result.appendChild(summary);
+
+    if (matches.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "برای این عبارت نتیجه‌ای پیدا نشد. می‌توانید واژه دیگری را امتحان کنید.";
+      result.appendChild(empty);
+      return;
+    }
+
+    const notice = document.createElement("p");
+    notice.className = "muted";
+    notice.textContent = "در حال دریافت متن عربی و ترجمه فارسی آیات...";
+    result.appendChild(notice);
+
+    const cards = matches.map((verse) => {
+      const card = document.createElement("div");
+      card.className = "verse-result";
+
+      const arabic = document.createElement("div");
+      arabic.className = "verse-arabic";
+      arabic.dir = "rtl";
+      arabic.lang = "ar";
+      arabic.textContent = "در حال دریافت متن عربی آیه...";
+
+      const translation = document.createElement("div");
+      translation.className = "verse-translation";
+      translation.dir = "rtl";
+      translation.lang = "fa";
+
+      const label = document.createElement("div");
+      label.className = "translation-label";
+      label.textContent = "ترجمه فارسی — مکارم شیرازی";
+
+      const translationText = document.createElement("div");
+      translationText.textContent = "در حال دریافت ترجمه...";
+
+      translation.appendChild(label);
+      translation.appendChild(translationText);
+
+      const info = document.createElement("p");
+      info.className = "verse-meta";
+      info.textContent =
+        verse.surah.name + " | شماره سوره: " +
+        verse.surah.number + " | شماره آیه: " +
+        verse.numberInSurah;
+
+      card.appendChild(arabic);
+      card.appendChild(translation);
+      card.appendChild(info);
+
+      const tafsirButton = document.createElement("button");
+      tafsirButton.type = "button";
+      tafsirButton.className = "secondary";
+      tafsirButton.textContent = "مطالعه تفاسیر این سوره";
+      tafsirButton.setAttribute(
+        "aria-label",
+        "رفتن به کتابخانه تفاسیر سوره " + surahNames[verse.surah.number - 1]
+      );
+      tafsirButton.addEventListener("click", function() {
+        const tafsirInput = document.getElementById("tafsirSurah");
+        tafsirInput.value = surahNames[verse.surah.number - 1];
+        document.getElementById("tafsir").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+        tafsirInput.focus({ preventScroll: true });
+      });
+      card.appendChild(tafsirButton);
+
+      const compareButton = document.createElement("button");
+      compareButton.type = "button";
+      compareButton.textContent = "مقایسه چهار تفسیر این آیه";
+      compareButton.style.marginTop = "8px";
+      compareButton.addEventListener("click", function() {
+        openTafsirComparison(
+          verse.surah.number,
+          verse.numberInSurah,
+          surahNames[verse.surah.number - 1]
+        );
+      });
+      card.appendChild(compareButton);
+
+      const smartButton = document.createElement("button");
+      smartButton.type = "button";
+      smartButton.className = "secondary";
+      smartButton.textContent = "تحلیل تطبیقی هوشمند";
+      smartButton.style.marginTop = "8px";
+      smartButton.addEventListener("click", function() {
+        openSmartCompare(
+          verse.surah.number + ":" + verse.numberInSurah,
+          verse.surah.name
+        );
+      });
+      card.appendChild(smartButton);
+
+      result.appendChild(card);
+
+      return {
+        verse: verse,
+        arabicElement: arabic,
+        translationElement: translationText
+      };
+    });
+
+    notice.textContent = "نتایج پیدا شد؛ در حال تکمیل ترجمه‌ها...";
+
+    await runWithLimit(cards, 5, async (item) => {
+      const verse = item.verse;
+
+      if (mode === "persian" && typeof verse.text === "string" && verse.text.trim()) {
+        item.translationElement.textContent = verse.text;
+      } else {
+        try {
+          const translation = await fetchAyah(
+            verse.surah.number + ":" + verse.numberInSurah,
+            "fa.makarem"
+          );
+          item.translationElement.textContent = translation.text;
+        } catch (error) {
+          item.translationElement.textContent =
+            "ترجمه این آیه فعلاً از سرویس دریافت نشد.";
+        }
+      }
+
+      if (mode === "persian") {
+        try {
+          const arabic = await fetchAyah(verse.number, "quran-uthmani");
+          item.arabicElement.textContent = arabic.text;
+        } catch (error) {
+          item.arabicElement.textContent =
+            "متن عربی این آیه فعلاً دریافت نشد.";
+        }
+      } else {
+        item.arabicElement.textContent = verse.text;
+      }
+    });
+
+    notice.textContent = "جست‌وجو و دریافت اطلاعات آیات انجام شد.";
+
+    const source = document.createElement("p");
+    source.className = "muted";
+    source.textContent =
+      "منبع متن قرآن و ترجمه: AlQuran Cloud | ترجمه فارسی: مکارم شیرازی.";
+    result.appendChild(source);
+
+  } catch (error) {
+    result.textContent =
+      "در دریافت نتایج مشکلی پیش آمد: " + error.message +
+      " لطفاً اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "جست‌وجو در قرآن";
+  }
+}
+
+document.getElementById("quranSearch").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") searchQuran();
+});
+
+// نام سوره‌ها به ترتیب شماره رسمی قرآن
+const surahNames = [
+  "فاتحه","بقره","آل عمران","نساء","مائده","انعام","اعراف","انفال","توبه",
+  "یونس","هود","یوسف","رعد","ابراهیم","حجر","نحل","اسراء","کهف","مریم",
+  "طه","انبیاء","حج","مؤمنون","نور","فرقان","شعراء","نمل","قصص","عنکبوت",
+  "روم","لقمان","سجده","احزاب","سبأ","فاطر","یس","صافات","ص","زمر","غافر",
+  "فصلت","شوری","زخرف","دخان","جاثیه","احقاف","محمد","فتح","حجرات","ق",
+  "ذاریات","طور","نجم","قمر","الرحمن","واقعه","حدید","مجادله","حشر",
+  "ممتحنه","صف","جمعه","منافقون","تغابن","طلاق","تحریم","ملک","قلم",
+  "حاقه","معارج","نوح","جن","مزمل","مدثر","قیامه","انسان","مرسلات","نبأ",
+  "نازعات","عبس","تکویر","انفطار","مطففین","انشقاق","بروج","طارق","اعلی",
+  "غاشیه","فجر","بلد","شمس","لیل","ضحی","شرح","تین","علق","قدر","بینه",
+  "زلزال","عادیات","قارعه","تکاثر","عصر","همزه","فیل","قریش","ماعون",
+  "کوثر","کافرون","نصر","مسد","اخلاص","فلق","ناس"
+];
+
+function normalizeSurahName(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/ة/g, "ه")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[\s‌ـ]+/g, "");
+}
+
+function resolveSurah(value) {
+  const input = normalizeSurahName(value);
+  if (!input) return null;
+
+  if (/^\d+$/.test(input)) {
+    const number = Number(input);
+    return number >= 1 && number <= 114 ? number : null;
+  }
+
+  const aliases = {
+    "حمد": 1,
+    "الفاتحه": 1,
+    "آلعمران": 3,
+    "اسرا": 17,
+    "بنیاسرائیل": 17,
+    "یاسین": 36,
+    "مومن": 40,
+    "حمسجده": 41,
+    "تبارک": 67,
+    "دهر": 76,
+    "عم": 78,
+    "انشراح": 94,
+    "اقرا": 96,
+    "تبت": 111,
+    "توحید": 112,
+    "کوثر": 108,
+    "فلق": 113,
+    "ناس": 114
+  };
+
+  if (aliases[input]) return aliases[input];
+
+  const index = surahNames.findIndex(
+    name => normalizeSurahName(name) === input
+  );
+
+  return index >= 0 ? index + 1 : null;
+}
+
+function openTafsir(book) {
+  const input = document.getElementById("tafsirSurah");
+  const surah = resolveSurah(input.value);
+
+  if (!surah) {
+    alert("نام یا شماره سوره را درست وارد کنید؛ مثلاً کوثر یا ۱۰۸.");
+    input.focus();
+    return;
+  }
+
+  const books = {
+    mizan: {
+      title: "تفسیر المیزان",
+      author: "علامه سید محمدحسین طباطبایی؛ ترجمه سید محمدباقر موسوی همدانی",
+      url: "https://persianquran.com/tafasir/mizan/" + surah + "/"
+    },
+    nemuneh: {
+      title: "تفسیر نمونه",
+      author: "آیت‌الله ناصر مکارم شیرازی و همکاران",
+      url: "https://persianquran.com/tafasir/nemooneh/" + surah + "/"
+    },
+    noor: {
+      title: "تفسیر نور",
+      author: "حجت‌الاسلام محسن قرائتی",
+      url: "https://persianquran.com/tafasir/noor/" + surah + "/"
+    },
+    majma: {
+      title: "تفسیر مجمع‌البیان",
+      author: "امین‌الاسلام فضل بن حسن طبرسی؛ ترجمه محمد بیستونی",
+      url: "https://persianquran.com/tafasir/majma/" + surah + "/"
+    }
+  };
+
+  const selected = books[book];
+  if (!selected) return;
+
+  document.getElementById("tafsirModalTitle").textContent =
+    selected.title + " ـ سوره " + surahNames[surah - 1];
+
+  document.getElementById("tafsirModalNote").textContent =
+    selected.author + " | منبع متن: پایگاه فارسی قرآن. اگر صفحه در این پنجره باز نشد، از پیوند زیر استفاده کنید.";
+
+  document.getElementById("tafsirSourceLink").href = selected.url;
+  document.getElementById("tafsirSourceLink").textContent =
+    "مشاهده منبع اصلی " + selected.title + " در پایگاه فارسی قرآن";
+  document.getElementById("tafsirFrame").src = selected.url;
+  document.getElementById("tafsirModal").style.display = "block";
+  document.body.style.overflow = "hidden";
+}
+
+function closeTafsir() {
+  document.getElementById("tafsirModal").style.display = "none";
+  document.getElementById("tafsirFrame").src = "about:blank";
+  document.body.style.overflow = "";
+}
+
+function openTafsirComparison(surah, ayah, surahName) {
+  const books = [
+    {
+      key: "mizan",
+      title: "المیزان",
+      author: "علامه طباطبایی",
+      url: "https://persianquran.com/tafasir/mizan/" + surah + "/"
+    },
+    {
+      key: "nemuneh",
+      title: "تفسیر نمونه",
+      author: "آیت‌الله مکارم شیرازی و همکاران",
+      url: "https://persianquran.com/tafasir/nemooneh/" + surah + "/"
+    },
+    {
+      key: "noor",
+      title: "تفسیر نور",
+      author: "حجت‌الاسلام قرائتی",
+      url: "https://persianquran.com/tafasir/noor/" + surah + "/"
+    },
+    {
+      key: "majma",
+      title: "مجمع‌البیان",
+      author: "امین‌الاسلام طبرسی؛ ترجمه محمد بیستونی",
+      url: "https://persianquran.com/tafasir/majma/" + surah + "/"
+    }
+  ];
+
+  document.getElementById("comparisonTitle").textContent =
+    "مقایسه تفاسیر آیه " + ayah + " سوره " + surahName;
+  document.getElementById("comparisonNote").textContent =
+    "چهار منبع زیر متن کامل تفسیر سوره را نمایش می‌دهند. برای رسیدن به توضیح همین آیه، در هر پنجره شماره آیه " +
+    ayah + " را در متن پیدا کنید. متن‌ها از منابع اصلی بارگذاری می‌شوند و خلاصه یا نقل‌قول ساختگی نیستند.";
+
+  const panels = document.getElementById("comparisonPanels");
+  panels.replaceChildren();
+
+  books.forEach(function(book) {
+    const panel = document.createElement("section");
+    panel.className = "comparison-panel";
+
+    const heading = document.createElement("h4");
+    heading.textContent = book.title + " — " + book.author;
+
+    const frame = document.createElement("iframe");
+    frame.title = "متن " + book.title + " برای سوره " + surahName;
+    frame.loading = "lazy";
+    frame.src = book.url;
+
+    const source = document.createElement("a");
+    source.href = book.url;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "مشاهده منبع اصلی";
+    source.style.display = "inline-block";
+    source.style.marginTop = "6px";
+
+    panel.appendChild(heading);
+    panel.appendChild(frame);
+    panel.appendChild(source);
+    panels.appendChild(panel);
+  });
+
+  document.getElementById("comparisonModal").style.display = "block";
+  document.body.style.overflow = "hidden";
+}
+
+function closeTafsirComparison() {
+  document.getElementById("comparisonModal").style.display = "none";
+  document.getElementById("comparisonPanels").replaceChildren();
+  document.body.style.overflow = "";
+}
+
+document.getElementById("tafsirSurah").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") openTafsir("mizan");
+});
+
+function openSmartCompare(reference, surahName) {
+  document.getElementById("compareVerse").value =
+    reference + " — " + surahName;
+  document.getElementById("smartCompareResult").textContent =
+    "بخش‌های مرتبط از منابع را وارد کنید و سپس تحلیل را آغاز کنید.";
+  document.getElementById("smartCompareModal").style.display = "block";
+  document.body.style.overflow = "hidden";
+}
+
+function closeSmartCompare() {
+  document.getElementById("smartCompareModal").style.display = "none";
+  document.body.style.overflow = "";
+}
+
+async function runSmartComparison() {
+  const verse = document.getElementById("compareVerse").value.trim();
+  const result = document.getElementById("smartCompareResult");
+  const button = document.getElementById("runCompareButton");
+  const sources = {
+    "المیزان": document.getElementById("compareMizan").value.trim(),
+    "تفسیر نمونه": document.getElementById("compareNemuneh").value.trim(),
+    "تفسیر نور": document.getElementById("compareNoor").value.trim(),
+    "مجمع‌البیان": document.getElementById("compareMajma").value.trim()
+  };
+  const supplied = Object.values(sources).filter(Boolean).length;
+  if (supplied < 2) {
+    result.textContent = "برای مقایسه معتبر، دست‌کم متن دو تفسیر را وارد کنید.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "در حال تحلیل...";
+  result.textContent = "در حال بررسی شباهت‌ها، تفاوت‌ها و نکات اختصاصی هر تفسیر...";
+
+  try {
+    const response = await fetch("/api/compare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ verse, sources })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "تحلیل انجام نشد.");
+    result.textContent = data.answer || "پاسخی دریافت نشد.";
+  } catch (error) {
+    result.textContent = "خطا: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "تحلیل و مقایسه چهار تفسیر";
+  }
+}
+
+async function askAI() {
+  const question = document.getElementById("question").value.trim();
+  const verse = document.getElementById("verse").value.trim();
+  const chat = document.getElementById("chat");
+  const button = document.getElementById("sendButton");
+
+  if (!question) {
+    chat.textContent = "لطفاً پرسش خود را بنویسید.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "در حال دریافت پاسخ...";
+  chat.textContent = "در حال ارتباط با دستیار هوشمند نورالقرآن...";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question: question,
+        verse: verse
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "ارتباط با دستیار برقرار نشد.");
+    }
+
+    chat.textContent = data.answer || "پاسخی از دستیار دریافت نشد.";
+
+  } catch (error) {
+    chat.textContent = "خطا: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "ارسال پرسش";
+  }
+}
+
+
+/* رویدادهای دکمه‌ها از فایل خارجی متصل می‌شوند تا به onclick درون HTML وابسته نباشند. */
+document.addEventListener("click", function(event) {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  const action = button.getAttribute("data-action");
+  const handlers = {
+    "search": function() { searchQuran(); },
+    "tafsir-mizan": function() { openTafsir("mizan"); },
+    "tafsir-nemuneh": function() { openTafsir("nemuneh"); },
+    "tafsir-noor": function() { openTafsir("noor"); },
+    "tafsir-majma": function() { openTafsir("majma"); },
+    "close-tafsir": closeTafsir,
+    "close-tafsir-comparison": closeTafsirComparison,
+    "close-smart-compare": closeSmartCompare,
+    "run-comparison": runSmartComparison,
+    "ask-ai": askAI
+  };
+  if (handlers[action]) handlers[action]();
+});
