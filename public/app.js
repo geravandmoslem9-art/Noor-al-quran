@@ -721,6 +721,57 @@ async function runResearch() {
         "\n\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";
       return;
     }
+    if (activeResearchType === "hadith") {
+      const match = reference.match(/^\\s*([0-9۰-۹٠-٩]+)\\s*[:：/]\\s*([0-9۰-۹٠-٩]+)\\s*$/);
+      if (!match) {
+        result.textContent = "برای جست‌وجوی بانک روایات، نشانی دقیق آیه را وارد کنید؛ مانند 4:159.";
+        return;
+      }
+      const latin = value => String(value).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const verseRef = Number(latin(match[1])) + ":" + Number(latin(match[2]));
+      const response = await fetch("/data/hadith.json?v=1", { cache: "no-store" });
+      if (!response.ok) throw new Error("بانک روایات بارگذاری نشد.");
+      const database = await response.json();
+      const records = (database.records || []).filter(item => item.verse === verseRef);
+      result.replaceChildren();
+      const intro = document.createElement("p");
+      intro.textContent = "نتیجه جست‌وجوی آیه " + verseRef + " — " + records.length + " نقل ثبت‌شده در بانک داخلی.";
+      result.appendChild(intro);
+      if (!records.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "در بانک داخلی فعلی برای این آیه روایتی ثبت نشده است. این به معنی نبود روایت در منابع نیست؛ منابع هنوز به‌طور کامل بررسی نشده‌اند.";
+        result.appendChild(empty);
+        return;
+      }
+      records.forEach(function(item, index) {
+        const card = document.createElement("section");
+        card.className = "comparison-panel";
+        const title = document.createElement("h4");
+        title.textContent = (index + 1) + ". " + (item.imam || "نقل تفسیری") + " — " + (item.category === "tafsir_narration" ? "روایت تفسیری" : "روایت");
+        card.appendChild(title);
+        const summary = document.createElement("p");
+        summary.textContent = item.summary || "خلاصه‌ای ثبت نشده است.";
+        card.appendChild(summary);
+        const meta = document.createElement("p");
+        meta.textContent = "منبع: " + item.sourceBook + "؛ جلد " + item.volume + "، فصل " + item.chapter + "، روایت " + item.hadithNumber +
+          "\\nراوی/طریق: " + (item.narratorChain || "در متن بازیابی‌شده مشخص نشده") +
+          "\\nوضعیت بررسی سند: " + (item.chainStatus || "بررسی نشده") +
+          "\\nیادداشت: " + (item.researchNote || "");
+        card.appendChild(meta);
+        const link = document.createElement("a");
+        link.href = item.sourceUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "مشاهده موضع روایت در نسخه دیجیتال";
+        card.appendChild(link);
+        result.appendChild(card);
+      });
+      const caution = document.createElement("p");
+      caution.className = "muted";
+      caution.textContent = "توجه: این موارد از تفسیر البرهان بازیابی شده‌اند؛ ثبت در کتاب به‌تنهایی به معنای تصحیح سند نیست. این نقل‌ها تفسیر آیه‌اند، نه لزوماً شأن نزول تاریخی.";
+      result.appendChild(caution);
+      return;
+    }
     const response = await fetch("/api/research", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -740,6 +791,26 @@ async function runResearch() {
     button.textContent = "شروع پژوهش";
   }
 }
+
+async function loadResearchCoverage() {
+  const box = document.getElementById("researchCoverageSummary");
+  if (!box) return;
+  try {
+    const response = await fetch("/data/verse-research-index.json?v=1", { cache: "no-store" });
+    if (!response.ok) throw new Error("index unavailable");
+    const index = await response.json();
+    const verses = index.verses || [];
+    const reviewed = verses.filter(v => v.asbabStatus !== "not_reviewed").length;
+    const pending = verses.length - reviewed;
+    box.textContent = "دفتر پیگیری پژوهش: " + verses.length.toLocaleString("fa-IR") +
+      " آیه در ۱۱۴ سوره ثبت شده است. برای " + reviewed.toLocaleString("fa-IR") +
+      " آیه دست‌کم یک گزارش اولیه در بانک وجود دارد (نیازمند بررسی) و " +
+      pending.toLocaleString("fa-IR") + " آیه هنوز بررسی نشده‌اند. این شاخص، تکمیل پژوهش را ادعا نمی‌کند.";
+  } catch (error) {
+    box.textContent = "دفتر پوشش پژوهش در حال آماده‌سازی است.";
+  }
+}
+loadResearchCoverage();
 
 document.addEventListener("click", function(event) {
   const jump = event.target.closest("[data-jump-research]");
