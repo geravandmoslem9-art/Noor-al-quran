@@ -169,7 +169,7 @@ async function readResearchJson(filename) {
   return JSON.parse(await fs.readFile(path.join(__dirname, "public", "data", filename), "utf8"));
 }
 function reportCoversVerse(report, surah, ayah) {
-  const match = String(report.verse || "").match(/^(\\d+):(\\d+)(?:-(\\d+))?/);
+  const match = String(report.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
   if (!match || Number(match[1]) !== surah) return false;
   return ayah >= Number(match[2]) && ayah <= Number(match[3] || match[2]);
 }
@@ -182,7 +182,7 @@ app.get("/api/research/coverage", async (req, res) => {
     ]);
     const asbabRefs = new Set();
     for (const surah of asbab.surahs || []) for (const report of surah.reports || []) {
-      const match = String(report.verse || "").match(/^(\\d+):(\\d+)(?:-(\\d+))?/);
+      const match = String(report.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
       if (!match) continue;
       for (let ayah = Number(match[2]); ayah <= Number(match[3] || match[2]); ayah++) asbabRefs.add(Number(match[1]) + ":" + ayah);
     }
