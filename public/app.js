@@ -729,10 +729,10 @@ async function runResearch() {
       }
       const latin = value => String(value).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
       const verseRef = Number(latin(match[1])) + ":" + Number(latin(match[2]));
-      const response = await fetch("/data/hadith.json?v=1", { cache: "no-store" });
-      if (!response.ok) throw new Error("بانک روایات بارگذاری نشد.");
-      const database = await response.json();
-      const records = (database.records || []).filter(item => item.verse === verseRef);
+      const response = await fetch("/api/research/verse?reference=" + encodeURIComponent(verseRef), { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "بانک روایات بارگذاری نشد.");
+      const records = (data.hadith && data.hadith.records) || [];
       result.replaceChildren();
       const intro = document.createElement("p");
       intro.textContent = "نتیجه جست‌وجوی آیه " + verseRef + " — " + records.length + " نقل ثبت‌شده در بانک داخلی.";
@@ -796,25 +796,21 @@ async function loadResearchCoverage() {
   const box = document.getElementById("researchCoverageSummary");
   if (!box) return;
   try {
-    const responses = await Promise.all([
-      fetch("/data/verse-research-index.json?v=1", { cache: "no-store" }),
-      fetch("/data/hadith.json?v=2", { cache: "no-store" })
-    ]);
-    if (!responses[0].ok || !responses[1].ok) throw new Error("research data unavailable");
-    const index = await responses[0].json();
-    const hadithBank = await responses[1].json();
-    const verses = index.verses || [];
-    const reviewed = verses.filter(v => v.asbabStatus !== "not_reviewed").length;
-    const pending = verses.length - reviewed;
-    const hadithReferences = new Set((hadithBank.records || []).map(item => item.verse)).size;
-    box.textContent = "دفتر پیگیری: " + verses.length.toLocaleString("fa-IR") +
-      " آیه در ۱۱۴ سوره ثبت شده است. برای " + reviewed.toLocaleString("fa-IR") +
-      " آیه پیوند گزارش اولیه شأن نزول وجود دارد (نیازمند بررسی)؛ " +
-      pending.toLocaleString("fa-IR") + " آیه هنوز بررسی نشده‌اند. بانک روایات: " +
-      (hadithBank.records || []).length.toLocaleString("fa-IR") + " نقل در " +
-      hadithReferences.toLocaleString("fa-IR") + " آیه. این اعداد به معنی تکمیل پژوهش یا تصحیح سند نیستند.";
+    const response = await fetch("/api/research/coverage", { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "research data unavailable");
+    box.textContent = "دفتر پوشش پژوهش نورالقرآن: " +
+      Number(data.totalVerses || 0).toLocaleString("fa-IR") + " آیه در " +
+      Number(data.totalSurahs || 114).toLocaleString("fa-IR") + " سوره ثبت شده است. " +
+      "شأن نزول: " + Number(data.asbabCoveredVerses || 0).toLocaleString("fa-IR") +
+      " آیه دارای پیوند گزارش ثبت‌شده، از مجموع " +
+      Number(data.asbabReports || 0).toLocaleString("fa-IR") + " گزارش. " +
+      "روایات: " + Number(data.hadithCoveredVerses || 0).toLocaleString("fa-IR") +
+      " آیه دارای نقل ثبت‌شده، مجموعاً " +
+      Number(data.hadithRecords || 0).toLocaleString("fa-IR") + " نقل. " +
+      "این اعداد وضعیت بانک فعلی را نشان می‌دهند، نه تکمیل پژوهش یا تصحیح سند.";
   } catch (error) {
-    box.textContent = "دفتر پوشش پژوهش در حال آماده‌سازی است.";
+    box.textContent = "دفتر پوشش پژوهش در حال آماده‌سازی است: " + error.message;
   }
 }
 loadResearchCoverage();
