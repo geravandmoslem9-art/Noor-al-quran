@@ -345,26 +345,42 @@ function resolveSurah(value) {
   return index >= 0 ? index + 1 : null;
 }
 
+function appendReadableTafsirText(target, rawText) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "tafsir-readable-text";
+  String(rawText || "").split(/\n{2,}/).map(part => part.trim()).filter(Boolean).forEach(function(part) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = part.replace(/\n/g, " ");
+    paragraph.style.cssText = "margin:0 0 12px;line-height:2.25;text-align:justify;overflow-wrap:anywhere";
+    wrapper.appendChild(paragraph);
+  });
+  target.appendChild(wrapper);
+}
+
 async function loadTafsirBook(book, surah, target) {
   const response = await fetch("/api/tafsir/surah?book=" + encodeURIComponent(book) +
     "&surah=" + encodeURIComponent(surah), { cache: "no-store" });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "دریافت متن تفسیر ممکن نشد.");
   const heading = document.createElement("div");
-  heading.className = "muted";
-  heading.textContent = data.author + " | منبع: " + data.source + " | مجوز: " + data.license;
+  heading.style.cssText = "background:#eef5ed;border:1px solid #dce8dc;border-radius:12px;padding:12px;margin-bottom:14px;line-height:2";
+  const author = document.createElement("strong");
+  author.textContent = data.author;
+  const source = document.createElement("div");
+  source.className = "muted";
+  source.textContent = "منبع: " + data.source + " | مجوز: " + data.license;
+  heading.appendChild(author);
+  heading.appendChild(source);
   target.appendChild(heading);
   data.verses.forEach(function(item) {
     const section = document.createElement("section");
-    section.style.cssText = "border-bottom:1px solid #e6eadf;padding:12px 0;line-height:2.1";
+    section.className = "tafsir-verse-card";
+    section.style.cssText = "background:#fff;border:1px solid #e5eadf;border-radius:13px;padding:14px;margin:12px 0;line-height:2.2;box-shadow:0 2px 8px #183d2608";
     const title = document.createElement("h4");
-    title.style.cssText = "margin:0 0 6px;color:#245d43";
-    title.textContent = "آیه " + item.ayah;
-    const text = document.createElement("div");
-    text.style.whiteSpace = "pre-wrap";
-    text.textContent = item.text;
+    title.style.cssText = "margin:0 0 9px;color:#245d43;border-bottom:1px solid #edf0e8;padding-bottom:7px";
+    title.textContent = "شرح آیه " + item.ayah;
     section.appendChild(title);
-    section.appendChild(text);
+    appendReadableTafsirText(section, item.text);
     target.appendChild(section);
   });
 }
@@ -411,34 +427,53 @@ function closeTafsir() {
 }
 
 async function openTafsirComparison(surah, ayah, surahName) {
-  const books = [
-    { key: "mizan", title: "المیزان — علامه طباطبایی" },
-    { key: "nemuneh", title: "تفسیر نمونه — آیت‌الله مکارم شیرازی" },
-    { key: "noor", title: "تفسیر نور — محسن قرائتی" }
-  ];
   document.getElementById("comparisonTitle").textContent =
-    "متون تفسیری سوره " + surahName + " (آیه " + ayah + ")";
+    "مقایسه متن تفاسیر سوره " + surahName + " (آیه " + ayah + ")";
   document.getElementById("comparisonNote").textContent =
-    "متن هر سه تفسیر از بانک داخلی برنامه بارگذاری می‌شود؛ برای مقایسه هوشمند، دکمه تحلیل تطبیقی را بزنید.";
+    "در این بخش فقط متن مربوط به همین آیه نمایش داده می‌شود؛ متن منبع از تحلیل هوشمند جداست.";
   const panels = document.getElementById("comparisonPanels");
   panels.replaceChildren();
   document.getElementById("comparisonModal").style.display = "block";
   document.body.style.overflow = "hidden";
-  for (const book of books) {
-    const panel = document.createElement("section");
-    panel.className = "comparison-panel";
-    const heading = document.createElement("h4");
-    heading.textContent = book.title;
-    const body = document.createElement("div");
-    body.textContent = "در حال دریافت متن...";
-    panel.appendChild(heading);
-    panel.appendChild(body);
-    panels.appendChild(panel);
-    try {
-      await loadTafsirBook(book.key, surah, body);
-    } catch (error) {
-      body.textContent = error.message;
-    }
+  const loading = document.createElement("p");
+  loading.className = "muted";
+  loading.textContent = "در حال بازیابی متن آیه از بانک تفاسیر...";
+  panels.appendChild(loading);
+  try {
+    const response = await fetch("/api/tafsir/verse?reference=" +
+      encodeURIComponent(surah + ":" + ayah), { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "بازیابی متن آیه ناموفق بود.");
+    panels.replaceChildren();
+    const books = [
+      { name: "المیزان — علامه طباطبایی", key: "المیزان" },
+      { name: "تفسیر نمونه — آیت‌الله مکارم شیرازی", key: "تفسیر نمونه" },
+      { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" }
+    ];
+    books.forEach(function(book) {
+      const panel = document.createElement("section");
+      panel.className = "comparison-panel";
+      const heading = document.createElement("h4");
+      heading.textContent = book.name;
+      panel.appendChild(heading);
+      const text = data.sources && data.sources[book.key];
+      if (text) appendReadableTafsirText(panel, text);
+      else {
+        const missing = document.createElement("p");
+        missing.className = "muted";
+        missing.textContent = "برای این آیه متنی از این تفسیر در بانک آماده‌شده پیدا نشد.";
+        panel.appendChild(missing);
+      }
+      panels.appendChild(panel);
+    });
+    document.getElementById("comparisonNote").textContent =
+      "متن‌های موجود: " + ((data.available || []).join("، ") || "هیچ‌کدام") +
+      ". این نمایش، متن منابع است و به‌تنهایی به معنای تحلیل تطبیقی نیست.";
+  } catch (error) {
+    panels.replaceChildren();
+    const message = document.createElement("p");
+    message.textContent = "خطا در بازیابی متن تفاسیر: " + error.message;
+    panels.appendChild(message);
   }
 }
 function closeTafsirComparison() {
