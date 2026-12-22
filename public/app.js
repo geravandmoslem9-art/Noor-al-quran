@@ -320,6 +320,126 @@ const surahNames = [
   "کوثر","کافرون","نصر","مسد","اخلاص","فلق","ناس"
 ];
 
+async function loadSurahReader() {
+  const selector = document.getElementById("readerSurah");
+  const button = document.getElementById("readSurahButton");
+  const output = document.getElementById("surahReaderResults");
+  if (!selector || !button || !output) return;
+  const number = Number(selector.value);
+  if (!Number.isInteger(number) || number < 1 || number > 114) {
+    output.textContent = "لطفاً یک سوره معتبر انتخاب کنید.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "در حال دریافت سوره...";
+  output.textContent = "در حال دریافت متن عربی و ترجمه از مخزن داخلی نورالقرآن...";
+  try {
+    const query = "/api/quran/surah?number=" + number;
+    const [arabic, persian] = await Promise.all([
+      fetchJson(query + "&edition=quran-uthmani"),
+      fetchJson(query + "&edition=fa.makarem")
+    ]);
+    const arabicAyat = arabic.ayahs || [];
+    const persianAyat = persian.ayahs || [];
+    if (!arabicAyat.length || arabicAyat.length !== persianAyat.length) {
+      throw new Error("متن عربی و ترجمه این سوره کامل دریافت نشد.");
+    }
+
+    output.replaceChildren();
+    const heading = document.createElement("div");
+    heading.className = "verse-translation";
+    const title = document.createElement("strong");
+    title.textContent = "سوره " + (surahNames[number - 1] || arabic.name) +
+      " — " + arabicAyat.length.toLocaleString("fa-IR") + " آیه";
+    heading.appendChild(title);
+    const meta = document.createElement("p");
+    meta.className = "muted";
+    meta.textContent = (arabic.revelationType === "Meccan" ? "مکی" : "مدنی") +
+      " • شماره سوره " + number.toLocaleString("fa-IR") +
+      " • متن عربی و ترجمه فارسی مکارم";
+    heading.appendChild(meta);
+    output.appendChild(heading);
+
+    const fragment = document.createDocumentFragment();
+    arabicAyat.forEach(function(ayah, index) {
+      const translation = persianAyat[index];
+      const reference = number + ":" + ayah.numberInSurah;
+      const card = document.createElement("article");
+      card.className = "reader-verse";
+
+      const top = document.createElement("div");
+      top.className = "reader-verse-top";
+      const label = document.createElement("span");
+      label.textContent = "آیه " + Number(ayah.numberInSurah).toLocaleString("fa-IR");
+      const global = document.createElement("span");
+      global.textContent = "شماره کل: " + Number(ayah.number).toLocaleString("fa-IR");
+      top.append(label, global);
+
+      const arabicText = document.createElement("p");
+      arabicText.className = "reader-verse-arabic";
+      arabicText.lang = "ar";
+      arabicText.dir = "rtl";
+      arabicText.textContent = ayah.text;
+
+      const translationText = document.createElement("p");
+      translationText.className = "reader-verse-translation";
+      translationText.lang = "fa";
+      translationText.dir = "rtl";
+      translationText.textContent = translation.text;
+
+      const actions = document.createElement("div");
+      actions.className = "reader-verse-actions";
+      const tafsirButton = document.createElement("button");
+      tafsirButton.type = "button";
+      tafsirButton.className = "secondary";
+      tafsirButton.textContent = "تفاسیر این آیه";
+      tafsirButton.addEventListener("click", function() {
+        openTafsirComparison(number, ayah.numberInSurah, surahNames[number - 1]);
+      });
+      const asbabButton = document.createElement("button");
+      asbabButton.type = "button";
+      asbabButton.className = "secondary";
+      asbabButton.textContent = "شأن نزول";
+      asbabButton.addEventListener("click", function() {
+        openResearch("asbab", reference);
+      });
+      const hadithButton = document.createElement("button");
+      hadithButton.type = "button";
+      hadithButton.className = "secondary";
+      hadithButton.textContent = "روایات";
+      hadithButton.addEventListener("click", function() {
+        openResearch("hadith", reference);
+      });
+      actions.append(tafsirButton, asbabButton, hadithButton);
+      card.append(top, arabicText, translationText, actions);
+      fragment.appendChild(card);
+    });
+    output.appendChild(fragment);
+    output.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (error) {
+    output.textContent = "دریافت سوره ممکن نشد: " + error.message +
+      "؛ اگر این سوره قبلاً دریافت و ذخیره شده باشد، پس از بازیابی ارتباط از نسخه ذخیره‌شده استفاده می‌شود.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "نمایش متن سوره";
+  }
+}
+
+function initializeSurahReader() {
+  const selector = document.getElementById("readerSurah");
+  if (!selector || selector.options.length) return;
+  surahNames.forEach(function(name, index) {
+    const option = document.createElement("option");
+    option.value = String(index + 1);
+    option.textContent = (index + 1).toLocaleString("fa-IR") + " — " + name;
+    selector.appendChild(option);
+  });
+  selector.value = "1";
+}
+
+initializeSurahReader();
+
 function normalizeSurahName(value) {
   return String(value || "")
     .trim()
@@ -1023,6 +1143,7 @@ document.addEventListener("click", function(event) {
   const action = button.getAttribute("data-action");
   const handlers = {
     "search": function() { searchQuran(); },
+    "read-surah": function() { loadSurahReader(); },
     "direct-tafsir": function() { searchTafsirReference(); },
     "tafsir-coverage": function() { loadTafsirCoverage(); },
     "tafsir-mizan": function() { openTafsir("mizan"); },
