@@ -479,7 +479,7 @@
   <section class="card research-hub" id="history">
     <div class="section-kicker">پژوهش قرآنی</div>
     <h2>🕊 مرکز پژوهش و مطالعات آیات</h2>
-    <p>آیه را از نتایج جست‌وجو انتخاب کن یا نشانی آن را بنویس؛ سپس یکی از شاخه‌های پژوهش را اجرا کن.</p>
+    <p>برای پژوهش می‌توانی فقط نام سوره را بنویسی تا همه رکوردهای همان سوره بازیابی شود؛ یا نشانی یک آیه را وارد کنی.</p>
     <div class="research-menu">
       <button type="button" class="research-choice active" data-research-type="asbab">🕊 شأن نزول</button>
       <button type="button" class="research-choice" data-research-type="hadith" id="hadith">🌿 روایات اهل‌بیت</button>
@@ -488,7 +488,7 @@
     </div>
     <div class="research-form">
       <label for="researchReference">آیه یا موضوع پژوهش</label>
-      <input id="researchReference" type="text" placeholder="مثلاً ۱۰۸:۱ یا سوره کوثر">
+      <input id="researchReference" type="search" placeholder="نام سوره، شماره سوره یا آیه؛ مثل بقره، کوثر، ۱۰۸ یا ۲:۹۱">
       <label for="researchQuestion">پرسش تکمیلی (اختیاری)</label>
       <textarea id="researchQuestion" rows="2" placeholder="مثلاً گزارش‌های مختلف شأن نزول را با ذکر میزان اعتبار جدا کن..."></textarea>
       <button id="runResearchButton" type="button" data-action="run-research">شروع پژوهش</button>
@@ -599,7 +599,7 @@
   });
 })();
 </script>
-<script src="/app.js?v=28" defer></script>
+<script src="/app.js?v=29" defer></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
