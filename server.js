@@ -467,6 +467,76 @@ function getTafsirVerseText(key, surah, ayah) {
   return null;
 }
 
+
+const QURAN_SURAH_AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+function auditTafsirCoverage(key) {
+  const state = tafsirBankState[key];
+  if (!state || state.status !== "ready") {
+    return { key, status: "not_ready", error: state?.error || "بانک هنوز آماده نیست.", coveredVerses: 0 };
+  }
+  const contentColumn = ({ mizan: "content", nemuneh: "content", noor: "content_fa" })[key];
+  const found = new Set();
+  const errors = [];
+  for (const filename of state.files || []) {
+    const file = path.join(BANK_ROOT, "tafsir", key, filename);
+    if (!fsSync.existsSync(file)) continue;
+    let db;
+    try {
+      const { DatabaseSync } = require("node:sqlite");
+      db = new DatabaseSync(file, { readOnly: true });
+      const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all().map(row => row.name));
+      if (!tables.has("ayah_mapping") || !tables.has("content")) {
+        errors.push(path.basename(file) + ": ساختار جدول آیه/متن شناسایی نشد");
+        continue;
+      }
+      const columns = new Set(db.prepare("PRAGMA table_info(content)").all().map(row => row.name));
+      if (!columns.has(contentColumn)) {
+        errors.push(path.basename(file) + ": ستون متن " + contentColumn + " وجود ندارد");
+        continue;
+      }
+      const rows = db.prepare(
+        "SELECT DISTINCT CAST(a.surah_number AS INTEGER) AS surah, CAST(a.ayah_number AS INTEGER) AS ayah " +
+        "FROM ayah_mapping AS a JOIN content AS c ON c.content_id = a.content_id " +
+        "WHERE CAST(a.surah_number AS INTEGER) BETWEEN 1 AND 114 " +
+        "AND CAST(a.ayah_number AS INTEGER) >= 1 " +
+        "AND c." + quoteIdentifier(contentColumn) + " IS NOT NULL " +
+        "AND LENGTH(TRIM(CAST(c." + quoteIdentifier(contentColumn) + " AS TEXT))) > 0"
+      ).all();
+      for (const row of rows) {
+        const s = Number(row.surah), a = Number(row.ayah);
+        if (Number.isInteger(s) && Number.isInteger(a) && a <= QURAN_SURAH_AYAH_COUNTS[s - 1]) found.add(s + ":" + a);
+      }
+    } catch (error) {
+      errors.push(path.basename(file) + ": " + error.message);
+    } finally {
+      if (db) try { db.close(); } catch {}
+    }
+  }
+  const totalVerses = QURAN_SURAH_AYAH_COUNTS.reduce((sum, count) => sum + count, 0);
+  const perSurah = QURAN_SURAH_AYAH_COUNTS.map((total, index) => {
+    let covered = 0;
+    for (let ayah = 1; ayah <= total; ayah++) if (found.has((index + 1) + ":" + ayah)) covered++;
+    return { surah: index + 1, total, covered, missing: total - covered };
+  });
+  const missingCount = totalVerses - found.size;
+  const result = {
+    key, status: errors.length && !found.size ? "audit_error" : "audited",
+    coveredVerses: found.size, totalVerses,
+    missingVerses: missingCount,
+    coveragePercent: Number((found.size * 100 / totalVerses).toFixed(2)),
+    perSurah, errors
+  };
+  if (String(req.query.includeMissing || "") === "1") {
+    result.missingReferences = [];
+    for (let surah = 1; surah <= 114; surah++) {
+      for (let ayah = 1; ayah <= QURAN_SURAH_AYAH_COUNTS[surah - 1]; ayah++) {
+        if (!found.has(surah + ":" + ayah)) result.missingReferences.push(surah + ":" + ayah);
+      }
+    }
+  }
+  return result;
+}
+
 function getAvailableTafsirTexts(surah, ayah) {
   const names = { mizan: "المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" };
   const result = {};
@@ -548,6 +618,21 @@ app.get("/api/tafsir/surah", (req, res) => {
     license: "CC BY-ND 4.0",
     verses
   });
+});
+
+app.get("/api/tafsir/coverage", (req, res) => {
+  try {
+    const reports = ["mizan", "nemuneh", "noor"].map(key => auditTafsirCoverage(key));
+    res.json({
+      totalSurahs: 114,
+      totalVerses: QURAN_SURAH_AYAH_COUNTS.reduce((sum, count) => sum + count, 0),
+      methodology: "شمارش ارجاع‌های یکتای ayah_mapping که به متن غیرخالی در جدول content متصل هستند؛ این گزارش پوشش داده است، نه ارزیابی علمی یا صحت محتوای تفسیر.",
+      sources: reports
+    });
+  } catch (error) {
+    console.error("Tafsir coverage audit failed:", error);
+    res.status(500).json({ error: "ممیزی پوشش تفاسیر انجام نشد.", detail: error.message });
+  }
 });
 
 app.get("/api/tafsir/verse", (req, res) => {
