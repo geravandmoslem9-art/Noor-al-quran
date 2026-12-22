@@ -208,6 +208,7 @@ async function searchQuran() {
 
     const searchData = await fetchJson(searchUrl);
     const matches = searchData.matches || [];
+    saveNoorRecord("history", { kind: "جست‌وجوی قرآن", query: value, mode, resultCount: matches.length });
 
     result.replaceChildren();
 
@@ -261,7 +262,8 @@ async function searchQuran() {
 
       card.appendChild(arabic);
       card.appendChild(translation);
-      card.appendChild(info);\n      addPersonalVerseControls(card, verse, arabic, translationText);
+      card.appendChild(info);
+      addPersonalVerseControls(card, verse, arabic, translationText);
 
       const tafsirButton = document.createElement("button");
       tafsirButton.type = "button";
@@ -794,3 +796,6 @@ document.addEventListener("click", function(event) {
 /* استقرار مجدد برای اطمینان از انتشار فایل اسکریپت نورالقرآن */
 
 /* آزمون اتصال خودکار گیت‌هاب به ساکوکلاد - ۲۲ دسامبر ۲۰۲۶ */
+
+
+document.addEventListener("DOMContentLoaded", function() { refreshPersonalArchive(); });
