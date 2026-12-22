@@ -214,6 +214,58 @@
       nav { gap: 3px; }
       .verse-arabic { font-size: 21px; }
     }
+
+    /* طراحی یکپارچه و واکنش‌گرا */
+    html { scroll-behavior:smooth; scroll-padding-top:88px; }
+    body { background:radial-gradient(circle at 90% 8%,#e8efe2 0,transparent 28%),#f4f6f0; }
+    .main-nav { justify-content:center; gap:7px; padding:10px 16px; border-bottom:1px solid #e3e9df; box-shadow:0 7px 22px #102b2510; }
+    .main-nav a { display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border:1px solid transparent; border-radius:12px; color:#385a49; font-weight:700; transition:all .18s ease; }
+    .main-nav a:hover,.main-nav a:focus-visible { background:#e9f1e8; color:#174b37; border-color:#d6e4d6; outline:none; }
+    .main-nav .nav-brand { background:#174b37; color:#fff; border-color:#174b37; padding-inline:17px; }
+    .nav-brand-mark { color:#d9c58d; font-size:19px; }
+    .main-nav .nav-ai { background:#f4f0e4; color:#775d2c; border-color:#e9dfc5; }
+    .nav-group-title { align-self:center; color:#a18a5c; font-size:11px; font-weight:800; padding:0 4px; }
+    header { padding:38px 18px 42px; }
+    main { max-width:1160px; }
+    .hero { border:1px solid #e3e9dc; box-shadow:0 12px 32px #1c49300b; }
+    .grid > .card { border-radius:18px; border-color:#e3e9dc; box-shadow:0 8px 22px #183d2809; transition:transform .2s,box-shadow .2s; }
+    .grid > .card:hover { transform:translateY(-3px); box-shadow:0 14px 28px #183d2814; }
+    main > section.card { margin:18px 0; border-radius:20px; border-color:#e0e8dc; box-shadow:0 9px 26px #173d2609; }
+    .quran-reader { margin:0 0 24px; padding:18px; border:1px solid #dfe8dc; border-radius:18px; background:linear-gradient(145deg,#f9fbf6,#edf4e9); }
+    .quran-reader-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .quran-reader-heading h3 { margin:5px 0; color:#174b37; }
+    .reader-count { white-space:nowrap; border:1px solid #e5ddc8; background:#fffaf0; color:#806a3d; border-radius:999px; padding:5px 10px; font-size:11px; font-weight:bold; }
+    .reader-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:end; }
+    .reader-controls label { grid-column:1/-1; font-weight:bold; font-size:13px; }
+    .reader-controls select { margin:0; }
+    .reader-controls button { min-width:155px; }
+    .surah-reader-results { margin-top:14px; display:grid; gap:10px; }
+    .reader-verse { background:#fff; border:1px solid #e2e9dd; border-radius:14px; padding:14px; }
+    .reader-verse-top { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#8a7448; font-size:12px; font-weight:bold; }
+    .reader-verse-arabic { font-family:Tahoma,serif; font-size:23px; line-height:2.25; color:#173f2d; text-align:justify; margin:10px 0; }
+    .reader-verse-translation { border-top:1px solid #edf0e9; padding-top:9px; color:#405449; line-height:2.1; }
+    .reader-verse-actions { display:flex; gap:7px; flex-wrap:wrap; margin-top:10px; }
+    .reader-verse-actions button { padding:7px 11px; font-size:12px; }
+    .reader-verse-actions .secondary { background:#edf3eb; }
+    .card h2 { display:flex; align-items:center; gap:9px; }
+    .card h2:after { content:""; height:2px; flex:1; background:linear-gradient(90deg,#d9e5d7,transparent); }
+    button,a,select,input,textarea { -webkit-tap-highlight-color:transparent; }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid #c6ae70; outline-offset:2px; }
+    @media(max-width:700px) {
+      .main-nav { justify-content:flex-start; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding:9px 10px; }
+      .main-nav::-webkit-scrollbar { display:none; }
+      .nav-group-title { display:none; }
+      .main-nav a { flex:0 0 auto; padding:8px 11px; font-size:12px; }
+      .quran-reader { padding:13px; }
+      .quran-reader-heading { flex-direction:column; }
+      .reader-controls { grid-template-columns:1fr; }
+      .reader-controls label { grid-column:auto; }
+      .reader-controls button { width:100%; }
+      .reader-verse-arabic { font-size:21px; }
+      main > section.card { padding:15px; }
+    }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*:before,*:after { transition:none !important; } }
+
   </style>
 </head>
 <body>
@@ -224,15 +276,18 @@
   <p>پژوهش، تدبر و شناخت عمیق‌تر آیات وحی</p>
 </header>
 
-<nav class="main-nav" aria-label="منوی اصلی">
-  <a class="nav-brand" href="#home">☪ نور القرآن</a>
-  <a href="#home">⌂ خانه</a>
-  <a href="#quran">📖 قرآن</a>
-  <a href="#tafsir">📚 کتابخانه تفاسیر</a>
-  <a href="#history">🕊 شأن نزول</a>
-  <a href="#hadith-section">🌿 روایات</a>
-  <a href="#scholars-section">🎓 مفسران</a>
-  <a href="#ai">✦ دستیار هوشمند</a>
+<nav class="main-nav" aria-label="منوی اصلی نورالقرآن">
+  <a class="nav-brand" href="#home"><span class="nav-brand-mark">۞</span> نورالقرآن</a>
+  <span class="nav-group-title">مطالعه</span>
+  <a href="#home"><span>⌂</span> خانه</a>
+  <a href="#quran"><span>📖</span> قرآن کریم</a>
+  <a href="#tafsir"><span>📚</span> کتابخانه تفاسیر</a>
+  <span class="nav-group-title">پژوهش</span>
+  <a href="#history"><span>🕊</span> شأن نزول</a>
+  <a href="#hadith-section"><span>🌿</span> روایات</a>
+  <a href="#scholars-section"><span>🎓</span> مفسران</a>
+  <span class="nav-group-title">هوشمند</span>
+  <a class="nav-ai" href="#ai"><span>✦</span> دستیار قرآن</a>
 </nav>
 
 <main>
@@ -261,12 +316,40 @@
     </div>
     <div class="card">
       <h3>🌿 روایات اهل‌بیت</h3>
-      <p>بررسی احادیث مرتبط با آیات.</p>
-      <a href="#hadith">مطالعه روایات</a>
+      <p>بررسی نقل‌های روایی با نشانی منبع و وضعیت سند.</p>
+      <a href="#hadith-section">مطالعه روایات</a>
+    </div>
+    <div class="card">
+      <h3>🎓 مفسران و دیدگاه‌ها</h3>
+      <p>شناخت روش‌ها و مقایسه دیدگاه‌های تفسیری.</p>
+      <a href="#scholars-section">آشنایی با مفسران</a>
+    </div>
+    <div class="card">
+      <h3>✦ دستیار پژوهشی</h3>
+      <p>پرسش درباره آیات و مفاهیم با اتکا به منابع داخلی.</p>
+      <a href="#ai">گفت‌وگو با دستیار</a>
     </div>
   </section>
 
   <section class="card" id="quran">
+    <div class="quran-reader">
+      <div class="quran-reader-heading">
+        <div>
+          <span class="section-kicker">مطالعه مستقیم متن وحی</span>
+          <h3>📖 تلاوت و مطالعه سوره‌ها</h3>
+          <p class="muted">سوره را انتخاب کن؛ متن عربی و ترجمه فارسی آیات در همین صفحه نمایش داده می‌شود.</p>
+        </div>
+        <span class="reader-count">۱۱۴ سوره • ۶۲۳۶ آیه</span>
+      </div>
+      <div class="reader-controls">
+        <label for="readerSurah">انتخاب سوره</label>
+        <select id="readerSurah" aria-label="انتخاب سوره برای مطالعه"></select>
+        <button id="readSurahButton" type="button" data-action="read-surah">نمایش متن سوره</button>
+      </div>
+      <div id="surahReaderResults" class="surah-reader-results" aria-live="polite">
+        <p class="muted">برای شروع، یکی از ۱۱۴ سوره را انتخاب کن.</p>
+      </div>
+    </div>
     <h2>📖 جست‌وجوی کامل قرآن کریم</h2>
     <p>در جست‌وجوی عربی، واژه یا عبارت دقیق نمایش داده می‌شود؛ اعراب و نشانه‌های قرآنی در تطبیق نادیده گرفته می‌شوند. جست‌وجوی فارسی بر اساس ترجمه است.</p>
 
