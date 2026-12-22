@@ -133,6 +133,32 @@
     }
     .tafsir-card p { margin: 5px 0 12px; }
     .tafsir-card button { width: 100%; }
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 12px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .comparison-panel {
+      min-width: 0;
+      background: #fbfcf8;
+      border: 1px solid #e4e9df;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .comparison-panel h4 { margin: 0 0 8px; color: #245d43; }
+    .comparison-panel iframe {
+      width: 100%;
+      height: 52vh;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: white;
+    }
+    @media(max-width:700px) {
+      .comparison-grid { grid-template-columns: 1fr; }
+      .comparison-panel iframe { height: 55vh; }
+    }
     footer {
       text-align: center;
       background: #102b25;
@@ -275,6 +301,17 @@
       <p id="tafsirModalNote" class="muted" style="margin:0;"></p>
       <iframe id="tafsirFrame" title="متن تفسیر" style="width:100%;flex:1;min-height:200px;border:1px solid #ddd;border-radius:10px;" loading="lazy"></iframe>
       <a id="tafsirSourceLink" href="#" target="_blank" rel="noopener noreferrer">اگر متن در پنجره نمایش داده نشد، باز کردن صفحه منبع</a>
+    </div>
+  </div>
+
+  <div id="comparisonModal" style="display:none;position:fixed;inset:0;z-index:1100;background:#000b;padding:10px;">
+    <div style="background:white;max-width:1200px;height:96%;margin:auto;border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 id="comparisonTitle" style="margin:5px 0;color:#174b37;">مقایسه چهار تفسیر</h3>
+        <button type="button" class="secondary" onclick="closeTafsirComparison()">بستن</button>
+      </div>
+      <p id="comparisonNote" class="muted" style="margin:0;">متون در پنجره‌های جداگانه از منابع اصلی نمایش داده می‌شوند.</p>
+      <div id="comparisonPanels" class="comparison-grid"></div>
     </div>
   </div>
 
@@ -459,6 +496,19 @@ async function searchQuran() {
         tafsirInput.focus({ preventScroll: true });
       });
       card.appendChild(tafsirButton);
+
+      const compareButton = document.createElement("button");
+      compareButton.type = "button";
+      compareButton.textContent = "مقایسه چهار تفسیر این آیه";
+      compareButton.style.marginTop = "8px";
+      compareButton.addEventListener("click", function() {
+        openTafsirComparison(
+          verse.surah.number,
+          verse.numberInSurah,
+          surahNames[verse.surah.number - 1]
+        );
+      });
+      card.appendChild(compareButton);
 
       result.appendChild(card);
 
@@ -645,6 +695,79 @@ function openTafsir(book) {
 function closeTafsir() {
   document.getElementById("tafsirModal").style.display = "none";
   document.getElementById("tafsirFrame").src = "about:blank";
+  document.body.style.overflow = "";
+}
+
+function openTafsirComparison(surah, ayah, surahName) {
+  const books = [
+    {
+      key: "mizan",
+      title: "المیزان",
+      author: "علامه طباطبایی",
+      url: "https://persianquran.com/tafasir/mizan/" + surah + "/"
+    },
+    {
+      key: "nemuneh",
+      title: "تفسیر نمونه",
+      author: "آیت‌الله مکارم شیرازی و همکاران",
+      url: "https://persianquran.com/tafasir/nemooneh/" + surah + "/"
+    },
+    {
+      key: "noor",
+      title: "تفسیر نور",
+      author: "حجت‌الاسلام قرائتی",
+      url: "https://persianquran.com/tafasir/noor/" + surah + "/"
+    },
+    {
+      key: "majma",
+      title: "مجمع‌البیان",
+      author: "امین‌الاسلام طبرسی؛ ترجمه محمد بیستونی",
+      url: "https://persianquran.com/tafasir/majma/" + surah + "/"
+    }
+  ];
+
+  document.getElementById("comparisonTitle").textContent =
+    "مقایسه تفاسیر آیه " + ayah + " سوره " + surahName;
+  document.getElementById("comparisonNote").textContent =
+    "چهار منبع زیر متن کامل تفسیر سوره را نمایش می‌دهند. برای رسیدن به توضیح همین آیه، در هر پنجره شماره آیه " +
+    ayah + " را در متن پیدا کنید. متن‌ها از منابع اصلی بارگذاری می‌شوند و خلاصه یا نقل‌قول ساختگی نیستند.";
+
+  const panels = document.getElementById("comparisonPanels");
+  panels.replaceChildren();
+
+  books.forEach(function(book) {
+    const panel = document.createElement("section");
+    panel.className = "comparison-panel";
+
+    const heading = document.createElement("h4");
+    heading.textContent = book.title + " — " + book.author;
+
+    const frame = document.createElement("iframe");
+    frame.title = "متن " + book.title + " برای سوره " + surahName;
+    frame.loading = "lazy";
+    frame.src = book.url;
+
+    const source = document.createElement("a");
+    source.href = book.url;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = "مشاهده منبع اصلی";
+    source.style.display = "inline-block";
+    source.style.marginTop = "6px";
+
+    panel.appendChild(heading);
+    panel.appendChild(frame);
+    panel.appendChild(source);
+    panels.appendChild(panel);
+  });
+
+  document.getElementById("comparisonModal").style.display = "block";
+  document.body.style.overflow = "hidden";
+}
+
+function closeTafsirComparison() {
+  document.getElementById("comparisonModal").style.display = "none";
+  document.getElementById("comparisonPanels").replaceChildren();
   document.body.style.overflow = "";
 }
 
