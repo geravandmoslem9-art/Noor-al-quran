@@ -488,9 +488,8 @@ async function runSmartComparison() {
     "تفسیر نور": document.getElementById("compareNoor").value.trim(),
     "مجمع‌البیان": document.getElementById("compareMajma").value.trim()
   };
-  const supplied = Object.values(sources).filter(Boolean).length;
-  if (supplied < 2) {
-    result.textContent = "برای مقایسه معتبر، دست‌کم متن دو تفسیر را وارد کنید.";
+  if (!verse) {
+    result.textContent = "ابتدا یک آیه را از بخش جست‌وجوی قرآن انتخاب کنید.";
     return;
   }
 
@@ -511,7 +510,7 @@ async function runSmartComparison() {
     result.textContent = "خطا: " + error.message;
   } finally {
     button.disabled = false;
-    button.textContent = "تحلیل و مقایسه چهار تفسیر";
+    button.textContent = "تحلیل تطبیقی آیه";
   }
 }
 
