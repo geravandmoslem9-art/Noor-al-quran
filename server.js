@@ -308,6 +308,10 @@ app.post("/api/research", async (req, res) => {
 
 initializePersistentStorage().then(() => {
   app.listen(PORT, () => console.log(`Noor Al-Quran server running on port ${PORT}; persistent storage: ${DATA_ROOT}`));
-}).catch(error => { console.error("Persistent storage initialization failed:", error); process.exit(1); });
+}).catch(error => {
+  // A disk mount problem must not take down the Quran search and reading application.
+  console.error("Persistent storage unavailable; starting app without persistent storage:", error);
+  app.listen(PORT, () => console.log(`Noor Al-Quran server running on port ${PORT}; persistent storage unavailable`));
+});
 
 // نسخه اصلاح‌شده تحلیل تطبیقی: ورود متن تفاسیر اختیاری است.
