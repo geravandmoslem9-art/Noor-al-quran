@@ -605,6 +605,34 @@ async function runResearch() {
   button.textContent = "در حال پژوهش...";
   result.textContent = "در حال آماده‌سازی بررسی پژوهشی؛ لطفاً کمی صبر کنید...";
   try {
+    if (activeResearchType === "asbab") {
+      const dbResponse = await fetch("/data/asbab.json");
+      if (!dbResponse.ok) throw new Error("بانک اطلاعات شأن نزول بارگذاری نشد.");
+      const database = await dbResponse.json();
+      const surahInput = reference.replace(/^سوره\\s*/i, "").split(/[：:]/)[0].trim();
+      const surahNumber = resolveSurah(surahInput);
+      if (!surahNumber) {
+        result.textContent = "برای جست‌وجوی شأن نزول، نام یا شماره سوره را وارد کنید؛ مانند کوثر یا ۱۰۸.";
+        return;
+      }
+      const record = (database.surahs || []).find(item => item.number === surahNumber);
+      if (!record) {
+        result.textContent = "برای این سوره هنوز پرونده‌ای در بانک پژوهشی ثبت نشده است.";
+        return;
+      }
+      if (!record.reports || record.reports.length === 0) {
+        result.textContent = "سوره " + record.name + " (شماره " + record.number + ")\\n\\nوضعیت: هنوز بررسی و ثبت منبع در بانک پژوهشی تکمیل نشده است. این وضعیت به معنی نبود شأن نزول نیست. برای جلوگیری از نقل مطالب تأییدنشده، فعلاً گزارشی به‌عنوان شأن نزول قطعی نمایش داده نمی‌شود.";
+        return;
+      }
+      result.textContent = "شأن نزول سوره " + record.name + " (شماره " + record.number + ")\\n\\n" +
+        record.reports.map((item, index) =>
+          (index + 1) + ") گزارش: " + item.summary + "\\n\\nمنبع ثبت‌شده: " + item.source +
+          "\\n\\nارزیابی: " + item.reliability +
+          (item.scope ? "\\n\\nنکته: " + item.scope : "")
+        ).join("\\n\\n--------------------\\n\\n") +
+        "\\n\\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";
+      return;
+    }
     const response = await fetch("/api/research", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
