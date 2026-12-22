@@ -257,6 +257,19 @@ app.post("/api/research", async (req, res) => {
       return res.status(400).json({ error: "نوع پژوهش یا متن ورودی معتبر نیست." });
     }
 
+    // Do not present model-generated text as a sourced hadith or a verified scholar quotation.
+    // These branches remain unavailable until a citable source corpus is connected.
+    if (type === "hadith") {
+      return res.status(200).json({
+        answer: "بانک مستند روایات هنوز به این بخش متصل نشده است. برای جلوگیری از نسبت‌دادن حدیثِ بدون مأخذ، فعلاً متن روایت یا سندی تولید نمی‌کنیم.\\n\\nوضعیت پژوهش: در انتظار اتصال منابع حدیثی قابل ارجاع.\\nموضوع درخواست: " + reference + (question ? "\\nپرسش شما: " + question : "")
+      });
+    }
+    if (type === "scholars") {
+      return res.status(200).json({
+        answer: "بانک متن و ارجاعات دیدگاه مفسران هنوز به این بخش متصل نشده است. بنابراین فعلاً دیدگاهی را بدون متن منبع، جلد/صفحه یا شناسه قابل بررسی به مفسری نسبت نمی‌دهیم.\\n\\nوضعیت پژوهش: در انتظار اتصال متن‌های تفسیری و منابع قابل ارجاع.\\nموضوع درخواست: " + reference + (question ? "\\nپرسش شما: " + question : "")
+      });
+    }
+
     const instructions = `
 تو دستیار پژوهشی دانشنامه نورالقرآن با رویکرد منابع شیعه هستی.
 به فارسی دقیق، روشن و بی‌طرف پاسخ بده.
