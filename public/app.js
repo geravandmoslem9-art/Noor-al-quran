@@ -576,3 +576,6 @@ document.addEventListener("click", function(event) {
   };
   if (handlers[action]) handlers[action]();
 });
+
+
+/* استقرار مجدد برای اطمینان از انتشار فایل اسکریپت نورالقرآن */
