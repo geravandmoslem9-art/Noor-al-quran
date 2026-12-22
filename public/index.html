@@ -222,64 +222,54 @@
 
   <section class="card" id="tafsir">
     <h2>📚 کتابخانه تفاسیر قرآن</h2>
-    <p>
-      چهار منبع تفسیری منتخب نورالقرآن را انتخاب کنید.
-      شماره سوره را وارد کنید تا صفحه مربوط به آن سوره در پایگاه تفسیری باز شود.
-    </p>
+    <p>یکی از سه تفسیر معتبر زیر را انتخاب کنید. می‌توانید سوره را با نام فارسی یا شماره وارد کنید؛ مثلاً «کوثر» یا «۱۰۸».</p>
 
-    <label for="tafsirSurah">شماره سوره قرآن (۱ تا ۱۱۴)</label>
+    <label for="tafsirSurah">نام یا شماره سوره</label>
     <input
       id="tafsirSurah"
-      type="number"
-      min="1"
-      max="114"
-      value="2"
-      inputmode="numeric"
-      aria-label="شماره سوره برای مطالعه تفسیر"
+      type="text"
+      value="کوثر"
+      placeholder="مثلاً کوثر یا ۱۰۸"
+      aria-label="نام یا شماره سوره برای مطالعه تفسیر"
     >
 
     <div class="grid">
       <div class="tafsir-card">
         <h3>📘 تفسیر المیزان</h3>
         <p>علامه سید محمدحسین طباطبایی</p>
-        <p class="muted">روش برجسته: تفسیر قرآن به قرآن، مباحث اعتقادی و فلسفی.</p>
-        <button onclick="openTafsir()">مشاهده تفاسیر این سوره</button>
-      </div>
-
-      <div class="tafsir-card">
-        <h3>📗 مجمع‌البیان</h3>
-        <p>امین‌الاسلام فضل بن حسن طبرسی</p>
-        <p class="muted">توجه به ادبیات، قرائت، شأن نزول و مباحث تفسیری.</p>
-        <button onclick="openTafsir()">مشاهده تفاسیر این سوره</button>
+        <p class="muted">تفسیر قرآن به قرآن و بررسی مباحث اعتقادی، روایی و تحلیلی.</p>
+        <button onclick="openTafsir('mizan')">مطالعه المیزان</button>
       </div>
 
       <div class="tafsir-card">
         <h3>📙 تفسیر نمونه</h3>
         <p>آیت‌الله ناصر مکارم شیرازی و همکاران</p>
-        <p class="muted">بیان روان، نکات اخلاقی و اجتماعی آیات.</p>
-        <button onclick="openTafsir()">مشاهده تفاسیر این سوره</button>
+        <p class="muted">بیان روان آیات همراه با نکات اعتقادی، اخلاقی و اجتماعی.</p>
+        <button onclick="openTafsir('nemuneh')">مطالعه تفسیر نمونه</button>
       </div>
 
       <div class="tafsir-card">
         <h3>📕 تفسیر نور</h3>
         <p>حجت‌الاسلام محسن قرائتی</p>
-        <p class="muted">پیام‌ها و نکات کاربردی و تربیتی آیات.</p>
-        <button onclick="openTafsir()">مشاهده تفاسیر این سوره</button>
+        <p class="muted">نکته‌ها و پیام‌های کاربردی و تربیتی آیات.</p>
+        <button onclick="openTafsir('noor')">مطالعه تفسیر نور</button>
       </div>
     </div>
 
-    <p class="muted">
-      صفحه منبع ممکن است چند تفسیر را هم‌زمان ارائه کند.
-      برای مشاهده متن هر کتاب، نام همان تفسیر را در صفحه منبع انتخاب کنید.
-      مشخصات و ارجاع دقیق هر مطلب باید از خود منبع بررسی شود.
-    </p>
-
-    <p>
-      <a href="https://alketab.org/about" target="_blank" rel="noopener noreferrer">
-        آشنایی با پایگاه و منابع تفسیری الکتاب
-      </a>
-    </p>
+    <p class="muted">متن تفاسیر از پایگاه فارسی قرآن بارگذاری می‌شود. تلاش می‌کنیم مطالعه در همین صفحه انجام شود؛ اگر مرورگر یا سایت منبع نمایش داخلی را محدود کند، پیوند مستقیم همان منبع در دسترس خواهد بود.</p>
   </section>
+
+  <div id="tafsirModal" style="display:none;position:fixed;inset:0;z-index:1000;background:#0009;padding:10px;">
+    <div style="background:white;max-width:950px;height:95%;margin:auto;border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 id="tafsirModalTitle" style="margin:5px 0;color:#174b37;">مطالعه تفسیر</h3>
+        <button type="button" class="secondary" onclick="closeTafsir()">بستن</button>
+      </div>
+      <p id="tafsirModalNote" class="muted" style="margin:0;"></p>
+      <iframe id="tafsirFrame" title="متن تفسیر" style="width:100%;flex:1;min-height:200px;border:1px solid #ddd;border-radius:10px;" loading="lazy"></iframe>
+      <a id="tafsirSourceLink" href="#" target="_blank" rel="noopener noreferrer">اگر متن در پنجره نمایش داده نشد، باز کردن صفحه منبع</a>
+    </div>
+  </div>
 
   <section class="grid">
     <div class="card" id="history">
@@ -334,7 +324,6 @@ async function fetchAyah(globalNumber, edition) {
   );
 }
 
-// اجرای درخواست‌ها با تعداد هم‌زمان محدود برای جلوگیری از فشار به سرویس
 async function runWithLimit(items, limit, task) {
   const results = new Array(items.length);
   let nextIndex = 0;
@@ -458,11 +447,9 @@ async function searchQuran() {
     await runWithLimit(cards, 5, async (item) => {
       const verse = item.verse;
 
-      // اگر جست‌وجو فارسی بوده، متن نتیجه همان ترجمه فارسی است.
       if (mode === "persian" && typeof verse.text === "string" && verse.text.trim()) {
         item.translationElement.textContent = verse.text;
       } else {
-        // در جست‌وجوی عربی، ترجمه هر آیه جداگانه دریافت می‌شود.
         try {
           const translation = await fetchAyah(
             verse.surah.number + ":" + verse.numberInSurah,
@@ -475,7 +462,6 @@ async function searchQuran() {
         }
       }
 
-      // متن عربی آیه را مستقل دریافت می‌کنیم تا در جست‌وجوی فارسی هم نمایش داده شود.
       if (mode === "persian") {
         try {
           const arabic = await fetchAyah(verse.number, "quran-uthmani");
@@ -511,20 +497,123 @@ document.getElementById("quranSearch").addEventListener("keydown", function(even
   if (event.key === "Enter") searchQuran();
 });
 
-// باز کردن صفحه تفاسیر سوره انتخاب‌شده
-function openTafsir() {
-  const input = document.getElementById("tafsirSurah");
-  const surah = Number(input.value);
+// نام سوره‌ها به ترتیب شماره رسمی قرآن
+const surahNames = [
+  "فاتحه","بقره","آل عمران","نساء","مائده","انعام","اعراف","انفال","توبه",
+  "یونس","هود","یوسف","رعد","ابراهیم","حجر","نحل","اسراء","کهف","مریم",
+  "طه","انبیاء","حج","مؤمنون","نور","فرقان","شعراء","نمل","قصص","عنکبوت",
+  "روم","لقمان","سجده","احزاب","سبأ","فاطر","یس","صافات","ص","زمر","غافر",
+  "فصلت","شوری","زخرف","دخان","جاثیه","احقاف","محمد","فتح","حجرات","ق",
+  "ذاریات","طور","نجم","قمر","الرحمن","واقعه","حدید","مجادله","حشر",
+  "ممتحنه","صف","جمعه","منافقون","تغابن","طلاق","تحریم","ملک","قلم",
+  "حاقه","معارج","نوح","جن","مزمل","مدثر","قیامه","انسان","مرسلات","نبأ",
+  "نازعات","عبس","تکویر","انفطار","مطففین","انشقاق","بروج","طارق","اعلی",
+  "غاشیه","فجر","بلد","شمس","لیل","ضحی","شرح","تین","علق","قدر","بینه",
+  "زلزال","عادیات","قارعه","تکاثر","عصر","همزه","فیل","قریش","ماعون",
+  "کوثر","کافرون","نصر","مسد","اخلاص","فلق","ناس"
+];
 
-  if (!Number.isInteger(surah) || surah < 1 || surah > 114) {
-    alert("شماره سوره باید عددی بین ۱ تا ۱۱۴ باشد.");
+function normalizeSurahName(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/ة/g, "ه")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[\s‌ـ]+/g, "");
+}
+
+function resolveSurah(value) {
+  const input = normalizeSurahName(value);
+  if (!input) return null;
+
+  if (/^\d+$/.test(input)) {
+    const number = Number(input);
+    return number >= 1 && number <= 114 ? number : null;
+  }
+
+  const aliases = {
+    "حمد": 1,
+    "الفاتحه": 1,
+    "آلعمران": 3,
+    "اسرا": 17,
+    "بنیاسرائیل": 17,
+    "یاسین": 36,
+    "مومن": 40,
+    "حمسجده": 41,
+    "تبارک": 67,
+    "دهر": 76,
+    "عم": 78,
+    "انشراح": 94,
+    "اقرا": 96,
+    "تبت": 111,
+    "توحید": 112,
+    "کوثر": 108,
+    "فلق": 113,
+    "ناس": 114
+  };
+
+  if (aliases[input]) return aliases[input];
+
+  const index = surahNames.findIndex(
+    name => normalizeSurahName(name) === input
+  );
+
+  return index >= 0 ? index + 1 : null;
+}
+
+function openTafsir(book) {
+  const input = document.getElementById("tafsirSurah");
+  const surah = resolveSurah(input.value);
+
+  if (!surah) {
+    alert("نام یا شماره سوره را درست وارد کنید؛ مثلاً کوثر یا ۱۰۸.");
     input.focus();
     return;
   }
 
-  const url = "https://alketab.org/library/tafsir/" + surah;
-  window.open(url, "_blank", "noopener,noreferrer");
+  const books = {
+    mizan: {
+      title: "تفسیر المیزان",
+      url: "https://persianquran.com/tafasir/mizan/" + surah + "/"
+    },
+    nemuneh: {
+      title: "تفسیر نمونه",
+      url: "https://persianquran.com/tafasir/nemooneh/" + surah + "/"
+    },
+    noor: {
+      title: "تفسیر نور",
+      url: "https://persianquran.com/tafasir/noor/" + surah + "/"
+    }
+  };
+
+  const selected = books[book];
+  if (!selected) return;
+
+  document.getElementById("tafsirModalTitle").textContent =
+    selected.title + " ـ سوره " + surahNames[surah - 1];
+
+  document.getElementById("tafsirModalNote").textContent =
+    "در حال بارگذاری متن تفسیر از منبع فارسی قرآن. اگر صفحه در این پنجره باز نشد، از پیوند زیر استفاده کنید.";
+
+  document.getElementById("tafsirSourceLink").href = selected.url;
+  document.getElementById("tafsirFrame").src = selected.url;
+  document.getElementById("tafsirModal").style.display = "block";
+  document.body.style.overflow = "hidden";
 }
+
+function closeTafsir() {
+  document.getElementById("tafsirModal").style.display = "none";
+  document.getElementById("tafsirFrame").src = "about:blank";
+  document.body.style.overflow = "";
+}
+
+document.getElementById("tafsirSurah").addEventListener("keydown", function(event) {
+  if (event.key === "Enter") openTafsir("mizan");
+});
 
 async function askAI() {
   const question = document.getElementById("question").value.trim();
