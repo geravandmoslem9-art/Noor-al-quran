@@ -519,6 +519,56 @@ async function openTafsirComparison(surah, ayah, surahName) {
     panels.appendChild(message);
   }
 }
+
+async function loadTafsirCoverage() {
+  const box = document.getElementById("tafsirCoverageReport");
+  if (!box) return;
+  box.textContent = "در حال بررسی پایگاه داده تفاسیر برای تمام ۶۲۳۶ آیه...";
+  try {
+    const response = await fetch("/api/tafsir/coverage", { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "دریافت گزارش ممکن نشد.");
+    box.replaceChildren();
+    const intro = document.createElement("p");
+    intro.textContent = "دامنه بررسی: " + Number(data.totalVerses).toLocaleString("fa-IR") +
+      " آیه در " + Number(data.totalSurahs).toLocaleString("fa-IR") +
+      " سوره. معیار: وجود پیوند آیه به متن غیرخالی در پایگاه داده.";
+    box.appendChild(intro);
+    (data.sources || []).forEach(function(source) {
+      const item = document.createElement("div");
+      item.style.padding = "10px";
+      item.style.margin = "8px 0";
+      item.style.border = "1px solid #dce5dc";
+      item.style.borderRadius = "10px";
+      const names = {mizan:"المیزان",nemuneh:"تفسیر نمونه",noor:"تفسیر نور"};
+      const heading = document.createElement("strong");
+      heading.textContent = names[source.key] || source.key;
+      item.appendChild(heading);
+      const detail = document.createElement("p");
+      detail.textContent = source.status === "not_ready"
+        ? "بانک آماده نیست؛ شمارش قابل اتکا انجام نشد."
+        : Number(source.coveredVerses || 0).toLocaleString("fa-IR") + " آیه دارای متن از " +
+          Number(source.totalVerses || data.totalVerses).toLocaleString("fa-IR") +
+          " (" + Number(source.coveragePercent || 0).toLocaleString("fa-IR") + "٪)؛ " +
+          Number(source.missingVerses || 0).toLocaleString("fa-IR") + " آیه بدون متن ثبت‌شده.";
+      item.appendChild(detail);
+      if (Array.isArray(source.errors) && source.errors.length) {
+        const warning = document.createElement("p");
+        warning.className = "muted";
+        warning.textContent = "هشدار ساختار داده: " + source.errors.join("؛ ");
+        item.appendChild(warning);
+      }
+      box.appendChild(item);
+    });
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = data.methodology || "این گزارش فقط وجود متن را می‌سنجد و جایگزین بررسی علمی منبع نیست.";
+    box.appendChild(note);
+  } catch (error) {
+    box.textContent = "گزارش پوشش تفاسیر دریافت نشد: " + error.message;
+  }
+}
+
 function searchTafsirReference() {
   const field = document.getElementById("tafsirDirectReference");
   const raw = String(field.value || "").trim();
@@ -907,6 +957,7 @@ document.addEventListener("click", function(event) {
   const handlers = {
     "search": function() { searchQuran(); },
     "direct-tafsir": function() { searchTafsirReference(); },
+    "tafsir-coverage": function() { loadTafsirCoverage(); },
     "tafsir-mizan": function() { openTafsir("mizan"); },
     "tafsir-nemuneh": function() { openTafsir("nemuneh"); },
     "tafsir-noor": function() { openTafsir("noor"); },
