@@ -46,6 +46,31 @@
       white-space: nowrap;
     }
     nav a:hover, nav a:focus { background: #e8f1e8; color: #123d2c; }
+    .main-nav { justify-content:flex-start; overflow-x:auto; flex-wrap:nowrap; gap:7px; padding:11px max(14px,calc((100% - 1120px)/2)); background:rgba(255,255,255,.94); border-bottom:1px solid #e6eadf; backdrop-filter:blur(14px); }
+    .main-nav a { display:inline-flex; align-items:center; gap:6px; border:1px solid #e7ece3; background:#fbfcf8; padding:9px 14px; font-weight:600; }
+    .main-nav a:hover,.main-nav a:focus { background:#174b37; color:#fff; }
+    .main-nav .nav-brand { background:#174b37; color:#fff; border-color:#174b37; font-weight:bold; }
+    header { position:relative; overflow:hidden; background:radial-gradient(circle at 15% 15%,#b49a5a55,transparent 28%),linear-gradient(135deg,#0b241e,#174b37 58%,#28664c); padding:42px 18px 48px; }
+    header:after { content:"۞"; position:absolute; left:5%; top:-45px; font-size:190px; color:#ffffff0b; pointer-events:none; }
+    .brand { letter-spacing:.3px; text-shadow:0 3px 18px #0004; }
+    .hero { border:1px solid #e5e9dd; background:linear-gradient(145deg,#fff,#f2f6ec); position:relative; overflow:hidden; }
+    .hero:after { content:"۞"; position:absolute; left:18px; bottom:-50px; font-size:150px; color:#1d624508; pointer-events:none; }
+    .research-menu { gap:11px; }
+    .research-choice { min-height:58px; font-weight:bold; box-shadow:0 3px 10px #173d260a; transition:transform .18s,background .18s; }
+    .research-choice:active { transform:scale(.98); }
+    .research-choice.active { box-shadow:0 7px 18px #1d62452b; }
+    .research-hub { border-radius:20px; padding:22px; box-shadow:0 8px 26px #173d2609; }
+    .research-form { box-shadow:0 3px 12px #173d2608; }
+    .feature-card { border-radius:17px; box-shadow:0 5px 18px #173d2609; transition:transform .18s,box-shadow .18s; }
+    .feature-card:hover { transform:translateY(-3px); box-shadow:0 10px 24px #173d2614; }
+    .section-intro { color:#647368; max-width:760px; }
+    @media(max-width:650px) {
+      .main-nav { justify-content:flex-start; padding:10px 12px; }
+      .main-nav a { font-size:12px; padding:8px 11px; }
+      header { padding:34px 14px 40px; }
+      .research-hub { padding:15px; }
+    }
+
     .section-kicker { color:#8a7041; font-size:12px; font-weight:bold; letter-spacing:.3px; }
     .research-hub { border:1px solid #dfe8dc; background:linear-gradient(145deg,#fff 0%,#f4f8ef 100%); }
     .research-menu { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin:18px 0; }
@@ -199,13 +224,15 @@
   <p>پژوهش، تدبر و شناخت عمیق‌تر آیات وحی</p>
 </header>
 
-<nav>
-  <a href="#home">صفحه اصلی</a>
-  <a href="#quran">قرآن و جست‌وجو</a>
-  <a href="#tafsir">تفسیر</a>
-  <a href="#history">شأن نزول</a>
-  <a href="#hadith">روایات</a>
-  <a href="#ai">دستیار هوشمند</a>
+<nav class="main-nav" aria-label="منوی اصلی">
+  <a class="nav-brand" href="#home">☪ نور القرآن</a>
+  <a href="#home">⌂ خانه</a>
+  <a href="#quran">📖 قرآن</a>
+  <a href="#tafsir">📚 کتابخانه تفاسیر</a>
+  <a href="#history">🕊 شأن نزول</a>
+  <a href="#hadith-section">🌿 روایات</a>
+  <a href="#scholars-section">🎓 مفسران</a>
+  <a href="#ai">✦ دستیار هوشمند</a>
 </nav>
 
 <main>
@@ -331,6 +358,13 @@
     </div>
   </div>
 
+  <section class="grid" aria-label="درگاه‌های پژوهشی">
+    <a class="card feature-card" href="#history" style="text-decoration:none;color:inherit"><h3>🕊 شأن نزول آیات</h3><p class="muted">گزارش‌های تاریخی، اختلاف نقل‌ها و وضعیت بررسی هر آیه</p><strong>ورود به پژوهش ←</strong></a>
+    <a class="card feature-card" href="#hadith-section" style="text-decoration:none;color:inherit"><h3>🌿 گنجینه روایات</h3><p class="muted">ردیابی احادیث تفسیری اهل‌بیت(ع) با ذکر مأخذ و وضعیت سند</p><strong>مشاهده روایات ←</strong></a>
+    <a class="card feature-card" href="#scholars-section" style="text-decoration:none;color:inherit"><h3>🎓 مفسران و دیدگاه‌ها</h3><p class="muted">مطالعه و مقایسه روش و برداشت مفسران شیعه</p><strong>مطالعه مفسران ←</strong></a>
+    <a class="card feature-card" href="#ai" style="text-decoration:none;color:inherit"><h3>✦ آزمایشگاه تحلیل هوشمند</h3><p class="muted">تحلیل موضوعی و تطبیقی با تفکیک متن منبع از پاسخ هوش مصنوعی</p><strong>شروع تحلیل ←</strong></a>
+  </section>
+
   <section class="card research-hub" id="history">
     <div class="section-kicker">پژوهش قرآنی</div>
     <h2>🕊 مرکز پژوهش و مطالعات آیات</h2>
@@ -361,6 +395,29 @@
       <p class="muted">وضعیت فعلی: فهرست منابع آماده است؛ بانک روایاتِ قابل جست‌وجوی داخلی هنوز باید از متن نسخه‌های مشخص، استخراج و بازبینی شود.</p>
     </div>
     <p class="muted">گزارش‌های تاریخی و روایی باید با منبع اصلی و بررسی سند سنجیده شوند. سامانه از ساختن حدیث، شأن نزول یا ارجاع خودداری می‌کند.</p>
+  </section>
+
+  <section class="card" id="hadith-section">
+    <div class="section-kicker">میراث روایی اهل‌بیت(ع)</div>
+    <h2>🌿 پژوهش روایات مرتبط با آیات</h2>
+    <p class="section-intro">برای جست‌وجوی روایات، شماره سوره و آیه را در مرکز پژوهش وارد و گزینه «روایات اهل‌بیت» را انتخاب کنید. نتیجه فقط از متن‌های بازیابی‌شده گزارش می‌شود؛ نقل در تفسیر به‌تنهایی به معنای صحت سند نیست.</p>
+    <button type="button" data-jump-research="hadith">جست‌وجوی روایت برای آیه</button>
+    <div class="verse-translation"><strong>منابع پایه:</strong> الکافی، تفسیر عیاشی، تفسیر قمی، البرهان، نورالثقلین و بحارالانوار. دسترسی به نام کتاب به‌تنهایی به معنی واردشدن متن کامل آن در بانک داخلی نیست.</div>
+  </section>
+
+  <section class="card" id="scholars-section">
+    <div class="section-kicker">کتابخانه اندیشه تفسیری</div>
+    <h2>🎓 مفسران و مکاتب تفسیری</h2>
+    <div class="grid">
+      <div class="tafsir-card"><h3>علامه طباطبایی</h3><p>المیزان؛ تفسیر قرآن به قرآن، تحلیل سیاق و مباحث فلسفی و اعتقادی.</p></div>
+      <div class="tafsir-card"><h3>آیت‌الله مکارم شیرازی و همکاران</h3><p>تفسیر نمونه؛ بیان اجتماعی، تربیتی و اعتقادی آیات.</p></div>
+      <div class="tafsir-card"><h3>محسن قرائتی</h3><p>تفسیر نور؛ نکته‌ها و پیام‌های کاربردی و تربیتی.</p></div>
+      <div class="tafsir-card"><h3>فضل بن حسن طبرسی</h3><p>مجمع‌البیان؛ بررسی ادبی، قرائات، شأن نزول و اقوال تفسیری. متن داخلی هنوز فعال نشده است.</p></div>
+      <div class="tafsir-card"><h3>فیض کاشانی</h3><p>تفسیر صافی؛ رویکرد روایی و بهره‌گیری از میراث حدیثی.</p></div>
+      <div class="tafsir-card"><h3>عبدعلی حویزی</h3><p>نورالثقلین؛ گردآوری روایات تفسیری اهل‌بیت(ع).</p></div>
+    </div>
+    <p class="muted">نمایش نام مفسر در این فهرست به معنی وجود متن کامل و قابل جست‌وجوی اثر او در نسخه فعلی نیست. متن‌های فعال داخلی در کتابخانه تفاسیر مشخص شده‌اند.</p>
+    <a href="#tafsir">رفتن به کتابخانه متن تفاسیر</a>
   </section>
 
   <div id="smartCompareModal" style="display:none;position:fixed;inset:0;z-index:1200;background:#000b;padding:10px;overflow:auto;">
