@@ -440,6 +440,26 @@ async function searchQuran() {
       card.appendChild(arabic);
       card.appendChild(translation);
       card.appendChild(info);
+
+      const tafsirButton = document.createElement("button");
+      tafsirButton.type = "button";
+      tafsirButton.className = "secondary";
+      tafsirButton.textContent = "مطالعه تفاسیر این سوره";
+      tafsirButton.setAttribute(
+        "aria-label",
+        "رفتن به کتابخانه تفاسیر سوره " + surahNames[verse.surah.number - 1]
+      );
+      tafsirButton.addEventListener("click", function() {
+        const tafsirInput = document.getElementById("tafsirSurah");
+        tafsirInput.value = surahNames[verse.surah.number - 1];
+        document.getElementById("tafsir").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+        tafsirInput.focus({ preventScroll: true });
+      });
+      card.appendChild(tafsirButton);
+
       result.appendChild(card);
 
       return {
