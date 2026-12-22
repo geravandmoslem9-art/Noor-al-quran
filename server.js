@@ -110,8 +110,34 @@ async function initializePersistentStorage() {
   await fs.mkdir(USER_ROOT, { recursive: true });
   const source = path.join(__dirname, "public", "data", "asbab.json");
   const target = path.join(BANK_ROOT, "asbab.json");
-  try { await fs.access(target); }
-  catch { try { await fs.copyFile(source, target); } catch (error) { console.error("Could not initialize asbab bank:", error.message); } }
+  try {
+    const sourceBank = JSON.parse(await fs.readFile(source, "utf8"));
+    let targetBank = null;
+    try {
+      targetBank = JSON.parse(await fs.readFile(target, "utf8"));
+    } catch (error) {
+      if (error.code !== "ENOENT") {
+        console.error("Persistent asbab bank is invalid; preserving a backup before repair:", error.message);
+        const backup = target + ".invalid-" + Date.now();
+        await fs.rename(target, backup).catch(() => {});
+      }
+    }
+
+    const sourceVersion = Number(sourceBank.version) || 0;
+    const targetVersion = Number(targetBank?.version) || 0;
+    if (!targetBank || sourceVersion > targetVersion) {
+      const temp = target + ".tmp";
+      await fs.writeFile(temp, JSON.stringify(sourceBank, null, 2), "utf8");
+      await fs.rename(temp, target);
+      console.log("Asbab bank synchronized from app data: version " + sourceVersion +
+        " (previous persistent version " + targetVersion + ")");
+    } else {
+      console.log("Persistent asbab bank retained: version " + targetVersion +
+        " (app data version " + sourceVersion + ")");
+    }
+  } catch (error) {
+    console.error("Could not initialize/synchronize asbab bank:", error.message);
+  }
 }
 function validClientId(value) { return typeof value === "string" && /^[a-f0-9-]{36}$/i.test(value); }
 function storageFile(clientId, bucket) { return path.join(USER_ROOT, clientId + "-" + bucket + ".json"); }
