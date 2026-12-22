@@ -40,7 +40,23 @@
       color: #24513e;
       text-decoration: none;
       font-size: 13px;
-      padding: 5px 9px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      transition: background .2s, color .2s;
+      white-space: nowrap;
+    }
+    nav a:hover, nav a:focus { background: #e8f1e8; color: #123d2c; }
+    .section-kicker { color:#8a7041; font-size:12px; font-weight:bold; letter-spacing:.3px; }
+    .research-hub { border:1px solid #dfe8dc; background:linear-gradient(145deg,#fff 0%,#f4f8ef 100%); }
+    .research-menu { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin:18px 0; }
+    .research-choice { background:#e8efe7; color:#24513e; border:1px solid #d9e4d8; padding:12px 8px; border-radius:12px; font-size:13px; }
+    .research-choice.active, .research-choice:hover { background:#1d6245; color:#fff; }
+    .research-form { background:#fff; border:1px solid #e6eadf; border-radius:14px; padding:14px; margin:12px 0; }
+    .research-form button { width:100%; margin-top:8px; }
+    .research-hub .chat-box { margin-top:14px; min-height:150px; }
+    @media(max-width:650px) {
+      .research-menu { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      nav { justify-content:flex-start; overflow-x:auto; flex-wrap:nowrap; }
     }
     main { max-width: 1050px; margin: auto; padding: 20px; }
     .hero {
@@ -315,15 +331,25 @@
     </div>
   </div>
 
-  <section class="grid">
-    <div class="card" id="history">
-      <h2>🕊 شأن نزول و تاریخ</h2>
-      <p>بررسی فضای تاریخی و گزارش‌های مربوط به نزول آیات با تفکیک گزارش معتبر از گزارش مورد اختلاف.</p>
+  <section class="card research-hub" id="history">
+    <div class="section-kicker">پژوهش قرآنی</div>
+    <h2>🕊 مرکز پژوهش و مطالعات آیات</h2>
+    <p>آیه را از نتایج جست‌وجو انتخاب کن یا نشانی آن را بنویس؛ سپس یکی از شاخه‌های پژوهش را اجرا کن.</p>
+    <div class="research-menu">
+      <button type="button" class="research-choice active" data-research-type="asbab">🕊 شأن نزول</button>
+      <button type="button" class="research-choice" data-research-type="hadith" id="hadith">🌿 روایات اهل‌بیت</button>
+      <button type="button" class="research-choice" data-research-type="scholars">📚 دیدگاه مفسران</button>
+      <button type="button" class="research-choice" data-research-type="topic">🔎 تحلیل موضوعی</button>
     </div>
-    <div class="card" id="hadith">
-      <h2>🌿 روایات اهل‌بیت (ع)</h2>
-      <p>بررسی روایات مرتبط با آیات و معرفی مأخذ حدیث برای امکان پیگیری و بررسی.</p>
+    <div class="research-form">
+      <label for="researchReference">آیه یا موضوع پژوهش</label>
+      <input id="researchReference" type="text" placeholder="مثلاً ۱۰۸:۱ یا سوره کوثر">
+      <label for="researchQuestion">پرسش تکمیلی (اختیاری)</label>
+      <textarea id="researchQuestion" rows="2" placeholder="مثلاً گزارش‌های مختلف شأن نزول را با ذکر میزان اعتبار جدا کن..."></textarea>
+      <button id="runResearchButton" type="button" data-action="run-research">شروع پژوهش</button>
     </div>
+    <div id="researchResult" class="chat-box" aria-live="polite">نتیجه پژوهش پس از اجرا در این قسمت نمایش داده می‌شود.</div>
+    <p class="muted">گزارش‌های تاریخی و روایی باید با منبع اصلی و بررسی سند سنجیده شوند. سامانه از ساختن حدیث، شأن نزول یا ارجاع خودداری می‌کند.</p>
   </section>
 
   <div id="smartCompareModal" style="display:none;position:fixed;inset:0;z-index:1200;background:#000b;padding:10px;overflow:auto;">
