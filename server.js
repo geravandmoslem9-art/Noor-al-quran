@@ -952,8 +952,8 @@ app.post("/api/research", async (req, res) => {
         });
       }
       const sourceText = Object.entries(retrieved).map(([name, text]) =>
-        "===== متن بازیابی‌شده از " + name + " =====\\n" + text
-      ).join("\\n\\n");
+        "===== متن بازیابی‌شده از " + name + " =====\n" + text
+      ).join("\n\n");
       const researchInstructions = `
 تو دستیار مقایسه دیدگاه مفسران در نورالقرآن هستی.
 فقط بر اساس متن‌های واقعیِ ارائه‌شده در ورودی مقایسه کن.
@@ -963,8 +963,8 @@ app.post("/api/research", async (req, res) => {
 پاسخ را فارسی بنویس و محدودیت داده‌ها را روشن کن.
 `;
       const researchInput = "آیه مورد بررسی: " + reference +
-        "\\nپرسش تکمیلی: " + (question || "مقایسه دیدگاه‌های بازیابی‌شده") +
-        "\\n\\n" + sourceText;
+        "\nپرسش تکمیلی: " + (question || "مقایسه دیدگاه‌های بازیابی‌شده") +
+        "\n\n" + sourceText;
       let answer = "متن منابع داخلی بازیابی شد. متن هر تفسیر در ادامه جداگانه نمایش داده می‌شود.";
       let analysisStatus = "unavailable";
       if (apiKey) {
@@ -972,10 +972,10 @@ app.post("/api/research", async (req, res) => {
           answer = await askGroq({ apiKey, model, instructions: researchInstructions, input: researchInput });
           analysisStatus = "completed";
         } catch (error) {
-          answer += "\\n\\nتحلیل خودکار فعلاً در دسترس نیست (" + String(error.message || error).slice(0, 240) + "). متن منابع در ادامه نمایش داده شده است.";
+          answer += "\n\nتحلیل خودکار فعلاً در دسترس نیست (" + String(error.message || error).slice(0, 240) + "). متن منابع در ادامه نمایش داده شده است.";
         }
       } else {
-        answer += "\\n\\nکلید هوش مصنوعی تنظیم نشده است؛ تحلیل خودکار اجرا نشد، اما متن منابع در ادامه قابل مطالعه است.";
+        answer += "\n\nکلید هوش مصنوعی تنظیم نشده است؛ تحلیل خودکار اجرا نشد، اما متن منابع در ادامه قابل مطالعه است.";
       }
       return res.json({
         answer, status: "retrieved_from_tafsir", analysisStatus,
