@@ -1043,6 +1043,91 @@ async function runResearch() {
         "\n\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";
       return;
     }
+    if (activeResearchType === "topic") {
+      const surahInput = reference.replace(/^سوره\\s*/i, "").trim();
+      const surahNumber = resolveSurah(surahInput);
+      if (surahNumber) {
+        const response = await fetch("/api/research/surah?number=" + encodeURIComponent(surahNumber) + "&kind=overview", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "نمای کلی پژوهش سوره دریافت نشد.");
+        result.replaceChildren();
+        const heading = document.createElement("h3");
+        heading.textContent = "پرونده پژوهشی سوره " + (data.name || surahNames[surahNumber - 1]);
+        result.appendChild(heading);
+        const counts = document.createElement("p");
+        counts.textContent = "گزارش‌های شأن نزول: " + Number(data.counts?.asbab || 0) +
+          " | روایات تفسیری: " + Number(data.counts?.hadith || 0) +
+          " | منابع تفسیری دارای متن: " + Number(data.counts?.tafsirSources || 0);
+        result.appendChild(counts);
+
+        const addGroup = function(titleText, items, renderItem) {
+          const section = document.createElement("section");
+          section.className = "comparison-panel";
+          const title = document.createElement("h4");
+          title.textContent = titleText + " (" + items.length + ")";
+          section.appendChild(title);
+          if (!items.length) {
+            const empty = document.createElement("p");
+            empty.textContent = "در بانک داخلی فعلی رکوردی برای این سوره ثبت نشده است.";
+            section.appendChild(empty);
+          } else {
+            items.forEach(function(item, index) {
+              const entry = document.createElement("div");
+              entry.style.cssText = "padding:10px 0;border-bottom:1px solid #e8eee8";
+              const label = document.createElement("strong");
+              label.textContent = (index + 1) + ". " + (item.verse || "ارجاع ثبت نشده");
+              entry.appendChild(label);
+              const summary = document.createElement("p");
+              summary.textContent = item.summary || "خلاصه ثبت نشده است.";
+              entry.appendChild(summary);
+              const source = document.createElement("p");
+              source.className = "muted";
+              source.textContent = renderItem(item);
+              entry.appendChild(source);
+              if (item.sourceUrl) {
+                const link = document.createElement("a");
+                link.href = item.sourceUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "مشاهده موضع منبع";
+                entry.appendChild(link);
+              }
+              section.appendChild(entry);
+            });
+          }
+          result.appendChild(section);
+        };
+        addGroup("شأن نزول", (data.asbab && data.asbab.reports) || [], item =>
+          "منبع: " + (item.source || "نامشخص") + " | ارزیابی: " + (item.reliability || "ثبت نشده"));
+        addGroup("روایات تفسیری", (data.hadith && data.hadith.records) || [], item =>
+          "امام/راوی: " + (item.imam || "ثبت نشده") + " | منبع: " + (item.sourceBook || "نامشخص") +
+          " | وضعیت سند: " + (item.chainStatus || "بررسی نشده") +
+          (item.sourceLocator ? " | نشانی: " + item.sourceLocator : ""));
+        const tafsirSection = document.createElement("section");
+        tafsirSection.className = "comparison-panel";
+        const tafsirTitle = document.createElement("h4");
+        tafsirTitle.textContent = "کتابخانه تفاسیر";
+        tafsirSection.appendChild(tafsirTitle);
+        const tafsirEntries = Object.entries(data.tafsirCounts || {});
+        if (!tafsirEntries.length) {
+          const empty = document.createElement("p");
+          empty.textContent = "در حال حاضر متن تفسیری از بانک‌های فعال برای این سوره بازیابی نشد.";
+          tafsirSection.appendChild(empty);
+        } else {
+          tafsirEntries.forEach(([name, count]) => {
+            const line = document.createElement("p");
+            line.textContent = name + ": متن " + count + " آیه در بانک داخلی موجود است.";
+            tafsirSection.appendChild(line);
+          });
+        }
+        result.appendChild(tafsirSection);
+        const note = document.createElement("p");
+        note.className = "muted";
+        note.textContent = data.caution || "این نمای کلی فقط وضعیت بانک داخلی را نشان می‌دهد و به معنی جامع‌بودن منابع نیست.";
+        result.appendChild(note);
+        return;
+      }
+    }
     if (activeResearchType === "hadith" || activeResearchType === "scholars") {
       const verseMatch = reference.match(/^\s*([0-9۰-۹٠-٩]+)\s*[:：/]\s*([0-9۰-۹٠-٩]+)\s*$/);
       const surahInput = reference.replace(/^سوره\s*/i, "").trim();
