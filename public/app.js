@@ -92,7 +92,7 @@ async function searchQuran() {
   result.textContent = "در حال بررسی متن قرآن کریم...";
 
   try {
-    const edition = mode === "persian" ? "fa.makarem" : "quran-simple-clean";
+    const edition = mode === "persian" ? "fa.makarem" : "quran-simple";
 
     const searchUrl = API_BASE + "/search/" +
       encodeURIComponent(value) + "/all/" + edition;
@@ -483,7 +483,7 @@ function openSmartCompare(reference, surahName) {
   document.getElementById("compareVerse").value =
     reference + " — " + surahName;
   document.getElementById("smartCompareResult").textContent =
-    "بخش‌های مرتبط از منابع را وارد کنید و سپس تحلیل را آغاز کنید.";
+    "سامانه ابتدا متن آیه را از بانک‌های آماده‌شده المیزان، نمونه و نور بازیابی می‌کند. اگر متنی در دسترس نباشد، می‌توانید متن منبع را دستی وارد کنید.";
   document.getElementById("smartCompareModal").style.display = "block";
   document.body.style.overflow = "hidden";
 }
@@ -519,7 +519,7 @@ async function runSmartComparison() {
       body: JSON.stringify({ verse, sources })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "تحلیل انجام نشد.");
+    if (!response.ok) throw new Error((data.error || "تحلیل انجام نشد.") + (data.details ? "\\nجزئیات فنی: " + data.details : ""));
     result.textContent = data.answer || "پاسخی دریافت نشد.";
   } catch (error) {
     result.textContent = "خطا: " + error.message;
@@ -557,7 +557,7 @@ async function askAI() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "ارتباط با دستیار برقرار نشد.");
+      throw new Error((data.error || "ارتباط با دستیار برقرار نشد.") + (data.details ? "\\nجزئیات فنی: " + data.details : ""));
     }
 
     chat.textContent = data.answer || "پاسخی از دستیار دریافت نشد.";
@@ -571,6 +571,33 @@ async function askAI() {
 }
 
 
+
+async function checkAIStatus() {
+  const box = document.getElementById("aiStatus");
+  const button = document.getElementById("checkAIButton");
+  button.disabled = true;
+  button.textContent = "در حال بررسی...";
+  box.textContent = "در حال بررسی دسترسی سرور به Groq و اعتبار کلید تنظیم‌شده...";
+  try {
+    const response = await fetch("/api/ai/status", { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok) {
+      box.textContent = "نتیجه: " + (data.error || "بررسی ناموفق بود.") +
+        (data.providerStatus ? "\\nکد پاسخ Groq: " + data.providerStatus : "") +
+        (data.model ? "\\nمدل تنظیم‌شده: " + data.model : "");
+      return;
+    }
+    box.textContent = "اتصال به Groq: برقرار\\nاعتبار کلید: تأیید شد\\nمدل تنظیم‌شده: " +
+      data.model + "\\nمدل در فهرست حساب: " + (data.modelAvailable ? "بله" : "خیر") +
+      "\\nتعداد مدل‌های قابل مشاهده: " + data.modelsCount;
+    if (!data.modelAvailable) box.textContent += "\\nهشدار: مدل انتخاب‌شده در فهرست کلید فعلی دیده نشد؛ مقدار GROQ_MODEL را بررسی کنید.";
+  } catch (error) {
+    box.textContent = "بررسی اتصال ناموفق بود: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "بررسی اتصال هوش مصنوعی";
+  }
+}
 
 let activeResearchType = "asbab";
 
@@ -676,7 +703,8 @@ document.addEventListener("click", function(event) {
     "close-smart-compare": closeSmartCompare,
     "run-comparison": runSmartComparison,
     "run-research": runResearch,
-    "ask-ai": askAI
+    "ask-ai": askAI,
+    "check-ai": checkAIStatus
   };
   if (handlers[action]) handlers[action]();
 });
