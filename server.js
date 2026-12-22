@@ -8,6 +8,48 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+
+async function askGroq({ apiKey, model, instructions, input }) {
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: instructions },
+        { role: "user", content: input }
+      ],
+      temperature: 0.2,
+      stream: false
+    })
+  });
+
+  const raw = await response.text();
+  let data;
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch {
+    throw new Error("Groq returned a non-JSON response (HTTP " + response.status + ").");
+  }
+
+  if (!response.ok) {
+    const message = data.error?.message || data.message || "Unknown provider error";
+    console.error("Groq HTTP", response.status, message);
+    throw new Error("Groq HTTP " + response.status + ": " + message);
+  }
+
+  const answer = data.choices?.[0]?.message?.content;
+  if (typeof answer === "string" && answer.trim()) return answer.trim();
+  if (Array.isArray(answer)) {
+    const text = answer.map(part => part.text || "").join("\\n").trim();
+    if (text) return text;
+  }
+  throw new Error("Groq response did not contain assistant text.");
+}
+
 app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
@@ -56,36 +98,7 @@ ${verse || "مشخص نشده"}
 ${question}
 `;
 
-    const response = await fetch(
-      "https://api.groq.com/openai/v1/responses",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          model,
-          instructions,
-          input
-        })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error("Groq API error:", data);
-      return res.status(502).json({
-        error: "ارتباط با سرویس هوش مصنوعی با مشکل مواجه شد."
-      });
-    }
-
-    const answer = (data.output || [])
-      .flatMap(item => item.content || [])
-      .filter(item => item.type === "output_text")
-      .map(item => item.text)
-      .join("\n");
+    const answer = await askGroq({ apiKey, model, instructions, input });
 
     if (!answer) {
       return res.status(502).json({
@@ -151,26 +164,7 @@ app.post("/api/compare", async (req, res) => {
           ).join("\n\n")
         : "هیچ متن تفسیری در ورودی ارائه نشده است؛ فقط تحلیل مقدماتی و محتاطانه آیه را ارائه کن و ادعای بررسی مستقیم منابع تفسیری نداشته باش.");
 
-    const response = await fetch("https://api.groq.com/openai/v1/responses", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({ model, instructions, input })
-    });
-
-    const data = await response.json();
-    if (!response.ok) {
-      console.error("Groq comparison API error:", data);
-      return res.status(502).json({ error: "ارتباط با سرویس تحلیل هوشمند با مشکل مواجه شد." });
-    }
-
-    const answer = (data.output || [])
-      .flatMap(item => item.content || [])
-      .filter(item => item.type === "output_text")
-      .map(item => item.text)
-      .join("\n");
+    const answer = await askGroq({ apiKey, model, instructions, input });
 
     if (!answer) {
       return res.status(502).json({ error: "پاسخ معتبری از هوش مصنوعی دریافت نشد." });
@@ -229,24 +223,7 @@ app.post("/api/research", async (req, res) => {
       "\nپرسش تکمیلی: " + (question || "لطفاً موضوع را به‌صورت جامع بررسی کن.") +
       "\nلطفاً تمرکز را بر منابع و دیدگاه‌های شیعه قرار بده.";
 
-    const response = await fetch("https://api.groq.com/openai/v1/responses", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({ model, instructions, input })
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      console.error("Research API error:", data);
-      return res.status(502).json({ error: "ارتباط با سرویس پژوهش هوشمند با مشکل مواجه شد." });
-    }
-    const answer = (data.output || [])
-      .flatMap(item => item.content || [])
-      .filter(item => item.type === "output_text")
-      .map(item => item.text)
-      .join("\n");
+    const answer = await askGroq({ apiKey, model, instructions, input });
     if (!answer) return res.status(502).json({ error: "پاسخ معتبری از هوش مصنوعی دریافت نشد." });
     res.json({ answer });
   } catch (error) {
