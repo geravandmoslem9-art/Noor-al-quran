@@ -831,11 +831,11 @@ app.post("/api/research", async (req, res) => {
       return res.json({
         answer: records.map((item, index) =>
           (index + 1) + ") " + (item.summary || "خلاصه ثبت نشده") +
-          "\\nمنبع: " + (item.sourceBook || "نامشخص") + "؛ " + (item.sourceLocator || "نشانی دقیق ثبت نشده") +
-          "\\nطریق: " + (item.narratorChain || "ثبت نشده") +
-          "\\nوضعیت سند: " + (item.chainStatus || "بررسی نشده") +
-          "\\nیادداشت: " + (item.researchNote || "")
-        ).join("\\n\\n"),
+          "\nمنبع: " + (item.sourceBook || "نامشخص") + "؛ " + (item.sourceLocator || "نشانی دقیق ثبت نشده") +
+          "\nطریق: " + (item.narratorChain || "ثبت نشده") +
+          "\nوضعیت سند: " + (item.chainStatus || "بررسی نشده") +
+          "\nیادداشت: " + (item.researchNote || "")
+        ).join("\n\n"),
         status: "reported_needs_verification", records, sourceCount: records.length, reference,
         caution: "نقل در تفسیر به‌تنهایی به معنای صحت سند یا شأن نزول تاریخی نیست."
       });
