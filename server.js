@@ -167,56 +167,87 @@ app.get("/api/banks/asbab", async (req, res) => {
 
 
 async function askGroq({ apiKey, model, instructions, input }) {
-  // SakooCloud confirms the Responses endpoint is reachable from the app network.
-  // Use the endpoint directly tested by the hosting provider.
-  const payload = { model, instructions, input, max_output_tokens: 3000 };
+  // Try both Groq-compatible APIs. A transient routing problem on one endpoint
+  // should not disable every AI feature in Noor Al-Quran.
+  const endpoints = [
+    {
+      url: "https://api.groq.com/openai/v1/responses",
+      payload: { model, instructions, input, max_output_tokens: 3000 },
+      read: data => {
+        if (typeof data.output_text === "string" && data.output_text.trim()) return data.output_text.trim();
+        if (Array.isArray(data.output)) {
+          return data.output.flatMap(item => Array.isArray(item.content) ? item.content : [])
+            .filter(part => part.type === "output_text" && typeof part.text === "string")
+            .map(part => part.text).join("\n").trim();
+        }
+        return "";
+      }
+    },
+    {
+      url: "https://api.groq.com/openai/v1/chat/completions",
+      payload: {
+        model,
+        messages: [
+          ...(instructions ? [{ role: "system", content: instructions }] : []),
+          { role: "user", content: input }
+        ],
+        max_tokens: 3000,
+        temperature: 0.2
+      },
+      read: data => String(data.choices?.[0]?.message?.content || "").trim()
+    }
+  ];
+
   let lastError;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await fetch("https://api.groq.com/openai/v1/responses", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`
-        },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(60000)
-      });
-      const raw = await response.text();
-      let data;
-      try { data = raw ? JSON.parse(raw) : {}; }
-      catch {
-        const error = new Error("Groq پاسخ غیر JSON برگرداند (HTTP " + response.status + ").");
-        error.status = response.status;
-        throw error;
+  for (const endpoint of endpoints) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await fetch(endpoint.url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
+          body: JSON.stringify(endpoint.payload),
+          signal: AbortSignal.timeout(45000)
+        });
+        const raw = await response.text();
+        let data;
+        try { data = raw ? JSON.parse(raw) : {}; }
+        catch {
+          const error = new Error("Groq پاسخ غیر JSON برگرداند (HTTP " + response.status + ").");
+          error.status = response.status;
+          throw error;
+        }
+        if (!response.ok) {
+          const error = new Error("Groq HTTP " + response.status + ": " +
+            (data.error?.message || data.message || "خطای نامشخص سرویس Groq"));
+          error.status = response.status;
+          error.providerCode = data.error?.code || null;
+          console.error("Groq endpoint " + endpoint.url + " returned HTTP " + response.status);
+          lastError = error;
+          // Try the alternate API on endpoint/model compatibility or server errors.
+          if ([400, 404, 405, 422, 429, 500, 502, 503, 504].includes(response.status)) break;
+          throw error;
+        }
+        const answer = endpoint.read(data);
+        if (answer) return answer;
+        throw new Error("پاسخ Groq فاقد متن دستیار بود.");
+      } catch (error) {
+        lastError = error;
+        const transient = !error.status &&
+          (error.name === "TimeoutError" || error.name === "AbortError" ||
+           /UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|ECONNRESET|EAI_AGAIN|fetch failed|network/i.test(error.message || ""));
+        const retryableStatus = [429, 500, 502, 503, 504].includes(error.status);
+        if (attempt === 0 && (transient || retryableStatus)) {
+          await new Promise(resolve => setTimeout(resolve, 600));
+          continue;
+        }
+        break;
       }
-      if (!response.ok) {
-        const message = data.error?.message || data.message || "خطای نامشخص سرویس Groq";
-        const error = new Error("Groq HTTP " + response.status + ": " + message);
-        error.status = response.status;
-        error.providerCode = data.error?.code || null;
-        console.error("Groq HTTP " + response.status + ": " + message);
-        throw error;
-      }
-      let answer = typeof data.output_text === "string" ? data.output_text : "";
-      if (!answer && Array.isArray(data.output)) {
-        answer = data.output.flatMap(item => Array.isArray(item.content) ? item.content : [])
-          .filter(part => part.type === "output_text" && typeof part.text === "string")
-          .map(part => part.text).join("\\n");
-      }
-      if (answer.trim()) return answer.trim();
-      throw new Error("پاسخ Groq فاقد متن دستیار بود.");
-    } catch (error) {
-      lastError = error;
-      const transient = !error.status &&
-        (error.name === "TimeoutError" || error.name === "AbortError" ||
-         /UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|ECONNRESET|EAI_AGAIN|fetch failed|network/i.test(error.message || ""));
-      const retryableStatus = [429, 500, 502, 503, 504].includes(error.status);
-      if (attempt >= 2 || (!transient && !retryableStatus)) break;
-      await new Promise(resolve => setTimeout(resolve, 700 * Math.pow(2, attempt)));
     }
   }
-  throw lastError || new Error("ارتباط با Groq ناموفق بود.");
+  throw lastError || new Error("ارتباط با Groq از هر دو مسیر ناموفق بود.");
 }
 function aiErrorResponse(res, error, label) {
   const status = 502;
@@ -409,28 +440,28 @@ app.get("/api/ai/status", async (req, res) => {
   const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
   if (!apiKey) return res.status(503).json({ configured: false, error: "کلید GROQ_API_KEY تنظیم نشده است." });
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/responses", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
-      body: JSON.stringify({ model, input: "Reply with exactly: OK", max_output_tokens: 8 }),
-      signal: AbortSignal.timeout(20000)
+    const testResponse = await askGroq({
+      apiKey,
+      model,
+      instructions: "Reply briefly with exactly OK.",
+      input: "Connection test. Reply with exactly: OK"
     });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      return res.status(502).json({
-        configured: true, apiReachable: true, authorized: false, model,
-        providerStatus: response.status,
-        error: data.error?.message || "درخواست آزمایشی Groq رد شد."
-      });
-    }
-    const answer = typeof data.output_text === "string" ? data.output_text :
-      (Array.isArray(data.output) ? data.output.flatMap(item => item.content || [])
-        .filter(part => part.type === "output_text").map(part => part.text || "").join(" ") : "");
-    res.json({ configured: true, apiReachable: true, authorized: true, model, testResponse: answer.slice(0, 80) });
+    res.json({
+      configured: true,
+      apiReachable: true,
+      authorized: true,
+      model,
+      testResponse: testResponse.slice(0, 80),
+      testedRoutes: "Responses API with Chat Completions fallback"
+    });
   } catch (error) {
+    const detail = String(error.message || error).slice(0, 500);
     res.status(502).json({
-      configured: true, apiReachable: false, authorized: null, model,
-      error: String(error.message || error).slice(0, 500)
+      configured: true,
+      apiReachable: false,
+      authorized: error.status !== 401 && error.status !== 403 ? null : false,
+      model,
+      error: detail
     });
   }
 });
