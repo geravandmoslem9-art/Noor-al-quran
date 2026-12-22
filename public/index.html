@@ -264,7 +264,7 @@
 
   <section class="card" id="tafsir">
     <h2>📚 کتابخانه تفاسیر قرآن</h2>
-    <p>یکی از چهار تفسیر زیر را انتخاب کنید. می‌توانید سوره را با نام فارسی یا شماره وارد کنید؛ مثلاً «کوثر» یا «۱۰۸».</p>
+    <p>یکی از تفاسیر آماده‌شده را انتخاب کنید؛ متن هر تفسیر با تفکیک آیه و مشخصات منبع نمایش داده می‌شود. می‌توانید سوره را با نام فارسی یا شماره وارد کنید؛ مثلاً «کوثر» یا «۱۰۸».</p>
 
     <label for="tafsirSurah">نام یا شماره سوره</label>
     <input
@@ -301,7 +301,7 @@
         <h3>📗 تفسیر مجمع‌البیان</h3>
         <p>امین‌الاسلام فضل بن حسن طبرسی</p>
         <p class="muted">تفسیر جامع و ادبی شیعه؛ ترجمه فارسی محمد بیستونی.</p>
-        <button data-action="tafsir-majma">مطالعه مجمع‌البیان</button>
+        <button type="button" class="secondary" disabled>به‌زودی؛ پس از آماده‌سازی متن و بررسی مجوز</button>
       </div>
     </div>
 
@@ -323,7 +323,7 @@
   <div id="comparisonModal" style="display:none;position:fixed;inset:0;z-index:1100;background:#000b;padding:10px;">
     <div style="background:white;max-width:1200px;height:96%;margin:auto;border-radius:15px;padding:12px;display:flex;flex-direction:column;gap:8px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <h3 id="comparisonTitle" style="margin:5px 0;color:#174b37;">مقایسه چهار تفسیر</h3>
+        <h3 id="comparisonTitle" style="margin:5px 0;color:#174b37;">مقایسه متون تفسیری</h3>
         <button type="button" class="secondary" data-action="close-tafsir-comparison">بستن</button>
       </div>
       <p id="comparisonNote" class="muted" style="margin:0;">متون در پنجره‌های جداگانه از منابع اصلی نمایش داده می‌شوند.</p>
@@ -355,7 +355,7 @@
   <div id="smartCompareModal" style="display:none;position:fixed;inset:0;z-index:1200;background:#000b;padding:10px;overflow:auto;">
     <div style="background:white;max-width:900px;margin:10px auto;border-radius:15px;padding:16px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <h3 style="margin:5px 0;color:#174b37;">تحلیل تطبیقی هوشمند چهار تفسیر</h3>
+        <h3 style="margin:5px 0;color:#174b37;">تحلیل تطبیقی هوشمند منابع تفسیری</h3>
         <button type="button" class="secondary" data-action="close-smart-compare">بستن</button>
       </div>
       <p class="muted">آیه از جست‌وجوی قرآن به‌صورت خودکار وارد می‌شود. بدون نیاز به تایپ متن، دکمه تحلیل را بزنید تا یک بررسی مقدماتی دریافت کنید. اگر متن تفاسیر را در اختیار دارید، می‌توانید آن‌ها را در کادرها اضافه کنید تا مقایسه مستندتر و دقیق‌تر شود.</p>
@@ -393,7 +393,7 @@
   <div>با احترام به قرآن کریم و معارف اهل‌بیت (ع)</div>
 </footer>
 
-<script src="/app.js?v=10" defer></script>
+<script src="/app.js?v=11" defer></script>
 
 </body>
 </html>
