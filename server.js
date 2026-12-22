@@ -1,12 +1,72 @@
 
 const express = require("express");
 const path = require("path");
+const fs = require("fs/promises");
+const DATA_ROOT = process.env.DATA_DIR || "/data";
+const BANK_ROOT = path.join(DATA_ROOT, "banks");
+const USER_ROOT = path.join(DATA_ROOT, "users");
+const STORAGE_BUCKETS = new Set(["history", "answers", "bookmarks", "notes"]);
+const writeQueues = new Map();
+
+async function initializePersistentStorage() {
+  await fs.mkdir(BANK_ROOT, { recursive: true });
+  await fs.mkdir(USER_ROOT, { recursive: true });
+  const source = path.join(__dirname, "public", "data", "asbab.json");
+  const target = path.join(BANK_ROOT, "asbab.json");
+  try { await fs.access(target); }
+  catch { try { await fs.copyFile(source, target); } catch (error) { console.error("Could not initialize asbab bank:", error.message); } }
+}
+function validClientId(value) { return typeof value === "string" && /^[a-f0-9-]{36}$/i.test(value); }
+function storageFile(clientId, bucket) { return path.join(USER_ROOT, clientId + "-" + bucket + ".json"); }
+async function readBucket(clientId, bucket) {
+  try { const parsed = JSON.parse(await fs.readFile(storageFile(clientId, bucket), "utf8")); return Array.isArray(parsed) ? parsed : []; }
+  catch (error) { if (error.code === "ENOENT") return []; throw error; }
+}
+async function appendBucket(clientId, bucket, record) {
+  const key = clientId + ":" + bucket;
+  const previous = writeQueues.get(key) || Promise.resolve();
+  const current = previous.then(async () => {
+    const items = await readBucket(clientId, bucket);
+    items.push({ ...record, savedAt: new Date().toISOString() });
+    const file = storageFile(clientId, bucket);
+    const temp = file + ".tmp";
+    await fs.writeFile(temp, JSON.stringify(items.slice(-1000)), "utf8");
+    await fs.rename(temp, file);
+    return Math.min(items.length, 1000);
+  });
+  writeQueues.set(key, current.catch(() => {}));
+  return current;
+}
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/api/storage/:bucket", async (req, res) => {
+  try {
+    const bucket = req.params.bucket;
+    const clientId = req.query.clientId;
+    if (!STORAGE_BUCKETS.has(bucket) || !validClientId(clientId)) return res.status(400).json({ error: "درخواست ذخیره‌سازی معتبر نیست." });
+    res.json({ items: await readBucket(clientId, bucket) });
+  } catch (error) { console.error("Storage read error:", error); res.status(500).json({ error: "خواندن اطلاعات ذخیره‌شده ممکن نشد." }); }
+});
+app.post("/api/storage/:bucket", async (req, res) => {
+  try {
+    const bucket = req.params.bucket;
+    const clientId = req.get("x-noor-client");
+    const record = req.body && typeof req.body === "object" ? req.body : {};
+    if (!STORAGE_BUCKETS.has(bucket) || !validClientId(clientId)) return res.status(400).json({ error: "شناسه یا بخش ذخیره‌سازی معتبر نیست." });
+    if (Buffer.byteLength(JSON.stringify(record), "utf8") > 30000) return res.status(413).json({ error: "حجم این مورد برای ذخیره‌سازی بیش از حد مجاز است." });
+    const count = await appendBucket(clientId, bucket, record);
+    res.status(201).json({ saved: true, count });
+  } catch (error) { console.error("Storage write error:", error); res.status(500).json({ error: "ذخیره اطلاعات روی دیسک پایدار انجام نشد." }); }
+});
+app.get("/api/banks/asbab", async (req, res) => {
+  try { res.type("application/json").send(await fs.readFile(path.join(BANK_ROOT, "asbab.json"), "utf8")); }
+  catch (error) { console.error("Persistent bank read error:", error); res.status(500).json({ error: "بانک پژوهشی از دیسک پایدار خوانده نشد." }); }
+});
 
 
 async function askGroq({ apiKey, model, instructions, input }) {
@@ -232,8 +292,8 @@ app.post("/api/research", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Noor Al-Quran server running on port ${PORT}`);
-});
+initializePersistentStorage().then(() => {
+  app.listen(PORT, () => console.log(`Noor Al-Quran server running on port ${PORT}; persistent storage: ${DATA_ROOT}`));
+}).catch(error => { console.error("Persistent storage initialization failed:", error); process.exit(1); });
 
 // نسخه اصلاح‌شده تحلیل تطبیقی: ورود متن تفاسیر اختیاری است.
