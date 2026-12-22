@@ -520,7 +520,7 @@ function auditTafsirCoverage(key, includeMissing = false) {
   });
   const missingCount = totalVerses - found.size;
   const result = {
-    key, status: errors.length && !found.size ? "audit_error" : "audited",
+    key, status: errors.length ? (found.size ? "partial" : "audit_error") : "audited",
     coveredVerses: found.size, totalVerses,
     missingVerses: missingCount,
     coveragePercent: Number((found.size * 100 / totalVerses).toFixed(2)),
