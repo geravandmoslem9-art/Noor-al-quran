@@ -559,8 +559,8 @@ async function checkAIStatus() {
         (data.model ? "\nمدل تنظیم‌شده: " + data.model : "");
       return;
     }
-    box.textContent = "اتصال به Groq: برقرار\\nکلید و درخواست آزمایشی: تأیید شد\\nمدل تنظیم‌شده: " +
-      data.model + "\\nپاسخ آزمایشی: " + (data.testResponse || "دریافت شد");
+    box.textContent = "اتصال به Groq: برقرار\nکلید و درخواست آزمایشی: تأیید شد\nمدل تنظیم‌شده: " +
+      data.model + "\nپاسخ آزمایشی: " + (data.testResponse || "دریافت شد");
   } catch (error) {
     box.textContent = "بررسی اتصال ناموفق بود: " + error.message;
   } finally {
