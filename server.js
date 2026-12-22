@@ -214,6 +214,10 @@ async function getCachedQuranApiResponse(url) {
   try { data = JSON.parse(raw); }
   catch (_) { throw new Error("پاسخ سرویس متن قرآن قابل خواندن نیست."); }
   if (!upstream.ok || data.code !== 200 || !data.data) {
+    if (staleDisk) {
+      quranResponseCache.set(key, staleDisk);
+      return { data: staleDisk.data, cache: "stale-disk" };
+    }
     throw new Error(data.status || "سرویس متن قرآن پاسخ معتبر نداد.");
   }
 
