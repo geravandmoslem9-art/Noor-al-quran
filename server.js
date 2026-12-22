@@ -167,19 +167,13 @@ app.get("/api/banks/asbab", async (req, res) => {
 
 
 async function askGroq({ apiKey, model, instructions, input }) {
-  const payload = {
-    model,
-    messages: [
-      { role: "system", content: instructions },
-      { role: "user", content: input }
-    ],
-    temperature: 0.2,
-    stream: false
-  };
+  // SakooCloud confirms the Responses endpoint is reachable from the app network.
+  // Use the endpoint directly tested by the hosting provider.
+  const payload = { model, instructions, input, max_output_tokens: 3000 };
   let lastError;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      const response = await fetch("https://api.groq.com/openai/v1/responses", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -190,9 +184,8 @@ async function askGroq({ apiKey, model, instructions, input }) {
       });
       const raw = await response.text();
       let data;
-      try {
-        data = raw ? JSON.parse(raw) : {};
-      } catch {
+      try { data = raw ? JSON.parse(raw) : {}; }
+      catch {
         const error = new Error("Groq پاسخ غیر JSON برگرداند (HTTP " + response.status + ").");
         error.status = response.status;
         throw error;
@@ -205,12 +198,13 @@ async function askGroq({ apiKey, model, instructions, input }) {
         console.error("Groq HTTP " + response.status + ": " + message);
         throw error;
       }
-      const answer = data.choices?.[0]?.message?.content;
-      if (typeof answer === "string" && answer.trim()) return answer.trim();
-      if (Array.isArray(answer)) {
-        const text = answer.map(part => part.text || "").join("\n").trim();
-        if (text) return text;
+      let answer = typeof data.output_text === "string" ? data.output_text : "";
+      if (!answer && Array.isArray(data.output)) {
+        answer = data.output.flatMap(item => Array.isArray(item.content) ? item.content : [])
+          .filter(part => part.type === "output_text" && typeof part.text === "string")
+          .map(part => part.text).join("\\n");
       }
+      if (answer.trim()) return answer.trim();
       throw new Error("پاسخ Groq فاقد متن دستیار بود.");
     } catch (error) {
       lastError = error;
@@ -219,13 +213,11 @@ async function askGroq({ apiKey, model, instructions, input }) {
          /UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|ECONNRESET|EAI_AGAIN|fetch failed|network/i.test(error.message || ""));
       const retryableStatus = [429, 500, 502, 503, 504].includes(error.status);
       if (attempt >= 2 || (!transient && !retryableStatus)) break;
-      const delay = 700 * Math.pow(2, attempt);
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise(resolve => setTimeout(resolve, 700 * Math.pow(2, attempt)));
     }
   }
   throw lastError || new Error("ارتباط با Groq ناموفق بود.");
 }
-
 function aiErrorResponse(res, error, label) {
   const status = 502;
   const detail = String(error.message || "خطای نامشخص").slice(0, 700);
@@ -340,6 +332,66 @@ function getAvailableTafsirTexts(surah, ayah) {
   return result;
 }
 
+function getTafsirSurahTexts(key, surah) {
+  const state = tafsirBankState[key];
+  if (!state || state.status !== "ready") return null;
+  const contentColumn = ({ mizan: "content", nemuneh: "content", noor: "content_fa" })[key];
+  if (!contentColumn) return null;
+  const root = path.join(BANK_ROOT, "tafsir", key);
+  for (const filename of state.files || []) {
+    const file = path.join(root, filename);
+    if (!fsSync.existsSync(file)) continue;
+    let db;
+    try {
+      const { DatabaseSync } = require("node:sqlite");
+      db = new DatabaseSync(file, { readOnly: true });
+      const rows = db.prepare(
+        "SELECT a.ayah_number AS ayah, c." + quoteIdentifier(contentColumn) + " AS tafsir_text " +
+        "FROM ayah_mapping AS a JOIN content AS c ON c.content_id = a.content_id " +
+        "WHERE CAST(a.surah_number AS INTEGER) = ? " +
+        "ORDER BY CAST(a.ayah_number AS INTEGER) ASC LIMIT 300"
+      ).all(surah);
+      const verses = rows.map(row => ({
+        ayah: Number(row.ayah),
+        text: typeof row.tafsir_text === "string" ? row.tafsir_text.trim() : ""
+      })).filter(row => row.ayah > 0 && row.text);
+      if (verses.length) return verses;
+    } catch (error) {
+      console.error("Tafsir surah lookup failed for " + key + ": " + error.message);
+    } finally {
+      if (db) try { db.close(); } catch {}
+    }
+  }
+  return [];
+}
+
+app.get("/api/tafsir/surah", (req, res) => {
+  const surah = Number(String(req.query.surah || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+  const book = String(req.query.book || "");
+  if (!Number.isInteger(surah) || surah < 1 || surah > 114) {
+    return res.status(400).json({ error: "شماره سوره معتبر نیست." });
+  }
+  if (!["mizan", "nemuneh", "noor"].includes(book)) {
+    return res.status(404).json({ error: "این تفسیر هنوز در بانک داخلی نورالقرآن موجود نیست." });
+  }
+  const verses = getTafsirSurahTexts(book, surah);
+  if (!verses || !verses.length) {
+    return res.status(404).json({ error: "متن این سوره در بانک تفسیر پیدا نشد یا بانک آماده نیست." });
+  }
+  const names = { mizan: "تفسیر المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" };
+  const authors = {
+    mizan: "علامه سید محمدحسین طباطبایی؛ ترجمه فارسی سید محمدباقر موسوی همدانی",
+    nemuneh: "آیت‌الله ناصر مکارم شیرازی و همکاران",
+    noor: "حجت‌الاسلام محسن قرائتی"
+  };
+  res.json({
+    surah, book, title: names[book], author: authors[book],
+    source: "Furqan Apps — quran-app-data",
+    license: "CC BY-ND 4.0",
+    verses
+  });
+});
+
 app.get("/api/tafsir/verse", (req, res) => {
   const reference = parseVerseReference(req.query.reference);
   if (!reference) return res.status(400).json({ error: "ارجاع آیه معتبر نیست؛ نمونه: 2:255" });
@@ -357,24 +409,24 @@ app.get("/api/ai/status", async (req, res) => {
   const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
   if (!apiKey) return res.status(503).json({ configured: false, error: "کلید GROQ_API_KEY تنظیم نشده است." });
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/models", {
-      headers: { "Authorization": `Bearer ${apiKey}` },
-      signal: AbortSignal.timeout(12000)
+    const response = await fetch("https://api.groq.com/openai/v1/responses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, input: "Reply with exactly: OK", max_output_tokens: 8 }),
+      signal: AbortSignal.timeout(20000)
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       return res.status(502).json({
         configured: true, apiReachable: true, authorized: false, model,
         providerStatus: response.status,
-        error: data.error?.message || "Groq دسترسی به فهرست مدل‌ها را رد کرد."
+        error: data.error?.message || "درخواست آزمایشی Groq رد شد."
       });
     }
-    const models = Array.isArray(data.data) ? data.data : [];
-    res.json({
-      configured: true, apiReachable: true, authorized: true, model,
-      modelAvailable: models.some(item => item.id === model),
-      modelsCount: models.length
-    });
+    const answer = typeof data.output_text === "string" ? data.output_text :
+      (Array.isArray(data.output) ? data.output.flatMap(item => item.content || [])
+        .filter(part => part.type === "output_text").map(part => part.text || "").join(" ") : "");
+    res.json({ configured: true, apiReachable: true, authorized: true, model, testResponse: answer.slice(0, 80) });
   } catch (error) {
     res.status(502).json({
       configured: true, apiReachable: false, authorized: null, model,
