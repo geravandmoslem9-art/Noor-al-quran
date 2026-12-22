@@ -125,6 +125,14 @@
       margin-bottom: 6px;
     }
     .verse-meta { color: #68766d; font-size: 13px; margin-bottom: 0; }
+    .tafsir-card {
+      background: #fbfcf8;
+      border: 1px solid #e4e9df;
+      border-radius: 12px;
+      padding: 15px;
+    }
+    .tafsir-card p { margin: 5px 0 12px; }
+    .tafsir-card button { width: 100%; }
     footer {
       text-align: center;
       background: #102b25;
@@ -212,12 +220,68 @@
     </div>
   </section>
 
-  <section class="grid">
-    <div class="card" id="tafsir">
-      <h2>📚 تفسیر و پژوهش</h2>
-      <p>بررسی آیات با توجه به تفاسیر معتبر شیعه، از جمله المیزان، مجمع‌البیان و تفسیر نمونه.</p>
-      <p class="muted">ارجاع دقیق به منابع باید در مرحله اتصال کتابخانه منابع تکمیل شود.</p>
+  <section class="card" id="tafsir">
+    <h2>📚 کتابخانه تفاسیر قرآن</h2>
+    <p>
+      چهار منبع تفسیری منتخب نورالقرآن را انتخاب کنید.
+      شماره سوره را وارد کنید تا صفحه مربوط به آن سوره در پایگاه تفسیری باز شود.
+    </p>
+
+    <label for="tafsirSurah">شماره سوره قرآن (۱ تا ۱۱۴)</label>
+    <input
+      id="tafsirSurah"
+      type="number"
+      min="1"
+      max="114"
+      value="2"
+      inputmode="numeric"
+      aria-label="شماره سوره برای مطالعه تفسیر"
+    >
+
+    <div class="grid">
+      <div class="tafsir-card">
+        <h3>📘 تفسیر المیزان</h3>
+        <p>علامه سید محمدحسین طباطبایی</p>
+        <p class="muted">روش برجسته: تفسیر قرآن به قرآن، مباحث اعتقادی و فلسفی.</p>
+        <button onclick="openTafsir()">مشاهده تفاسیر این سوره</button>
+      </div>
+
+      <div class="tafsir-card">
+        <h3>📗 مجمع‌البیان</h3>
+        <p>امین‌الاسلام فضل بن حسن طبرسی</p>
+        <p class="muted">توجه به ادبیات، قرائت، شأن نزول و مباحث تفسیری.</p>
+        <button onclick="openTafsir()">مشاهده تفاسیر این سوره</button>
+      </div>
+
+      <div class="tafsir-card">
+        <h3>📙 تفسیر نمونه</h3>
+        <p>آیت‌الله ناصر مکارم شیرازی و همکاران</p>
+        <p class="muted">بیان روان، نکات اخلاقی و اجتماعی آیات.</p>
+        <button onclick="openTafsir()">مشاهده تفاسیر این سوره</button>
+      </div>
+
+      <div class="tafsir-card">
+        <h3>📕 تفسیر نور</h3>
+        <p>حجت‌الاسلام محسن قرائتی</p>
+        <p class="muted">پیام‌ها و نکات کاربردی و تربیتی آیات.</p>
+        <button onclick="openTafsir()">مشاهده تفاسیر این سوره</button>
+      </div>
     </div>
+
+    <p class="muted">
+      صفحه منبع ممکن است چند تفسیر را هم‌زمان ارائه کند.
+      برای مشاهده متن هر کتاب، نام همان تفسیر را در صفحه منبع انتخاب کنید.
+      مشخصات و ارجاع دقیق هر مطلب باید از خود منبع بررسی شود.
+    </p>
+
+    <p>
+      <a href="https://alketab.org/about" target="_blank" rel="noopener noreferrer">
+        آشنایی با پایگاه و منابع تفسیری الکتاب
+      </a>
+    </p>
+  </section>
+
+  <section class="grid">
     <div class="card" id="history">
       <h2>🕊 شأن نزول و تاریخ</h2>
       <p>بررسی فضای تاریخی و گزارش‌های مربوط به نزول آیات با تفکیک گزارش معتبر از گزارش مورد اختلاف.</p>
@@ -446,6 +510,21 @@ async function searchQuran() {
 document.getElementById("quranSearch").addEventListener("keydown", function(event) {
   if (event.key === "Enter") searchQuran();
 });
+
+// باز کردن صفحه تفاسیر سوره انتخاب‌شده
+function openTafsir() {
+  const input = document.getElementById("tafsirSurah");
+  const surah = Number(input.value);
+
+  if (!Number.isInteger(surah) || surah < 1 || surah > 114) {
+    alert("شماره سوره باید عددی بین ۱ تا ۱۱۴ باشد.");
+    input.focus();
+    return;
+  }
+
+  const url = "https://alketab.org/library/tafsir/" + surah;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
 
 async function askAI() {
   const question = document.getElementById("question").value.trim();
