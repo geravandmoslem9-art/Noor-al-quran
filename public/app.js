@@ -19,7 +19,7 @@
     showScriptError("خطای ارتباط یا اجرای درخواست: " + String(reason || "نامشخص"));
   });
 })();
-const API_BASE = "https://api.alquran.cloud/v1";
+const API_BASE = "/api/quran";
 
 async function fetchJson(url) {
   const response = await fetch(url);
@@ -37,11 +37,9 @@ async function fetchJson(url) {
 }
 
 async function fetchAyah(globalNumber, edition) {
-  return await fetchJson(
-    API_BASE + "/ayah/" +
-    encodeURIComponent(globalNumber) + "/" +
-    encodeURIComponent(edition)
-  );
+  const query = API_BASE + "/ayah?reference=" +
+    encodeURIComponent(globalNumber) + "&edition=" + encodeURIComponent(edition);
+  return await fetchJson(query);
 }
 
 async function runWithLimit(items, limit, task) {
@@ -118,8 +116,8 @@ async function searchQuran() {
     const edition = mode === "persian" ? "fa.makarem" : "quran-simple";
 
     const searchTerm = mode === "arabic" ? normalizeArabicSearchText(value) : value;
-    const searchUrl = API_BASE + "/search/" +
-      encodeURIComponent(searchTerm) + "/all/" + edition;
+    const searchUrl = API_BASE + "/search?term=" +
+      encodeURIComponent(searchTerm) + "&surah=all&edition=" + encodeURIComponent(edition);
 
     const searchData = await fetchJson(searchUrl);
     let matches = searchData.matches || [];
@@ -289,7 +287,7 @@ async function searchQuran() {
     const source = document.createElement("p");
     source.className = "muted";
     source.textContent =
-      "منبع متن قرآن و ترجمه: AlQuran Cloud | ترجمه فارسی: مکارم شیرازی.";
+      "متن و ترجمه از طریق مخزن داخلی نورالقرآن دریافت شد؛ ترجمه فارسی: مکارم شیرازی.";
     result.appendChild(source);
 
   } catch (error) {
