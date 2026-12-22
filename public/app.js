@@ -1043,55 +1043,103 @@ async function runResearch() {
         "\n\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";
       return;
     }
-    if (activeResearchType === "hadith") {
-      const match = reference.match(/^\s*([0-9۰-۹٠-٩]+)\s*[:：/]\s*([0-9۰-۹٠-٩]+)\s*$/);
-      if (!match) {
-        result.textContent = "برای جست‌وجوی بانک روایات، نشانی دقیق آیه را وارد کنید؛ مانند 4:159.";
+    if (activeResearchType === "hadith" || activeResearchType === "scholars") {
+      const verseMatch = reference.match(/^\\s*([0-9۰-۹٠-٩]+)\\s*[:：/]\\s*([0-9۰-۹٠-٩]+)\\s*$/);
+      const surahInput = reference.replace(/^سوره\\s*/i, "").trim();
+      const surahNumber = verseMatch ? null : resolveSurah(surahInput);
+      if (!verseMatch && !surahNumber) {
+        result.textContent = "نام سوره یا نشانی آیه را وارد کنید؛ نمونه: بقره، آل‌عمران، ۲:۹۱ یا ۱۰۸.";
         return;
       }
-      const latin = value => String(value).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-      const verseRef = Number(latin(match[1])) + ":" + Number(latin(match[2]));
-      const response = await fetch("/api/research/verse?reference=" + encodeURIComponent(verseRef), { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "بانک روایات بارگذاری نشد.");
-      const records = (data.hadith && data.hadith.records) || [];
+
+      let data;
+      if (surahNumber) {
+        const response = await fetch("/api/research/surah?number=" + encodeURIComponent(surahNumber), { cache: "no-store" });
+        data = await response.json();
+        if (!response.ok) throw new Error(data.error || "پرونده پژوهشی سوره دریافت نشد.");
+      } else {
+        const latin = value => String(value).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+        const verseRef = Number(latin(verseMatch[1])) + ":" + Number(latin(verseMatch[2]));
+        const response = await fetch("/api/research/verse?reference=" + encodeURIComponent(verseRef), { cache: "no-store" });
+        data = await response.json();
+        if (!response.ok) throw new Error(data.error || "پرونده پژوهشی آیه دریافت نشد.");
+      }
+
       result.replaceChildren();
-      const intro = document.createElement("p");
-      intro.textContent = "نتیجه جست‌وجوی آیه " + verseRef + " — " + records.length + " نقل ثبت‌شده در بانک داخلی.";
-      result.appendChild(intro);
-      if (!records.length) {
-        const empty = document.createElement("p");
-        empty.textContent = "در بانک داخلی فعلی برای این آیه روایتی ثبت نشده است. این به معنی نبود روایت در منابع نیست؛ منابع هنوز به‌طور کامل بررسی نشده‌اند.";
-        result.appendChild(empty);
+      const records = surahNumber ? ((data.hadith && data.hadith.records) || []) : ((data.hadith && data.hadith.records) || []);
+      if (activeResearchType === "hadith") {
+        const intro = document.createElement("p");
+        intro.textContent = surahNumber
+          ? "روایات ثبت‌شده برای سوره " + (data.name || surahNames[surahNumber - 1]) + " — " + records.length + " نقل در بانک داخلی."
+          : "نتیجه جست‌وجوی آیه " + data.reference + " — " + records.length + " نقل ثبت‌شده در بانک داخلی.";
+        result.appendChild(intro);
+        if (!records.length) {
+          const empty = document.createElement("p");
+          empty.textContent = "در بانک داخلی فعلی برای این " + (surahNumber ? "سوره" : "آیه") + " روایتی ثبت نشده است. این به معنی نبود روایت در منابع نیست؛ بانک هنوز جامع نیست.";
+          result.appendChild(empty);
+        }
+        records.forEach(function(item, index) {
+          const card = document.createElement("section");
+          card.className = "comparison-panel";
+          const title = document.createElement("h4");
+          title.textContent = (index + 1) + ". " + (item.imam || "نقل تفسیری") + " — " + (item.verse || "") + " — " + (item.category === "tafsir_narration" ? "روایت تفسیری" : "روایت");
+          card.appendChild(title);
+          const summary = document.createElement("p");
+          summary.textContent = item.summary || "خلاصه‌ای ثبت نشده است.";
+          card.appendChild(summary);
+          const meta = document.createElement("p");
+          meta.textContent = "منبع: " + (item.sourceBook || "نامشخص") + "؛ " + (item.sourceLocator || ("جلد " + (item.volume || "؟") + "، فصل " + (item.chapter || "؟") + "، روایت " + (item.hadithNumber || "؟"))) +
+            "\\nراوی/طریق: " + (item.narratorChain || "در متن بازیابی‌شده مشخص نشده") +
+            "\\nوضعیت بررسی سند: " + (item.chainStatus || "بررسی نشده") +
+            "\\nیادداشت: " + (item.researchNote || "");
+          card.appendChild(meta);
+          if (item.sourceUrl) {
+            const link = document.createElement("a");
+            link.href = item.sourceUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "مشاهده موضع روایت در نسخه دیجیتال";
+            card.appendChild(link);
+          }
+          result.appendChild(card);
+        });
+        const caution = document.createElement("p");
+        caution.className = "muted";
+        caution.textContent = "توجه: این موارد فقط نقل‌های ثبت‌شده در بانک داخلی‌اند؛ نقل در کتاب به‌تنهایی به معنای تصحیح سند یا اثبات شأن نزول تاریخی نیست.";
+        result.appendChild(caution);
         return;
       }
-      records.forEach(function(item, index) {
-        const card = document.createElement("section");
-        card.className = "comparison-panel";
-        const title = document.createElement("h4");
-        title.textContent = (index + 1) + ". " + (item.imam || "نقل تفسیری") + " — " + (item.category === "tafsir_narration" ? "روایت تفسیری" : "روایت");
-        card.appendChild(title);
-        const summary = document.createElement("p");
-        summary.textContent = item.summary || "خلاصه‌ای ثبت نشده است.";
-        card.appendChild(summary);
-        const meta = document.createElement("p");
-        meta.textContent = "منبع: " + item.sourceBook + "؛ جلد " + item.volume + "، فصل " + item.chapter + "، روایت " + item.hadithNumber +
-          "\nراوی/طریق: " + (item.narratorChain || "در متن بازیابی‌شده مشخص نشده") +
-          "\nوضعیت بررسی سند: " + (item.chainStatus || "بررسی نشده") +
-          "\nیادداشت: " + (item.researchNote || "");
-        card.appendChild(meta);
-        const link = document.createElement("a");
-        link.href = item.sourceUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "مشاهده موضع روایت در نسخه دیجیتال";
-        card.appendChild(link);
-        result.appendChild(card);
+
+      const sources = surahNumber ? (data.tafsir || {}) : ((data.tafsir && data.tafsir.sources) || {});
+      const intro = document.createElement("p");
+      intro.textContent = surahNumber
+        ? "متن‌های بازیابی‌شده از بانک تفاسیر برای سوره " + (data.name || surahNames[surahNumber - 1]) + ". فقط منابعی نمایش داده می‌شوند که متنشان واقعاً در بانک داخلی موجود است."
+        : "متن‌های تفسیری بازیابی‌شده برای آیه " + data.reference + ".";
+      result.appendChild(intro);
+      const sourceEntries = Object.entries(sources);
+      if (!sourceEntries.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "برای این " + (surahNumber ? "سوره" : "آیه") + " متنی از بانک‌های داخلی المیزان، نمونه یا نور بازیابی نشد؛ بنابراین دیدگاهی به مفسری نسبت داده نمی‌شود.";
+        result.appendChild(empty);
+      }
+      sourceEntries.forEach(function(entry) {
+        const panel = document.createElement("section");
+        panel.className = "comparison-panel";
+        const heading = document.createElement("h4");
+        heading.textContent = entry[0];
+        panel.appendChild(heading);
+        if (Array.isArray(entry[1])) {
+          entry[1].forEach(function(verse) {
+            const label = document.createElement("h5");
+            label.textContent = "آیه " + verse.ayah;
+            panel.appendChild(label);
+            appendReadableTafsirText(panel, verse.text);
+          });
+        } else {
+          appendReadableTafsirText(panel, entry[1]);
+        }
+        result.appendChild(panel);
       });
-      const caution = document.createElement("p");
-      caution.className = "muted";
-      caution.textContent = "توجه: این موارد از تفسیر البرهان بازیابی شده‌اند؛ ثبت در کتاب به‌تنهایی به معنای تصحیح سند نیست. این نقل‌ها تفسیر آیه‌اند، نه لزوماً شأن نزول تاریخی.";
-      result.appendChild(caution);
       return;
     }
     const response = await fetch("/api/research", {
