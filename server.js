@@ -239,7 +239,7 @@ app.get("/api/quran/ayah", async (req, res) => {
   const edition = String(req.query.edition || "quran-uthmani");
   if (!validQuranEdition(edition)) return res.status(400).json({ error: "نسخه متن قرآن معتبر نیست." });
   const parsed = parseVerseReference(reference);
-  const isGlobalNumber = /^\\d{1,4}$/.test(reference) && Number(reference) >= 1 && Number(reference) <= 6236;
+  const isGlobalNumber = /^\d{1,4}$/.test(reference) && Number(reference) >= 1 && Number(reference) <= 6236;
   if (!parsed && !isGlobalNumber) return res.status(400).json({ error: "نشانی آیه معتبر نیست؛ نمونه: 2:255." });
   return serveQuranApiResponse(res, QURAN_API_BASE + "/ayah/" + encodeURIComponent(reference) + "/" + encodeURIComponent(edition));
 });
@@ -250,7 +250,7 @@ app.get("/api/quran/search", async (req, res) => {
   const surah = String(req.query.surah || "all");
   if (!term || term.length > 80) return res.status(400).json({ error: "عبارت جست‌وجو باید بین ۱ تا ۸۰ نویسه باشد." });
   if (!validQuranEdition(edition)) return res.status(400).json({ error: "نسخه متن قرآن معتبر نیست." });
-  if (surah !== "all" && (!/^\\d{1,3}$/.test(surah) || Number(surah) < 1 || Number(surah) > 114)) {
+  if (surah !== "all" && (!/^\d{1,3}$/.test(surah) || Number(surah) < 1 || Number(surah) > 114)) {
     return res.status(400).json({ error: "شماره سوره معتبر نیست." });
   }
   const url = QURAN_API_BASE + "/search/" + encodeURIComponent(term) + "/" + encodeURIComponent(surah) + "/" + encodeURIComponent(edition);
