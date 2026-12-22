@@ -175,7 +175,7 @@ async function searchQuran() {
 
       const compareButton = document.createElement("button");
       compareButton.type = "button";
-      compareButton.textContent = "مقایسه چهار تفسیر این آیه";
+      compareButton.textContent = "مقایسه متن سه تفسیر این آیه";
       compareButton.style.marginTop = "8px";
       compareButton.addEventListener("click", function() {
         openTafsirComparison(
@@ -426,7 +426,7 @@ function closeTafsir() {
   document.body.style.overflow = "";
 }
 
-async function openTafsirComparison(surah, ayah, surahName) {
+async async function openTafsirComparison(surah, ayah, surahName) {
   document.getElementById("comparisonTitle").textContent =
     "مقایسه متن تفاسیر سوره " + surahName + " (آیه " + ayah + ")";
   document.getElementById("comparisonNote").textContent =
