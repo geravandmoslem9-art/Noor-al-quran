@@ -529,7 +529,42 @@ async function runSmartComparison() {
     if (!response.ok) throw new Error((data.error || "تحلیل انجام نشد.") + (data.details ? "\nجزئیات فنی: " + data.details : ""));
     result.textContent = data.answer || "پاسخی دریافت نشد.";
   } catch (error) {
-    result.textContent = "خطا: " + error.message;
+    result.replaceChildren();
+    const warning = document.createElement("p");
+    warning.className = "muted";
+    warning.textContent = "سرویس تحلیل هوشمند در دسترس نبود: " + error.message +
+      "؛ برای اینکه مطالعه متوقف نشود، متن‌های تفسیری موجود را بدون ادعای تحلیل هوشمند نمایش می‌دهیم.";
+    result.appendChild(warning);
+    const match = verse.match(/(\\d{1,3})\\s*[:：/]\\s*(\\d{1,3})/);
+    if (match) {
+      try {
+        const response = await fetch("/api/tafsir/verse?reference=" +
+          encodeURIComponent(match[1] + ":" + match[2]), { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "بازیابی متن منابع ناموفق بود.");
+        const names = ["المیزان", "تفسیر نمونه", "تفسیر نور"];
+        names.forEach(function(name) {
+          const text = data.sources && data.sources[name];
+          if (!text) return;
+          const panel = document.createElement("section");
+          panel.className = "comparison-panel";
+          const heading = document.createElement("h4");
+          heading.textContent = name;
+          panel.appendChild(heading);
+          appendReadableTafsirText(panel, text);
+          result.appendChild(panel);
+        });
+        if (!Object.keys(data.sources || {}).length) {
+          const empty = document.createElement("p");
+          empty.textContent = "برای این آیه متنی از بانک‌های تفسیری آماده‌شده پیدا نشد.";
+          result.appendChild(empty);
+        }
+      } catch (fallbackError) {
+        const detail = document.createElement("p");
+        detail.textContent = "بازیابی متن منابع نیز ناموفق بود: " + fallbackError.message;
+        result.appendChild(detail);
+      }
+    }
   } finally {
     button.disabled = false;
     button.textContent = "تحلیل تطبیقی آیه";
