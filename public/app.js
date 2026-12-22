@@ -475,16 +475,53 @@ async function openTafsirComparison(surah, ayah, surahName) {
   document.getElementById("comparisonNote").textContent =
     "در این بخش فقط متن مربوط به همین آیه نمایش داده می‌شود؛ متن منبع از تحلیل هوشمند جداست.";
   const panels = document.getElementById("comparisonPanels");
+  const verseBox = document.getElementById("comparisonVerse");
   panels.replaceChildren();
+  verseBox.replaceChildren();
   document.getElementById("comparisonModal").style.display = "block";
   document.body.style.overflow = "hidden";
   const loading = document.createElement("p");
   loading.className = "muted";
-  loading.textContent = "در حال بازیابی متن آیه از بانک تفاسیر...";
-  panels.appendChild(loading);
+  loading.textContent = "در حال دریافت متن دقیق آیه، ترجمه و تفاسیر...";
+  verseBox.appendChild(loading);
+  panels.textContent = "در حال بازیابی متن تفاسیر...";
   try {
-    const response = await fetch("/api/tafsir/verse?reference=" +
-      encodeURIComponent(surah + ":" + ayah), { cache: "no-store" });
+    const reference = surah + ":" + ayah;
+    const [arabicResult, translationResult, tafsirResponse] = await Promise.allSettled([
+      fetchAyah(reference, "quran-uthmani"),
+      fetchAyah(reference, "fa.makarem"),
+      fetch("/api/tafsir/verse?reference=" + encodeURIComponent(reference), { cache: "no-store" })
+    ]);
+    verseBox.replaceChildren();
+    const verseCard = document.createElement("section");
+    verseCard.className = "comparison-panel";
+    const verseHeading = document.createElement("h4");
+    verseHeading.textContent = "متن دقیق آیه " + ayah + " سوره " + surahName;
+    verseCard.appendChild(verseHeading);
+    const arabicLabel = document.createElement("strong");
+    arabicLabel.textContent = "متن عربی قرآن";
+    verseCard.appendChild(arabicLabel);
+    const arabicText = document.createElement("p");
+    arabicText.className = "verse-arabic";
+    arabicText.dir = "rtl";
+    arabicText.lang = "ar";
+    arabicText.textContent = arabicResult.status === "fulfilled" ? arabicResult.value.text : "متن عربی این آیه دریافت نشد: " + (arabicResult.reason?.message || "");
+    verseCard.appendChild(arabicText);
+    const translationLabel = document.createElement("strong");
+    translationLabel.textContent = "ترجمه فارسی — مکارم شیرازی";
+    verseCard.appendChild(translationLabel);
+    const translationText = document.createElement("p");
+    translationText.dir = "rtl";
+    translationText.lang = "fa";
+    translationText.textContent = translationResult.status === "fulfilled" ? translationResult.value.text : "ترجمه این آیه دریافت نشد: " + (translationResult.reason?.message || "");
+    verseCard.appendChild(translationText);
+    const referenceLabel = document.createElement("p");
+    referenceLabel.className = "muted";
+    referenceLabel.textContent = "ارجاع دقیق: سوره " + surahName + "، آیه " + ayah + " (" + reference + ")";
+    verseCard.appendChild(referenceLabel);
+    verseBox.appendChild(verseCard);
+    if (tafsirResponse.status !== "fulfilled") throw tafsirResponse.reason;
+    const response = tafsirResponse.value;
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "بازیابی متن آیه ناموفق بود.");
     panels.replaceChildren();
