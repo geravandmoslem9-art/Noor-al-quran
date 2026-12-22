@@ -728,7 +728,7 @@ app.post("/api/chat", async (req, res) => {
       contextMeta.tafsirSources = Object.keys(tafsir);
       const contextParts = [];
       for (const [name, text] of Object.entries(tafsir)) {
-        contextParts.push("متن بازیابی‌شده از " + name + ":\\n" + text.slice(0, 3500));
+        contextParts.push("متن بازیابی‌شده از " + name + ":\n" + text.slice(0, 3500));
       }
       try {
         const asbab = await readResearchJson("asbab.json");
@@ -737,12 +737,12 @@ app.post("/api/chat", async (req, res) => {
           reportCoversVerse(item, reference.surah, reference.ayah)
         );
         contextMeta.asbabCount = reports.length;
-        if (reports.length) contextParts.push("گزارش‌های شأن نزول ثبت‌شده (نیازمند توجه به ارزیابی هر مورد):\\n" +
+        if (reports.length) contextParts.push("گزارش‌های شأن نزول ثبت‌شده (نیازمند توجه به ارزیابی هر مورد):\n" +
           reports.slice(0, 5).map(item =>
-            "گزارش: " + (item.summary || "") + "\\nمنبع: " + (item.source || "ثبت نشده") +
-            "\\nارزیابی: " + (item.reliability || "بررسی نشده") +
-            "\\nدامنه: " + (item.scope || "مشخص نشده")
-          ).join("\\n\\n"));
+            "گزارش: " + (item.summary || "") + "\nمنبع: " + (item.source || "ثبت نشده") +
+            "\nارزیابی: " + (item.reliability || "بررسی نشده") +
+            "\nدامنه: " + (item.scope || "مشخص نشده")
+          ).join("\n\n"));
       } catch (error) {
         contextParts.push("بانک شأن نزول در این درخواست قابل خواندن نبود.");
       }
@@ -752,19 +752,19 @@ app.post("/api/chat", async (req, res) => {
           reportCoversVerse({ verse: item.verse }, reference.surah, reference.ayah)
         );
         contextMeta.hadithCount = records.length;
-        if (records.length) contextParts.push("نقل‌های روایی ثبت‌شده؛ هیچ‌یک صرفاً با نقل شدن صحیح‌السند فرض نشود:\\n" +
+        if (records.length) contextParts.push("نقل‌های روایی ثبت‌شده؛ هیچ‌یک صرفاً با نقل شدن صحیح‌السند فرض نشود:\n" +
           records.slice(0, 5).map(item =>
-            "خلاصه: " + (item.summary || "") + "\\nمنبع: " + (item.sourceBook || "نامشخص") +
+            "خلاصه: " + (item.summary || "") + "\nمنبع: " + (item.sourceBook || "نامشخص") +
             "؛ " + (item.sourceLocator || "نشانی ثبت نشده") +
-            "\\nطریق: " + (item.narratorChain || "ثبت نشده") +
-            "\\nوضعیت سند: " + (item.chainStatus || "بررسی نشده") +
-            "\\nیادداشت: " + (item.researchNote || "")
-          ).join("\\n\\n"));
+            "\nطریق: " + (item.narratorChain || "ثبت نشده") +
+            "\nوضعیت سند: " + (item.chainStatus || "بررسی نشده") +
+            "\nیادداشت: " + (item.researchNote || "")
+          ).join("\n\n"));
       } catch (error) {
         contextParts.push("بانک روایات در این درخواست قابل خواندن نبود.");
       }
       contextText = contextParts.length
-        ? contextParts.join("\\n\\n")
+        ? contextParts.join("\n\n")
         : "برای این آیه در بانک‌های داخلی فعلی متن تفسیری، گزارش شأن نزول یا نقل روایی بازیابی نشد. این نبودِ رکورد، اثبات نبود منبع در همه کتاب‌ها نیست.";
     }
 
@@ -778,9 +778,9 @@ app.post("/api/chat", async (req, res) => {
 نبود رکورد در بانک داخلی را به معنی نبود روایت یا شأن نزول در همه منابع معرفی نکن.
 اگر اطلاعات کافی نیست، محدودیت را صریح بیان کن و پاسخ را به‌صورت تحلیل مقدماتی ارائه بده.
 `;
-    const input = "آیه یا موضوع مورد بررسی:\\n" + (verse || "مشخص نشده") +
-      "\\n\\nپرسش کاربر:\\n" + question +
-      "\\n\\nداده‌های پژوهشی بازیابی‌شده از بانک داخلی نورالقرآن:\\n" + contextText;
+    const input = "آیه یا موضوع مورد بررسی:\n" + (verse || "مشخص نشده") +
+      "\n\nپرسش کاربر:\n" + question +
+      "\n\nداده‌های پژوهشی بازیابی‌شده از بانک داخلی نورالقرآن:\n" + contextText;
 
     const answer = await askGroq({ apiKey, model, instructions, input });
     if (!answer) return res.status(502).json({ error: "پاسخ معتبری از دستیار دریافت نشد." });
