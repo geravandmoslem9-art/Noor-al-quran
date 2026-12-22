@@ -258,3 +258,5 @@ app.post("/api/research", async (req, res) => {
 app.listen(PORT, () => {
   console.log(`Noor Al-Quran server running on port ${PORT}`);
 });
+
+// نسخه اصلاح‌شده تحلیل تطبیقی: ورود متن تفاسیر اختیاری است.
