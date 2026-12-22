@@ -215,7 +215,7 @@ async function askGroq({ apiKey, model, instructions, input }) {
 }
 
 function aiErrorResponse(res, error, label) {
-  const status = error.status === 401 || error.status === 403 ? 502 : 502;
+  const status = 502;
   const detail = String(error.message || "خطای نامشخص").slice(0, 700);
   console.error(label + ":", detail);
   let message = "ارتباط با سرویس هوش مصنوعی ناموفق بود.";
