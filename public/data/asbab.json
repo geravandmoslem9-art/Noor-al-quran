@@ -1,0 +1,698 @@
+{
+  "title": "بانک پژوهشی شأن نزول نور القرآن",
+  "version": 1,
+  "methodology": "فقط گزارش‌های دارای مأخذ قابل شناسایی ثبت می‌شوند. نقل گزارش به‌تنهایی به معنای صحت سند نیست. برای هر سوره ممکن است هیچ سبب نزول خاصی ثبت نشده باشد؛ وضعیت بررسی‌نشده را نباید نبود شأن نزول دانست.",
+  "surahs": [
+    {
+      "number": 1,
+      "name": "فاتحه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 2,
+      "name": "بقره",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 3,
+      "name": "آل عمران",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 4,
+      "name": "نساء",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 5,
+      "name": "مائده",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 6,
+      "name": "انعام",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 7,
+      "name": "اعراف",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 8,
+      "name": "انفال",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 9,
+      "name": "توبه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 10,
+      "name": "یونس",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 11,
+      "name": "هود",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 12,
+      "name": "یوسف",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 13,
+      "name": "رعد",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 14,
+      "name": "ابراهیم",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 15,
+      "name": "حجر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 16,
+      "name": "نحل",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 17,
+      "name": "اسراء",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 18,
+      "name": "کهف",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 19,
+      "name": "مریم",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 20,
+      "name": "طه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 21,
+      "name": "انبیاء",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 22,
+      "name": "حج",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 23,
+      "name": "مؤمنون",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 24,
+      "name": "نور",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 25,
+      "name": "فرقان",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 26,
+      "name": "شعراء",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 27,
+      "name": "نمل",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 28,
+      "name": "قصص",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 29,
+      "name": "عنکبوت",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 30,
+      "name": "روم",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 31,
+      "name": "لقمان",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 32,
+      "name": "سجده",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 33,
+      "name": "احزاب",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 34,
+      "name": "سبأ",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 35,
+      "name": "فاطر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 36,
+      "name": "یس",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 37,
+      "name": "صافات",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 38,
+      "name": "ص",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 39,
+      "name": "زمر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 40,
+      "name": "غافر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 41,
+      "name": "فصلت",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 42,
+      "name": "شوری",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 43,
+      "name": "زخرف",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 44,
+      "name": "دخان",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 45,
+      "name": "جاثیه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 46,
+      "name": "احقاف",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 47,
+      "name": "محمد",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 48,
+      "name": "فتح",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 49,
+      "name": "حجرات",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 50,
+      "name": "ق",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 51,
+      "name": "ذاریات",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 52,
+      "name": "طور",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 53,
+      "name": "نجم",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 54,
+      "name": "قمر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 55,
+      "name": "الرحمن",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 56,
+      "name": "واقعه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 57,
+      "name": "حدید",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 58,
+      "name": "مجادله",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 59,
+      "name": "حشر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 60,
+      "name": "ممتحنه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 61,
+      "name": "صف",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 62,
+      "name": "جمعه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 63,
+      "name": "منافقون",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 64,
+      "name": "تغابن",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 65,
+      "name": "طلاق",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 66,
+      "name": "تحریم",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 67,
+      "name": "ملک",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 68,
+      "name": "قلم",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 69,
+      "name": "حاقه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 70,
+      "name": "معارج",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 71,
+      "name": "نوح",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 72,
+      "name": "جن",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 73,
+      "name": "مزمل",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 74,
+      "name": "مدثر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 75,
+      "name": "قیامه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 76,
+      "name": "انسان",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 77,
+      "name": "مرسلات",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 78,
+      "name": "نبأ",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 79,
+      "name": "نازعات",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 80,
+      "name": "عبس",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 81,
+      "name": "تکویر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 82,
+      "name": "انفطار",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 83,
+      "name": "مطففین",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 84,
+      "name": "انشقاق",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 85,
+      "name": "بروج",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 86,
+      "name": "طارق",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 87,
+      "name": "اعلی",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 88,
+      "name": "غاشیه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 89,
+      "name": "فجر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 90,
+      "name": "بلد",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 91,
+      "name": "شمس",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 92,
+      "name": "لیل",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 93,
+      "name": "ضحی",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 94,
+      "name": "شرح",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 95,
+      "name": "تین",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 96,
+      "name": "علق",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 97,
+      "name": "قدر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 98,
+      "name": "بینه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 99,
+      "name": "زلزال",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 100,
+      "name": "عادیات",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 101,
+      "name": "قارعه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 102,
+      "name": "تکاثر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 103,
+      "name": "عصر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 104,
+      "name": "همزه",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 105,
+      "name": "فیل",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 106,
+      "name": "قریش",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 107,
+      "name": "ماعون",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 108,
+      "name": "کوثر",
+      "status": "reported_needs_verification",
+      "reports": [
+        {
+          "summary": "در گزارش مشهور، پس از درگذشت فرزند پیامبر(ص)، عاص بن وائل ایشان را ابتر خواند و سوره کوثر در پاسخ به این طعنه دانسته شده است.",
+          "source": "مجمع‌البیان، ذیل تفسیر سوره کوثر؛ گزارش مشهور شأن نزول",
+          "reliability": "نیازمند بررسی سند و مقابله با نقل‌های دیگر؛ در این بانک به‌عنوان گزارش قطعی یا صحیح‌السند معرفی نمی‌شود.",
+          "scope": "گزارش مربوط به سوره کوثر است؛ درباره جزئیات و تعیین مصداق، اختلاف نقل‌ها باید جداگانه بررسی شود."
+        }
+      ]
+    },
+    {
+      "number": 109,
+      "name": "کافرون",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 110,
+      "name": "نصر",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 111,
+      "name": "مسد",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 112,
+      "name": "اخلاص",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 113,
+      "name": "فلق",
+      "status": "not_reviewed",
+      "reports": []
+    },
+    {
+      "number": 114,
+      "name": "ناس",
+      "status": "not_reviewed",
+      "reports": []
+    }
+  ]
+}
