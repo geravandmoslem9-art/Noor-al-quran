@@ -189,6 +189,79 @@ app.post("/api/compare", async (req, res) => {
   }
 });
 
+app.post("/api/research", async (req, res) => {
+  try {
+    const apiKey = process.env.OPENAI_API_KEY;
+    const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
+    if (!apiKey) {
+      return res.status(503).json({ error: "اتصال هوش مصنوعی هنوز تنظیم نشده است." });
+    }
+
+    const type = String(req.body.type || "").trim();
+    const reference = String(req.body.reference || "").trim();
+    const question = String(req.body.question || "").trim();
+    const topics = {
+      asbab: "شأن نزول و زمینه تاریخی",
+      hadith: "روایات اهل‌بیت (ع)",
+      scholars: "مقایسه دیدگاه علما و مفسران",
+      topic: "تحلیل موضوعی و مفهومی قرآن"
+    };
+    if (!topics[type] || !reference || reference.length > 300 || question.length > 3000) {
+      return res.status(400).json({ error: "نوع پژوهش یا متن ورودی معتبر نیست." });
+    }
+
+    const instructions = `
+تو دستیار پژوهشی دانشنامه نورالقرآن با رویکرد منابع شیعه هستی.
+به فارسی دقیق، روشن و بی‌طرف پاسخ بده.
+موضوع این درخواست: ${topics[type]}.
+اصول الزامی:
+- هرگز آیه، حدیث، شأن نزول، نام کتاب، نام راوی، شماره جلد یا صفحه جعل نکن.
+- میان گزارش تاریخی، روایت حدیثی، نظر مفسر و تحلیل خودت تفاوت روشن بگذار.
+- اگر از حافظه دانشی خود گزارشی می‌آوری اما مأخذ دقیق و قابل اطمینان نداری، آن را قطعی معرفی نکن و صریحاً بگو نیازمند بررسی در منبع اصلی است.
+- در روایات، اعتبار سند را بدون اطلاعات رجالی و منبع دقیق تأیید نکن؛ صرف نقل شدن را معادل صحت ندان.
+- در شأن نزول، گزارش‌های مختلف و اختلاف نقل‌ها را جداگانه توضیح بده و شأن نزول را با تطبیق یا جَری خلط نکن.
+- در مقایسه علما، فقط دیدگاه‌های شناخته‌شده و قابل انتساب را با احتیاط گزارش کن؛ اگر اطمینان نداری نام شخص را به دیدگاه نسبت نده.
+- در تحلیل موضوعی، آیات مرتبط را فقط در صورت اطمینان به شماره و متن معرفی کن؛ در غیر این صورت ارجاع دقیق نساز.
+- اگر اطلاعات کافی نیست، محدودیت را بیان کن و مسیر مراجعه به منابع اولیه را پیشنهاد بده.
+ساختار پاسخ:
+۱) خلاصه پاسخ
+۲) بررسی تفصیلی متناسب با موضوع
+۳) منابع و میزان اطمینان به هر گزارش (بدون ساختن ارجاع)
+۴) اختلاف‌ها و نکات نیازمند تحقیق بیشتر
+۵) جمع‌بندی.
+این پاسخ ابزار راهنمای پژوهش است و نباید به‌عنوان تحقیق سندشناختی نهایی معرفی شود.
+`;
+
+    const input = "آیه یا موضوع: " + reference +
+      "\nپرسش تکمیلی: " + (question || "لطفاً موضوع را به‌صورت جامع بررسی کن.") +
+      "\nلطفاً تمرکز را بر منابع و دیدگاه‌های شیعه قرار بده.";
+
+    const response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({ model, instructions, input })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      console.error("Research API error:", data);
+      return res.status(502).json({ error: "ارتباط با سرویس پژوهش هوشمند با مشکل مواجه شد." });
+    }
+    const answer = (data.output || [])
+      .flatMap(item => item.content || [])
+      .filter(item => item.type === "output_text")
+      .map(item => item.text)
+      .join("\n");
+    if (!answer) return res.status(502).json({ error: "پاسخ معتبری از هوش مصنوعی دریافت نشد." });
+    res.json({ answer });
+  } catch (error) {
+    console.error("Research error:", error);
+    res.status(500).json({ error: "خطای داخلی هنگام پژوهش رخ داد." });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Noor Al-Quran server running on port ${PORT}`);
 });
