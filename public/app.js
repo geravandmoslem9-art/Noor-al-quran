@@ -688,17 +688,37 @@ async function runResearch() {
         result.textContent = "برای این سوره هنوز پرونده‌ای در بانک پژوهشی ثبت نشده است.";
         return;
       }
-      if (!record.reports || record.reports.length === 0) {
-        result.textContent = "سوره " + record.name + " (شماره " + record.number + ")\n\nوضعیت: هنوز بررسی و ثبت منبع در بانک پژوهشی تکمیل نشده است. این وضعیت به معنی نبود شأن نزول نیست. برای جلوگیری از نقل مطالب تأییدنشده، فعلاً گزارشی به‌عنوان شأن نزول قطعی نمایش داده نمی‌شود.";
+      const referenceMatch = reference.match(/[：:]\\s*([0-9۰-۹٠-٩]+)(?:\\s*[-–]\\s*([0-9۰-۹٠-٩]+))?/);
+      const toLatin = value => String(value || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const requestedAyah = referenceMatch ? Number(toLatin(referenceMatch[1])) : null;
+      const requestedEnd = referenceMatch && referenceMatch[2] ? Number(toLatin(referenceMatch[2])) : requestedAyah;
+      const allReports = Array.isArray(record.reports) ? record.reports : [];
+      const reports = requestedAyah ? allReports.filter(item => {
+        const match = String(item.verse || "").match(/^(\\d+):(\\d+)(?:-(\\d+))?/);
+        if (!match || Number(match[1]) !== surahNumber) return false;
+        const first = Number(match[2]), last = Number(match[3] || match[2]);
+        return requestedAyah <= last && requestedEnd >= first;
+      }) : allReports;
+      if (!reports.length) {
+        const status = record.status || "not_reviewed";
+        const statusMessage = status === "no_reliable_report_found"
+          ? "در منابعی که صریحاً بررسی شده‌اند، گزارش قابل اتکایی برای این محدوده یافت نشده است؛ این نتیجه مطلق درباره همه منابع نیست."
+          : status === "not_reviewed"
+            ? "این سوره/آیه هنوز بررسی منبع‌محور نشده است."
+            : "در بانک فعلی گزارشی برای این آیه ثبت نشده است.";
+        result.textContent = (requestedAyah ? "شأن نزول آیه " + surahNumber + ":" + requestedAyah : "شأن نزول سوره " + record.name) +
+          "\\n\\nوضعیت پژوهش: " + statusMessage +
+          "\\n\\nتوجه: ثبت‌نشدن گزارش به معنی اثبات نبود شأن نزول نیست. هیچ گزارشی برای پرکردن خلأ ساخته نمی‌شود.";
         return;
       }
-      result.textContent = "شأن نزول سوره " + record.name + " (شماره " + record.number + ")\n\n" +
-        record.reports.map((item, index) =>
-          (index + 1) + ") گزارش: " + item.summary + "\n\nمنبع ثبت‌شده: " + item.source +
-          "\n\nارزیابی: " + item.reliability +
-          (item.scope ? "\n\nنکته: " + item.scope : "")
-        ).join("\n\n--------------------\n\n") +
-        "\n\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";
+      result.textContent = (requestedAyah ? "گزارش‌های ثبت‌شده برای آیه " + surahNumber + ":" + requestedAyah : "گزارش‌های ثبت‌شده برای سوره " + record.name) +
+        "\\n\\n" + reports.map((item, index) =>
+          (index + 1) + ") محدوده آیات: " + (item.verse || "در منبع مشخص نشده") +
+          "\\n\\nگزارش: " + item.summary + "\\n\\nمنبع ثبت‌شده: " + item.source +
+          "\\n\\nارزیابی: " + item.reliability +
+          (item.scope ? "\\n\\nنکته پژوهشی: " + item.scope : "")
+        ).join("\\n\\n--------------------\\n\\n") +
+        "\\n\\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";
       return;
     }
     const response = await fetch("/api/research", {
@@ -720,6 +740,12 @@ async function runResearch() {
     button.textContent = "شروع پژوهش";
   }
 }
+
+document.addEventListener("click", function(event) {
+  const jump = event.target.closest("[data-jump-research]");
+  if (!jump) return;
+  openResearch(jump.getAttribute("data-jump-research"));
+});
 
 document.addEventListener("click", function(event) {
   const choice = event.target.closest("[data-research-type]");
