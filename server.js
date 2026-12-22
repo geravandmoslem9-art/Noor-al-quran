@@ -58,7 +58,7 @@ async function extractTarXz(archivePath, folder) {
   const { XzReadableStream } = await import("xz-decompress");
   const input = Readable.toWeb(fsSync.createReadStream(archivePath));
   const decoded = Readable.fromWeb(new XzReadableStream(input));
-  const tarPath = archivePath.replace(/\\.xz$/i, ".tar");
+  const tarPath = archivePath.replace(/\.xz$/i, ".tar");
   try {
     await pipeline(decoded, fsSync.createWriteStream(tarPath));
     await tar.x({ file: tarPath, cwd: folder, strict: true });
@@ -155,45 +155,193 @@ app.get("/api/banks/asbab", async (req, res) => {
 
 
 async function askGroq({ apiKey, model, instructions, input }) {
-  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${apiKey}`
-    },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: instructions },
-        { role: "user", content: input }
-      ],
-      temperature: 0.2,
-      stream: false
-    })
-  });
-
-  const raw = await response.text();
-  let data;
-  try {
-    data = raw ? JSON.parse(raw) : {};
-  } catch {
-    throw new Error("Groq returned a non-JSON response (HTTP " + response.status + ").");
+  const payload = {
+    model,
+    messages: [
+      { role: "system", content: instructions },
+      { role: "user", content: input }
+    ],
+    temperature: 0.2,
+    stream: false
+  };
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(60000)
+      });
+      const raw = await response.text();
+      let data;
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        const error = new Error("Groq پاسخ غیر JSON برگرداند (HTTP " + response.status + ").");
+        error.status = response.status;
+        throw error;
+      }
+      if (!response.ok) {
+        const message = data.error?.message || data.message || "خطای نامشخص سرویس Groq";
+        const error = new Error("Groq HTTP " + response.status + ": " + message);
+        error.status = response.status;
+        error.providerCode = data.error?.code || null;
+        console.error("Groq HTTP " + response.status + ": " + message);
+        throw error;
+      }
+      const answer = data.choices?.[0]?.message?.content;
+      if (typeof answer === "string" && answer.trim()) return answer.trim();
+      if (Array.isArray(answer)) {
+        const text = answer.map(part => part.text || "").join("\n").trim();
+        if (text) return text;
+      }
+      throw new Error("پاسخ Groq فاقد متن دستیار بود.");
+    } catch (error) {
+      lastError = error;
+      const transient = !error.status &&
+        (error.name === "TimeoutError" || error.name === "AbortError" ||
+         /UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|ECONNRESET|EAI_AGAIN|fetch failed|network/i.test(error.message || ""));
+      const retryableStatus = [429, 500, 502, 503, 504].includes(error.status);
+      if (attempt >= 2 || (!transient && !retryableStatus)) break;
+      const delay = 700 * Math.pow(2, attempt);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
   }
-
-  if (!response.ok) {
-    const message = data.error?.message || data.message || "Unknown provider error";
-    console.error("Groq HTTP", response.status, message);
-    throw new Error("Groq HTTP " + response.status + ": " + message);
-  }
-
-  const answer = data.choices?.[0]?.message?.content;
-  if (typeof answer === "string" && answer.trim()) return answer.trim();
-  if (Array.isArray(answer)) {
-    const text = answer.map(part => part.text || "").join("\n").trim();
-    if (text) return text;
-  }
-  throw new Error("Groq response did not contain assistant text.");
+  throw lastError || new Error("ارتباط با Groq ناموفق بود.");
 }
+
+function aiErrorResponse(res, error, label) {
+  const status = error.status === 401 || error.status === 403 ? 502 : 502;
+  const detail = String(error.message || "خطای نامشخص").slice(0, 700);
+  console.error(label + ":", detail);
+  let message = "ارتباط با سرویس هوش مصنوعی ناموفق بود.";
+  if (error.status === 401 || error.status === 403) {
+    message = "Groq درخواست را رد کرد (HTTP " + error.status + "). کلید API، دسترسی حساب و مجاز بودن مدل انتخاب‌شده باید بررسی شود.";
+  } else if (/UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|TimeoutError|AbortError|fetch failed/i.test(detail)) {
+    message = "ارتباط با Groq پس از چند تلاش ناموفق بود؛ لطفاً کمی بعد دوباره امتحان کنید.";
+  } else if (error.status === 429) {
+    message = "محدودیت تعداد درخواست یا سهمیه Groq فعال شده است؛ کمی بعد دوباره تلاش کنید.";
+  }
+  return res.status(status).json({ error: message, details: detail });
+}
+
+
+function parseVerseReference(value) {
+  const normalized = String(value || "")
+    .replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
+    .replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit));
+  const match = normalized.match(/(?:^|\\b)(\\d{1,3})\\s*[:：/]\\s*(\\d{1,3})(?:\\b|$)/);
+  if (!match) return null;
+  const surah = Number(match[1]);
+  const ayah = Number(match[2]);
+  if (surah < 1 || surah > 114 || ayah < 1 || ayah > 300) return null;
+  return { surah, ayah };
+}
+
+function quoteIdentifier(value) {
+  return '"' + String(value).replace(/"/g, '""') + '"';
+}
+
+function getTafsirVerseText(key, surah, ayah) {
+  const state = tafsirBankState[key];
+  if (!state || state.status !== "ready") return null;
+  const root = path.join(BANK_ROOT, "tafsir", key);
+  for (const filename of state.files || []) {
+    const file = path.join(root, filename);
+    if (!fsSync.existsSync(file)) continue;
+    let db;
+    try {
+      const { DatabaseSync } = require("node:sqlite");
+      db = new DatabaseSync(file, { readOnly: true });
+      const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
+      for (const table of tables) {
+        const columns = db.prepare("PRAGMA table_info(" + quoteIdentifier(table.name) + ")").all().map(row => row.name);
+        const norm = name => String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
+        const surahCol = columns.find(name => /^(sura|surah|surahno|suranumber|surahid|suraid|chapter|chapterno|chapternumber)$/.test(norm(name)));
+        const ayahCol = columns.find(name => /^(aya|ayah|ayat|verseno|versenumber|verse|ayahno|ayahnumber|ayaid)$/.test(norm(name)));
+        if (!surahCol || !ayahCol) continue;
+        const textCols = columns.filter(name => /^(text|tafsir|content|translation|description|body|value|data|commentary)$/.test(norm(name)));
+        const sql = "SELECT * FROM " + quoteIdentifier(table.name) +
+          " WHERE CAST(" + quoteIdentifier(surahCol) + " AS INTEGER)=? AND CAST(" +
+          quoteIdentifier(ayahCol) + " AS INTEGER)=? LIMIT 5";
+        const rows = db.prepare(sql).all(surah, ayah);
+        for (const row of rows) {
+          const values = textCols.length
+            ? textCols.map(name => row[name])
+            : Object.entries(row).filter(([name, value]) =>
+                typeof value === "string" && value.trim() &&
+                ![surahCol, ayahCol].includes(name)
+              ).map(([, value]) => value);
+          const text = values.filter(value => typeof value === "string" && value.trim())
+            .join("\n\n").trim();
+          if (text) return text.slice(0, 9000);
+        }
+      }
+    } catch (error) {
+      console.error("Tafsir lookup failed for " + key + ": " + error.message);
+    } finally {
+      if (db) try { db.close(); } catch {}
+    }
+  }
+  return null;
+}
+
+function getAvailableTafsirTexts(surah, ayah) {
+  const names = { mizan: "المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" };
+  const result = {};
+  for (const [key, name] of Object.entries(names)) {
+    const text = getTafsirVerseText(key, surah, ayah);
+    if (text) result[name] = text;
+  }
+  return result;
+}
+
+app.get("/api/tafsir/verse", (req, res) => {
+  const reference = parseVerseReference(req.query.reference);
+  if (!reference) return res.status(400).json({ error: "ارجاع آیه معتبر نیست؛ نمونه: 2:255" });
+  const sources = getAvailableTafsirTexts(reference.surah, reference.ayah);
+  res.json({
+    reference: reference.surah + ":" + reference.ayah,
+    available: Object.keys(sources),
+    sources,
+    status: Object.keys(sources).length ? "available" : "not_found_or_not_ready"
+  });
+});
+
+app.get("/api/ai/status", async (req, res) => {
+  const apiKey = process.env.GROQ_API_KEY;
+  const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+  if (!apiKey) return res.status(503).json({ configured: false, error: "کلید GROQ_API_KEY تنظیم نشده است." });
+  try {
+    const response = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { "Authorization": `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(12000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      return res.status(502).json({
+        configured: true, apiReachable: true, authorized: false, model,
+        providerStatus: response.status,
+        error: data.error?.message || "Groq دسترسی به فهرست مدل‌ها را رد کرد."
+      });
+    }
+    const models = Array.isArray(data.data) ? data.data : [];
+    res.json({
+      configured: true, apiReachable: true, authorized: true, model,
+      modelAvailable: models.some(item => item.id === model),
+      modelsCount: models.length
+    });
+  } catch (error) {
+    res.status(502).json({
+      configured: true, apiReachable: false, authorized: null, model,
+      error: String(error.message || error).slice(0, 500)
+    });
+  }
+});
 
 app.get("/api/tafsir/status", (req, res) => {
   const books = Object.entries(TAFSIR_SOURCES).map(([key, source]) => ({
@@ -271,10 +419,7 @@ ${question}
     res.json({ answer });
 
   } catch (error) {
-    console.error("Chat error:", error);
-    res.status(500).json({
-      error: "خطای داخلی سرور رخ داد."
-    });
+    return aiErrorResponse(res, error, "Chat error");
   }
 });
 
@@ -311,9 +456,26 @@ app.post("/api/compare", async (req, res) => {
       });
     }
 
+    const reference = parseVerseReference(verse);
+    if (!reference) {
+      return res.status(400).json({ error: "برای تحلیل تطبیقی، آیه را با قالب شماره سوره:شماره آیه وارد کنید؛ نمونه: 2:255" });
+    }
+    const retrievedSources = getAvailableTafsirTexts(reference.surah, reference.ayah);
+    for (const [name, text] of Object.entries(retrievedSources)) {
+      if (!sources[name]) {
+        sources[name] = text;
+        totalLength += text.length;
+      }
+    }
     if (Object.keys(sources).length < 2) {
+      const bankStatus = Object.entries(tafsirBankState)
+        .map(([key, value]) => key + "=" + (value.status || "preparing"))
+        .join("، ");
       return res.status(200).json({
-        answer: "برای مقایسهٔ واقعی تفاسیر، متن دست‌کم دو منبع لازم است. در حال حاضر بانک داخلیِ متن تفاسیر هنوز به این بخش متصل نشده؛ بنابراین تحلیل تطبیقیِ مستند اجرا نمی‌شود تا دیدگاهی به مفسران نسبت داده نشود.\n\nگام بعدی: پس از اتصال بانک تفاسیر، متن آیه از منابع درون برنامه بازیابی خواهد شد و دیگر نیازی به واردکردن دستی متن نخواهد بود."
+        answer: "برای این آیه هنوز متن دست‌کم دو تفسیر از بانک‌های آماده‌شده پیدا نشد. متن‌های بازیابی‌شده: " +
+          (Object.keys(sources).join("، ") || "هیچ‌کدام") +
+          ". وضعیت بانک‌ها: " + (bankStatus || "در حال آماده‌سازی") +
+          ". برای جلوگیری از انتساب نادرست، تحلیل تطبیقیِ منبع‌محور در این وضعیت اجرا نشد."
       });
     }
 
@@ -340,8 +502,7 @@ app.post("/api/compare", async (req, res) => {
     }
     res.json({ answer });
   } catch (error) {
-    console.error("Comparison error:", error);
-    res.status(500).json({ error: "خطای داخلی هنگام مقایسه تفاسیر رخ داد." });
+    return aiErrorResponse(res, error, "Comparison error");
   }
 });
 
@@ -409,8 +570,7 @@ app.post("/api/research", async (req, res) => {
     if (!answer) return res.status(502).json({ error: "پاسخ معتبری از هوش مصنوعی دریافت نشد." });
     res.json({ answer });
   } catch (error) {
-    console.error("Research error:", error);
-    res.status(500).json({ error: "خطای داخلی هنگام پژوهش رخ داد." });
+    return aiErrorResponse(res, error, "Research error");
   }
 });
 
