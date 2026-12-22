@@ -70,6 +70,29 @@ async function runWithLimit(items, limit, task) {
   return results;
 }
 
+function normalizeArabicSearchText(value) {
+  return String(value || "")
+    .normalize("NFC")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+    .replace(/ـ/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ك/g, "ک")
+    .replace(/[،؛؟.!؟,:;()\[\]{}«»“”"']/g, " ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function hasExactArabicWordOrPhrase(verseText, query) {
+  const verseWords = normalizeArabicSearchText(verseText).split(" ").filter(Boolean);
+  const queryWords = normalizeArabicSearchText(query).split(" ").filter(Boolean);
+  if (!queryWords.length || queryWords.length > verseWords.length) return false;
+  for (let start = 0; start <= verseWords.length - queryWords.length; start++) {
+    if (queryWords.every((word, offset) => verseWords[start + offset] === word)) return true;
+  }
+  return false;
+}
+
 async function searchQuran() {
   const input = document.getElementById("quranSearch");
   const mode = document.getElementById("quranSearchMode").value;
@@ -94,11 +117,17 @@ async function searchQuran() {
   try {
     const edition = mode === "persian" ? "fa.makarem" : "quran-simple";
 
+    const searchTerm = mode === "arabic" ? normalizeArabicSearchText(value) : value;
     const searchUrl = API_BASE + "/search/" +
-      encodeURIComponent(value) + "/all/" + edition;
+      encodeURIComponent(searchTerm) + "/all/" + edition;
 
     const searchData = await fetchJson(searchUrl);
-    const matches = searchData.matches || [];
+    let matches = searchData.matches || [];
+    if (mode === "arabic") {
+      matches = matches.filter(verse =>
+        hasExactArabicWordOrPhrase(verse.text, searchTerm)
+      );
+    }
 
     result.replaceChildren();
 
@@ -357,9 +386,11 @@ function appendReadableTafsirText(target, rawText) {
   target.appendChild(wrapper);
 }
 
-async function loadTafsirBook(book, surah, target) {
-  const response = await fetch("/api/tafsir/surah?book=" + encodeURIComponent(book) +
-    "&surah=" + encodeURIComponent(surah), { cache: "no-store" });
+async function loadTafsirBook(book, surah, target, ayah) {
+  const query = "/api/tafsir/surah?book=" + encodeURIComponent(book) +
+    "&surah=" + encodeURIComponent(surah) +
+    (ayah ? "&ayah=" + encodeURIComponent(ayah) : "");
+  const response = await fetch(query, { cache: "no-store" });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "دریافت متن تفسیر ممکن نشد.");
   const heading = document.createElement("div");
@@ -388,9 +419,19 @@ async function loadTafsirBook(book, surah, target) {
 async function openTafsir(book) {
   const input = document.getElementById("tafsirSurah");
   const surah = resolveSurah(input.value);
+  const ayahInput = document.getElementById("tafsirAyah");
+  const ayahValue = String(ayahInput.value || "").trim()
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const ayah = ayahValue ? Number(ayahValue) : null;
   if (!surah) {
     alert("نام یا شماره سوره را درست وارد کنید؛ مثلاً کوثر یا ۱۰۸.");
     input.focus();
+    return;
+  }
+  if (ayahValue && (!Number.isInteger(ayah) || ayah < 1 || ayah > 286)) {
+    alert("شماره آیه باید عددی معتبر بین ۱ تا ۲۸۶ باشد.");
+    ayahInput.focus();
     return;
   }
   const books = {
@@ -402,7 +443,8 @@ async function openTafsir(book) {
   const selected = books[book];
   if (!selected) return;
   document.getElementById("tafsirModalTitle").textContent =
-    selected.title + " ـ سوره " + surahNames[surah - 1];
+    selected.title + " ـ سوره " + surahNames[surah - 1] +
+    (ayah ? " ـ آیه " + ayah : " ـ همه آیات");
   document.getElementById("tafsirModalNote").textContent =
     "در حال دریافت متن از بانک داخلی نورالقرآن...";
   const content = document.getElementById("tafsirContent");
@@ -413,9 +455,10 @@ async function openTafsir(book) {
   document.body.style.overflow = "hidden";
   try {
     if (book === "majma") throw new Error("مجمع‌البیان هنوز در بانک داخلی برنامه موجود نیست؛ برای جلوگیری از نمایش منبع نامطمئن، فعلاً متن آن ارائه نمی‌شود.");
-    await loadTafsirBook(selected.key, surah, content);
-    document.getElementById("tafsirModalNote").textContent =
-      "متن داخلی تفسیر بارگذاری شد؛ برای مطالعه، در همین پنجره به پایین بروید.";
+    await loadTafsirBook(selected.key, surah, content, ayah);
+    document.getElementById("tafsirModalNote").textContent = ayah
+      ? "متن ثبت‌شده برای همین آیه بارگذاری شد."
+      : "متن داخلی تفسیر بارگذاری شد؛ برای مطالعه، در همین پنجره به پایین بروید.";
   } catch (error) {
     document.getElementById("tafsirModalNote").textContent = error.message;
   }
