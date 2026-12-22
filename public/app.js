@@ -1054,7 +1054,7 @@ async function runResearch() {
 
       let data;
       if (surahNumber) {
-        const response = await fetch("/api/research/surah?number=" + encodeURIComponent(surahNumber), { cache: "no-store" });
+        const response = await fetch("/api/research/surah?number=" + encodeURIComponent(surahNumber) + "&kind=" + encodeURIComponent(activeResearchType), { cache: "no-store" });
         data = await response.json();
         if (!response.ok) throw new Error(data.error || "پرونده پژوهشی سوره دریافت نشد.");
       } else {
