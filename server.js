@@ -516,8 +516,8 @@ app.get("/api/health", (req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const apiKey = process.env.GROQ_API_KEY;
-    const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+    const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
+    const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
 
     if (!apiKey) {
       return res.status(503).json({
@@ -572,8 +572,8 @@ ${question}
 
 app.post("/api/compare", async (req, res) => {
   try {
-    const apiKey = process.env.GROQ_API_KEY;
-    const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+    const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
+    const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
     if (!apiKey) {
       return res.status(503).json({ error: "اتصال هوش مصنوعی هنوز تنظیم نشده است." });
     }
@@ -657,8 +657,8 @@ app.post("/api/compare", async (req, res) => {
 
 app.post("/api/research", async (req, res) => {
   try {
-    const apiKey = process.env.GROQ_API_KEY;
-    const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+    const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
+    const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
     const type = String(req.body.type || "").trim();
     const reference = String(req.body.reference || "").trim();
     const question = String(req.body.question || "").trim();
