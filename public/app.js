@@ -950,6 +950,22 @@ async function runResearch() {
     });
     const data = await response.json();
     if (!response.ok) throw new Error((data.error || "پژوهش انجام نشد.") + (data.details ? "\nجزئیات فنی: " + data.details : ""));
+    if (activeResearchType === "scholars" && data.sourceTexts) {
+      result.replaceChildren();
+      const summary = document.createElement("p");
+      summary.textContent = data.answer || "متن منابع بازیابی شد.";
+      result.appendChild(summary);
+      Object.entries(data.sourceTexts).forEach(function(entry) {
+        const panel = document.createElement("section");
+        panel.className = "comparison-panel";
+        const heading = document.createElement("h4");
+        heading.textContent = entry[0];
+        panel.appendChild(heading);
+        appendReadableTafsirText(panel, entry[1]);
+        result.appendChild(panel);
+      });
+      return;
+    }
     result.textContent = data.answer || "پاسخ معتبری دریافت نشد.";
   } catch (error) {
     result.textContent = "خطا در اجرای پژوهش: " + error.message;
