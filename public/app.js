@@ -383,16 +383,25 @@ function openTafsir(book) {
 
   document.getElementById("tafsirModalTitle").textContent =
     selected.title + " ـ سوره " + surahNames[surah - 1];
-
   document.getElementById("tafsirModalNote").textContent =
-    selected.author + " | منبع متن: پایگاه فارسی قرآن. اگر صفحه در این پنجره باز نشد، از پیوند زیر استفاده کنید.";
-
-  document.getElementById("tafsirSourceLink").href = selected.url;
-  document.getElementById("tafsirSourceLink").textContent =
-    "مشاهده منبع اصلی " + selected.title + " در پایگاه فارسی قرآن";
-  document.getElementById("tafsirFrame").src = selected.url;
+    selected.author + " | متن کامل در پایگاه فارسی قرآن باز می‌شود.";
+  const link = document.getElementById("tafsirSourceLink");
+  link.href = selected.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "بازکردن متن کامل " + selected.title + " در صفحه جدید";
+  const frame = document.getElementById("tafsirFrame");
+  frame.src = "about:blank";
+  frame.style.display = "none";
   document.getElementById("tafsirModal").style.display = "block";
   document.body.style.overflow = "hidden";
+
+  // بازکردن مستقیم منبع؛ برخی سایت‌ها نمایش داخل iframe را مسدود می‌کنند.
+  const opened = window.open(selected.url, "_blank", "noopener");
+  if (!opened) {
+    document.getElementById("tafsirModalNote").textContent +=
+      " مرورگر بازشدن خودکار پنجره را مسدود کرد؛ پیوند زیر را لمس کنید.";
+  }
 }
 
 function closeTafsir() {
@@ -432,8 +441,7 @@ function openTafsirComparison(surah, ayah, surahName) {
   document.getElementById("comparisonTitle").textContent =
     "مقایسه تفاسیر آیه " + ayah + " سوره " + surahName;
   document.getElementById("comparisonNote").textContent =
-    "چهار منبع زیر متن کامل تفسیر سوره را نمایش می‌دهند. برای رسیدن به توضیح همین آیه، در هر پنجره شماره آیه " +
-    ayah + " را در متن پیدا کنید. متن‌ها از منابع اصلی بارگذاری می‌شوند و خلاصه یا نقل‌قول ساختگی نیستند.";
+    "برای اطمینان از نمایش کامل متن، هر تفسیر در صفحه جداگانه منبع باز می‌شود. پس از مطالعه متن‌ها می‌توانید از تحلیل تطبیقی هوشمند استفاده کنید.";
 
   const panels = document.getElementById("comparisonPanels");
   panels.replaceChildren();
@@ -441,26 +449,19 @@ function openTafsirComparison(surah, ayah, surahName) {
   books.forEach(function(book) {
     const panel = document.createElement("section");
     panel.className = "comparison-panel";
-
     const heading = document.createElement("h4");
     heading.textContent = book.title + " — " + book.author;
-
-    const frame = document.createElement("iframe");
-    frame.title = "متن " + book.title + " برای سوره " + surahName;
-    frame.loading = "lazy";
-    frame.src = book.url;
-
-    const source = document.createElement("a");
-    source.href = book.url;
-    source.target = "_blank";
-    source.rel = "noopener noreferrer";
-    source.textContent = "مشاهده منبع اصلی";
-    source.style.display = "inline-block";
-    source.style.marginTop = "6px";
-
+    const link = document.createElement("a");
+    link.href = book.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "مطالعه متن تفسیر سوره " + surahName;
+    link.style.display = "inline-block";
+    link.style.padding = "10px";
+    link.style.background = "#e8efe8";
+    link.style.borderRadius = "8px";
     panel.appendChild(heading);
-    panel.appendChild(frame);
-    panel.appendChild(source);
+    panel.appendChild(link);
     panels.appendChild(panel);
   });
 
@@ -606,7 +607,7 @@ async function runResearch() {
   result.textContent = "در حال آماده‌سازی بررسی پژوهشی؛ لطفاً کمی صبر کنید...";
   try {
     if (activeResearchType === "asbab") {
-      const dbResponse = await fetch("/data/asbab.json?v=2");
+      const dbResponse = await fetch("/data/asbab.json?v=3");
       if (!dbResponse.ok) throw new Error("بانک اطلاعات شأن نزول بارگذاری نشد.");
       const database = await dbResponse.json();
       const surahInput = reference.replace(/^سوره\\s*/i, "").split(/[：:]/)[0].trim();
