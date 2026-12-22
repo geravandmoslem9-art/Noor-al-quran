@@ -366,6 +366,26 @@
 </footer>
 
 <script>
+/* گزارش خطاهای جاوااسکریپت برای عیب‌یابی نورالقرآن */
+(function () {
+  function showScriptError(message) {
+    var box = document.getElementById("noorScriptError");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "noorScriptError";
+      box.style.cssText = "position:fixed;z-index:99999;bottom:10px;left:10px;right:10px;background:#fff0f0;color:#8b1e1e;border:2px solid #c33;border-radius:10px;padding:12px;font:14px/1.8 Tahoma,sans-serif;direction:rtl;max-height:35vh;overflow:auto";
+      document.body.appendChild(box);
+    }
+    box.textContent = "خطای اجرای نورالقرآن: " + String(message);
+  }
+  window.addEventListener("error", function (event) {
+    showScriptError(event.message || "خطای نامشخص جاوااسکریپت");
+  });
+  window.addEventListener("unhandledrejection", function (event) {
+    var reason = event.reason && event.reason.message ? event.reason.message : event.reason;
+    showScriptError("خطای ارتباط یا اجرای درخواست: " + String(reason || "نامشخص"));
+  });
+})();
 const API_BASE = "https://api.alquran.cloud/v1";
 
 async function fetchJson(url) {
