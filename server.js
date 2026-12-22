@@ -349,6 +349,45 @@ app.get("/api/research/coverage", async (req, res) => {
     res.status(500).json({ error: "دفتر پوشش پژوهش قابل خواندن نیست." });
   }
 });
+app.get("/api/research/surah", async (req, res) => {
+  const raw = String(req.query.number || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const surahNumber = Number(raw);
+  if (!/^\d+$/.test(raw) || !Number.isInteger(surahNumber) || surahNumber < 1 || surahNumber > 114) {
+    return res.status(400).json({ error: "شماره سوره باید بین ۱ تا ۱۱۴ باشد." });
+  }
+  try {
+    const [asbabBank, hadithBank] = await Promise.all([
+      readResearchJson("asbab.json"),
+      readResearchJson("hadith.json")
+    ]);
+    const asbabSurah = (asbabBank.surahs || []).find(item => Number(item.number) === surahNumber);
+    const asbabReports = (asbabSurah?.reports || []).filter(item => {
+      const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
+      return match && Number(match[1]) === surahNumber;
+    });
+    const hadithRecords = (hadithBank.records || []).filter(item => {
+      const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
+      return match && Number(match[1]) === surahNumber;
+    });
+    const tafsir = {};
+    for (const [key, title] of Object.entries({ mizan: "المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" })) {
+      const verses = getTafsirSurahTexts(key, surahNumber);
+      if (verses && verses.length) tafsir[title] = verses;
+    }
+    res.json({
+      surah: surahNumber,
+      name: asbabSurah?.name || "",
+      asbab: { status: asbabSurah?.status || "not_reviewed", reports: asbabReports },
+      hadith: { records: hadithRecords },
+      tafsir,
+      counts: { asbab: asbabReports.length, hadith: hadithRecords.length, tafsirSources: Object.keys(tafsir).length },
+      caution: "این خروجی فقط رکوردهای موجود در بانک داخلی را نشان می‌دهد؛ نبود رکورد، اثبات نبود گزارش در همه منابع نیست."
+    });
+  } catch (error) {
+    console.error("Surah research lookup error:", error);
+    res.status(500).json({ error: "بازیابی پرونده پژوهشی سوره ناموفق بود." });
+  }
+});
 app.get("/api/research/verse", async (req, res) => {
   const reference = parseVerseReference(req.query.reference);
   if (!reference) return res.status(400).json({ error: "ارجاع آیه معتبر نیست؛ نمونه: 2:255" });
