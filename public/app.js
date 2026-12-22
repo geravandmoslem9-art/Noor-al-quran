@@ -426,7 +426,7 @@ function closeTafsir() {
   document.body.style.overflow = "";
 }
 
-async async function openTafsirComparison(surah, ayah, surahName) {
+async function openTafsirComparison(surah, ayah, surahName) {
   document.getElementById("comparisonTitle").textContent =
     "مقایسه متن تفاسیر سوره " + surahName + " (آیه " + ayah + ")";
   document.getElementById("comparisonNote").textContent =
