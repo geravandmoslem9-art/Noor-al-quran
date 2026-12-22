@@ -475,7 +475,15 @@ async function openTafsirComparison(surah, ayah, surahName) {
   document.getElementById("comparisonNote").textContent =
     "در این بخش فقط متن مربوط به همین آیه نمایش داده می‌شود؛ متن منبع از تحلیل هوشمند جداست.";
   const panels = document.getElementById("comparisonPanels");
-  const verseBox = document.getElementById("comparisonVerse");
+  if (!panels) throw new Error("بخش نمایش تفاسیر در صفحه پیدا نشد؛ صفحه را به‌روزرسانی کنید.");
+  let verseBox = document.getElementById("comparisonVerse");
+  if (!verseBox) {
+    verseBox = document.createElement("div");
+    verseBox.id = "comparisonVerse";
+    verseBox.dir = "rtl";
+    verseBox.style.cssText = "overflow:auto;max-height:42%;border:1px solid #dce8dc;border-radius:12px;padding:10px;background:#fbfdf9;";
+    panels.parentNode.insertBefore(verseBox, panels);
+  }
   panels.replaceChildren();
   verseBox.replaceChildren();
   document.getElementById("comparisonModal").style.display = "block";
