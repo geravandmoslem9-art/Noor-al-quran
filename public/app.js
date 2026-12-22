@@ -345,130 +345,102 @@ function resolveSurah(value) {
   return index >= 0 ? index + 1 : null;
 }
 
-function openTafsir(book) {
+async function loadTafsirBook(book, surah, target) {
+  const response = await fetch("/api/tafsir/surah?book=" + encodeURIComponent(book) +
+    "&surah=" + encodeURIComponent(surah), { cache: "no-store" });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "دریافت متن تفسیر ممکن نشد.");
+  const heading = document.createElement("div");
+  heading.className = "muted";
+  heading.textContent = data.author + " | منبع: " + data.source + " | مجوز: " + data.license;
+  target.appendChild(heading);
+  data.verses.forEach(function(item) {
+    const section = document.createElement("section");
+    section.style.cssText = "border-bottom:1px solid #e6eadf;padding:12px 0;line-height:2.1";
+    const title = document.createElement("h4");
+    title.style.cssText = "margin:0 0 6px;color:#245d43";
+    title.textContent = "آیه " + item.ayah;
+    const text = document.createElement("div");
+    text.style.whiteSpace = "pre-wrap";
+    text.textContent = item.text;
+    section.appendChild(title);
+    section.appendChild(text);
+    target.appendChild(section);
+  });
+}
+
+async function openTafsir(book) {
   const input = document.getElementById("tafsirSurah");
   const surah = resolveSurah(input.value);
-
   if (!surah) {
     alert("نام یا شماره سوره را درست وارد کنید؛ مثلاً کوثر یا ۱۰۸.");
     input.focus();
     return;
   }
-
   const books = {
-    mizan: {
-      title: "تفسیر المیزان",
-      author: "علامه سید محمدحسین طباطبایی؛ ترجمه سید محمدباقر موسوی همدانی",
-      url: "https://persianquran.com/tafasir/mizan/" + surah + "/"
-    },
-    nemuneh: {
-      title: "تفسیر نمونه",
-      author: "آیت‌الله ناصر مکارم شیرازی و همکاران",
-      url: "https://persianquran.com/tafasir/nemooneh/" + surah + "/"
-    },
-    noor: {
-      title: "تفسیر نور",
-      author: "حجت‌الاسلام محسن قرائتی",
-      url: "https://persianquran.com/tafasir/noor/" + surah + "/"
-    },
-    majma: {
-      title: "تفسیر مجمع‌البیان",
-      author: "امین‌الاسلام فضل بن حسن طبرسی؛ ترجمه محمد بیستونی",
-      url: "https://persianquran.com/tafasir/majma/" + surah + "/"
-    }
+    mizan: { title: "تفسیر المیزان", key: "mizan" },
+    nemuneh: { title: "تفسیر نمونه", key: "nemuneh" },
+    noor: { title: "تفسیر نور", key: "noor" },
+    majma: { title: "تفسیر مجمع‌البیان", key: "majma" }
   };
-
   const selected = books[book];
   if (!selected) return;
-
   document.getElementById("tafsirModalTitle").textContent =
     selected.title + " ـ سوره " + surahNames[surah - 1];
   document.getElementById("tafsirModalNote").textContent =
-    selected.author + " | متن کامل در پایگاه فارسی قرآن باز می‌شود.";
-  const link = document.getElementById("tafsirSourceLink");
-  link.href = selected.url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = "بازکردن متن کامل " + selected.title + " در صفحه جدید";
-  const frame = document.getElementById("tafsirFrame");
-  frame.src = "about:blank";
-  frame.style.display = "none";
+    "در حال دریافت متن از بانک داخلی نورالقرآن...";
+  const content = document.getElementById("tafsirContent");
+  content.replaceChildren();
+  document.getElementById("tafsirSourceLink").textContent =
+    "منبع داده: Furqan Apps — quran-app-data | مجوز: CC BY-ND 4.0";
   document.getElementById("tafsirModal").style.display = "block";
   document.body.style.overflow = "hidden";
-
-  // بازکردن مستقیم منبع؛ برخی سایت‌ها نمایش داخل iframe را مسدود می‌کنند.
-  const opened = window.open(selected.url, "_blank", "noopener");
-  if (!opened) {
-    document.getElementById("tafsirModalNote").textContent +=
-      " مرورگر بازشدن خودکار پنجره را مسدود کرد؛ پیوند زیر را لمس کنید.";
+  try {
+    if (book === "majma") throw new Error("مجمع‌البیان هنوز در بانک داخلی برنامه موجود نیست؛ برای جلوگیری از نمایش منبع نامطمئن، فعلاً متن آن ارائه نمی‌شود.");
+    await loadTafsirBook(selected.key, surah, content);
+    document.getElementById("tafsirModalNote").textContent =
+      "متن داخلی تفسیر بارگذاری شد؛ برای مطالعه، در همین پنجره به پایین بروید.";
+  } catch (error) {
+    document.getElementById("tafsirModalNote").textContent = error.message;
   }
 }
-
 function closeTafsir() {
   document.getElementById("tafsirModal").style.display = "none";
-  document.getElementById("tafsirFrame").src = "about:blank";
+  document.getElementById("tafsirContent").replaceChildren();
   document.body.style.overflow = "";
 }
 
-function openTafsirComparison(surah, ayah, surahName) {
+async function openTafsirComparison(surah, ayah, surahName) {
   const books = [
-    {
-      key: "mizan",
-      title: "المیزان",
-      author: "علامه طباطبایی",
-      url: "https://persianquran.com/tafasir/mizan/" + surah + "/"
-    },
-    {
-      key: "nemuneh",
-      title: "تفسیر نمونه",
-      author: "آیت‌الله مکارم شیرازی و همکاران",
-      url: "https://persianquran.com/tafasir/nemooneh/" + surah + "/"
-    },
-    {
-      key: "noor",
-      title: "تفسیر نور",
-      author: "حجت‌الاسلام قرائتی",
-      url: "https://persianquran.com/tafasir/noor/" + surah + "/"
-    },
-    {
-      key: "majma",
-      title: "مجمع‌البیان",
-      author: "امین‌الاسلام طبرسی؛ ترجمه محمد بیستونی",
-      url: "https://persianquran.com/tafasir/majma/" + surah + "/"
-    }
+    { key: "mizan", title: "المیزان — علامه طباطبایی" },
+    { key: "nemuneh", title: "تفسیر نمونه — آیت‌الله مکارم شیرازی" },
+    { key: "noor", title: "تفسیر نور — محسن قرائتی" }
   ];
-
   document.getElementById("comparisonTitle").textContent =
-    "مقایسه تفاسیر آیه " + ayah + " سوره " + surahName;
+    "متون تفسیری سوره " + surahName + " (آیه " + ayah + ")";
   document.getElementById("comparisonNote").textContent =
-    "برای اطمینان از نمایش کامل متن، هر تفسیر در صفحه جداگانه منبع باز می‌شود. پس از مطالعه متن‌ها می‌توانید از تحلیل تطبیقی هوشمند استفاده کنید.";
-
+    "متن هر سه تفسیر از بانک داخلی برنامه بارگذاری می‌شود؛ برای مقایسه هوشمند، دکمه تحلیل تطبیقی را بزنید.";
   const panels = document.getElementById("comparisonPanels");
   panels.replaceChildren();
-
-  books.forEach(function(book) {
+  document.getElementById("comparisonModal").style.display = "block";
+  document.body.style.overflow = "hidden";
+  for (const book of books) {
     const panel = document.createElement("section");
     panel.className = "comparison-panel";
     const heading = document.createElement("h4");
-    heading.textContent = book.title + " — " + book.author;
-    const link = document.createElement("a");
-    link.href = book.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "مطالعه متن تفسیر سوره " + surahName;
-    link.style.display = "inline-block";
-    link.style.padding = "10px";
-    link.style.background = "#e8efe8";
-    link.style.borderRadius = "8px";
+    heading.textContent = book.title;
+    const body = document.createElement("div");
+    body.textContent = "در حال دریافت متن...";
     panel.appendChild(heading);
-    panel.appendChild(link);
+    panel.appendChild(body);
     panels.appendChild(panel);
-  });
-
-  document.getElementById("comparisonModal").style.display = "block";
-  document.body.style.overflow = "hidden";
+    try {
+      await loadTafsirBook(book.key, surah, body);
+    } catch (error) {
+      body.textContent = error.message;
+    }
+  }
 }
-
 function closeTafsirComparison() {
   document.getElementById("comparisonModal").style.display = "none";
   document.getElementById("comparisonPanels").replaceChildren();
