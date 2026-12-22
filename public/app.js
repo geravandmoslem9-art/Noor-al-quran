@@ -700,11 +700,11 @@ async function runResearch() {
         return requestedAyah <= last && requestedEnd >= first;
       }) : allReports;
       if (!reports.length) {
-        const status = record.status || "not_reviewed";
+        const status = requestedAyah ? "not_reviewed" : (record.status || "not_reviewed");
         const statusMessage = status === "no_reliable_report_found"
           ? "در منابعی که صریحاً بررسی شده‌اند، گزارش قابل اتکایی برای این محدوده یافت نشده است؛ این نتیجه مطلق درباره همه منابع نیست."
           : status === "not_reviewed"
-            ? "این سوره/آیه هنوز بررسی منبع‌محور نشده است."
+            ? (requestedAyah ? "این آیه هنوز پرونده بررسی مستقل و منبع‌محور ندارد." : "این سوره هنوز بررسی منبع‌محور نشده است.")
             : "در بانک فعلی گزارشی برای این آیه ثبت نشده است.";
         result.textContent = (requestedAyah ? "شأن نزول آیه " + surahNumber + ":" + requestedAyah : "شأن نزول سوره " + record.name) +
           "\n\nوضعیت پژوهش: " + statusMessage +
