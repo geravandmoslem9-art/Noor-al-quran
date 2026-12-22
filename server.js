@@ -269,6 +269,31 @@ function getTafsirVerseText(key, surah, ayah) {
     try {
       const { DatabaseSync } = require("node:sqlite");
       db = new DatabaseSync(file, { readOnly: true });
+
+      // The Mizan database stores verse-to-text relations across two tables.
+      // Resolve the mapping first instead of expecting surah/ayah columns
+      // to exist in the same table as the tafsir text.
+      if (key === "mizan") {
+        const tableNames = db.prepare(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+        ).all().map(row => row.name);
+        if (tableNames.includes("ayah_mapping") && tableNames.includes("content")) {
+          const mapped = db.prepare(
+            "SELECT c.content AS tafsir_text " +
+            "FROM ayah_mapping AS a " +
+            "JOIN content AS c ON c.content_id = a.content_id " +
+            "WHERE CAST(a.surah_number AS INTEGER) = ? " +
+            "AND CAST(a.ayah_number AS INTEGER) = ? " +
+            "LIMIT 5"
+          ).all(surah, ayah);
+          const text = mapped
+            .map(row => row.tafsir_text)
+            .filter(value => typeof value === "string" && value.trim())
+            .join("\\n\\n").trim();
+          if (text) return text.slice(0, 6000);
+        }
+      }
+
       const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
       for (const table of tables) {
         const columns = db.prepare("PRAGMA table_info(" + quoteIdentifier(table.name) + ")").all().map(row => row.name);
