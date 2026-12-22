@@ -635,9 +635,11 @@ app.post("/api/research", async (req, res) => {
       }
       const surah = (bank.surahs || []).find(item => Number(item.number) === referenceMatch.surah);
       const reports = (surah?.reports || []).filter(item => {
-        const match = String(item.verse || "").match(/^(\d+):(\d+)/);
-        return match && Number(match[1]) === referenceMatch.surah &&
-          Number(match[2]) === referenceMatch.ayah;
+        const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
+        if (!match || Number(match[1]) !== referenceMatch.surah) return false;
+        const firstAyah = Number(match[2]);
+        const lastAyah = match[3] ? Number(match[3]) : firstAyah;
+        return referenceMatch.ayah >= firstAyah && referenceMatch.ayah <= lastAyah;
       });
       if (!reports.length) {
         const state = surah?.status || "not_reviewed";
