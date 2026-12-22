@@ -2,9 +2,10 @@
 const express = require("express");
 const path = require("path");
 const fs = require("fs/promises");
-const { execFile } = require("child_process");
-const { promisify } = require("util");
-const runFile = promisify(execFile);
+const fsSync = require("fs");
+const { Readable } = require("stream");
+const { pipeline } = require("stream/promises");
+const tar = require("tar");
 const DATA_ROOT = process.env.DATA_DIR || "/data";
 const BANK_ROOT = path.join(DATA_ROOT, "banks");
 const USER_ROOT = path.join(DATA_ROOT, "users");
@@ -52,6 +53,19 @@ function inspectSqlite(file) {
     }));
   } finally { db.close(); }
 }
+async function extractTarXz(archivePath, folder) {
+  // Pure JavaScript/WebAssembly XZ decoder: does not require the system xz binary.
+  const { XzReadableStream } = await import("xz-decompress");
+  const input = Readable.toWeb(fsSync.createReadStream(archivePath));
+  const decoded = Readable.fromWeb(new XzReadableStream(input));
+  const tarPath = archivePath.replace(/\\.xz$/i, ".tar");
+  try {
+    await pipeline(decoded, fsSync.createWriteStream(tarPath));
+    await tar.x({ file: tarPath, cwd: folder, strict: true });
+  } finally {
+    await fs.unlink(tarPath).catch(() => {});
+  }
+}
 async function initializeTafsirBanks() {
   const root = path.join(BANK_ROOT, "tafsir");
   await fs.mkdir(root, { recursive: true });
@@ -65,7 +79,7 @@ async function initializeTafsirBanks() {
         const response = await fetch(source.url, { signal: AbortSignal.timeout(90000) });
         if (!response.ok) throw new Error("دانلود منبع ناموفق بود؛ HTTP " + response.status);
         await fs.writeFile(archivePath, Buffer.from(await response.arrayBuffer()));
-        await runFile("tar", ["-xJf", archivePath, "-C", folder], { timeout: 90000, maxBuffer: 1024 * 1024 });
+        await extractTarXz(archivePath, folder);
         files = findDatabaseFiles(folder);
       }
       if (!files.length) throw new Error("فایل پایگاه داده پس از استخراج پیدا نشد.");
