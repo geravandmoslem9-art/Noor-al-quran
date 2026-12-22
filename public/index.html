@@ -222,7 +222,7 @@
 
   <section class="card" id="tafsir">
     <h2>📚 کتابخانه تفاسیر قرآن</h2>
-    <p>یکی از سه تفسیر معتبر زیر را انتخاب کنید. می‌توانید سوره را با نام فارسی یا شماره وارد کنید؛ مثلاً «کوثر» یا «۱۰۸».</p>
+    <p>یکی از چهار تفسیر زیر را انتخاب کنید. می‌توانید سوره را با نام فارسی یا شماره وارد کنید؛ مثلاً «کوثر» یا «۱۰۸».</p>
 
     <label for="tafsirSurah">نام یا شماره سوره</label>
     <input
@@ -254,9 +254,16 @@
         <p class="muted">نکته‌ها و پیام‌های کاربردی و تربیتی آیات.</p>
         <button onclick="openTafsir('noor')">مطالعه تفسیر نور</button>
       </div>
+
+      <div class="tafsir-card">
+        <h3>📗 تفسیر مجمع‌البیان</h3>
+        <p>امین‌الاسلام فضل بن حسن طبرسی</p>
+        <p class="muted">تفسیر جامع و ادبی شیعه؛ ترجمه فارسی محمد بیستونی.</p>
+        <button onclick="openTafsir('majma')">مطالعه مجمع‌البیان</button>
+      </div>
     </div>
 
-    <p class="muted">متن تفاسیر از پایگاه فارسی قرآن بارگذاری می‌شود. تلاش می‌کنیم مطالعه در همین صفحه انجام شود؛ اگر مرورگر یا سایت منبع نمایش داخلی را محدود کند، پیوند مستقیم همان منبع در دسترس خواهد بود.</p>
+    <p class="muted">متن تفاسیر از پایگاه فارسی قرآن دریافت و در پنجره مطالعه همین برنامه نمایش داده می‌شود. نام مفسر، مترجم و منبع هر تفسیر مشخص شده است. در صورت محدودیت نمایش داخلی مرورگر، پیوند منبع نیز در دسترس خواهد بود.</p>
   </section>
 
   <div id="tafsirModal" style="display:none;position:fixed;inset:0;z-index:1000;background:#0009;padding:10px;">
@@ -578,15 +585,23 @@ function openTafsir(book) {
   const books = {
     mizan: {
       title: "تفسیر المیزان",
+      author: "علامه سید محمدحسین طباطبایی؛ ترجمه سید محمدباقر موسوی همدانی",
       url: "https://persianquran.com/tafasir/mizan/" + surah + "/"
     },
     nemuneh: {
       title: "تفسیر نمونه",
+      author: "آیت‌الله ناصر مکارم شیرازی و همکاران",
       url: "https://persianquran.com/tafasir/nemooneh/" + surah + "/"
     },
     noor: {
       title: "تفسیر نور",
+      author: "حجت‌الاسلام محسن قرائتی",
       url: "https://persianquran.com/tafasir/noor/" + surah + "/"
+    },
+    majma: {
+      title: "تفسیر مجمع‌البیان",
+      author: "امین‌الاسلام فضل بن حسن طبرسی؛ ترجمه محمد بیستونی",
+      url: "https://persianquran.com/tafasir/majma/" + surah + "/"
     }
   };
 
@@ -597,9 +612,11 @@ function openTafsir(book) {
     selected.title + " ـ سوره " + surahNames[surah - 1];
 
   document.getElementById("tafsirModalNote").textContent =
-    "در حال بارگذاری متن تفسیر از منبع فارسی قرآن. اگر صفحه در این پنجره باز نشد، از پیوند زیر استفاده کنید.";
+    selected.author + " | منبع متن: پایگاه فارسی قرآن. اگر صفحه در این پنجره باز نشد، از پیوند زیر استفاده کنید.";
 
   document.getElementById("tafsirSourceLink").href = selected.url;
+  document.getElementById("tafsirSourceLink").textContent =
+    "مشاهده منبع اصلی " + selected.title + " در پایگاه فارسی قرآن";
   document.getElementById("tafsirFrame").src = selected.url;
   document.getElementById("tafsirModal").style.display = "block";
   document.body.style.overflow = "hidden";
