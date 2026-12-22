@@ -722,7 +722,7 @@ async function runResearch() {
       return;
     }
     if (activeResearchType === "hadith") {
-      const match = reference.match(/^\\s*([0-9۰-۹٠-٩]+)\\s*[:：/]\\s*([0-9۰-۹٠-٩]+)\\s*$/);
+      const match = reference.match(/^\s*([0-9۰-۹٠-٩]+)\s*[:：/]\s*([0-9۰-۹٠-٩]+)\s*$/);
       if (!match) {
         result.textContent = "برای جست‌وجوی بانک روایات، نشانی دقیق آیه را وارد کنید؛ مانند 4:159.";
         return;
@@ -754,9 +754,9 @@ async function runResearch() {
         card.appendChild(summary);
         const meta = document.createElement("p");
         meta.textContent = "منبع: " + item.sourceBook + "؛ جلد " + item.volume + "، فصل " + item.chapter + "، روایت " + item.hadithNumber +
-          "\\nراوی/طریق: " + (item.narratorChain || "در متن بازیابی‌شده مشخص نشده") +
-          "\\nوضعیت بررسی سند: " + (item.chainStatus || "بررسی نشده") +
-          "\\nیادداشت: " + (item.researchNote || "");
+          "\nراوی/طریق: " + (item.narratorChain || "در متن بازیابی‌شده مشخص نشده") +
+          "\nوضعیت بررسی سند: " + (item.chainStatus || "بررسی نشده") +
+          "\nیادداشت: " + (item.researchNote || "");
         card.appendChild(meta);
         const link = document.createElement("a");
         link.href = item.sourceUrl;
