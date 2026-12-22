@@ -709,57 +709,86 @@ app.post("/api/chat", async (req, res) => {
   try {
     const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
     const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
-
     if (!apiKey) {
-      return res.status(503).json({
-        error: "اتصال هوش مصنوعی هنوز تنظیم نشده است."
-      });
+      return res.status(503).json({ error: "اتصال هوش مصنوعی هنوز تنظیم نشده است." });
     }
 
     const question = String(req.body.question || "").trim();
     const verse = String(req.body.verse || "").trim();
-
     if (!question || question.length > 4000) {
-      return res.status(400).json({
-        error: "لطفاً پرسش معتبر و حداکثر ۴۰۰۰ کاراکتری وارد کنید."
-      });
+      return res.status(400).json({ error: "لطفاً پرسش معتبر و حداکثر ۴۰۰۰ کاراکتری وارد کنید." });
+    }
+
+    let contextText = "برای این پرسش، متن منبع داخلیِ آیه‌محور بازیابی نشده است.";
+    const contextMeta = { reference: null, tafsirSources: [], asbabCount: 0, hadithCount: 0 };
+    const reference = parseVerseReference(verse);
+    if (reference) {
+      contextMeta.reference = reference.surah + ":" + reference.ayah;
+      const tafsir = getAvailableTafsirTexts(reference.surah, reference.ayah);
+      contextMeta.tafsirSources = Object.keys(tafsir);
+      const contextParts = [];
+      for (const [name, text] of Object.entries(tafsir)) {
+        contextParts.push("متن بازیابی‌شده از " + name + ":\\n" + text.slice(0, 3500));
+      }
+      try {
+        const asbab = await readResearchJson("asbab.json");
+        const surah = (asbab.surahs || []).find(item => Number(item.number) === reference.surah);
+        const reports = (surah?.reports || []).filter(item =>
+          reportCoversVerse(item, reference.surah, reference.ayah)
+        );
+        contextMeta.asbabCount = reports.length;
+        if (reports.length) contextParts.push("گزارش‌های شأن نزول ثبت‌شده (نیازمند توجه به ارزیابی هر مورد):\\n" +
+          reports.slice(0, 5).map(item =>
+            "گزارش: " + (item.summary || "") + "\\nمنبع: " + (item.source || "ثبت نشده") +
+            "\\nارزیابی: " + (item.reliability || "بررسی نشده") +
+            "\\nدامنه: " + (item.scope || "مشخص نشده")
+          ).join("\\n\\n"));
+      } catch (error) {
+        contextParts.push("بانک شأن نزول در این درخواست قابل خواندن نبود.");
+      }
+      try {
+        const hadith = await readResearchJson("hadith.json");
+        const records = (hadith.records || []).filter(item =>
+          reportCoversVerse({ verse: item.verse }, reference.surah, reference.ayah)
+        );
+        contextMeta.hadithCount = records.length;
+        if (records.length) contextParts.push("نقل‌های روایی ثبت‌شده؛ هیچ‌یک صرفاً با نقل شدن صحیح‌السند فرض نشود:\\n" +
+          records.slice(0, 5).map(item =>
+            "خلاصه: " + (item.summary || "") + "\\nمنبع: " + (item.sourceBook || "نامشخص") +
+            "؛ " + (item.sourceLocator || "نشانی ثبت نشده") +
+            "\\nطریق: " + (item.narratorChain || "ثبت نشده") +
+            "\\nوضعیت سند: " + (item.chainStatus || "بررسی نشده") +
+            "\\nیادداشت: " + (item.researchNote || "")
+          ).join("\\n\\n"));
+      } catch (error) {
+        contextParts.push("بانک روایات در این درخواست قابل خواندن نبود.");
+      }
+      contextText = contextParts.length
+        ? contextParts.join("\\n\\n")
+        : "برای این آیه در بانک‌های داخلی فعلی متن تفسیری، گزارش شأن نزول یا نقل روایی بازیابی نشد. این نبودِ رکورد، اثبات نبود منبع در همه کتاب‌ها نیست.";
     }
 
     const instructions = `
-تو دستیار پژوهشی دانشنامه هوشمند نورالقرآن هستی.
-به زبان فارسی و با احترام پاسخ بده.
-در تحلیل آیات قرآن، میان متن قرآن، ترجمه، تفسیر و برداشت شخصی تفاوت بگذار.
-دیدگاه شیعه و منابع معتبر اسلامی را در اولویت قرار بده.
-هیچ آیه، حدیث، شأن نزول، نام کتاب یا شماره صفحه‌ای را جعل نکن.
-اگر منبع دقیق در دسترس نیست، صریحاً بگو که نیاز به بررسی منبع دارد.
-در اختلاف دیدگاه مفسران، دیدگاه‌ها را منصفانه مقایسه کن.
-پاسخ‌ها روشن، مستند و قابل فهم باشند.
-هوش مصنوعی را جایگزین قرآن‌پژوهی و مراجعه به منابع اصلی معرفی نکن.
+تو دستیار پژوهشی دانشنامه هوشمند نورالقرآن با رویکرد منابع شیعه هستی.
+به فارسی دقیق، روشن و بی‌طرف پاسخ بده.
+میان متن قرآن، ترجمه، تفسیر، گزارش تاریخی، روایت حدیثی و برداشت خودت تفاوت بگذار.
+اگر متن منبع در ورودی ارائه شده، فقط بر اساس همان متن به مفسر یا کتاب دیدگاه نسبت بده.
+هیچ آیه، حدیث، شأن نزول، نام کتاب، راوی، شماره جلد یا صفحه‌ای را جعل یا از حافظه تکمیل نکن.
+نقل در تفسیر را به‌تنهایی تصحیح سند تلقی نکن. وضعیت سند را مطابق اطلاعات ورودی گزارش کن.
+نبود رکورد در بانک داخلی را به معنی نبود روایت یا شأن نزول در همه منابع معرفی نکن.
+اگر اطلاعات کافی نیست، محدودیت را صریح بیان کن و پاسخ را به‌صورت تحلیل مقدماتی ارائه بده.
 `;
-
-    const input = `
-آیه یا موضوع مورد بررسی:
-${verse || "مشخص نشده"}
-
-پرسش کاربر:
-${question}
-`;
+    const input = "آیه یا موضوع مورد بررسی:\\n" + (verse || "مشخص نشده") +
+      "\\n\\nپرسش کاربر:\\n" + question +
+      "\\n\\nداده‌های پژوهشی بازیابی‌شده از بانک داخلی نورالقرآن:\\n" + contextText;
 
     const answer = await askGroq({ apiKey, model, instructions, input });
-
-    if (!answer) {
-      return res.status(502).json({
-        error: "پاسخ معتبری از هوش مصنوعی دریافت نشد."
-      });
-    }
-
-    res.json({ answer });
-
+    if (!answer) return res.status(502).json({ error: "پاسخ معتبری از دستیار دریافت نشد." });
+    res.json({ answer, context: contextMeta });
   } catch (error) {
     return aiErrorResponse(res, error, "Chat error");
   }
 });
-
 
 app.post("/api/compare", async (req, res) => {
   try {
