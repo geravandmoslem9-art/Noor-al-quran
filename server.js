@@ -388,6 +388,8 @@ function parseVerseReference(value) {
   const surah = Number(match[1]);
   const ayah = Number(match[2]);
   if (surah < 1 || surah > 114 || ayah < 1 || ayah > 300) return null;
+  const surahAyahCount = QURAN_SURAH_AYAH_COUNTS[surah - 1];
+  if (!surahAyahCount || ayah > surahAyahCount) return null;
   return { surah, ayah };
 }
 
