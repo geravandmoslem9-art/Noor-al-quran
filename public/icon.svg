@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#174b37"/>
+<circle cx="256" cy="256" r="177" fill="none" stroke="#d8c58f" stroke-width="8" opacity=".85"/>
+<path d="M256 84 288 224 428 256 288 288 256 428 224 288 84 256 224 224Z" fill="#d8c58f" opacity=".18"/>
+<text x="256" y="302" text-anchor="middle" font-size="220" fill="#fff8e6" font-family="serif">۞</text>
+<path d="M165 368h182" stroke="#d8c58f" stroke-width="7" stroke-linecap="round"/>
+</svg>
