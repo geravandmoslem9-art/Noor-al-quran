@@ -606,7 +606,7 @@ async function runResearch() {
   result.textContent = "در حال آماده‌سازی بررسی پژوهشی؛ لطفاً کمی صبر کنید...";
   try {
     if (activeResearchType === "asbab") {
-      const dbResponse = await fetch("/data/asbab.json");
+      const dbResponse = await fetch("/data/asbab.json?v=2");
       if (!dbResponse.ok) throw new Error("بانک اطلاعات شأن نزول بارگذاری نشد.");
       const database = await dbResponse.json();
       const surahInput = reference.replace(/^سوره\\s*/i, "").split(/[：:]/)[0].trim();
