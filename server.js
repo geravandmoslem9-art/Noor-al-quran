@@ -831,10 +831,6 @@ app.post("/api/chat", async (req, res) => {
   try {
     const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
     const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
-    if (!apiKey) {
-      return res.status(503).json({ error: "اتصال هوش مصنوعی هنوز تنظیم نشده است." });
-    }
-
     const question = String(req.body.question || "").trim();
     const verse = String(req.body.verse || "").trim();
     if (!question || question.length > 4000) {
@@ -843,11 +839,13 @@ app.post("/api/chat", async (req, res) => {
 
     let contextText = "برای این پرسش، متن منبع داخلیِ آیه‌محور بازیابی نشده است.";
     const contextMeta = { reference: null, tafsirSources: [], asbabCount: 0, hadithCount: 0 };
+    const sourceTexts = {};
     const reference = parseVerseReference(verse);
     if (reference) {
       contextMeta.reference = reference.surah + ":" + reference.ayah;
       const tafsir = getAvailableTafsirTexts(reference.surah, reference.ayah);
       contextMeta.tafsirSources = Object.keys(tafsir);
+      Object.assign(sourceTexts, tafsir);
       const contextParts = [];
       for (const [name, text] of Object.entries(tafsir)) {
         contextParts.push("متن بازیابی‌شده از " + name + ":\n" + text.slice(0, 3500));
@@ -904,9 +902,35 @@ app.post("/api/chat", async (req, res) => {
       "\n\nپرسش کاربر:\n" + question +
       "\n\nداده‌های پژوهشی بازیابی‌شده از بانک داخلی نورالقرآن:\n" + contextText;
 
-    const answer = await askGroq({ apiKey, model, instructions, input });
-    if (!answer) return res.status(502).json({ error: "پاسخ معتبری از دستیار دریافت نشد." });
-    res.json({ answer, context: contextMeta });
+    if (!apiKey) {
+      return res.json({
+        answer: contextMeta.reference
+          ? "اتصال هوش مصنوعی در حال حاضر تنظیم نشده است؛ اما پرونده و متن منابع داخلی این آیه در همین صفحه در دسترس است. پاسخ زیر تحلیل ماشینی نیست."
+          : "اتصال هوش مصنوعی تنظیم نشده است. برای استفاده از منابع داخلی، نشانی دقیق آیه را نیز وارد کنید؛ مثلاً 2:255.",
+        context: contextMeta,
+        sourceTexts,
+        sourceContext: contextText,
+        analysisStatus: "unavailable"
+      });
+    }
+
+    try {
+      const answer = await askGroq({ apiKey, model, instructions, input });
+      if (!answer) throw new Error("پاسخ معتبری از دستیار دریافت نشد.");
+      return res.json({
+        answer, context: contextMeta, sourceTexts,
+        sourceContext: contextText, analysisStatus: "completed"
+      });
+    } catch (error) {
+      console.error("AI assistant unavailable; returning local research context:", error.message);
+      return res.json({
+        answer: "ارتباط با هوش مصنوعی برقرار نشد؛ برای جلوگیری از نمایش پاسخ ساختگی، تحلیل ماشینی ارائه نشد. با این حال منابع بازیابی‌شده از بانک داخلی در ادامه نمایش داده می‌شوند.",
+        context: contextMeta,
+        sourceTexts,
+        sourceContext: contextText,
+        analysisStatus: "unavailable"
+      });
+    }
   } catch (error) {
     return aiErrorResponse(res, error, "Chat error");
   }
