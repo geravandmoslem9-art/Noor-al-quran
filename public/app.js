@@ -559,10 +559,8 @@ async function checkAIStatus() {
         (data.model ? "\nمدل تنظیم‌شده: " + data.model : "");
       return;
     }
-    box.textContent = "اتصال به Groq: برقرار\nاعتبار کلید: تأیید شد\nمدل تنظیم‌شده: " +
-      data.model + "\nمدل در فهرست حساب: " + (data.modelAvailable ? "بله" : "خیر") +
-      "\nتعداد مدل‌های قابل مشاهده: " + data.modelsCount;
-    if (!data.modelAvailable) box.textContent += "\nهشدار: مدل انتخاب‌شده در فهرست کلید فعلی دیده نشد؛ مقدار GROQ_MODEL را بررسی کنید.";
+    box.textContent = "اتصال به Groq: برقرار\\nکلید و درخواست آزمایشی: تأیید شد\\nمدل تنظیم‌شده: " +
+      data.model + "\\nپاسخ آزمایشی: " + (data.testResponse || "دریافت شد");
   } catch (error) {
     box.textContent = "بررسی اتصال ناموفق بود: " + error.message;
   } finally {
