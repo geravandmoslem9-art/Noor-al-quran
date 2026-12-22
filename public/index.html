@@ -293,6 +293,12 @@
     <h2>📚 کتابخانه تفاسیر قرآن</h2>
     <p>یکی از تفاسیر آماده‌شده را انتخاب کنید؛ متن هر تفسیر با تفکیک آیه و مشخصات منبع نمایش داده می‌شود. می‌توانید سوره را با نام فارسی یا شماره وارد کنید؛ مثلاً «کوثر» یا «۱۰۸».</p>
 
+    <div class="tafsir-direct-search" style="border:1px solid #dce8dc;background:#f7faf6;border-radius:14px;padding:14px;margin:12px 0 18px;">
+      <h3 style="margin-top:0;">🔎 جست‌وجوی مستقیم تفسیر یک آیه</h3>
+      <p class="muted">نشانی آیه را یک‌جا بنویسید؛ مثلاً «آیه ۸۰ سوره بقره» تا متن موجود در همه تفاسیر آماده‌شده نمایش داده شود.</p>
+      <input id="tafsirDirectReference" type="search" value="آیه ۸۰ سوره بقره" placeholder="مثلاً آیه ۸۰ سوره بقره" aria-label="نشانی آیه برای جست‌وجوی مستقیم تفسیر">
+      <button type="button" data-action="direct-tafsir">جست‌وجوی تفسیر این آیه</button>
+    </div>
     <label for="tafsirSurah">نام یا شماره سوره</label>
     <input
       id="tafsirSurah"
@@ -499,7 +505,7 @@
   });
 })();
 </script>
-<script src="/app.js?v=21" defer></script>
+<script src="/app.js?v=22" defer></script>
 
 </body>
 </html>
