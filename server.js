@@ -165,6 +165,70 @@ app.get("/api/banks/asbab", async (req, res) => {
   catch (error) { console.error("Persistent bank read error:", error); res.status(500).json({ error: "بانک پژوهشی از دیسک پایدار خوانده نشد." }); }
 });
 
+async function readResearchJson(filename) {
+  return JSON.parse(await fs.readFile(path.join(__dirname, "public", "data", filename), "utf8"));
+}
+function reportCoversVerse(report, surah, ayah) {
+  const match = String(report.verse || "").match(/^(\\d+):(\\d+)(?:-(\\d+))?/);
+  if (!match || Number(match[1]) !== surah) return false;
+  return ayah >= Number(match[2]) && ayah <= Number(match[3] || match[2]);
+}
+app.get("/api/research/coverage", async (req, res) => {
+  try {
+    const [index, asbab, hadith] = await Promise.all([
+      readResearchJson("verse-research-index.json"),
+      readResearchJson("asbab.json"),
+      readResearchJson("hadith.json")
+    ]);
+    const asbabRefs = new Set();
+    for (const surah of asbab.surahs || []) for (const report of surah.reports || []) {
+      const match = String(report.verse || "").match(/^(\\d+):(\\d+)(?:-(\\d+))?/);
+      if (!match) continue;
+      for (let ayah = Number(match[2]); ayah <= Number(match[3] || match[2]); ayah++) asbabRefs.add(Number(match[1]) + ":" + ayah);
+    }
+    const hadithRefs = new Set((hadith.records || []).map(item => item.verse).filter(Boolean));
+    const total = (index.verses || []).length;
+    res.json({
+      totalSurahs: index.totalSurahs || 114,
+      totalVerses: total,
+      asbabCoveredVerses: asbabRefs.size,
+      asbabReports: (asbab.surahs || []).reduce((n, item) => n + (item.reports || []).length, 0),
+      hadithCoveredVerses: hadithRefs.size,
+      hadithRecords: (hadith.records || []).length,
+      tafsirBanks: Object.entries(tafsirBankState).map(([key, state]) => ({ key, status: state.status })),
+      methodology: "دفتر پوشش، ثبت پرونده را نشان می‌دهد و تکمیل علمی را ادعا نمی‌کند."
+    });
+  } catch (error) {
+    console.error("Research coverage error:", error);
+    res.status(500).json({ error: "دفتر پوشش پژوهش قابل خواندن نیست." });
+  }
+});
+app.get("/api/research/verse", async (req, res) => {
+  const reference = parseVerseReference(req.query.reference);
+  if (!reference) return res.status(400).json({ error: "ارجاع آیه معتبر نیست؛ نمونه: 2:255" });
+  try {
+    const [asbab, hadith] = await Promise.all([
+      readResearchJson("asbab.json"),
+      readResearchJson("hadith.json")
+    ]);
+    const surah = (asbab.surahs || []).find(item => Number(item.number) === reference.surah);
+    const asbabReports = (surah?.reports || []).filter(item => reportCoversVerse(item, reference.surah, reference.ayah));
+    const hadithRecords = (hadith.records || []).filter(item => reportCoversVerse({ verse: item.verse }, reference.surah, reference.ayah));
+    const tafsir = getAvailableTafsirTexts(reference.surah, reference.ayah);
+    res.json({
+      reference: reference.surah + ":" + reference.ayah,
+      asbab: { status: asbabReports.length ? "reported_needs_verification" : (surah?.status || "not_reviewed"), reports: asbabReports },
+      hadith: { status: hadithRecords.length ? "reported_needs_verification" : "not_reviewed", records: hadithRecords },
+      tafsir: { available: Object.keys(tafsir), sources: tafsir },
+      caution: "نبود رکورد در بانک فعلی، اثبات نبود گزارش در همه منابع نیست."
+    });
+  } catch (error) {
+    console.error("Verse research lookup error:", error);
+    res.status(500).json({ error: "بازیابی پرونده پژوهشی آیه ناموفق بود." });
+  }
+});
+
+
 
 async function askGroq({ apiKey, model, instructions, input }) {
   // Prefer Groq when configured; automatically fall back to OpenRouter when
@@ -683,7 +747,7 @@ app.post("/api/research", async (req, res) => {
       }
       let bank;
       try {
-        bank = JSON.parse(await fs.readFile(path.join(BANK_ROOT, "asbab.json"), "utf8"));
+        bank = await readResearchJson("asbab.json");
       } catch (error) {
         return res.status(503).json({ error: "بانک محلی شأن نزول در دسترس نیست؛ لطفاً وضعیت دیسک پایدار را بررسی کنید." });
       }
@@ -719,6 +783,29 @@ app.post("/api/research", async (req, res) => {
         status: surah.status,
         sourceCount: reports.length,
         reference
+      });
+    }
+
+    if (type === "hadith") {
+      if (!referenceMatch) return res.status(400).json({ error: "برای جست‌وجوی روایات، نشانی آیه را به شکل 2:255 وارد کنید." });
+      let database;
+      try { database = await readResearchJson("hadith.json"); }
+      catch { return res.status(503).json({ error: "بانک روایات نورالقرآن در دسترس نیست." }); }
+      const records = (database.records || []).filter(item => reportCoversVerse({ verse: item.verse }, referenceMatch.surah, referenceMatch.ayah));
+      if (!records.length) return res.json({
+        answer: "در بانک داخلی فعلی برای این آیه روایتی ثبت نشده است. این به معنی نبود روایت در منابع نیست؛ منابع هنوز به‌طور کامل بررسی نشده‌اند.",
+        status: "not_reviewed", records: [], sourceCount: 0, reference
+      });
+      return res.json({
+        answer: records.map((item, index) =>
+          (index + 1) + ") " + (item.summary || "خلاصه ثبت نشده") +
+          "\\nمنبع: " + (item.sourceBook || "نامشخص") + "؛ " + (item.sourceLocator || "نشانی دقیق ثبت نشده") +
+          "\\nطریق: " + (item.narratorChain || "ثبت نشده") +
+          "\\nوضعیت سند: " + (item.chainStatus || "بررسی نشده") +
+          "\\nیادداشت: " + (item.researchNote || "")
+        ).join("\\n\\n"),
+        status: "reported_needs_verification", records, sourceCount: records.length, reference,
+        caution: "نقل در تفسیر به‌تنهایی به معنای صحت سند یا شأن نزول تاریخی نیست."
       });
     }
 
