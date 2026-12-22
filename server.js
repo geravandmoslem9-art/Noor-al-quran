@@ -2,11 +2,82 @@
 const express = require("express");
 const path = require("path");
 const fs = require("fs/promises");
+const { execFile } = require("child_process");
+const { promisify } = require("util");
+const runFile = promisify(execFile);
 const DATA_ROOT = process.env.DATA_DIR || "/data";
 const BANK_ROOT = path.join(DATA_ROOT, "banks");
 const USER_ROOT = path.join(DATA_ROOT, "users");
 const STORAGE_BUCKETS = new Set(["history", "answers", "bookmarks", "notes"]);
 const writeQueues = new Map();
+
+const TAFSIR_SOURCES = {
+  mizan: {
+    title: "تفسیر المیزان",
+    author: "علامه سید محمدحسین طباطبایی؛ ترجمه فارسی سید محمدباقر موسوی همدانی",
+    archive: "tafsir_almizan_fa.db.tar.xz",
+    url: "https://raw.githubusercontent.com/app-furqan/quran-app-data/main/data/tafsir_almizan_fa.db.tar.xz"
+  },
+  nemuneh: {
+    title: "تفسیر نمونه",
+    author: "آیت‌الله ناصر مکارم شیرازی و همکاران",
+    archive: "tafsir_nemouneh_fa_en_ur.tar.xz",
+    url: "https://raw.githubusercontent.com/app-furqan/quran-app-data/main/data/tafsir_nemouneh_fa_en_ur.tar.xz"
+  },
+  noor: {
+    title: "تفسیر نور",
+    author: "حجت‌الاسلام محسن قرائتی",
+    archive: "tafsir-noor.tar.xz",
+    url: "https://raw.githubusercontent.com/app-furqan/quran-app-data/main/data/tafsir-noor.tar.xz"
+  }
+};
+const tafsirBankState = {};
+function findDatabaseFiles(root) {
+  const found = [];
+  for (const entry of require("fs").readdirSync(root, { withFileTypes: true })) {
+    const full = path.join(root, entry.name);
+    if (entry.isDirectory()) found.push(...findDatabaseFiles(full));
+    else if (/\.(db|sqlite|sqlite3)$/i.test(entry.name)) found.push(full);
+  }
+  return found;
+}
+function inspectSqlite(file) {
+  const { DatabaseSync } = require("node:sqlite");
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
+    return tables.map(row => ({
+      name: row.name,
+      columns: db.prepare("PRAGMA table_info(" + JSON.stringify(row.name) + ")").all().map(col => col.name)
+    }));
+  } finally { db.close(); }
+}
+async function initializeTafsirBanks() {
+  const root = path.join(BANK_ROOT, "tafsir");
+  await fs.mkdir(root, { recursive: true });
+  for (const [key, source] of Object.entries(TAFSIR_SOURCES)) {
+    try {
+      const folder = path.join(root, key);
+      await fs.mkdir(folder, { recursive: true });
+      let files = findDatabaseFiles(folder);
+      if (!files.length) {
+        const archivePath = path.join(folder, source.archive);
+        const response = await fetch(source.url, { signal: AbortSignal.timeout(90000) });
+        if (!response.ok) throw new Error("دانلود منبع ناموفق بود؛ HTTP " + response.status);
+        await fs.writeFile(archivePath, Buffer.from(await response.arrayBuffer()));
+        await runFile("tar", ["-xJf", archivePath, "-C", folder], { timeout: 90000, maxBuffer: 1024 * 1024 });
+        files = findDatabaseFiles(folder);
+      }
+      if (!files.length) throw new Error("فایل پایگاه داده پس از استخراج پیدا نشد.");
+      const schemas = files.map(file => ({ file: path.basename(file), tables: inspectSqlite(file) }));
+      tafsirBankState[key] = { status: "ready", files: files.map(file => path.basename(file)), schemas };
+      console.log("Tafsir bank ready: " + key + " " + JSON.stringify(schemas));
+    } catch (error) {
+      tafsirBankState[key] = { status: "unavailable", error: error.message };
+      console.error("Tafsir bank initialization failed: " + key + " " + error.message);
+    }
+  }
+}
 
 async function initializePersistentStorage() {
   await fs.mkdir(BANK_ROOT, { recursive: true });
@@ -109,6 +180,23 @@ async function askGroq({ apiKey, model, instructions, input }) {
   }
   throw new Error("Groq response did not contain assistant text.");
 }
+
+app.get("/api/tafsir/status", (req, res) => {
+  const books = Object.entries(TAFSIR_SOURCES).map(([key, source]) => ({
+    key, title: source.title, author: source.author,
+    source: "Furqan Apps — quran-app-data",
+    license: "CC BY-ND 4.0",
+    status: tafsirBankState[key]?.status || "preparing",
+    files: tafsirBankState[key]?.files || [],
+    schemas: tafsirBankState[key]?.schemas || [],
+    error: tafsirBankState[key]?.error || null
+  }));
+  res.json({
+    status: books.every(book => book.status === "ready") ? "ready" : "preparing_or_partial",
+    licenseUrl: "https://creativecommons.org/licenses/by-nd/4.0/",
+    books
+  });
+});
 
 app.get("/api/health", (req, res) => {
   res.json({
@@ -312,12 +400,16 @@ app.post("/api/research", async (req, res) => {
   }
 });
 
-initializePersistentStorage().then(() => {
-  app.listen(PORT, () => console.log(`Noor Al-Quran server running on port ${PORT}; persistent storage: ${DATA_ROOT}`));
-}).catch(error => {
+function startServer() {
+  app.listen(PORT, () => {
+    console.log("Noor Al-Quran server running on port " + PORT + "; persistent storage: " + DATA_ROOT);
+    initializeTafsirBanks().catch(error => console.error("Tafsir initialization error:", error));
+  });
+}
+initializePersistentStorage().then(startServer).catch(error => {
   // A disk mount problem must not take down the Quran search and reading application.
   console.error("Persistent storage unavailable; starting app without persistent storage:", error);
-  app.listen(PORT, () => console.log(`Noor Al-Quran server running on port ${PORT}; persistent storage unavailable`));
+  startServer();
 });
 
 // نسخه اصلاح‌شده تحلیل تطبیقی: ورود متن تفاسیر اختیاری است.
