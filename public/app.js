@@ -625,14 +625,14 @@ async function checkAIStatus() {
     const data = await response.json();
     if (!response.ok) {
       box.textContent = "نتیجه: " + (data.error || "بررسی ناموفق بود.") +
-        (data.providerStatus ? "\nکد پاسخ Groq: " + data.providerStatus : "") +
+        (data.providerStatus ? "\nکد پاسخ ارائه‌دهنده: " + data.providerStatus : "") +
         (data.model ? "\nمدل تنظیم‌شده: " + data.model : "");
       return;
     }
-    box.textContent = "اتصال به Groq: برقرار\nکلید و درخواست آزمایشی: تأیید شد\nمدل تنظیم‌شده: " +
+    box.textContent = "اتصال به سرویس هوش مصنوعی: برقرار\nارائه‌دهنده: " + (data.provider || "تنظیم‌شده") + "\\nکلید و درخواست آزمایشی: تأیید شد\nمدل تنظیم‌شده: " +
       data.model + "\nپاسخ آزمایشی: " + (data.testResponse || "دریافت شد");
   } catch (error) {
-    box.textContent = "بررسی اتصال ناموفق بود: " + error.message;
+    box.textContent = "بررسی اتصال به سرویس هوش مصنوعی ناموفق بود: " + error.message;
   } finally {
     button.disabled = false;
     button.textContent = "بررسی اتصال هوش مصنوعی";
