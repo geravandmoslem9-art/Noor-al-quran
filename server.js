@@ -513,15 +513,28 @@ function getTafsirSurahTexts(key, surah) {
 app.get("/api/tafsir/surah", (req, res) => {
   const surah = Number(String(req.query.surah || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
   const book = String(req.query.book || "");
+  const ayahRaw = String(req.query.ayah || "")
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const ayah = ayahRaw ? Number(ayahRaw) : null;
+  if (ayahRaw && (!Number.isInteger(ayah) || ayah < 1 || ayah > 286)) {
+    return res.status(400).json({ error: "شماره آیه معتبر نیست." });
+  }
   if (!Number.isInteger(surah) || surah < 1 || surah > 114) {
     return res.status(400).json({ error: "شماره سوره معتبر نیست." });
   }
   if (!["mizan", "nemuneh", "noor"].includes(book)) {
     return res.status(404).json({ error: "این تفسیر هنوز در بانک داخلی نورالقرآن موجود نیست." });
   }
-  const verses = getTafsirSurahTexts(book, surah);
+  let verses = getTafsirSurahTexts(book, surah);
   if (!verses || !verses.length) {
     return res.status(404).json({ error: "متن این سوره در بانک تفسیر پیدا نشد یا بانک آماده نیست." });
+  }
+  if (ayah) {
+    verses = verses.filter(item => Number(item.ayah) === ayah);
+    if (!verses.length) {
+      return res.status(404).json({ error: "برای این آیه در بانک فعلی این تفسیر متنی ثبت نشده است." });
+    }
   }
   const names = { mizan: "تفسیر المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" };
   const authors = {
