@@ -955,6 +955,35 @@ https://persianquran.com/tafasir/mizan/108/
     return;
   }
 
+  // پوشش آفلاین مسیر پژوهش برای همه ۱۱۴ سوره؛ بدون ساختن شأن نزول
+  if (selectedResearchType === "asbab") {
+    const surahNumber = resolveSurah(reference);
+    if (!surahNumber) {
+      result.textContent = "نام یا شماره سوره شناخته نشد. لطفاً یکی از نام‌های ۱۱۴ سوره یا شماره ۱ تا ۱۱۴ را وارد کنید.";
+      return;
+    }
+
+    const surahName = surahNames[surahNumber - 1];
+    const sourceLinks = [
+      { title: "مجمع‌البیان", url: "https://persianquran.com/tafasir/majma/" + surahNumber + "/" },
+      { title: "المیزان", url: "https://persianquran.com/tafasir/mizan/" + surahNumber + "/" },
+      { title: "تفسیر نمونه", url: "https://persianquran.com/tafasir/nemooneh/" + surahNumber + "/" },
+      { title: "تفسیر نور", url: "https://persianquran.com/tafasir/noor/" + surahNumber + "/" }
+    ];
+
+    const sourceHtml = sourceLinks.map(source =>
+      '<li><a href="' + source.url + '" target="_blank" rel="noopener noreferrer">' + source.title + ' — متن تفسیر سوره ' + surahName + '</a></li>'
+    ).join("");
+
+    result.innerHTML =
+      '<h3>پرونده پژوهشی شأن نزول سوره ' + surahName + ' (شماره ' + surahNumber + ')</h3>' +
+      '<p>این سوره در سامانه نورالقرآن شناسایی شد. برای رعایت امانت علمی، تا زمانی که گزارش شأن نزول آن از متن منابع استخراج و بررسی نشده باشد، داستان یا سبب نزول قطعی به آن نسبت داده نمی‌شود.</p>' +
+      '<p><strong>روش بررسی:</strong> در منابع زیر، بخش آغازین تفسیر، گزارش‌های شأن نزول، مناسبت آیات و اختلاف دیدگاه‌ها را بررسی کنید. ممکن است یک گزارش فقط درباره چند آیه باشد، نه تمام سوره؛ همچنین نبود گزارش خاص به معنای نبود زمینه تاریخی برای نزول نیست.</p>' +
+      '<p><strong>منابع قابل مراجعه:</strong></p><ul>' + sourceHtml + '</ul>' +
+      '<p class="muted">وضعیت این پرونده: پیوند منابع برای این سوره آماده است؛ متن پژوهشی اختصاصی آن هنوز در پایگاه آفلاین نورالقرآن تدوین و راستی‌آزمایی نشده است. در این نسخه، فقط سوره کوثر دارای خلاصه آفلاین اختصاصی است.</p>';
+    return;
+  }
+
   button.disabled = true;
   button.textContent = "در حال پژوهش...";
   result.textContent = "در حال آماده‌سازی پاسخ پژوهشی...";
