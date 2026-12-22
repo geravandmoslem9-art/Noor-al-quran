@@ -84,7 +84,7 @@ async function initializeTafsirBanks() {
       }
       if (!files.length) throw new Error("فایل پایگاه داده پس از استخراج پیدا نشد.");
       const schemas = files.map(file => ({ file: path.basename(file), tables: inspectSqlite(file) }));
-      tafsirBankState[key] = { status: "ready", files: files.map(file => path.basename(file)), schemas };
+      tafsirBankState[key] = { status: "ready", files: files.map(file => path.relative(folder, file)), schemas };
       console.log("Tafsir bank ready: " + key + " " + JSON.stringify(schemas));
     } catch (error) {
       tafsirBankState[key] = { status: "unavailable", error: error.message };
@@ -234,7 +234,7 @@ function parseVerseReference(value) {
   const normalized = String(value || "")
     .replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
     .replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit));
-  const match = normalized.match(/(?:^|\\b)(\\d{1,3})\\s*[:：/]\\s*(\\d{1,3})(?:\\b|$)/);
+  const match = normalized.match(/(\d{1,3})\s*[:：\/]\s*(\d{1,3})/);
   if (!match) return null;
   const surah = Number(match[1]);
   const ayah = Number(match[2]);
@@ -278,7 +278,7 @@ function getTafsirVerseText(key, surah, ayah) {
               ).map(([, value]) => value);
           const text = values.filter(value => typeof value === "string" && value.trim())
             .join("\n\n").trim();
-          if (text) return text.slice(0, 9000);
+          if (text) return text.slice(0, 6000);
         }
       }
     } catch (error) {
