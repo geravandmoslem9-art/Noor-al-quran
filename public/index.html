@@ -326,6 +326,29 @@
     </div>
   </section>
 
+  <div id="smartCompareModal" style="display:none;position:fixed;inset:0;z-index:1200;background:#000b;padding:10px;overflow:auto;">
+    <div style="background:white;max-width:900px;margin:10px auto;border-radius:15px;padding:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 style="margin:5px 0;color:#174b37;">تحلیل تطبیقی هوشمند چهار تفسیر</h3>
+        <button type="button" class="secondary" onclick="closeSmartCompare()">بستن</button>
+      </div>
+      <p class="muted">برای مقایسه دقیق، بخش مربوط به همین آیه را از هر منبع در کادر خودش وارد کنید. می‌توانید از پنجره مقایسه تفاسیر، متن منبع را بخوانید و بخش مرتبط را کپی کنید. فقط متن واردشده مبنای تحلیل خواهد بود.</p>
+      <label for="compareVerse">آیه مورد بررسی</label>
+      <input id="compareVerse" readonly>
+      <label for="compareMizan">المیزان — بخش مربوط به آیه</label>
+      <textarea id="compareMizan" rows="3" maxlength="8000" placeholder="متن مرتبط از تفسیر المیزان..."></textarea>
+      <label for="compareNemuneh">تفسیر نمونه — بخش مربوط به آیه</label>
+      <textarea id="compareNemuneh" rows="3" maxlength="8000" placeholder="متن مرتبط از تفسیر نمونه..."></textarea>
+      <label for="compareNoor">تفسیر نور — بخش مربوط به آیه</label>
+      <textarea id="compareNoor" rows="3" maxlength="8000" placeholder="متن مرتبط از تفسیر نور..."></textarea>
+      <label for="compareMajma">مجمع‌البیان — بخش مربوط به آیه</label>
+      <textarea id="compareMajma" rows="3" maxlength="8000" placeholder="متن مرتبط از مجمع‌البیان..."></textarea>
+      <button id="runCompareButton" type="button" onclick="runSmartComparison()">تحلیل و مقایسه چهار تفسیر</button>
+      <p class="muted">اگر متنی وارد نشود، آن تفسیر در تحلیل لحاظ نمی‌شود. دستیار اجازه ندارد دیدگاهی را بدون متن مستند به مفسری نسبت دهد.</p>
+      <div id="smartCompareResult" class="chat-box" aria-live="polite">نتیجه تحلیل در این قسمت نمایش داده می‌شود.</div>
+    </div>
+  </div>
+
   <section class="card" id="ai">
     <h2>🤖 دستیار هوشمند نورالقرآن</h2>
     <p>درباره یک آیه، مفهوم قرآنی یا موضوع تفسیری سؤال کنید.</p>
@@ -509,6 +532,19 @@ async function searchQuran() {
         );
       });
       card.appendChild(compareButton);
+
+      const smartButton = document.createElement("button");
+      smartButton.type = "button";
+      smartButton.className = "secondary";
+      smartButton.textContent = "تحلیل تطبیقی هوشمند";
+      smartButton.style.marginTop = "8px";
+      smartButton.addEventListener("click", function() {
+        openSmartCompare(
+          verse.surah.number + ":" + verse.numberInSurah,
+          verse.surah.name
+        );
+      });
+      card.appendChild(smartButton);
 
       result.appendChild(card);
 
@@ -774,6 +810,57 @@ function closeTafsirComparison() {
 document.getElementById("tafsirSurah").addEventListener("keydown", function(event) {
   if (event.key === "Enter") openTafsir("mizan");
 });
+
+function openSmartCompare(reference, surahName) {
+  document.getElementById("compareVerse").value =
+    reference + " — " + surahName;
+  document.getElementById("smartCompareResult").textContent =
+    "بخش‌های مرتبط از منابع را وارد کنید و سپس تحلیل را آغاز کنید.";
+  document.getElementById("smartCompareModal").style.display = "block";
+  document.body.style.overflow = "hidden";
+}
+
+function closeSmartCompare() {
+  document.getElementById("smartCompareModal").style.display = "none";
+  document.body.style.overflow = "";
+}
+
+async function runSmartComparison() {
+  const verse = document.getElementById("compareVerse").value.trim();
+  const result = document.getElementById("smartCompareResult");
+  const button = document.getElementById("runCompareButton");
+  const sources = {
+    "المیزان": document.getElementById("compareMizan").value.trim(),
+    "تفسیر نمونه": document.getElementById("compareNemuneh").value.trim(),
+    "تفسیر نور": document.getElementById("compareNoor").value.trim(),
+    "مجمع‌البیان": document.getElementById("compareMajma").value.trim()
+  };
+  const supplied = Object.values(sources).filter(Boolean).length;
+  if (supplied < 2) {
+    result.textContent = "برای مقایسه معتبر، دست‌کم متن دو تفسیر را وارد کنید.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "در حال تحلیل...";
+  result.textContent = "در حال بررسی شباهت‌ها، تفاوت‌ها و نکات اختصاصی هر تفسیر...";
+
+  try {
+    const response = await fetch("/api/compare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ verse, sources })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "تحلیل انجام نشد.");
+    result.textContent = data.answer || "پاسخی دریافت نشد.";
+  } catch (error) {
+    result.textContent = "خطا: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "تحلیل و مقایسه چهار تفسیر";
+  }
+}
 
 async function askAI() {
   const question = document.getElementById("question").value.trim();
