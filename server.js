@@ -264,7 +264,7 @@ function getTafsirVerseText(key, surah, ayah) {
         const surahCol = columns.find(name => /^(sura|surah|surano|surahno|suranumber|surahnumber|surahid|suraid|chapter|chapterno|chapternumber)$/.test(norm(name)));
         const ayahCol = columns.find(name => /^(aya|ayah|ayat|ayano|ayahno|ayahnumber|verseno|versenumber|verse|ayaid|ayahid)$/.test(norm(name)));
         if (!surahCol || !ayahCol) continue;
-        const textCols = columns.filter(name => /(text|tafsir|content|translation|description|body|value|data|commentary|explanation|matn)/.test(norm(name)));
+        const textCols = columns.filter(name => /^(text|tafsir|content|translation|description|body|value|data|commentary|explanation|matn)/.test(norm(name)));
         const sql = "SELECT * FROM " + quoteIdentifier(table.name) +
           " WHERE CAST(" + quoteIdentifier(surahCol) + " AS INTEGER)=? AND CAST(" +
           quoteIdentifier(ayahCol) + " AS INTEGER)=? LIMIT 5";
