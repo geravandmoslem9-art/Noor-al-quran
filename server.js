@@ -207,18 +207,20 @@ app.get("/api/research/verse", async (req, res) => {
   const reference = parseVerseReference(req.query.reference);
   if (!reference) return res.status(400).json({ error: "ارجاع آیه معتبر نیست؛ نمونه: 2:255" });
   try {
-    const [asbab, hadith] = await Promise.all([
+    const [asbab, hadith, index] = await Promise.all([
       readResearchJson("asbab.json"),
-      readResearchJson("hadith.json")
+      readResearchJson("hadith.json"),
+      readResearchJson("verse-research-index.json")
     ]);
     const surah = (asbab.surahs || []).find(item => Number(item.number) === reference.surah);
+    const verseRow = (index.verses || []).find(item => item.reference === reference.surah + ":" + reference.ayah);
     const asbabReports = (surah?.reports || []).filter(item => reportCoversVerse(item, reference.surah, reference.ayah));
     const hadithRecords = (hadith.records || []).filter(item => reportCoversVerse({ verse: item.verse }, reference.surah, reference.ayah));
     const tafsir = getAvailableTafsirTexts(reference.surah, reference.ayah);
     res.json({
       reference: reference.surah + ":" + reference.ayah,
-      asbab: { status: asbabReports.length ? "reported_needs_verification" : (surah?.status || "not_reviewed"), reports: asbabReports },
-      hadith: { status: hadithRecords.length ? "reported_needs_verification" : "not_reviewed", records: hadithRecords },
+      asbab: { status: asbabReports.length ? "reported_needs_verification" : (verseRow?.asbabStatus || "not_reviewed"), reports: asbabReports },
+      hadith: { status: hadithRecords.length ? "reported_needs_verification" : (verseRow?.hadithStatus || "not_reviewed"), records: hadithRecords },
       tafsir: { available: Object.keys(tafsir), sources: tafsir },
       caution: "نبود رکورد در بانک فعلی، اثبات نبود گزارش در همه منابع نیست."
     });
@@ -745,13 +747,17 @@ app.post("/api/research", async (req, res) => {
           error: "برای بازیابی مستند شأن نزول، نشانی آیه را به شکل شماره سوره:شماره آیه وارد کنید؛ نمونه: 2:189."
         });
       }
-      let bank;
+      let bank, verseIndex;
       try {
-        bank = await readResearchJson("asbab.json");
+        [bank, verseIndex] = await Promise.all([
+          readResearchJson("asbab.json"),
+          readResearchJson("verse-research-index.json")
+        ]);
       } catch (error) {
-        return res.status(503).json({ error: "بانک محلی شأن نزول در دسترس نیست؛ لطفاً وضعیت دیسک پایدار را بررسی کنید." });
+        return res.status(503).json({ error: "بانک شأن نزول یا دفتر پوشش پژوهش در دسترس نیست." });
       }
       const surah = (bank.surahs || []).find(item => Number(item.number) === referenceMatch.surah);
+      const verseRow = (verseIndex.verses || []).find(item => item.reference === referenceMatch.surah + ":" + referenceMatch.ayah);
       const reports = (surah?.reports || []).filter(item => {
         const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
         if (!match || Number(match[1]) !== referenceMatch.surah) return false;
@@ -760,7 +766,7 @@ app.post("/api/research", async (req, res) => {
         return referenceMatch.ayah >= firstAyah && referenceMatch.ayah <= lastAyah;
       });
       if (!reports.length) {
-        const state = surah?.status || "not_reviewed";
+        const state = verseRow?.asbabStatus || "not_reviewed";
         const statusText = state === "not_reviewed"
           ? "این سوره هنوز در بانک پژوهشی شأن نزول بررسی و ثبت نشده است."
           : "در نسخه فعلی بانک، گزارشی برای این آیه ثبت نشده است.";
