@@ -370,7 +370,7 @@
       <label for="compareMajma">مجمع‌البیان — بخش مربوط به آیه</label>
       <textarea id="compareMajma" rows="3" maxlength="8000" placeholder="متن مرتبط از مجمع‌البیان..."></textarea>
       <button id="runCompareButton" type="button" data-action="run-comparison">تحلیل تطبیقی آیه</button>
-      <p class="muted">ورود متن تفاسیر اختیاری است. بدون متن منبع، نتیجه فقط تحلیل مقدماتی است و نباید نقل‌قول یا نظر قطعیِ منسوب به مفسران تلقی شود.</p>
+      <p class="muted">سامانه ابتدا متن آیه را به‌صورت خودکار از بانک‌های آماده‌شده المیزان، نمونه و نور بازیابی می‌کند. در صورت نبود متن کافی، می‌توانید متن منبع را دستی وارد کنید. مجمع‌البیان در بانک داخلی این نسخه موجود نیست.</p>
       <div id="smartCompareResult" class="chat-box" aria-live="polite">نتیجه تحلیل در این قسمت نمایش داده می‌شود.</div>
     </div>
   </div>
@@ -381,6 +381,8 @@
     <input id="verse" placeholder="آیه یا موضوع مورد بررسی (اختیاری)">
     <textarea id="question" rows="4" placeholder="پرسش خود را اینجا بنویسید..."></textarea>
     <button id="sendButton" data-action="ask-ai">ارسال پرسش</button>
+    <button id="checkAIButton" class="secondary" type="button" data-action="check-ai">بررسی اتصال هوش مصنوعی</button>
+    <div id="aiStatus" class="chat-box" aria-live="polite">برای بررسی دسترسی کلید تنظیم‌شده به Groq، دکمه بالا را بزنید.</div>
     <p class="muted">پاسخ هوش مصنوعی نیازمند بررسی منابع اصلی است و جایگزین نظر تخصصی قرآن‌پژوهان نیست.</p>
     <div id="chat" class="chat-box">پاسخ دستیار در این قسمت نمایش داده می‌شود.</div>
   </section>
@@ -391,7 +393,7 @@
   <div>با احترام به قرآن کریم و معارف اهل‌بیت (ع)</div>
 </footer>
 
-<script src="/app.js?v=8" defer></script>
+<script src="/app.js?v=9" defer></script>
 
 </body>
 </html>
