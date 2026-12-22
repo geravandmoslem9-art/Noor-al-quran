@@ -25,22 +25,66 @@
     .brand { font-size: 30px; font-weight: bold; }
     header p { color: #d7e8d9; margin: 5px 0; }
     nav {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 14px;
-      background: #fff;
-      box-shadow: 0 2px 8px #0000000c;
       position: sticky;
       top: 0;
-      z-index: 5;
+      z-index: 50;
+      padding: 10px 16px;
+      background: rgba(16,43,37,.97);
+      box-shadow: 0 5px 20px #102b2522;
+      backdrop-filter: blur(12px);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-brand {
+      color: #f3dfaa;
+      font-weight: bold;
+      font-size: 17px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
     }
     nav a {
-      color: #24513e;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #f3f5ef;
       text-decoration: none;
+      font-size: 12px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      transition: background .2s ease, color .2s ease;
+      white-space: nowrap;
+    }
+    nav a:hover, nav a:focus-visible {
+      color: #f5dfa4;
+      background: #ffffff16;
+      outline: none;
+    }
+    nav a.nav-highlight {
+      color: #18392e;
+      background: linear-gradient(135deg,#f3dfa9,#d6bd78);
+      font-weight: bold;
+    }
+    .menu-toggle {
+      display: none;
+      color: #f3dfa9;
+      background: #ffffff14;
+      border: 1px solid #ffffff35;
+      padding: 7px 12px;
+      border-radius: 9px;
       font-size: 13px;
-      padding: 5px 9px;
     }
     main { max-width: 1050px; margin: auto; padding: 20px; }
     .hero {
@@ -167,10 +211,25 @@
       margin-top: 30px;
       font-size: 13px;
     }
+    @media(max-width:760px) {
+      nav { padding: 9px 12px; }
+      .nav-inner { flex-wrap: wrap; gap: 8px; }
+      .nav-brand { font-size: 16px; }
+      .menu-toggle { display: inline-flex; align-items: center; gap: 6px; }
+      .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 8px 0 3px;
+      }
+      .nav-links.is-open { display: flex; }
+      .nav-links a { width: 100%; padding: 10px 12px; font-size: 13px; }
+    }
     @media(max-width:600px) {
       main { padding: 12px; }
       .brand { font-size: 25px; }
-      nav { gap: 3px; }
       .verse-arabic { font-size: 21px; }
     }
   </style>
@@ -183,15 +242,21 @@
   <p>پژوهش، تدبر و شناخت عمیق‌تر آیات وحی</p>
 </header>
 
-<nav>
-  <a href="#home">صفحه اصلی</a>
-  <a href="#quran">قرآن و جست‌وجو</a>
-  <a href="#tafsir">تفسیر</a>
-  <a href="#research">شأن نزول</a>
-  <a href="#hadith">روایات</a>
-  <a href="#scholars">دیدگاه علما</a>
-  <a href="#topics">تحلیل موضوعی</a>
-  <a href="#ai">دستیار هوشمند</a>
+<nav aria-label="منوی اصلی سایت">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#home">☪ نورالقرآن</a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteNavLinks" onclick="toggleSiteMenu()">☰ فهرست</button>
+    <div class="nav-links" id="siteNavLinks">
+      <a href="#home" onclick="closeSiteMenu()">⌂ خانه</a>
+      <a href="#quran" onclick="closeSiteMenu()">📖 جست‌وجوی قرآن</a>
+      <a href="#tafsir" onclick="closeSiteMenu()">📚 کتابخانه تفاسیر</a>
+      <a href="#research" onclick="closeSiteMenu()">🕊 پژوهش و شأن نزول</a>
+      <a href="#hadith" onclick="closeSiteMenu()">🌿 روایات</a>
+      <a href="#scholars" onclick="closeSiteMenu()">✦ دیدگاه علما</a>
+      <a href="#topics" onclick="closeSiteMenu()">◈ موضوعات</a>
+      <a class="nav-highlight" href="#ai" onclick="closeSiteMenu()">✧ دستیار هوشمند</a>
+    </div>
+  </div>
 </nav>
 
 <main>
@@ -394,6 +459,21 @@
 </footer>
 
 <script>
+function toggleSiteMenu() {
+  const links = document.getElementById("siteNavLinks");
+  const button = document.getElementById("menuToggle");
+  const isOpen = links.classList.toggle("is-open");
+  button.setAttribute("aria-expanded", String(isOpen));
+  button.innerHTML = isOpen ? "✕ بستن فهرست" : "☰ فهرست";
+}
+function closeSiteMenu() {
+  const links = document.getElementById("siteNavLinks");
+  const button = document.getElementById("menuToggle");
+  if (!links || !button) return;
+  links.classList.remove("is-open");
+  button.setAttribute("aria-expanded", "false");
+  button.innerHTML = "☰ فهرست";
+}
 const API_BASE = "https://api.alquran.cloud/v1";
 
 async function fetchJson(url) {
