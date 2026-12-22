@@ -11,6 +11,8 @@
     "node": ">=20"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "tar": "^7.4.3",
+    "xz-decompress": "^0.2.3"
   }
 }
