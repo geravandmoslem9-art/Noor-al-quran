@@ -167,10 +167,24 @@ app.get("/api/banks/asbab", async (req, res) => {
 
 
 async function askGroq({ apiKey, model, instructions, input }) {
-  // Try both Groq-compatible APIs. A transient routing problem on one endpoint
-  // should not disable every AI feature in Noor Al-Quran.
-  const endpoints = [
-    {
+  // Prefer Groq when configured; automatically fall back to OpenRouter when
+  // its key is available. This helps when one provider's route is unreachable.
+  const groqKey = process.env.GROQ_API_KEY || (!process.env.OPENROUTER_API_KEY ? apiKey : null);
+  const openRouterKey = process.env.OPENROUTER_API_KEY;
+  const chatPayload = providerModel => ({
+    model: providerModel,
+    messages: [
+      ...(instructions ? [{ role: "system", content: instructions }] : []),
+      { role: "user", content: input }
+    ],
+    max_tokens: 3000,
+    temperature: 0.2
+  });
+  const endpoints = [];
+  if (groqKey) {
+    endpoints.push({
+      provider: "Groq",
+      key: groqKey,
       url: "https://api.groq.com/openai/v1/responses",
       payload: { model, instructions, input, max_output_tokens: 3000 },
       read: data => {
@@ -182,21 +196,25 @@ async function askGroq({ apiKey, model, instructions, input }) {
         }
         return "";
       }
-    },
-    {
+    });
+    endpoints.push({
+      provider: "Groq",
+      key: groqKey,
       url: "https://api.groq.com/openai/v1/chat/completions",
-      payload: {
-        model,
-        messages: [
-          ...(instructions ? [{ role: "system", content: instructions }] : []),
-          { role: "user", content: input }
-        ],
-        max_tokens: 3000,
-        temperature: 0.2
-      },
+      payload: chatPayload(model),
       read: data => String(data.choices?.[0]?.message?.content || "").trim()
-    }
-  ];
+    });
+  }
+  if (openRouterKey) {
+    endpoints.push({
+      provider: "OpenRouter",
+      key: openRouterKey,
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      payload: chatPayload(process.env.OPENROUTER_MODEL || model || "openai/gpt-oss-20b"),
+      read: data => String(data.choices?.[0]?.message?.content || "").trim()
+    });
+  }
+  if (!endpoints.length) throw new Error("هیچ کلید معتبری برای Groq یا OpenRouter تنظیم نشده است.");
 
   let lastError;
   for (const endpoint of endpoints) {
@@ -206,7 +224,11 @@ async function askGroq({ apiKey, model, instructions, input }) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`
+            "Authorization": "Bearer " + endpoint.key,
+            ...(endpoint.provider === "OpenRouter" ? {
+              "HTTP-Referer": "https://noor-al-quran.sakooapps.ir",
+              "X-Title": "Noor Al-Quran"
+            } : {})
           },
           body: JSON.stringify(endpoint.payload),
           signal: AbortSignal.timeout(45000)
@@ -215,24 +237,24 @@ async function askGroq({ apiKey, model, instructions, input }) {
         let data;
         try { data = raw ? JSON.parse(raw) : {}; }
         catch {
-          const error = new Error("Groq پاسخ غیر JSON برگرداند (HTTP " + response.status + ").");
+          const error = new Error(endpoint.provider + " پاسخ غیر JSON برگرداند (HTTP " + response.status + ").");
           error.status = response.status;
           throw error;
         }
         if (!response.ok) {
-          const error = new Error("Groq HTTP " + response.status + ": " +
-            (data.error?.message || data.message || "خطای نامشخص سرویس Groq"));
+          const error = new Error(endpoint.provider + " HTTP " + response.status + ": " +
+            (data.error?.message || data.message || "خطای نامشخص سرویس"));
           error.status = response.status;
+          error.provider = endpoint.provider;
           error.providerCode = data.error?.code || null;
-          console.error("Groq endpoint " + endpoint.url + " returned HTTP " + response.status);
+          console.error(endpoint.provider + " returned HTTP " + response.status);
           lastError = error;
-          // Try the alternate API on endpoint/model compatibility or server errors.
-          if ([400, 404, 405, 422, 429, 500, 502, 503, 504].includes(response.status)) break;
+          if ([400, 401, 403, 404, 405, 422, 429, 500, 502, 503, 504].includes(response.status)) break;
           throw error;
         }
         const answer = endpoint.read(data);
         if (answer) return answer;
-        throw new Error("پاسخ Groq فاقد متن دستیار بود.");
+        throw new Error(endpoint.provider + " پاسخ فاقد متن دستیار بود.");
       } catch (error) {
         lastError = error;
         const transient = !error.status &&
@@ -247,7 +269,7 @@ async function askGroq({ apiKey, model, instructions, input }) {
       }
     }
   }
-  throw lastError || new Error("ارتباط با Groq از هر دو مسیر ناموفق بود.");
+  throw lastError || new Error("ارتباط با سرویس‌های هوش مصنوعی ناموفق بود.");
 }
 function aiErrorResponse(res, error, label) {
   const status = 502;
@@ -255,11 +277,11 @@ function aiErrorResponse(res, error, label) {
   console.error(label + ":", detail);
   let message = "ارتباط با سرویس هوش مصنوعی ناموفق بود.";
   if (error.status === 401 || error.status === 403) {
-    message = "Groq درخواست را رد کرد (HTTP " + error.status + "). کلید API، دسترسی حساب و مجاز بودن مدل انتخاب‌شده باید بررسی شود.";
+    message = (error.provider || "سرویس هوش مصنوعی") + " درخواست را رد کرد (HTTP " + error.status + "). کلید API، دسترسی حساب و نام مدل انتخاب‌شده را بررسی کنید.";
   } else if (/UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|TimeoutError|AbortError|fetch failed/i.test(detail)) {
-    message = "ارتباط با Groq پس از چند تلاش ناموفق بود؛ لطفاً کمی بعد دوباره امتحان کنید.";
+    message = "ارتباط با سرویس‌های هوش مصنوعی پس از چند تلاش ناموفق بود. اگر هر دو کلید تنظیم شده‌اند، دسترسی خروجی HTTPS سرور و وضعیت ارائه‌دهنده‌ها را بررسی کنید.";
   } else if (error.status === 429) {
-    message = "محدودیت تعداد درخواست یا سهمیه Groq فعال شده است؛ کمی بعد دوباره تلاش کنید.";
+    message = (error.provider || "سرویس هوش مصنوعی") + " محدودیت تعداد درخواست یا سهمیه را اعمال کرده است؛ کمی بعد دوباره تلاش کنید.";
   }
   return res.status(status).json({ error: message, details: detail });
 }
@@ -436,8 +458,8 @@ app.get("/api/tafsir/verse", (req, res) => {
 });
 
 app.get("/api/ai/status", async (req, res) => {
-  const apiKey = process.env.GROQ_API_KEY;
-  const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+  const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
+  const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
   if (!apiKey) return res.status(503).json({ configured: false, error: "کلید GROQ_API_KEY تنظیم نشده است." });
   try {
     const testResponse = await askGroq({
