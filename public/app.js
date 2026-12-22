@@ -1044,8 +1044,8 @@ async function runResearch() {
       return;
     }
     if (activeResearchType === "hadith" || activeResearchType === "scholars") {
-      const verseMatch = reference.match(/^\\s*([0-9۰-۹٠-٩]+)\\s*[:：/]\\s*([0-9۰-۹٠-٩]+)\\s*$/);
-      const surahInput = reference.replace(/^سوره\\s*/i, "").trim();
+      const verseMatch = reference.match(/^\s*([0-9۰-۹٠-٩]+)\s*[:：/]\s*([0-9۰-۹٠-٩]+)\s*$/);
+      const surahInput = reference.replace(/^سوره\s*/i, "").trim();
       const surahNumber = verseMatch ? null : resolveSurah(surahInput);
       if (!verseMatch && !surahNumber) {
         result.textContent = "نام سوره یا نشانی آیه را وارد کنید؛ نمونه: بقره، آل‌عمران، ۲:۹۱ یا ۱۰۸.";
@@ -1089,9 +1089,9 @@ async function runResearch() {
           card.appendChild(summary);
           const meta = document.createElement("p");
           meta.textContent = "منبع: " + (item.sourceBook || "نامشخص") + "؛ " + (item.sourceLocator || ("جلد " + (item.volume || "؟") + "، فصل " + (item.chapter || "؟") + "، روایت " + (item.hadithNumber || "؟"))) +
-            "\\nراوی/طریق: " + (item.narratorChain || "در متن بازیابی‌شده مشخص نشده") +
-            "\\nوضعیت بررسی سند: " + (item.chainStatus || "بررسی نشده") +
-            "\\nیادداشت: " + (item.researchNote || "");
+            "\nراوی/طریق: " + (item.narratorChain || "در متن بازیابی‌شده مشخص نشده") +
+            "\nوضعیت بررسی سند: " + (item.chainStatus || "بررسی نشده") +
+            "\nیادداشت: " + (item.researchNote || "");
           card.appendChild(meta);
           if (item.sourceUrl) {
             const link = document.createElement("a");
