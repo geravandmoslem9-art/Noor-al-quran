@@ -1,3 +1,26 @@
-# Noor-al-quran
-Noor Al-Quran – An intelligent Quranic encyclopedia and research assistant featuring Shia tafsirs, historical context, reasons for revelation, related narrations, scholarly comparisons, and AI-powered verse analysis.
-Automatic deployment test — trigger latest main deployment
+
+نور القرآن | Noor Al-Quran
+
+دانشنامه هوشمند پژوهش قرآنی با رویکرد شیعه.
+
+امکانات پروژه
+
+- جستجوی آیات قرآن
+- جستجو بر اساس نام و شماره سوره
+- نمایش متن عربی و ترجمه فارسی آیات
+- تفاسیر شیعه
+- بررسی شأن نزول آیات و سوره‌ها
+- روایات مرتبط با آیات
+- بررسی دیدگاه‌های علمای شیعه
+- تحلیل هوشمند مفاهیم قرآنی
+
+مشخصات فنی
+
+- Runtime: Node.js
+- Branch: main
+- Port: 3000
+- Hosting: SakooCloud
+
+وضعیت
+
+پروژه در حال توسعه و تکمیل است.
