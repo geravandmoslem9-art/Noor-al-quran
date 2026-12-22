@@ -37,8 +37,12 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(DATA_CACHE);
       try {
         const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone());
-        return response;
+        if (response.ok) {
+          await cache.put(request, response.clone());
+          return response;
+        }
+        const saved = await cache.match(request);
+        return saved || response;
       } catch (_) {
         const saved = await cache.match(request);
         if (saved) return saved;
