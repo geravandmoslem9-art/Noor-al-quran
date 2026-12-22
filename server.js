@@ -356,7 +356,7 @@ app.get("/api/research/surah", async (req, res) => {
   if (!/^\d+$/.test(raw) || !Number.isInteger(surahNumber) || surahNumber < 1 || surahNumber > 114) {
     return res.status(400).json({ error: "شماره سوره باید بین ۱ تا ۱۱۴ باشد." });
   }
-  if (!["hadith", "scholars"].includes(kind)) {
+  if (!["hadith", "scholars", "overview"].includes(kind)) {
     return res.status(400).json({ error: "شاخه پژوهش معتبر نیست." });
   }
   try {
@@ -367,10 +367,34 @@ app.get("/api/research/surah", async (req, res) => {
         return match && Number(match[1]) === surahNumber;
       });
       return res.json({
-        surah: surahNumber,
-        hadith: { records },
-        counts: { hadith: records.length },
+        surah: surahNumber, hadith: { records }, counts: { hadith: records.length },
         caution: "این خروجی فقط نقل‌های ثبت‌شده در بانک داخلی را نشان می‌دهد؛ نبود رکورد، اثبات نبود روایت در همه منابع نیست."
+      });
+    }
+    if (kind === "overview") {
+      const [asbabBank, hadithBank] = await Promise.all([
+        readResearchJson("asbab.json"), readResearchJson("hadith.json")
+      ]);
+      const asbabSurah = (asbabBank.surahs || []).find(item => Number(item.number) === surahNumber);
+      const asbabReports = (asbabSurah?.reports || []).filter(item => {
+        const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
+        return match && Number(match[1]) === surahNumber;
+      });
+      const hadithRecords = (hadithBank.records || []).filter(item => {
+        const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
+        return match && Number(match[1]) === surahNumber;
+      });
+      const tafsirCounts = {};
+      for (const [key, title] of Object.entries({ mizan: "المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" })) {
+        const verses = getTafsirSurahTexts(key, surahNumber);
+        if (verses && verses.length) tafsirCounts[title] = verses.length;
+      }
+      return res.json({
+        surah: surahNumber, name: asbabSurah?.name || "",
+        asbab: { status: asbabSurah?.status || "not_reviewed", reports: asbabReports },
+        hadith: { records: hadithRecords }, tafsirCounts,
+        counts: { asbab: asbabReports.length, hadith: hadithRecords.length, tafsirSources: Object.keys(tafsirCounts).length },
+        caution: "این نمای کلی فقط داده‌های ثبت‌شده در بانک داخلی را نشان می‌دهد؛ کامل‌بودن منابع یا اعتبار سند از آن نتیجه نمی‌شود."
       });
     }
     const tafsir = {};
@@ -379,8 +403,7 @@ app.get("/api/research/surah", async (req, res) => {
       if (verses && verses.length) tafsir[title] = verses;
     }
     return res.json({
-      surah: surahNumber,
-      tafsir,
+      surah: surahNumber, tafsir,
       counts: { tafsirSources: Object.keys(tafsir).length },
       caution: "فقط متن‌های موجود در بانک داخلی نمایش داده می‌شوند؛ نبود متن به معنی نبود تفسیر در منابع نیست."
     });
