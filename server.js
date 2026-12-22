@@ -18,8 +18,8 @@ app.get("/api/health", (req, res) => {
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const apiKey = process.env.OPENAI_API_KEY;
-    const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
+    const apiKey = process.env.GROQ_API_KEY;
+    const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 
     if (!apiKey) {
       return res.status(503).json({
@@ -57,7 +57,7 @@ ${question}
 `;
 
     const response = await fetch(
-      "https://api.openai.com/v1/responses",
+      "https://api.groq.com/openai/v1/responses",
       {
         method: "POST",
         headers: {
@@ -75,7 +75,7 @@ ${question}
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("OpenAI API error:", data);
+      console.error("Groq API error:", data);
       return res.status(502).json({
         error: "ارتباط با سرویس هوش مصنوعی با مشکل مواجه شد."
       });
@@ -106,8 +106,8 @@ ${question}
 
 app.post("/api/compare", async (req, res) => {
   try {
-    const apiKey = process.env.OPENAI_API_KEY;
-    const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
+    const apiKey = process.env.GROQ_API_KEY;
+    const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
     if (!apiKey) {
       return res.status(503).json({ error: "اتصال هوش مصنوعی هنوز تنظیم نشده است." });
     }
@@ -158,7 +158,7 @@ app.post("/api/compare", async (req, res) => {
         "===== متن ارائه‌شده از " + name + " =====\n" + content
       ).join("\n\n");
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch("https://api.groq.com/openai/v1/responses", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -169,7 +169,7 @@ app.post("/api/compare", async (req, res) => {
 
     const data = await response.json();
     if (!response.ok) {
-      console.error("OpenAI comparison API error:", data);
+      console.error("Groq comparison API error:", data);
       return res.status(502).json({ error: "ارتباط با سرویس تحلیل هوشمند با مشکل مواجه شد." });
     }
 
@@ -191,8 +191,8 @@ app.post("/api/compare", async (req, res) => {
 
 app.post("/api/research", async (req, res) => {
   try {
-    const apiKey = process.env.OPENAI_API_KEY;
-    const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
+    const apiKey = process.env.GROQ_API_KEY;
+    const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
     if (!apiKey) {
       return res.status(503).json({ error: "اتصال هوش مصنوعی هنوز تنظیم نشده است." });
     }
@@ -236,7 +236,7 @@ app.post("/api/research", async (req, res) => {
       "\nپرسش تکمیلی: " + (question || "لطفاً موضوع را به‌صورت جامع بررسی کن.") +
       "\nلطفاً تمرکز را بر منابع و دیدگاه‌های شیعه قرار بده.";
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch("https://api.groq.com/openai/v1/responses", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
