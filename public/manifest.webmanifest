@@ -1,0 +1,38 @@
+{
+  "name": "نورالقرآن | دانشنامه هوشمند قرآن کریم",
+  "short_name": "نورالقرآن",
+  "description": "قرآن کریم، ترجمه، تفاسیر، شأن نزول، روایات و پژوهش قرآنی در یک محیط یکپارچه",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f0",
+  "theme_color": "#174b37",
+  "categories": [
+    "education",
+    "books",
+    "reference"
+  ],
+  "shortcuts": [
+    {
+      "name": "جست‌وجوی قرآن",
+      "short_name": "قرآن",
+      "url": "/#quran",
+      "description": "جست‌وجو و مطالعه آیات قرآن"
+    },
+    {
+      "name": "کتابخانه تفاسیر",
+      "short_name": "تفاسیر",
+      "url": "/#tafsir",
+      "description": "مطالعه منابع تفسیری"
+    },
+    {
+      "name": "دستیار پژوهشی",
+      "short_name": "دستیار",
+      "url": "/#ai",
+      "description": "پرسش و پژوهش قرآنی"
+    }
+  ]
+}
