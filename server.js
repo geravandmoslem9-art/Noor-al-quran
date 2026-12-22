@@ -55,9 +55,21 @@ function inspectSqlite(file) {
 }
 async function extractTarXz(archivePath, folder) {
   // Pure JavaScript/WebAssembly XZ decoder: does not require the system xz binary.
-  const { XzReadableStream } = await import("xz-decompress");
+  const xzModule = await import("xz-decompress");
+  // Handle both native ESM named exports and CommonJS/UMD default interop.
+  const XzReadableStream =
+    xzModule.XzReadableStream ||
+    xzModule.default?.XzReadableStream ||
+    xzModule.default;
+  if (typeof XzReadableStream !== "function") {
+    throw new Error(
+      "کتابخانه xz-decompress بارگذاری شد اما سازنده XzReadableStream پیدا نشد؛ خروجی ماژول: " +
+      Object.keys(xzModule).join(", ")
+    );
+  }
   const input = Readable.toWeb(fsSync.createReadStream(archivePath));
-  const decoded = Readable.fromWeb(new XzReadableStream(input));
+  const decodedStream = new XzReadableStream(input);
+  const decoded = Readable.fromWeb(decodedStream);
   const tarPath = archivePath.replace(/\.xz$/i, ".tar");
   try {
     await pipeline(decoded, fsSync.createWriteStream(tarPath));
