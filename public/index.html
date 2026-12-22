@@ -268,7 +268,7 @@
 
   <section class="card" id="quran">
     <h2>📖 جست‌وجوی کامل قرآن کریم</h2>
-    <p>واژه یا عبارت مورد نظر خود را به عربی یا فارسی جست‌وجو کنید.</p>
+    <p>در جست‌وجوی عربی، واژه یا عبارت دقیق نمایش داده می‌شود؛ اعراب و نشانه‌های قرآنی در تطبیق نادیده گرفته می‌شوند. جست‌وجوی فارسی بر اساس ترجمه است.</p>
 
     <select id="quranSearchMode" aria-label="زبان جست‌وجو">
       <option value="arabic">جست‌وجو با واژه عربی</option>
@@ -301,6 +301,17 @@
       placeholder="مثلاً کوثر یا ۱۰۸"
       aria-label="نام یا شماره سوره برای مطالعه تفسیر"
     >
+    <label for="tafsirAyah">شماره آیه (اختیاری)</label>
+    <input
+      id="tafsirAyah"
+      type="number"
+      min="1"
+      max="286"
+      inputmode="numeric"
+      placeholder="خالی بگذارید تا همه آیات سوره نمایش داده شود"
+      aria-label="شماره آیه برای جست‌وجوی تفسیر همان آیه"
+    >
+    <p class="muted">برای نمونه، «بقره» و شماره آیه «۲۵۵» را وارد کنید تا فقط متن موجود برای آیه ۲۵۵ در هر تفسیر نمایش داده شود.</p>
 
     <div class="grid">
       <div class="tafsir-card">
@@ -488,7 +499,7 @@
   });
 })();
 </script>
-<script src="/app.js?v=20" defer></script>
+<script src="/app.js?v=21" defer></script>
 
 </body>
 </html>
