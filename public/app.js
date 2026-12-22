@@ -519,6 +519,35 @@ async function openTafsirComparison(surah, ayah, surahName) {
     panels.appendChild(message);
   }
 }
+function searchTafsirReference() {
+  const field = document.getElementById("tafsirDirectReference");
+  const raw = String(field.value || "").trim();
+  const normalizedDigits = raw
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const match = normalizedDigits.match(/(?:آیه\s*)?(\d{1,3})\s*(?:از\s*)?(?:سوره\s*)?(.+)|(.+?)\s+آیه\s*(\d{1,3})/i);
+  if (!match) {
+    alert("نشانی را به شکل «آیه ۸۰ سوره بقره» وارد کنید.");
+    field.focus();
+    return;
+  }
+  const ayah = Number(match[1] || match[4]);
+  const surahText = String(match[2] || match[3] || "").replace(/^سوره\s*/, "").trim();
+  const surah = resolveSurah(surahText);
+  if (!surah || !Number.isInteger(ayah) || ayah < 1) {
+    alert("نام سوره یا شماره آیه معتبر نیست. نمونه: آیه ۸۰ سوره بقره");
+    field.focus();
+    return;
+  }
+  const counts = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+  if (ayah > counts[surah - 1]) {
+    alert("این سوره فقط " + counts[surah - 1] + " آیه دارد.");
+    field.focus();
+    return;
+  }
+  openTafsirComparison(surah, ayah, surahNames[surah - 1]);
+}
+
 function closeTafsirComparison() {
   document.getElementById("comparisonModal").style.display = "none";
   document.getElementById("comparisonPanels").replaceChildren();
@@ -877,6 +906,7 @@ document.addEventListener("click", function(event) {
   const action = button.getAttribute("data-action");
   const handlers = {
     "search": function() { searchQuran(); },
+    "direct-tafsir": function() { searchTafsirReference(); },
     "tafsir-mizan": function() { openTafsir("mizan"); },
     "tafsir-nemuneh": function() { openTafsir("nemuneh"); },
     "tafsir-noor": function() { openTafsir("noor"); },
