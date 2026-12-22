@@ -519,7 +519,7 @@ async function runSmartComparison() {
       body: JSON.stringify({ verse, sources })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error((data.error || "تحلیل انجام نشد.") + (data.details ? "\\nجزئیات فنی: " + data.details : ""));
+    if (!response.ok) throw new Error((data.error || "تحلیل انجام نشد.") + (data.details ? "\nجزئیات فنی: " + data.details : ""));
     result.textContent = data.answer || "پاسخی دریافت نشد.";
   } catch (error) {
     result.textContent = "خطا: " + error.message;
@@ -557,7 +557,7 @@ async function askAI() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error((data.error || "ارتباط با دستیار برقرار نشد.") + (data.details ? "\\nجزئیات فنی: " + data.details : ""));
+      throw new Error((data.error || "ارتباط با دستیار برقرار نشد.") + (data.details ? "\nجزئیات فنی: " + data.details : ""));
     }
 
     chat.textContent = data.answer || "پاسخی از دستیار دریافت نشد.";
@@ -583,14 +583,14 @@ async function checkAIStatus() {
     const data = await response.json();
     if (!response.ok) {
       box.textContent = "نتیجه: " + (data.error || "بررسی ناموفق بود.") +
-        (data.providerStatus ? "\\nکد پاسخ Groq: " + data.providerStatus : "") +
-        (data.model ? "\\nمدل تنظیم‌شده: " + data.model : "");
+        (data.providerStatus ? "\nکد پاسخ Groq: " + data.providerStatus : "") +
+        (data.model ? "\nمدل تنظیم‌شده: " + data.model : "");
       return;
     }
-    box.textContent = "اتصال به Groq: برقرار\\nاعتبار کلید: تأیید شد\\nمدل تنظیم‌شده: " +
-      data.model + "\\nمدل در فهرست حساب: " + (data.modelAvailable ? "بله" : "خیر") +
-      "\\nتعداد مدل‌های قابل مشاهده: " + data.modelsCount;
-    if (!data.modelAvailable) box.textContent += "\\nهشدار: مدل انتخاب‌شده در فهرست کلید فعلی دیده نشد؛ مقدار GROQ_MODEL را بررسی کنید.";
+    box.textContent = "اتصال به Groq: برقرار\nاعتبار کلید: تأیید شد\nمدل تنظیم‌شده: " +
+      data.model + "\nمدل در فهرست حساب: " + (data.modelAvailable ? "بله" : "خیر") +
+      "\nتعداد مدل‌های قابل مشاهده: " + data.modelsCount;
+    if (!data.modelAvailable) box.textContent += "\nهشدار: مدل انتخاب‌شده در فهرست کلید فعلی دیده نشد؛ مقدار GROQ_MODEL را بررسی کنید.";
   } catch (error) {
     box.textContent = "بررسی اتصال ناموفق بود: " + error.message;
   } finally {
@@ -649,16 +649,16 @@ async function runResearch() {
         return;
       }
       if (!record.reports || record.reports.length === 0) {
-        result.textContent = "سوره " + record.name + " (شماره " + record.number + ")\\n\\nوضعیت: هنوز بررسی و ثبت منبع در بانک پژوهشی تکمیل نشده است. این وضعیت به معنی نبود شأن نزول نیست. برای جلوگیری از نقل مطالب تأییدنشده، فعلاً گزارشی به‌عنوان شأن نزول قطعی نمایش داده نمی‌شود.";
+        result.textContent = "سوره " + record.name + " (شماره " + record.number + ")\n\nوضعیت: هنوز بررسی و ثبت منبع در بانک پژوهشی تکمیل نشده است. این وضعیت به معنی نبود شأن نزول نیست. برای جلوگیری از نقل مطالب تأییدنشده، فعلاً گزارشی به‌عنوان شأن نزول قطعی نمایش داده نمی‌شود.";
         return;
       }
-      result.textContent = "شأن نزول سوره " + record.name + " (شماره " + record.number + ")\\n\\n" +
+      result.textContent = "شأن نزول سوره " + record.name + " (شماره " + record.number + ")\n\n" +
         record.reports.map((item, index) =>
-          (index + 1) + ") گزارش: " + item.summary + "\\n\\nمنبع ثبت‌شده: " + item.source +
-          "\\n\\nارزیابی: " + item.reliability +
-          (item.scope ? "\\n\\nنکته: " + item.scope : "")
-        ).join("\\n\\n--------------------\\n\\n") +
-        "\\n\\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";
+          (index + 1) + ") گزارش: " + item.summary + "\n\nمنبع ثبت‌شده: " + item.source +
+          "\n\nارزیابی: " + item.reliability +
+          (item.scope ? "\n\nنکته: " + item.scope : "")
+        ).join("\n\n--------------------\n\n") +
+        "\n\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";
       return;
     }
     const response = await fetch("/api/research", {
@@ -671,7 +671,7 @@ async function runResearch() {
       })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "پژوهش انجام نشد.");
+    if (!response.ok) throw new Error((data.error || "پژوهش انجام نشد.") + (data.details ? "\nجزئیات فنی: " + data.details : ""));
     result.textContent = data.answer || "پاسخ معتبری دریافت نشد.";
   } catch (error) {
     result.textContent = "خطا در اجرای پژوهش: " + error.message;
