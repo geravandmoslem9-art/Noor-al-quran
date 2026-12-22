@@ -635,7 +635,7 @@ app.post("/api/research", async (req, res) => {
       }
       const surah = (bank.surahs || []).find(item => Number(item.number) === referenceMatch.surah);
       const reports = (surah?.reports || []).filter(item => {
-        const match = String(item.verse || "").match(/^(\\d+):(\\d+)/);
+        const match = String(item.verse || "").match(/^(\d+):(\d+)/);
         return match && Number(match[1]) === referenceMatch.surah &&
           Number(match[2]) === referenceMatch.ayah;
       });
@@ -645,7 +645,7 @@ app.post("/api/research", async (req, res) => {
           ? "این سوره هنوز در بانک پژوهشی شأن نزول بررسی و ثبت نشده است."
           : "در نسخه فعلی بانک، گزارشی برای این آیه ثبت نشده است.";
         return res.json({
-          answer: statusText + "\\n\\nاین نتیجه به‌معنای نبود قطعی شأن نزول نیست؛ فقط نشان می‌دهد در داده‌های فعلی نورالقرآن گزارش مستند و ثبت‌شده‌ای برای این آیه موجود نیست. از ساختن گزارش یا نسبت دادن آن به معصومان(ع) خودداری شده است.",
+          answer: statusText + "\n\nاین نتیجه به‌معنای نبود قطعی شأن نزول نیست؛ فقط نشان می‌دهد در داده‌های فعلی نورالقرآن گزارش مستند و ثبت‌شده‌ای برای این آیه موجود نیست. از ساختن گزارش یا نسبت دادن آن به معصومان(ع) خودداری شده است.",
           status: state,
           sourceCount: 0,
           reference
@@ -653,13 +653,13 @@ app.post("/api/research", async (req, res) => {
       }
       const answer = reports.map((item, index) =>
         (index + 1) + ") " + item.summary +
-        "\\nمنبع: " + (item.source || "در رکورد منبع دقیق ثبت نشده است") +
-        "\\nارزیابی: " + (item.reliability || "نیازمند بررسی") +
-        "\\nدامنه گزارش: " + (item.scope || "مشخص نشده")
-      ).join("\\n\\n");
+        "\nمنبع: " + (item.source || "در رکورد منبع دقیق ثبت نشده است") +
+        "\nارزیابی: " + (item.reliability || "نیازمند بررسی") +
+        "\nدامنه گزارش: " + (item.scope || "مشخص نشده")
+      ).join("\n\n");
       return res.json({
-        answer: "گزارش‌های ثبت‌شده در بانک شأن نزول نورالقرآن برای " + reference + ":\\n\\n" +
-          answer + "\\n\\nتوجه: نقل شدن در یک تفسیر به‌تنهایی به معنای صحت سند نیست. وضعیت این گزارش‌ها را در متن هر مورد ببینید.",
+        answer: "گزارش‌های ثبت‌شده در بانک شأن نزول نورالقرآن برای " + reference + ":\n\n" +
+          answer + "\n\nتوجه: نقل شدن در یک تفسیر به‌تنهایی به معنای صحت سند نیست. وضعیت این گزارش‌ها را در متن هر مورد ببینید.",
         status: surah.status,
         sourceCount: reports.length,
         reference
@@ -684,8 +684,8 @@ app.post("/api/research", async (req, res) => {
         return res.status(503).json({ error: "متن منبع بازیابی شد، اما اتصال هوش مصنوعی برای استخراج و دسته‌بندی آن تنظیم نشده است." });
       }
       const sourceText = Object.entries(retrieved).map(([name, text]) =>
-        "===== متن بازیابی‌شده از " + name + " =====\\n" + text
-      ).join("\\n\\n");
+        "===== متن بازیابی‌شده از " + name + " =====\n" + text
+      ).join("\n\n");
       const researchInstructions = type === "hadith" ? `
 تو دستیار استخراج روایات از متن تفاسیر نورالقرآن هستی.
 فقط از متن‌های واقعیِ ارائه‌شده در ورودی استفاده کن.
@@ -703,8 +703,8 @@ app.post("/api/research", async (req, res) => {
 اگر متن یک منبع در ورودی نیست، درباره آن منبع اظهار نظر اختصاصی نکن.
 `;
       const researchInput = "آیه مورد بررسی: " + reference +
-        "\\nپرسش تکمیلی: " + (question || "استخراج و بررسی کامل موارد مرتبط") +
-        "\\n\\n" + sourceText;
+        "\nپرسش تکمیلی: " + (question || "استخراج و بررسی کامل موارد مرتبط") +
+        "\n\n" + sourceText;
       const answer = await askGroq({
         apiKey, model, instructions: researchInstructions, input: researchInput
       });
