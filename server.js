@@ -460,7 +460,7 @@ app.get("/api/tafsir/verse", (req, res) => {
 app.get("/api/ai/status", async (req, res) => {
   const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
   const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
-  if (!apiKey) return res.status(503).json({ configured: false, error: "کلید GROQ_API_KEY تنظیم نشده است." });
+  if (!apiKey) return res.status(503).json({ configured: false, error: "هیچ‌یک از کلیدهای GROQ_API_KEY یا OPENROUTER_API_KEY تنظیم نشده است." });
   try {
     const testResponse = await askGroq({
       apiKey,
@@ -473,8 +473,9 @@ app.get("/api/ai/status", async (req, res) => {
       apiReachable: true,
       authorized: true,
       model,
+      provider: process.env.GROQ_API_KEY ? (process.env.OPENROUTER_API_KEY ? "Groq + OpenRouter fallback" : "Groq") : "OpenRouter",
       testResponse: testResponse.slice(0, 80),
-      testedRoutes: "Responses API with Chat Completions fallback"
+      testedRoutes: "Groq Responses/Chat Completions with OpenRouter fallback"
     });
   } catch (error) {
     const detail = String(error.message || error).slice(0, 500);
