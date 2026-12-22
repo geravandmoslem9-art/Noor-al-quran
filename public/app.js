@@ -887,14 +887,43 @@ async function askAI() {
       throw new Error((data.error || "ارتباط با دستیار برقرار نشد.") + (data.details ? "\nجزئیات فنی: " + data.details : ""));
     }
 
-    chat.textContent = data.answer || "پاسخی از دستیار دریافت نشد.";
+    chat.replaceChildren();
+    const answerBox = document.createElement("p");
+    answerBox.textContent = data.answer || "پاسخی از دستیار دریافت نشد.";
+    chat.appendChild(answerBox);
     if (data.context && data.context.reference) {
       const used = (data.context.tafsirSources || []).join("، ") || "متن تفسیری بازیابی نشد";
-      chat.textContent += "\n\nپرونده داخلی آیه " + data.context.reference +
+      const meta = document.createElement("p");
+      meta.className = "muted";
+      meta.textContent = "پرونده داخلی آیه " + data.context.reference +
         " — تفاسیر بازیابی‌شده: " + used +
         "؛ گزارش‌های شأن نزول: " + Number(data.context.asbabCount || 0) +
         "؛ نقل‌های روایی: " + Number(data.context.hadithCount || 0) +
         ". نبود رکورد به معنی نبود گزارش در همه منابع نیست.";
+      chat.appendChild(meta);
+    }
+    if (data.sourceTexts && Object.keys(data.sourceTexts).length) {
+      Object.entries(data.sourceTexts).forEach(function(entry) {
+        const panel = document.createElement("section");
+        panel.className = "comparison-panel";
+        const heading = document.createElement("h4");
+        heading.textContent = entry[0];
+        panel.appendChild(heading);
+        appendReadableTafsirText(panel, entry[1]);
+        chat.appendChild(panel);
+      });
+    }
+    if (data.sourceContext) {
+      const details = document.createElement("details");
+      details.style.cssText = "margin-top:12px;border:1px solid #e1e8dc;border-radius:12px;padding:10px;background:#f8faf5";
+      const summary = document.createElement("summary");
+      summary.textContent = "نمایش متن زمینه پژوهشی بازیابی‌شده از بانک داخلی";
+      summary.style.cursor = "pointer";
+      const pre = document.createElement("pre");
+      pre.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;font:inherit";
+      pre.textContent = data.sourceContext;
+      details.append(summary, pre);
+      chat.appendChild(details);
     }
 
   } catch (error) {
