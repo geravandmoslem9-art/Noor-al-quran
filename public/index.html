@@ -299,6 +299,12 @@
       <input id="tafsirDirectReference" type="search" value="آیه ۸۰ سوره بقره" placeholder="مثلاً آیه ۸۰ سوره بقره" aria-label="نشانی آیه برای جست‌وجوی مستقیم تفسیر">
       <button type="button" data-action="direct-tafsir">جست‌وجوی تفسیر این آیه</button>
     </div>
+    <div class="tafsir-coverage" style="border:1px solid #dce8dc;border-radius:14px;padding:14px;margin:12px 0;">
+      <h3 style="margin-top:0;">📊 گزارش واقعی پوشش تفاسیر در ۶۲۳۶ آیه</h3>
+      <p class="muted">تعداد آیات دارای متن در هر یک از سه بانک از روی پایگاه داده بررسی می‌شود؛ آیات فاقد متن نیز پنهان نمی‌مانند.</p>
+      <button type="button" class="secondary" data-action="tafsir-coverage">بررسی پوشش هر سه تفسیر</button>
+      <div id="tafsirCoverageReport" aria-live="polite"><p class="muted">برای اجرای ممیزی، دکمه بالا را بزنید.</p></div>
+    </div>
     <label for="tafsirSurah">نام یا شماره سوره</label>
     <input
       id="tafsirSurah"
