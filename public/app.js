@@ -631,7 +631,8 @@ async function runSmartComparison() {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "تحلیل انجام نشد.");
-    result.textContent = data.answer || "پاسخی دریافت نشد.";\n    saveNoorRecord("answers", { kind: "تحلیل تطبیقی", reference: verse, answer: data.answer || "" });
+    result.textContent = data.answer || "پاسخی دریافت نشد.";
+    saveNoorRecord("answers", { kind: "تحلیل تطبیقی", reference: verse, answer: data.answer || "" });
   } catch (error) {
     result.textContent = "خطا: " + error.message;
   } finally {
@@ -671,7 +672,8 @@ async function askAI() {
       throw new Error(data.error || "ارتباط با دستیار برقرار نشد.");
     }
 
-    chat.textContent = data.answer || "پاسخی از دستیار دریافت نشد.";\n    saveNoorRecord("answers", { kind: "دستیار هوشمند", reference: verse, question, answer: data.answer || "" });
+    chat.textContent = data.answer || "پاسخی از دستیار دریافت نشد.";
+    saveNoorRecord("answers", { kind: "دستیار هوشمند", reference: verse, question, answer: data.answer || "" });
 
   } catch (error) {
     chat.textContent = "خطا: " + error.message;
@@ -742,7 +744,8 @@ async function runResearch() {
           "\\n\\nارزیابی: " + item.reliability +
           (item.scope ? "\\n\\nنکته: " + item.scope : "")
         ).join("\\n\\n--------------------\\n\\n") +
-        "\\n\\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";\n      saveNoorRecord("history", { kind: "پژوهش شأن نزول", reference, result: result.textContent });
+        "\\n\\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";
+      saveNoorRecord("history", { kind: "پژوهش شأن نزول", reference, result: result.textContent });
       return;
     }
     const response = await fetch("/api/research", {
@@ -756,7 +759,9 @@ async function runResearch() {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "پژوهش انجام نشد.");
-    result.textContent = data.answer || "پاسخ معتبری دریافت نشد.";\n    saveNoorRecord("answers", { kind: "پژوهش " + activeResearchType, reference, question, answer: data.answer || "" });\n    saveNoorRecord("history", { kind: "پژوهش " + activeResearchType, reference });
+    result.textContent = data.answer || "پاسخ معتبری دریافت نشد.";
+    saveNoorRecord("answers", { kind: "پژوهش " + activeResearchType, reference, question, answer: data.answer || "" });
+    saveNoorRecord("history", { kind: "پژوهش " + activeResearchType, reference });
   } catch (error) {
     result.textContent = "خطا در اجرای پژوهش: " + error.message;
   } finally {
