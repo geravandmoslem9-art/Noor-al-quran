@@ -21,6 +21,115 @@
 })();
 const API_BASE = "https://api.alquran.cloud/v1";
 
+// شناسه تصادفی مرورگر برای تفکیک اطلاعات هر کاربر روی دیسک پایدار.
+// این شناسه ورود امن یا جایگزین حساب کاربری نیست.
+function getNoorClientId() {
+  let id = localStorage.getItem("noorClientId");
+  if (!id) {
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+          const r = Math.random() * 16 | 0;
+          return (c === "x" ? r : (r & 3 | 8)).toString(16);
+        });
+    localStorage.setItem("noorClientId", id);
+  }
+  return id;
+}
+async function saveNoorRecord(bucket, record) {
+  try {
+    const response = await fetch("/api/storage/" + encodeURIComponent(bucket), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Noor-Client": getNoorClientId() },
+      body: JSON.stringify(record)
+    });
+    if (!response.ok) throw new Error("ذخیره‌سازی انجام نشد: " + response.status);
+    return true;
+  } catch (error) {
+    console.warn("Noor persistent save failed:", error);
+    return false;
+  }
+}
+async function loadNoorRecords(bucket) {
+  const response = await fetch("/api/storage/" + encodeURIComponent(bucket) + "?clientId=" + encodeURIComponent(getNoorClientId()));
+  if (!response.ok) throw new Error("خواندن اطلاعات ذخیره‌شده ممکن نشد.");
+  const data = await response.json();
+  return Array.isArray(data.items) ? data.items : [];
+}
+function addPersonalVerseControls(card, verse, arabicElement, translationElement) {
+  const reference = verse.surah.number + ":" + verse.numberInSurah;
+  const bookmark = document.createElement("button");
+  bookmark.type = "button";
+  bookmark.className = "secondary";
+  bookmark.style.marginTop = "8px";
+  bookmark.textContent = "☆ نشان‌کردن آیه";
+  bookmark.addEventListener("click", async function() {
+    bookmark.disabled = true;
+    const ok = await saveNoorRecord("bookmarks", {
+      reference,
+      surah: verse.surah.name,
+      arabic: arabicElement.textContent,
+      translation: translationElement.textContent
+    });
+    bookmark.textContent = ok ? "✓ آیه ذخیره شد" : "ذخیره ناموفق بود؛ دوباره تلاش کنید";
+    bookmark.disabled = false;
+  });
+  card.appendChild(bookmark);
+
+  const note = document.createElement("button");
+  note.type = "button";
+  note.className = "secondary";
+  note.style.marginTop = "8px";
+  note.textContent = "✎ افزودن یادداشت پژوهشی";
+  note.addEventListener("click", async function() {
+    const text = window.prompt("یادداشت خود را برای آیه " + reference + " بنویسید:");
+    if (!text || !text.trim()) return;
+    note.disabled = true;
+    const ok = await saveNoorRecord("notes", { reference, text: text.trim().slice(0, 5000) });
+    note.textContent = ok ? "✓ یادداشت ذخیره شد" : "ذخیره ناموفق بود؛ دوباره تلاش کنید";
+    note.disabled = false;
+  });
+  card.appendChild(note);
+}
+async function refreshPersonalArchive() {
+  const host = document.getElementById("personalArchive");
+  if (!host) return;
+  host.textContent = "در حال بارگذاری آرشیو شخصی...";
+  try {
+    const [history, bookmarks, notes] = await Promise.all([
+      loadNoorRecords("history"), loadNoorRecords("bookmarks"), loadNoorRecords("notes")
+    ]);
+    host.replaceChildren();
+    const groups = [
+      ["تاریخچه جست‌وجو و پژوهش", history.slice(-20).reverse(), item => (item.kind || "جست‌وجو") + ": " + (item.query || item.reference || "")],
+      ["آیات نشان‌شده", bookmarks.slice(-20).reverse(), item => item.reference + " — " + (item.translation || item.arabic || "")],
+      ["یادداشت‌های پژوهشی", notes.slice(-20).reverse(), item => item.reference + " — " + item.text]
+    ];
+    groups.forEach(([heading, items, describe]) => {
+      const section = document.createElement("div");
+      const title = document.createElement("h3");
+      title.textContent = heading + " (" + items.length + ")";
+      section.appendChild(title);
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "هنوز موردی ذخیره نشده است.";
+        section.appendChild(empty);
+      } else {
+        items.forEach(item => {
+          const p = document.createElement("p");
+          p.textContent = describe(item);
+          section.appendChild(p);
+        });
+      }
+      host.appendChild(section);
+    });
+  } catch (error) {
+    host.textContent = "آرشیو فعلاً در دسترس نیست: " + error.message;
+  }
+}
+
+
 async function fetchJson(url) {
   const response = await fetch(url);
   if (!response.ok) {
@@ -152,7 +261,7 @@ async function searchQuran() {
 
       card.appendChild(arabic);
       card.appendChild(translation);
-      card.appendChild(info);
+      card.appendChild(info);\n      addPersonalVerseControls(card, verse, arabic, translationText);
 
       const tafsirButton = document.createElement("button");
       tafsirButton.type = "button";
@@ -520,7 +629,7 @@ async function runSmartComparison() {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "تحلیل انجام نشد.");
-    result.textContent = data.answer || "پاسخی دریافت نشد.";
+    result.textContent = data.answer || "پاسخی دریافت نشد.";\n    saveNoorRecord("answers", { kind: "تحلیل تطبیقی", reference: verse, answer: data.answer || "" });
   } catch (error) {
     result.textContent = "خطا: " + error.message;
   } finally {
@@ -560,7 +669,7 @@ async function askAI() {
       throw new Error(data.error || "ارتباط با دستیار برقرار نشد.");
     }
 
-    chat.textContent = data.answer || "پاسخی از دستیار دریافت نشد.";
+    chat.textContent = data.answer || "پاسخی از دستیار دریافت نشد.";\n    saveNoorRecord("answers", { kind: "دستیار هوشمند", reference: verse, question, answer: data.answer || "" });
 
   } catch (error) {
     chat.textContent = "خطا: " + error.message;
@@ -607,7 +716,7 @@ async function runResearch() {
   result.textContent = "در حال آماده‌سازی بررسی پژوهشی؛ لطفاً کمی صبر کنید...";
   try {
     if (activeResearchType === "asbab") {
-      const dbResponse = await fetch("/data/asbab.json?v=3");
+      const dbResponse = await fetch("/api/banks/asbab");
       if (!dbResponse.ok) throw new Error("بانک اطلاعات شأن نزول بارگذاری نشد.");
       const database = await dbResponse.json();
       const surahInput = reference.replace(/^سوره\\s*/i, "").split(/[：:]/)[0].trim();
@@ -631,7 +740,7 @@ async function runResearch() {
           "\\n\\nارزیابی: " + item.reliability +
           (item.scope ? "\\n\\nنکته: " + item.scope : "")
         ).join("\\n\\n--------------------\\n\\n") +
-        "\\n\\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";
+        "\\n\\nیادآوری: نقل شدن یک گزارش به‌تنهایی به معنای اعتبار سند آن نیست.";\n      saveNoorRecord("history", { kind: "پژوهش شأن نزول", reference, result: result.textContent });
       return;
     }
     const response = await fetch("/api/research", {
@@ -645,7 +754,7 @@ async function runResearch() {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "پژوهش انجام نشد.");
-    result.textContent = data.answer || "پاسخ معتبری دریافت نشد.";
+    result.textContent = data.answer || "پاسخ معتبری دریافت نشد.";\n    saveNoorRecord("answers", { kind: "پژوهش " + activeResearchType, reference, question, answer: data.answer || "" });\n    saveNoorRecord("history", { kind: "پژوهش " + activeResearchType, reference });
   } catch (error) {
     result.textContent = "خطا در اجرای پژوهش: " + error.message;
   } finally {
