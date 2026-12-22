@@ -189,6 +189,8 @@
   <a href="#tafsir">تفسیر</a>
   <a href="#history">شأن نزول</a>
   <a href="#hadith">روایات</a>
+  <a href="#scholars">دیدگاه علما</a>
+  <a href="#topics">تحلیل موضوعی</a>
   <a href="#ai">دستیار هوشمند</a>
 </nav>
 
@@ -315,14 +317,40 @@
     </div>
   </div>
 
-  <section class="grid">
-    <div class="card" id="history">
-      <h2>🕊 شأن نزول و تاریخ</h2>
-      <p>بررسی فضای تاریخی و گزارش‌های مربوط به نزول آیات با تفکیک گزارش معتبر از گزارش مورد اختلاف.</p>
+  <section class="card" id="research">
+    <h2>🔎 بخش‌های پژوهشی آیات</h2>
+    <p>آیه یا موضوع را مشخص کنید و یکی از مسیرهای پژوهش را انتخاب کنید. برای شروع می‌توانید شماره سوره و آیه را مانند «۱۰۸:۱» بنویسید یا یک موضوع مانند مهربانی، عدالت و ازدواج را وارد کنید.</p>
+    <div class="grid">
+      <div class="tafsir-card" id="history">
+        <h3>🕊 شأن نزول و تاریخ</h3>
+        <p>بررسی گزارش‌های تاریخی، فضای نزول و تفاوت گزارش‌های معتبر، ضعیف یا مورد اختلاف.</p>
+        <button type="button" onclick="selectResearch('asbab')">بررسی شأن نزول</button>
+      </div>
+      <div class="tafsir-card" id="hadith">
+        <h3>🌿 روایات اهل‌بیت (ع)</h3>
+        <p>جست‌وجوی تحلیلی روایات مرتبط با آیه، همراه با توجه به مأخذ و اعتبار انتساب.</p>
+        <button type="button" onclick="selectResearch('hadith')">بررسی روایات</button>
+      </div>
+      <div class="tafsir-card" id="scholars">
+        <h3>📚 دیدگاه علما و مفسران</h3>
+        <p>مقایسه دیدگاه‌های تفسیری و کلامی عالمان شیعه و بیان موارد اتفاق و اختلاف.</p>
+        <button type="button" onclick="selectResearch('scholars')">مقایسه دیدگاه‌ها</button>
+      </div>
+      <div class="tafsir-card" id="topics">
+        <h3>🌱 تحلیل موضوعی و مفهومی</h3>
+        <p>بررسی مفاهیم مرتبط با آیه و پیوند موضوعاتی مانند اخلاق، خانواده، عدالت و معنویت با آیات قرآن.</p>
+        <button type="button" onclick="selectResearch('topic')">تحلیل موضوع</button>
+      </div>
     </div>
-    <div class="card" id="hadith">
-      <h2>🌿 روایات اهل‌بیت (ع)</h2>
-      <p>بررسی روایات مرتبط با آیات و معرفی مأخذ حدیث برای امکان پیگیری و بررسی.</p>
+    <div class="card" style="background:#f7f8f1;margin-top:14px;">
+      <h3 id="researchTitle">پژوهش قرآنی</h3>
+      <label for="researchReference">شماره آیه یا موضوع</label>
+      <input id="researchReference" placeholder="مثلاً ۱۰۸:۱ یا مهربانی در قرآن">
+      <label for="researchQuestion">پرسش تکمیلی (اختیاری)</label>
+      <textarea id="researchQuestion" rows="3" maxlength="3000" placeholder="مثلاً گزارش‌های شأن نزول این آیه در منابع شیعه چیست؟"></textarea>
+      <button id="researchButton" type="button" onclick="runResearch()">شروع پژوهش</button>
+      <p class="muted">پاسخ هوش مصنوعی راهنمای پژوهش است، نه جایگزین مراجعه به منابع. اگر مأخذ دقیق یا متن روایت در دسترس نباشد، باید این محدودیت صریحاً اعلام شود؛ از ساختن سند، جلد و صفحه خودداری می‌شود.</p>
+      <div id="researchResult" class="chat-box" aria-live="polite">نتیجه پژوهش در این قسمت نمایش داده می‌شود.</div>
     </div>
   </section>
 
@@ -859,6 +887,63 @@ async function runSmartComparison() {
   } finally {
     button.disabled = false;
     button.textContent = "تحلیل و مقایسه چهار تفسیر";
+  }
+}
+
+const researchTypes = {
+  asbab: { title: "شأن نزول و زمینه تاریخی", prompt: "گزارش‌های شأن نزول و زمینه تاریخی نزول آیه را بررسی کن." },
+  hadith: { title: "روایات اهل‌بیت (ع)", prompt: "روایات مرتبط با این آیه در میراث حدیثی شیعه را بررسی کن." },
+  scholars: { title: "دیدگاه علما و مفسران", prompt: "دیدگاه مفسران و عالمان شیعه درباره این آیه را مقایسه کن." },
+  topic: { title: "تحلیل موضوعی و مفهومی", prompt: "مفاهیم اصلی آیه و آیات مرتبط با موضوع را تحلیل کن." }
+};
+let selectedResearchType = "asbab";
+
+function selectResearch(type) {
+  if (!researchTypes[type]) return;
+  selectedResearchType = type;
+  document.getElementById("researchTitle").textContent = researchTypes[type].title;
+  const prompts = {
+    asbab: "مثلاً گزارش‌های شأن نزول این آیه در منابع شیعه چیست؟",
+    hadith: "مثلاً چه روایاتی از اهل‌بیت (ع) درباره این آیه نقل شده است؟",
+    scholars: "مثلاً دیدگاه علامه طباطبایی و مفسران دیگر چه تفاوتی دارد؟",
+    topic: "مثلاً این آیه با چه مفاهیم و آیات دیگری ارتباط دارد؟"
+  };
+  document.getElementById("researchQuestion").placeholder = prompts[type];
+  document.getElementById("researchResult").textContent = "موضوع پژوهش انتخاب شد. آیه یا موضوع را وارد کنید.";
+  document.getElementById("research").scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("researchReference").focus({ preventScroll: true });
+}
+
+async function runResearch() {
+  const reference = document.getElementById("researchReference").value.trim();
+  const question = document.getElementById("researchQuestion").value.trim();
+  const result = document.getElementById("researchResult");
+  const button = document.getElementById("researchButton");
+  if (!reference) {
+    result.textContent = "لطفاً شماره آیه یا موضوع پژوهش را وارد کنید.";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "در حال پژوهش...";
+  result.textContent = "در حال آماده‌سازی پاسخ پژوهشی...";
+  try {
+    const response = await fetch("/api/research", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: selectedResearchType,
+        reference,
+        question
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "پژوهش انجام نشد.");
+    result.textContent = data.answer || "پاسخی دریافت نشد.";
+  } catch (error) {
+    result.textContent = "خطا: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "شروع پژوهش";
   }
 }
 
