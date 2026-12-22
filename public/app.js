@@ -92,7 +92,7 @@ async function searchQuran() {
   result.textContent = "در حال بررسی متن قرآن کریم...";
 
   try {
-    const edition = mode === "persian" ? "fa.makarem" : "quran-uthmani";
+    const edition = mode === "persian" ? "fa.makarem" : "quran-simple-clean";
 
     const searchUrl = API_BASE + "/search/" +
       encodeURIComponent(value) + "/all/" + edition;
@@ -246,16 +246,12 @@ async function searchQuran() {
         }
       }
 
-      if (mode === "persian") {
-        try {
-          const arabic = await fetchAyah(verse.number, "quran-uthmani");
-          item.arabicElement.textContent = arabic.text;
-        } catch (error) {
-          item.arabicElement.textContent =
-            "متن عربی این آیه فعلاً دریافت نشد.";
-        }
-      } else {
-        item.arabicElement.textContent = verse.text;
+      try {
+        const arabic = await fetchAyah(verse.number, "quran-uthmani");
+        item.arabicElement.textContent = arabic.text;
+      } catch (error) {
+        item.arabicElement.textContent =
+          "متن عربی این آیه فعلاً دریافت نشد.";
       }
     });
 
