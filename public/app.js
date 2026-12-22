@@ -796,16 +796,23 @@ async function loadResearchCoverage() {
   const box = document.getElementById("researchCoverageSummary");
   if (!box) return;
   try {
-    const response = await fetch("/data/verse-research-index.json?v=1", { cache: "no-store" });
-    if (!response.ok) throw new Error("index unavailable");
-    const index = await response.json();
+    const responses = await Promise.all([
+      fetch("/data/verse-research-index.json?v=1", { cache: "no-store" }),
+      fetch("/data/hadith.json?v=2", { cache: "no-store" })
+    ]);
+    if (!responses[0].ok || !responses[1].ok) throw new Error("research data unavailable");
+    const index = await responses[0].json();
+    const hadithBank = await responses[1].json();
     const verses = index.verses || [];
     const reviewed = verses.filter(v => v.asbabStatus !== "not_reviewed").length;
     const pending = verses.length - reviewed;
-    box.textContent = "دفتر پیگیری پژوهش: " + verses.length.toLocaleString("fa-IR") +
+    const hadithReferences = new Set((hadithBank.records || []).map(item => item.verse)).size;
+    box.textContent = "دفتر پیگیری: " + verses.length.toLocaleString("fa-IR") +
       " آیه در ۱۱۴ سوره ثبت شده است. برای " + reviewed.toLocaleString("fa-IR") +
-      " آیه دست‌کم یک گزارش اولیه در بانک وجود دارد (نیازمند بررسی) و " +
-      pending.toLocaleString("fa-IR") + " آیه هنوز بررسی نشده‌اند. این شاخص، تکمیل پژوهش را ادعا نمی‌کند.";
+      " آیه پیوند گزارش اولیه شأن نزول وجود دارد (نیازمند بررسی)؛ " +
+      pending.toLocaleString("fa-IR") + " آیه هنوز بررسی نشده‌اند. بانک روایات: " +
+      (hadithBank.records || []).length.toLocaleString("fa-IR") + " نقل در " +
+      hadithReferences.toLocaleString("fa-IR") + " آیه. این اعداد به معنی تکمیل پژوهش یا تصحیح سند نیستند.";
   } catch (error) {
     box.textContent = "دفتر پوشش پژوهش در حال آماده‌سازی است.";
   }
