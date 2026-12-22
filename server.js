@@ -605,10 +605,6 @@ app.post("/api/research", async (req, res) => {
   try {
     const apiKey = process.env.GROQ_API_KEY;
     const model = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
-    if (!apiKey) {
-      return res.status(503).json({ error: "اتصال هوش مصنوعی هنوز تنظیم نشده است." });
-    }
-
     const type = String(req.body.type || "").trim();
     const reference = String(req.body.reference || "").trim();
     const question = String(req.body.question || "").trim();
@@ -622,17 +618,105 @@ app.post("/api/research", async (req, res) => {
       return res.status(400).json({ error: "نوع پژوهش یا متن ورودی معتبر نیست." });
     }
 
-    // Do not present model-generated text as a sourced hadith or a verified scholar quotation.
-    // These branches remain unavailable until a citable source corpus is connected.
-    if (type === "hadith") {
-      return res.status(200).json({
-        answer: "بانک مستند روایات هنوز به این بخش متصل نشده است. برای جلوگیری از نسبت‌دادن حدیثِ بدون مأخذ، فعلاً متن روایت یا سندی تولید نمی‌کنیم.\n\nوضعیت پژوهش: در انتظار اتصال منابع حدیثی قابل ارجاع.\nموضوع درخواست: " + reference + (question ? "\nپرسش شما: " + question : "")
+    const referenceMatch = parseVerseReference(reference);
+
+    // شأن نزول از بانک محلی خوانده می‌شود؛ نبود گزارش، به‌معنای اثبات نبود سبب نزول نیست.
+    if (type === "asbab") {
+      if (!referenceMatch) {
+        return res.status(400).json({
+          error: "برای بازیابی مستند شأن نزول، نشانی آیه را به شکل شماره سوره:شماره آیه وارد کنید؛ نمونه: 2:189."
+        });
+      }
+      let bank;
+      try {
+        bank = JSON.parse(await fs.readFile(path.join(BANK_ROOT, "asbab.json"), "utf8"));
+      } catch (error) {
+        return res.status(503).json({ error: "بانک محلی شأن نزول در دسترس نیست؛ لطفاً وضعیت دیسک پایدار را بررسی کنید." });
+      }
+      const surah = (bank.surahs || []).find(item => Number(item.number) === referenceMatch.surah);
+      const reports = (surah?.reports || []).filter(item => {
+        const match = String(item.verse || "").match(/^(\\d+):(\\d+)/);
+        return match && Number(match[1]) === referenceMatch.surah &&
+          Number(match[2]) === referenceMatch.ayah;
+      });
+      if (!reports.length) {
+        const state = surah?.status || "not_reviewed";
+        const statusText = state === "not_reviewed"
+          ? "این سوره هنوز در بانک پژوهشی شأن نزول بررسی و ثبت نشده است."
+          : "در نسخه فعلی بانک، گزارشی برای این آیه ثبت نشده است.";
+        return res.json({
+          answer: statusText + "\\n\\nاین نتیجه به‌معنای نبود قطعی شأن نزول نیست؛ فقط نشان می‌دهد در داده‌های فعلی نورالقرآن گزارش مستند و ثبت‌شده‌ای برای این آیه موجود نیست. از ساختن گزارش یا نسبت دادن آن به معصومان(ع) خودداری شده است.",
+          status: state,
+          sourceCount: 0,
+          reference
+        });
+      }
+      const answer = reports.map((item, index) =>
+        (index + 1) + ") " + item.summary +
+        "\\nمنبع: " + (item.source || "در رکورد منبع دقیق ثبت نشده است") +
+        "\\nارزیابی: " + (item.reliability || "نیازمند بررسی") +
+        "\\nدامنه گزارش: " + (item.scope || "مشخص نشده")
+      ).join("\\n\\n");
+      return res.json({
+        answer: "گزارش‌های ثبت‌شده در بانک شأن نزول نورالقرآن برای " + reference + ":\\n\\n" +
+          answer + "\\n\\nتوجه: نقل شدن در یک تفسیر به‌تنهایی به معنای صحت سند نیست. وضعیت این گزارش‌ها را در متن هر مورد ببینید.",
+        status: surah.status,
+        sourceCount: reports.length,
+        reference
       });
     }
-    if (type === "scholars") {
-      return res.status(200).json({
-        answer: "بانک متن و ارجاعات دیدگاه مفسران هنوز به این بخش متصل نشده است. بنابراین فعلاً دیدگاهی را بدون متن منبع، جلد/صفحه یا شناسه قابل بررسی به مفسری نسبت نمی‌دهیم.\n\nوضعیت پژوهش: در انتظار اتصال متن‌های تفسیری و منابع قابل ارجاع.\nموضوع درخواست: " + reference + (question ? "\nپرسش شما: " + question : "")
+
+    if (type === "hadith" || type === "scholars") {
+      if (!referenceMatch) {
+        return res.status(400).json({
+          error: "برای بازیابی متن منبع، نشانی آیه را به شکل شماره سوره:شماره آیه وارد کنید؛ نمونه: 2:255."
+        });
+      }
+      const retrieved = getAvailableTafsirTexts(referenceMatch.surah, referenceMatch.ayah);
+      if (Object.keys(retrieved).length === 0) {
+        return res.json({
+          answer: "برای این آیه متنی از بانک‌های داخلی المیزان، نمونه و نور بازیابی نشد؛ بنابراین هیچ روایت یا دیدگاهی به مفسری نسبت داده نمی‌شود.",
+          status: "no_source_text",
+          sources: []
+        });
+      }
+      if (!apiKey) {
+        return res.status(503).json({ error: "متن منبع بازیابی شد، اما اتصال هوش مصنوعی برای استخراج و دسته‌بندی آن تنظیم نشده است." });
+      }
+      const sourceText = Object.entries(retrieved).map(([name, text]) =>
+        "===== متن بازیابی‌شده از " + name + " =====\\n" + text
+      ).join("\\n\\n");
+      const researchInstructions = type === "hadith" ? `
+تو دستیار استخراج روایات از متن تفاسیر نورالقرآن هستی.
+فقط از متن‌های واقعیِ ارائه‌شده در ورودی استفاده کن.
+هر موردی که در متن منبع به‌صورت روایت، حدیث، نقل قول از پیامبر یا اهل‌بیت(ع)، یا گزارش راوی آمده استخراج کن.
+برای هر مورد نام تفسیرِ محل نقل را دقیق ذکر کن. اگر متن، کتاب حدیثی یا مأخذ اولیه را نام برده، همان را عیناً گزارش کن؛ اگر نام نبرده، بنویس «مأخذ حدیثی اولیه در متن تفسیری مشخص نشده است».
+متن روایت را فقط اگر در ورودی به‌روشنی موجود است نقل کن؛ در غیر این صورت خلاصه وفادار ارائه بده.
+هرگز متن عربی، نام امام، راوی، کتاب، جلد، صفحه، شماره حدیث یا سند را از حافظه تکمیل یا جعل نکن.
+صرف نقل روایت در تفسیر را تصحیح سند تلقی نکن. وضعیت سند را «در این بازیابی ارزیابی نشده» بنویس مگر خود منبع ارزیابی صریحی داشته باشد.
+اگر هیچ روایت مرتبطی در متن‌های بازیابی‌شده نیست، صریحاً اعلام کن.
+` : `
+تو دستیار مقایسه دیدگاه مفسران در نورالقرآن هستی.
+فقط بر اساس متن‌های واقعیِ ارائه‌شده در ورودی مقایسه کن.
+برای هر منبع، محور تفسیر، نکات برجسته و استدلالی را که واقعاً در متن آمده توضیح بده.
+شباهت‌ها و تفاوت‌ها را جدا کن. هیچ دیدگاه، نقل‌قول، جلد یا صفحه‌ای را از حافظه نساز.
+اگر متن یک منبع در ورودی نیست، درباره آن منبع اظهار نظر اختصاصی نکن.
+`;
+      const researchInput = "آیه مورد بررسی: " + reference +
+        "\\nپرسش تکمیلی: " + (question || "استخراج و بررسی کامل موارد مرتبط") +
+        "\\n\\n" + sourceText;
+      const answer = await askGroq({
+        apiKey, model, instructions: researchInstructions, input: researchInput
       });
+      return res.json({
+        answer,
+        status: "retrieved_from_tafsir",
+        sources: Object.keys(retrieved)
+      });
+    }
+
+    if (!apiKey) {
+      return res.status(503).json({ error: "اتصال هوش مصنوعی هنوز تنظیم نشده است." });
     }
 
     const instructions = `
