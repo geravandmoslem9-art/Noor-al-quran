@@ -4,7 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#102b25">
+  <meta name="theme-color" content="#174b37">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
   <meta name="description" content="نورالقرآن؛ دانشنامه پژوهشی قرآن کریم، جست‌وجوی آیات و دستیار هوشمند قرآنی">
   <title>نورالقرآن | دانشنامه هوشمند قرآن کریم</title>
   <style>
@@ -595,7 +598,16 @@
   });
 })();
 </script>
-<script src="/app.js?v=26" defer></script>
+<script src="/app.js?v=27" defer></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function (error) {
+        console.warn("نورالقرآن: ثبت حالت آفلاین انجام نشد.", error);
+      });
+    });
+  }
+</script>
 
 </body>
 </html>
