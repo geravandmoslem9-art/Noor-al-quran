@@ -770,6 +770,14 @@ async function askAI() {
     }
 
     chat.textContent = data.answer || "پاسخی از دستیار دریافت نشد.";
+    if (data.context && data.context.reference) {
+      const used = (data.context.tafsirSources || []).join("، ") || "متن تفسیری بازیابی نشد";
+      chat.textContent += "\\n\\nپرونده داخلی آیه " + data.context.reference +
+        " — تفاسیر بازیابی‌شده: " + used +
+        "؛ گزارش‌های شأن نزول: " + Number(data.context.asbabCount || 0) +
+        "؛ نقل‌های روایی: " + Number(data.context.hadithCount || 0) +
+        ". نبود رکورد به معنی نبود گزارش در همه منابع نیست.";
+    }
 
   } catch (error) {
     chat.textContent = "خطا: " + error.message;
