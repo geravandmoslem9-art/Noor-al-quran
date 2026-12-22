@@ -261,10 +261,10 @@ function getTafsirVerseText(key, surah, ayah) {
       for (const table of tables) {
         const columns = db.prepare("PRAGMA table_info(" + quoteIdentifier(table.name) + ")").all().map(row => row.name);
         const norm = name => String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
-        const surahCol = columns.find(name => /^(sura|surah|surahno|suranumber|surahid|suraid|chapter|chapterno|chapternumber)$/.test(norm(name)));
-        const ayahCol = columns.find(name => /^(aya|ayah|ayat|verseno|versenumber|verse|ayahno|ayahnumber|ayaid)$/.test(norm(name)));
+        const surahCol = columns.find(name => /^(sura|surah|surano|surahno|suranumber|surahnumber|surahid|suraid|chapter|chapterno|chapternumber)$/.test(norm(name)));
+        const ayahCol = columns.find(name => /^(aya|ayah|ayat|ayano|ayahno|ayahnumber|verseno|versenumber|verse|ayaid|ayahid)$/.test(norm(name)));
         if (!surahCol || !ayahCol) continue;
-        const textCols = columns.filter(name => /^(text|tafsir|content|translation|description|body|value|data|commentary)$/.test(norm(name)));
+        const textCols = columns.filter(name => /(text|tafsir|content|translation|description|body|value|data|commentary|explanation|matn)/.test(norm(name)));
         const sql = "SELECT * FROM " + quoteIdentifier(table.name) +
           " WHERE CAST(" + quoteIdentifier(surahCol) + " AS INTEGER)=? AND CAST(" +
           quoteIdentifier(ayahCol) + " AS INTEGER)=? LIMIT 5";
@@ -466,6 +466,9 @@ app.post("/api/compare", async (req, res) => {
         sources[name] = text;
         totalLength += text.length;
       }
+    }
+    if (totalLength > 20000) {
+      return res.status(413).json({ error: "حجم متن‌های بازیابی‌شده و واردشده برای تحلیل بیش از حد مجاز است؛ متن دستی را کوتاه‌تر کنید." });
     }
     if (Object.keys(sources).length < 2) {
       const bankStatus = Object.entries(tafsirBankState)
