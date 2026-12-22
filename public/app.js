@@ -199,6 +199,24 @@ async function searchQuran() {
       });
       card.appendChild(smartButton);
 
+      const asbabButton = document.createElement("button");
+      asbabButton.className = "secondary";
+      asbabButton.style.marginTop = "8px";
+      asbabButton.textContent = "بررسی شأن نزول";
+      asbabButton.addEventListener("click", function() {
+        openResearch("asbab", verse.surah.number + ":" + verse.numberInSurah);
+      });
+      card.appendChild(asbabButton);
+
+      const hadithButton = document.createElement("button");
+      hadithButton.className = "secondary";
+      hadithButton.style.marginTop = "8px";
+      hadithButton.textContent = "روایات مرتبط اهل‌بیت";
+      hadithButton.addEventListener("click", function() {
+        openResearch("hadith", verse.surah.number + ":" + verse.numberInSurah);
+      });
+      card.appendChild(hadithButton);
+
       result.appendChild(card);
 
       return {
@@ -556,6 +574,67 @@ async function askAI() {
 }
 
 
+
+let activeResearchType = "asbab";
+
+function openResearch(type, reference) {
+  activeResearchType = type || "asbab";
+  const labels = {
+    asbab: "شأن نزول",
+    hadith: "روایات اهل‌بیت",
+    scholars: "دیدگاه مفسران",
+    topic: "تحلیل موضوعی"
+  };
+  document.querySelectorAll("[data-research-type]").forEach(function(button) {
+    button.classList.toggle("active", button.getAttribute("data-research-type") === activeResearchType);
+  });
+  const input = document.getElementById("researchReference");
+  if (reference) input.value = reference;
+  document.getElementById("researchResult").textContent =
+    "شاخه «" + (labels[activeResearchType] || "پژوهش") + "» انتخاب شد. برای آغاز، دکمه شروع پژوهش را بزنید.";
+  document.getElementById("history").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function runResearch() {
+  const reference = document.getElementById("researchReference").value.trim();
+  const question = document.getElementById("researchQuestion").value.trim();
+  const result = document.getElementById("researchResult");
+  const button = document.getElementById("runResearchButton");
+  if (!reference) {
+    result.textContent = "ابتدا یک آیه یا موضوع وارد کنید؛ مثلاً ۱۰۸:۱ یا سوره کوثر.";
+    document.getElementById("researchReference").focus();
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "در حال پژوهش...";
+  result.textContent = "در حال آماده‌سازی بررسی پژوهشی؛ لطفاً کمی صبر کنید...";
+  try {
+    const response = await fetch("/api/research", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        type: activeResearchType,
+        reference: reference,
+        question: question
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "پژوهش انجام نشد.");
+    result.textContent = data.answer || "پاسخ معتبری دریافت نشد.";
+  } catch (error) {
+    result.textContent = "خطا در اجرای پژوهش: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "شروع پژوهش";
+  }
+}
+
+document.addEventListener("click", function(event) {
+  const choice = event.target.closest("[data-research-type]");
+  if (!choice) return;
+  openResearch(choice.getAttribute("data-research-type"));
+});
+
 /* رویدادهای دکمه‌ها از فایل خارجی متصل می‌شوند تا به onclick درون HTML وابسته نباشند. */
 document.addEventListener("click", function(event) {
   const button = event.target.closest("[data-action]");
@@ -571,6 +650,7 @@ document.addEventListener("click", function(event) {
     "close-tafsir-comparison": closeTafsirComparison,
     "close-smart-compare": closeSmartCompare,
     "run-comparison": runSmartComparison,
+    "run-research": runResearch,
     "ask-ai": askAI
   };
   if (handlers[action]) handlers[action]();
