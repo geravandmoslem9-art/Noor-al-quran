@@ -6,6 +6,12 @@ const fsSync = require("fs");
 const { Readable } = require("stream");
 const { pipeline } = require("stream/promises");
 const tar = require("tar");
+const crypto = require("crypto");
+const QURAN_CACHE_ROOT = path.join(DATA_ROOT, "cache", "quran");
+const quranResponseCache = new Map();
+const QURAN_API_BASE = "https://api.alquran.cloud/v1";
+const QURAN_CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+const QURAN_EDITIONS = new Set(["quran-simple", "quran-uthmani", "fa.makarem"]);
 const DATA_ROOT = process.env.DATA_DIR || "/data";
 const BANK_ROOT = path.join(DATA_ROOT, "banks");
 const USER_ROOT = path.join(DATA_ROOT, "users");
@@ -166,6 +172,98 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+async function getCachedQuranApiResponse(url) {
+  const key = crypto.createHash("sha256").update(url).digest("hex");
+  const now = Date.now();
+  const memory = quranResponseCache.get(key);
+  if (memory && memory.expiresAt > now) return { data: memory.data, cache: "memory" };
+
+  const diskPath = path.join(QURAN_CACHE_ROOT, key + ".json");
+  try {
+    const saved = JSON.parse(await fs.readFile(diskPath, "utf8"));
+    if (saved.expiresAt > now && saved.data && saved.data.code === 200) {
+      quranResponseCache.set(key, saved);
+      return { data: saved.data, cache: "disk" };
+    }
+  } catch (_) {}
+
+  const upstream = await fetch(url, {
+    headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
+    signal: AbortSignal.timeout(15000)
+  });
+  const raw = await upstream.text();
+  if (Buffer.byteLength(raw, "utf8") > 8 * 1024 * 1024) {
+    throw new Error("حجم پاسخ قرآن بیش از حد مجاز است.");
+  }
+  let data;
+  try { data = JSON.parse(raw); }
+  catch (_) { throw new Error("پاسخ سرویس متن قرآن قابل خواندن نیست."); }
+  if (!upstream.ok || data.code !== 200 || !data.data) {
+    throw new Error(data.status || "سرویس متن قرآن پاسخ معتبر نداد.");
+  }
+
+  const saved = { expiresAt: now + QURAN_CACHE_TTL, data };
+  quranResponseCache.set(key, saved);
+  try {
+    await fs.mkdir(QURAN_CACHE_ROOT, { recursive: true });
+    await fs.writeFile(diskPath, JSON.stringify(saved), "utf8");
+  } catch (error) {
+    console.warn("Quran disk cache unavailable; memory cache remains active:", error.message);
+  }
+  return { data, cache: "upstream" };
+}
+
+function validQuranEdition(value) {
+  return QURAN_EDITIONS.has(String(value || ""));
+}
+
+async function serveQuranApiResponse(res, url) {
+  try {
+    const result = await getCachedQuranApiResponse(url);
+    res.set("X-Noor-Cache", result.cache);
+    res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+    return res.json(result.data);
+  } catch (error) {
+    console.error("Quran data request failed:", error.message);
+    return res.status(502).json({
+      code: 502,
+      status: "error",
+      message: "دریافت متن قرآن از مخزن داده موقتاً ممکن نشد. اگر این آیه قبلاً دریافت شده باشد، نسخه ذخیره‌شده همچنان در دسترس است."
+    });
+  }
+}
+
+app.get("/api/quran/ayah", async (req, res) => {
+  const reference = String(req.query.reference || "").trim();
+  const edition = String(req.query.edition || "quran-uthmani");
+  if (!validQuranEdition(edition)) return res.status(400).json({ error: "نسخه متن قرآن معتبر نیست." });
+  const parsed = parseVerseReference(reference);
+  const isGlobalNumber = /^\\d{1,4}$/.test(reference) && Number(reference) >= 1 && Number(reference) <= 6236;
+  if (!parsed && !isGlobalNumber) return res.status(400).json({ error: "نشانی آیه معتبر نیست؛ نمونه: 2:255." });
+  return serveQuranApiResponse(res, QURAN_API_BASE + "/ayah/" + encodeURIComponent(reference) + "/" + encodeURIComponent(edition));
+});
+
+app.get("/api/quran/search", async (req, res) => {
+  const term = String(req.query.term || "").trim();
+  const edition = String(req.query.edition || "quran-simple");
+  const surah = String(req.query.surah || "all");
+  if (!term || term.length > 80) return res.status(400).json({ error: "عبارت جست‌وجو باید بین ۱ تا ۸۰ نویسه باشد." });
+  if (!validQuranEdition(edition)) return res.status(400).json({ error: "نسخه متن قرآن معتبر نیست." });
+  if (surah !== "all" && (!/^\\d{1,3}$/.test(surah) || Number(surah) < 1 || Number(surah) > 114)) {
+    return res.status(400).json({ error: "شماره سوره معتبر نیست." });
+  }
+  const url = QURAN_API_BASE + "/search/" + encodeURIComponent(term) + "/" + encodeURIComponent(surah) + "/" + encodeURIComponent(edition);
+  return serveQuranApiResponse(res, url);
+});
+
+app.get("/api/quran/surah", async (req, res) => {
+  const surah = Number(req.query.number);
+  const edition = String(req.query.edition || "quran-uthmani");
+  if (!Number.isInteger(surah) || surah < 1 || surah > 114) return res.status(400).json({ error: "شماره سوره باید بین ۱ تا ۱۱۴ باشد." });
+  if (!validQuranEdition(edition)) return res.status(400).json({ error: "نسخه متن قرآن معتبر نیست." });
+  return serveQuranApiResponse(res, QURAN_API_BASE + "/surah/" + surah + "/" + encodeURIComponent(edition));
+});
 
 app.get("/api/storage/:bucket", async (req, res) => {
   try {
