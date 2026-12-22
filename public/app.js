@@ -584,7 +584,7 @@ async function checkAIStatus() {
   const button = document.getElementById("checkAIButton");
   button.disabled = true;
   button.textContent = "در حال بررسی...";
-  box.textContent = "در حال بررسی دسترسی سرور به Groq و اعتبار کلید تنظیم‌شده...";
+  box.textContent = "در حال بررسی دسترسی سرور به ارائه‌دهنده هوش مصنوعی و اعتبار کلید تنظیم‌شده...";
   try {
     const response = await fetch("/api/ai/status", { cache: "no-store" });
     const data = await response.json();
