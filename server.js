@@ -940,52 +940,46 @@ app.post("/api/research", async (req, res) => {
       });
     }
 
-    if (type === "hadith" || type === "scholars") {
+    if (type === "scholars") {
       if (!referenceMatch) {
-        return res.status(400).json({
-          error: "برای بازیابی متن منبع، نشانی آیه را به شکل شماره سوره:شماره آیه وارد کنید؛ نمونه: 2:255."
-        });
+        return res.status(400).json({ error: "برای بازیابی دیدگاه مفسران، نشانی آیه را به شکل شماره سوره:شماره آیه وارد کنید؛ نمونه: 2:255." });
       }
       const retrieved = getAvailableTafsirTexts(referenceMatch.surah, referenceMatch.ayah);
       if (Object.keys(retrieved).length === 0) {
         return res.json({
-          answer: "برای این آیه متنی از بانک‌های داخلی المیزان، نمونه و نور بازیابی نشد؛ بنابراین هیچ روایت یا دیدگاهی به مفسری نسبت داده نمی‌شود.",
-          status: "no_source_text",
-          sources: []
+          answer: "برای این آیه متنی از بانک‌های داخلی المیزان، نمونه و نور بازیابی نشد؛ بنابراین دیدگاهی به مفسری نسبت داده نمی‌شود.",
+          status: "no_source_text", sources: [], sourceTexts: {}
         });
       }
-      if (!apiKey) {
-        return res.status(503).json({ error: "متن منبع بازیابی شد، اما اتصال هوش مصنوعی برای استخراج و دسته‌بندی آن تنظیم نشده است." });
-      }
       const sourceText = Object.entries(retrieved).map(([name, text]) =>
-        "===== متن بازیابی‌شده از " + name + " =====\n" + text
-      ).join("\n\n");
-      const researchInstructions = type === "hadith" ? `
-تو دستیار استخراج روایات از متن تفاسیر نورالقرآن هستی.
-فقط از متن‌های واقعیِ ارائه‌شده در ورودی استفاده کن.
-هر موردی که در متن منبع به‌صورت روایت، حدیث، نقل قول از پیامبر یا اهل‌بیت(ع)، یا گزارش راوی آمده استخراج کن.
-برای هر مورد نام تفسیرِ محل نقل را دقیق ذکر کن. اگر متن، کتاب حدیثی یا مأخذ اولیه را نام برده، همان را عیناً گزارش کن؛ اگر نام نبرده، بنویس «مأخذ حدیثی اولیه در متن تفسیری مشخص نشده است».
-متن روایت را فقط اگر در ورودی به‌روشنی موجود است نقل کن؛ در غیر این صورت خلاصه وفادار ارائه بده.
-هرگز متن عربی، نام امام، راوی، کتاب، جلد، صفحه، شماره حدیث یا سند را از حافظه تکمیل یا جعل نکن.
-صرف نقل روایت در تفسیر را تصحیح سند تلقی نکن. وضعیت سند را «در این بازیابی ارزیابی نشده» بنویس مگر خود منبع ارزیابی صریحی داشته باشد.
-اگر هیچ روایت مرتبطی در متن‌های بازیابی‌شده نیست، صریحاً اعلام کن.
-` : `
+        "===== متن بازیابی‌شده از " + name + " =====\\n" + text
+      ).join("\\n\\n");
+      const researchInstructions = `
 تو دستیار مقایسه دیدگاه مفسران در نورالقرآن هستی.
 فقط بر اساس متن‌های واقعیِ ارائه‌شده در ورودی مقایسه کن.
 برای هر منبع، محور تفسیر، نکات برجسته و استدلالی را که واقعاً در متن آمده توضیح بده.
 شباهت‌ها و تفاوت‌ها را جدا کن. هیچ دیدگاه، نقل‌قول، جلد یا صفحه‌ای را از حافظه نساز.
 اگر متن یک منبع در ورودی نیست، درباره آن منبع اظهار نظر اختصاصی نکن.
+پاسخ را فارسی بنویس و محدودیت داده‌ها را روشن کن.
 `;
       const researchInput = "آیه مورد بررسی: " + reference +
-        "\nپرسش تکمیلی: " + (question || "استخراج و بررسی کامل موارد مرتبط") +
-        "\n\n" + sourceText;
-      const answer = await askGroq({
-        apiKey, model, instructions: researchInstructions, input: researchInput
-      });
+        "\\nپرسش تکمیلی: " + (question || "مقایسه دیدگاه‌های بازیابی‌شده") +
+        "\\n\\n" + sourceText;
+      let answer = "متن منابع داخلی بازیابی شد. متن هر تفسیر در ادامه جداگانه نمایش داده می‌شود.";
+      let analysisStatus = "unavailable";
+      if (apiKey) {
+        try {
+          answer = await askGroq({ apiKey, model, instructions: researchInstructions, input: researchInput });
+          analysisStatus = "completed";
+        } catch (error) {
+          answer += "\\n\\nتحلیل خودکار فعلاً در دسترس نیست (" + String(error.message || error).slice(0, 240) + "). متن منابع در ادامه نمایش داده شده است.";
+        }
+      } else {
+        answer += "\\n\\nکلید هوش مصنوعی تنظیم نشده است؛ تحلیل خودکار اجرا نشد، اما متن منابع در ادامه قابل مطالعه است.";
+      }
       return res.json({
-        answer,
-        status: "retrieved_from_tafsir",
-        sources: Object.keys(retrieved)
+        answer, status: "retrieved_from_tafsir", analysisStatus,
+        sources: Object.keys(retrieved), sourceTexts: retrieved
       });
     }
 
