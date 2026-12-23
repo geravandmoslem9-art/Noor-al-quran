@@ -1192,7 +1192,9 @@ app.post("/api/research", async (req, res) => {
         return match && Number(match[1]) === requestedSurahNumber;
       });
       if (!records.length) return res.json({
-        answer: "در بانک داخلی فعلی برای این آیه روایتی ثبت نشده است. این به معنی نبود روایت در منابع نیست؛ منابع هنوز به‌طور کامل بررسی نشده‌اند.",
+        answer: requestedSurahNumber
+          ? "در بانک داخلی فعلی برای این سوره روایتی ثبت نشده است. این به معنی نبود روایت در منابع نیست؛ بانک هنوز جامع نیست."
+          : "در بانک داخلی فعلی برای این آیه روایتی ثبت نشده است. این به معنی نبود روایت در منابع نیست؛ منابع هنوز به‌طور کامل بررسی نشده‌اند.",
         status: "not_reviewed", records: [], sourceCount: 0, reference
       });
       return res.json({
