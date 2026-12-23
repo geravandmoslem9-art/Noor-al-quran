@@ -25,11 +25,13 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
+      - name: Prepare stable APK filename
+        run: cp android/app/build/outputs/apk/debug/noor-al-quran.apk android/app/build/outputs/apk/debug/noor-al-quran.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Noor-Al-Quran-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/noor-al-quran.apk
           if-no-files-found: error
           retention-days: 30
       - name: Publish stable download release
@@ -40,7 +42,7 @@ jobs:
           body: |
             آخرین نسخه اندروید نورالقرآن.
             برای دریافت، فایل noor-al-quran.apk را دانلود کنید.
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: android/app/build/outputs/apk/debug/noor-al-quran.apk
           overwrite_files: true
           make_latest: true
         env:
