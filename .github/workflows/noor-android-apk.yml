@@ -94,6 +94,26 @@ jobs:
                   con.close()
           PY
           echo "Bundled original Persian tafsir databases; no source text transformations performed."
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          checks={"mizan":("content",),"nemuneh":("content",),"noor":("content_fa",)}
+          for book,columns in checks.items():
+              files=list((Path("android/app/src/main/assets/tafsir")/book).glob("*.db"))
+              if not files:
+                  raise SystemExit(f"Missing packaged database: {book}")
+              for db in files:
+                  con=sqlite3.connect(f"file:{db}?mode=ro",uri=True)
+                  for surah,ayah in ((2,5),(100,5)):
+                      for col in columns:
+                          try:
+                              row=con.execute(f"SELECT c.{col} FROM ayah_mapping a JOIN content c ON c.content_id=a.content_id WHERE CAST(a.surah_number AS INTEGER)=? AND CAST(a.ayah_number AS INTEGER)=? LIMIT 1",(surah,ayah)).fetchone()
+                              size=len(row[0].strip()) if row and row[0] else 0
+                              print(f"TAFSIR_SAMPLE {book} {surah}:{ayah} chars={size}")
+                          except sqlite3.Error as e:
+                              raise SystemExit(f"Invalid tafsir lookup {book} {surah}:{ayah}: {e}")
+                  con.close()
+          PY
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
