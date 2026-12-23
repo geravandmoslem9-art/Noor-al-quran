@@ -135,10 +135,10 @@ jobs:
       - name: Publish stable download release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: offline-2.2.1
-          name: Noor Al-Quran - Android 2.2.1
+          tag_name: offline-2.2.2
+          name: Noor Al-Quran - Android 2.2.2
           body: |
-            نسخه اندروید نورالقرآن ۲.۲.۱؛ نمایش شفاف وضعیت بررسی سند و پیوند منابع در بانک روایات آفلاین.
+            نسخه اندروید نورالقرآن ۲.۲.۲؛ نمایش شفاف وضعیت بررسی سند و پیوند منابع در بانک روایات آفلاین.
             برای دریافت، فایل noor-al-quran.apk را دانلود کنید.
           files: android/app/build/outputs/apk/debug/noor-al-quran.apk
           overwrite_files: true
