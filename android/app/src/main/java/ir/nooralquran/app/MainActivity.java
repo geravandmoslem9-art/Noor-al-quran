@@ -56,6 +56,10 @@ public class MainActivity extends Activity {
         TextView subtitle=text("همراه پژوهش و تدبر در آیات وحی",14,Color.rgb(246,239,216),false);subtitle.setPadding(0,dp(7),0,0);hero.addView(subtitle);
         TextView offline=text("مطالعه قرآن و منابع ذخیره‌شده بدون اینترنت",12,Color.WHITE,true);offline.setPadding(0,dp(15),0,0);hero.addView(offline);
         LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.bottomMargin=dp(18);body.addView(hero,hp);
+        heading("رفتن مستقیم به آیه");
+        EditText quickVerse=field("مثلاً: آیه ۵ سوره بقره یا ۱۰ سوره عادیات");
+        body.addView(action("نمایش پرونده کامل آیه",()->{String ref=quickVerse.getText().toString().trim();int[] parsed=parseVerseReference(ref);if(parsed[0]<1||parsed[0]>114||parsed[1]<1||chapters[parsed[0]]==null||parsed[1]>chapters[parsed[0]].optInt("count")){Toast.makeText(this,"نشانی آیه را مانند «آیه ۵ سوره بقره» وارد کنید.",Toast.LENGTH_LONG).show();return;}researchKind="tafsir";showResearchWithReference(ref);runResearch();}));
+
         heading("دسترسی سریع");
         LinearLayout row1=new LinearLayout(this);row1.setOrientation(0);row1.setGravity(Gravity.CENTER_VERTICAL);
         row1.addView(homeTile("📖","قرآن کریم","۱۱۴ سوره • مطالعه آفلاین",()->navigate("quran")),new LinearLayout.LayoutParams(0,-2,1));
