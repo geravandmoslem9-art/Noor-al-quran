@@ -33,7 +33,7 @@ jobs:
           mkdir -p android/app/src/main/assets/research
           cp public/data/asbab.json android/app/src/main/assets/research/asbab.json
           cp public/data/hadith.json android/app/src/main/assets/research/hadith.json
-          echo "Bundled local research banks: asbab + hadith"
+          echo "Bundled local research banks: asbab + hadith (offline-ready)"
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
