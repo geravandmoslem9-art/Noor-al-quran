@@ -1102,6 +1102,32 @@ app.post("/api/research", async (req, res) => {
     }
 
     const referenceMatch = parseVerseReference(reference);
+    // نام سوره در API قدیمی نیز پذیرفته می‌شود تا جست‌وجوی روایات و مفسران
+    // در نسخه‌هایی از رابط کاربری که هنوز از این مسیر استفاده می‌کنند، کار کند.
+    let requestedSurahNumber = null;
+    if (!referenceMatch && (type === "hadith" || type === "scholars")) {
+      const normalizeName = value => String(value || "")
+        .trim().toLowerCase()
+        .replace(/^سوره\s*/i, "")
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه")
+        .replace(/[\s‌ـ]+/g, "");
+      const normalizedInput = normalizeName(reference);
+      const aliases = { "کوثر": 108, "توحید": 112, "اخلاص": 112, "حمد": 1, "فاتحه": 1, "یاسین": 36, "یس": 36, "تبارک": 67, "ملک": 67, "عم": 78, "نبأ": 78 };
+      requestedSurahNumber = aliases[normalizedInput] || null;
+      if (!requestedSurahNumber) {
+        try {
+          const bank = await readResearchJson("asbab.json");
+          const match = (bank.surahs || []).find(item => normalizeName(item.name) === normalizedInput);
+          if (match) requestedSurahNumber = Number(match.number) || null;
+        } catch (error) {
+          console.error("Could not resolve surah name for research:", error.message);
+        }
+      }
+      if (!Number.isInteger(requestedSurahNumber) || requestedSurahNumber < 1 || requestedSurahNumber > 114) {
+        requestedSurahNumber = null;
+      }
+    }
 
     // شأن نزول از بانک محلی خوانده می‌شود؛ نبود گزارش، به‌معنای اثبات نبود سبب نزول نیست.
     if (type === "asbab") {
@@ -1156,11 +1182,15 @@ app.post("/api/research", async (req, res) => {
     }
 
     if (type === "hadith") {
-      if (!referenceMatch) return res.status(400).json({ error: "برای جست‌وجوی روایات، نشانی آیه را به شکل 2:255 وارد کنید." });
+      if (!referenceMatch && !requestedSurahNumber) return res.status(400).json({ error: "نام سوره یا نشانی آیه را وارد کنید؛ مانند کوثر یا 4:159." });
       let database;
       try { database = await readResearchJson("hadith.json"); }
       catch { return res.status(503).json({ error: "بانک روایات نورالقرآن در دسترس نیست." }); }
-      const records = (database.records || []).filter(item => reportCoversVerse({ verse: item.verse }, referenceMatch.surah, referenceMatch.ayah));
+      const records = (database.records || []).filter(item => {
+        if (referenceMatch) return reportCoversVerse({ verse: item.verse }, referenceMatch.surah, referenceMatch.ayah);
+        const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
+        return match && Number(match[1]) === requestedSurahNumber;
+      });
       if (!records.length) return res.json({
         answer: "در بانک داخلی فعلی برای این آیه روایتی ثبت نشده است. این به معنی نبود روایت در منابع نیست؛ منابع هنوز به‌طور کامل بررسی نشده‌اند.",
         status: "not_reviewed", records: [], sourceCount: 0, reference
@@ -1179,8 +1209,19 @@ app.post("/api/research", async (req, res) => {
     }
 
     if (type === "scholars") {
-      if (!referenceMatch) {
-        return res.status(400).json({ error: "برای بازیابی دیدگاه مفسران، نشانی آیه را به شکل شماره سوره:شماره آیه وارد کنید؛ نمونه: 2:255." });
+      if (!referenceMatch && !requestedSurahNumber) {
+        return res.status(400).json({ error: "نام سوره یا نشانی آیه را وارد کنید؛ مانند کوثر یا 4:159." });
+      }
+      if (requestedSurahNumber) {
+        const sourceTexts = {};
+        for (const [key, title] of Object.entries({ mizan: "المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" })) {
+          const verses = getTafsirSurahTexts(key, requestedSurahNumber);
+          if (verses && verses.length) sourceTexts[title] = verses.map(item => "آیه " + item.ayah + "\n" + item.text).join("\n\n");
+        }
+        const answer = Object.keys(sourceTexts).length
+          ? "متن‌های تفسیری موجود در بانک داخلی برای سوره شماره " + requestedSurahNumber + " بازیابی شد."
+          : "برای این سوره در حال حاضر متن تفسیری از بانک‌های داخلی بازیابی نشد؛ بنابراین دیدگاهی به مفسری نسبت داده نمی‌شود.";
+        return res.json({ answer, sourceTexts, status: Object.keys(sourceTexts).length ? "source_texts_found" : "no_source_text" });
       }
       const retrieved = getAvailableTafsirTexts(referenceMatch.surah, referenceMatch.ayah);
       if (Object.keys(retrieved).length === 0) {
