@@ -104,8 +104,10 @@ jobs:
                   raise SystemExit(f"Missing packaged database: {book}")
               for db in files:
                   con=sqlite3.connect(f"file:{db}?mode=ro",uri=True)
-                  for surah,ayah in ((2,5),(100,5)):
-                      for col in columns:
+                  for col in columns:
+                      covered=con.execute(f"SELECT COUNT(DISTINCT CAST(a.surah_number AS TEXT)||':'||CAST(a.ayah_number AS TEXT)) FROM ayah_mapping a JOIN content c ON c.content_id=a.content_id WHERE c.{col} IS NOT NULL AND LENGTH(TRIM(c.{col}))>0").fetchone()[0]
+                      print(f"TAFSIR_COVERAGE {book} {col} verses={covered}/6236")
+                      for surah,ayah in ((2,5),(100,5)):
                           try:
                               row=con.execute(f"SELECT c.{col} FROM ayah_mapping a JOIN content c ON c.content_id=a.content_id WHERE CAST(a.surah_number AS INTEGER)=? AND CAST(a.ayah_number AS INTEGER)=? LIMIT 1",(surah,ayah)).fetchone()
                               size=len(row[0].strip()) if row and row[0] else 0
