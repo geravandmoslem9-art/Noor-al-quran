@@ -1,6 +1,8 @@
 package ir.nooralquran.app;
 
 import android.app.Activity;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -44,7 +46,7 @@ public class MainActivity extends Activity {
     private void showSearch(){currentTab="search";shell("جست‌وجوی کاملاً آفلاین در متن قرآن");heading("جست‌وجو در متن عربی قرآن");EditText q=field("واژه یا عبارت عربی را وارد کنید…");TextView count=text("نتایج در دستگاه شما جست‌وجو می‌شوند.",13,INK,false);body.addView(count);LinearLayout results=new LinearLayout(this);results.setOrientation(1);body.addView(results);body.addView(action("جست‌وجو",()->{String term=normalize(q.getText().toString());results.removeAllViews();if(term.length()<2){count.setText("حداقل دو حرف وارد کنید.");return;}int found=0;outer:for(int s=1;s<=114;s++){JSONObject ch=chapters[s];if(ch==null)continue;JSONObject vv=ch.optJSONObject("verse");if(vv==null)continue;for(int a=1;a<=ch.optInt("count");a++){String v=vv.optString("verse_"+a,"");if(normalize(v).contains(term)){final int sn=s;TextView item=text(surahName(s)+" • آیه "+a+"\n"+v,16,INK,false);item.setPadding(dp(12),dp(12),dp(12),dp(12));item.setBackground(shape(Color.WHITE,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(7);results.addView(item,p);item.setOnClickListener(x->showChapter(sn));found++;if(found>=100)break outer;}}}count.setText(found==0?"نتیجه‌ای در متن عربی پیدا نشد.":found+" نتیجه (حداکثر ۱۰۰ مورد نمایش داده شد).");}));}
     private void showResearch(){showResearchWithReference("");}
     private void showResearchWithReference(String ref){currentTab="research";shell("روایات • شأن نزول • مفسران • تفاسیر");heading("نوع پژوهش را انتخاب کنید");LinearLayout choices=new LinearLayout(this);body.addView(choices);String[][] opts={{"روایات","hadith"},{"شأن نزول","asbab"},{"مفسران","scholars"},{"تفسیر آیه","tafsir"}};for(String[] o:opts){TextView b=text(o[0],12,GREEN,true);b.setGravity(Gravity.CENTER);b.setPadding(dp(7),dp(10),dp(7),dp(10));b.setBackground(shape(Color.WHITE,10));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(2),0,dp(2),dp(8));choices.addView(b,p);b.setOnClickListener(v->{researchKind=o[1];showResearchWithReference(researchInput==null?ref:researchInput.getText().toString());});}paragraph("برای روایات و مفسران نام سوره یا نشانی آیه را وارد کنید. شأن نزول و تفسیر آیه با نشانی دقیق آیه جست‌وجو می‌شوند.");researchInput=field("نام سوره یا نشانی آیه؛ مانند کوثر یا 4:159");if(ref!=null&&!ref.isEmpty())researchInput.setText(ref);resultView=text("نتایج پژوهش پس از بازیابی اینجا نمایش داده می‌شود.",14,INK,false);resultView.setPadding(dp(12),dp(12),dp(12),dp(12));resultView.setBackground(shape(Color.WHITE,12));body.addView(resultView);body.addView(action("بازیابی اطلاعات",()->runResearch()));}
-    private void runResearch(){String ref=researchInput.getText().toString().trim();if(ref.isEmpty()){resultView.setText("نام سوره یا نشانی آیه را وارد کنید.");return;}if(researchKind.equals("hadith")||researchKind.equals("asbab")){showLocalResearch(ref);return;}if(researchKind.equals("tafsir")){request("GET","/api/tafsir/verse?reference="+enc(ref),null,"tafsir|"+ref);return;}JSONObject p=new JSONObject();try{p.put("type",researchKind);p.put("reference",ref);p.put("question","گزارش‌های مستند و منابع ثبت‌شده را نمایش بده.");}catch(Exception ignored){}request("POST","/api/research",p.toString(),"research|"+researchKind+"|"+ref);}
+    private void runResearch(){String ref=researchInput.getText().toString().trim();if(ref.isEmpty()){resultView.setText("نام سوره یا نشانی آیه را وارد کنید.");return;}if(researchKind.equals("hadith")||researchKind.equals("asbab")){showLocalResearch(ref);return;}if(researchKind.equals("tafsir")){showOfflineTafsir(ref);return;}JSONObject p=new JSONObject();try{p.put("type",researchKind);p.put("reference",ref);p.put("question","گزارش‌های مستند و منابع ثبت‌شده را نمایش بده.");}catch(Exception ignored){}request("POST","/api/research",p.toString(),"research|"+researchKind+"|"+ref);}
     private void showLocalResearch(String ref){
         StringBuilder out=new StringBuilder();String normalized=normalize(ref.replaceFirst("^سوره\\s*",""));
         int sn=0,ayah=0;java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(\\d+):(\\d+)$").matcher(ref);
@@ -64,6 +66,47 @@ public class MainActivity extends Activity {
             else out.append("\\nتوجه: رکوردهای این بانک نیازمند بررسی سندی‌اند؛ نقل در منبع به‌تنهایی به معنی صحت سند نیست.");
         }
         resultView.setText(out.length()==0?"داده‌ای ثبت نشده است.":out.toString());
+    }
+    private void showOfflineTafsir(String ref){
+        String digits=ref.replace('۰','0').replace('۱','1').replace('۲','2').replace('۳','3').replace('۴','4').replace('۵','5').replace('۶','6').replace('۷','7').replace('۸','8').replace('۹','9').replace('٠','0').replace('١','1').replace('٢','2').replace('٣','3').replace('٤','4').replace('٥','5').replace('٦','6').replace('٧','7').replace('٨','8').replace('٩','9');
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(\d{1,3})\s*[:：/]\s*(\d{1,3})$").matcher(digits);
+        if(!m.matches()){resultView.setText("برای تفسیر آفلاین، نشانی دقیق آیه را وارد کنید؛ مانند 2:255.");return;}
+        int surah=Integer.parseInt(m.group(1)), ayah=Integer.parseInt(m.group(2));
+        if(surah<1||surah>114||ayah<1||chapters[surah]==null||ayah>chapters[surah].optInt("count")){resultView.setText("نشانی آیه معتبر نیست.");return;}
+        StringBuilder out=new StringBuilder();
+        String[] keys={"mizan","nemuneh","noor"};
+        String[] titles={"تفسیر المیزان","تفسیر نمونه","تفسیر نور"};
+        String[] authors={"علامه سید محمدحسین طباطبایی؛ ترجمه فارسی سید محمدباقر موسوی همدانی","آیت‌الله ناصر مکارم شیرازی و همکاران","حجت‌الاسلام محسن قرائتی"};
+        String[] columns={"content","content","content_fa"};
+        int found=0;
+        for(int i=0;i<keys.length;i++){
+            String folder="tafsir/"+keys[i];
+            SQLiteDatabase db=null;
+            try{
+                String[] files=getAssets().list(folder);
+                if(files==null)continue;
+                for(String file:files){
+                    if(!file.toLowerCase(Locale.ROOT).endsWith(".db"))continue;
+                    File targetDir=new File(getFilesDir(),"tafsir/"+keys[i]);
+                    if(!targetDir.exists())targetDir.mkdirs();
+                    File target=new File(targetDir,file);
+                    if(!target.exists()||target.length()==0){
+                        try(InputStream in=getAssets().open(folder+"/"+file);FileOutputStream os=new FileOutputStream(target)){
+                            byte[] buffer=new byte[16384];int n;while((n=in.read(buffer))!=-1)os.write(buffer,0,n);
+                        }
+                    }
+                    db=SQLiteDatabase.openDatabase(target.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY);
+                    Cursor cur=db.rawQuery("SELECT c."+columns[i]+" FROM ayah_mapping a JOIN content c ON c.content_id=a.content_id WHERE CAST(a.surah_number AS INTEGER)=? AND CAST(a.ayah_number AS INTEGER)=? LIMIT 5",new String[]{String.valueOf(surah),String.valueOf(ayah)});
+                    StringBuilder book=new StringBuilder();
+                    while(cur.moveToNext()){String value=cur.getString(0);if(value!=null&&!value.trim().isEmpty()){if(book.length()>0)book.append("\n\n");book.append(value.trim());}}
+                    cur.close();db.close();db=null;
+                    if(book.length()>0){found++;out.append("📚 ").append(titles[i]).append("\n").append("نویسنده: ").append(authors[i]).append("\n").append("آیه ").append(surah).append(":").append(ayah).append("\n\n").append(book).append("\n\n").append("────────────────────\n\n");break;}
+                }
+            }catch(Exception e){if(db!=null)try{db.close();}catch(Exception ignored){}}
+        }
+        if(found==0)out.append("برای این آیه در فایل‌های تفسیریِ همراه این نسخه متنی پیدا نشد. نبود متن در این بانک به معنی نبود تفسیر در منابع دیگر نیست.");
+        else out.append("\nمنبع داده: Furqan Apps — quran-app-data\nمجوز داده: CC BY-ND 4.0 (متن منبع بدون تغییر بازنشر شده است).");
+        resultView.setText(out.toString());
     }
     private void showAssistant(){currentTab="ai";shell("پاسخ‌گویی پژوهشی با تکیه بر منابع بازیابی‌شده");heading("پرسش قرآنی خود را مطرح کنید");verseInput=field("نشانی آیه اختیاری؛ مانند 2:255");questionInput=field("پرسش خود را بنویسید…");resultView=text("پاسخ دستیار پس از اتصال به سرور نمایش داده می‌شود.",14,INK,false);resultView.setPadding(dp(12),dp(12),dp(12),dp(12));resultView.setBackground(shape(Color.WHITE,12));body.addView(resultView);body.addView(action("ارسال پرسش",()->{String q=questionInput.getText().toString().trim();if(q.isEmpty()){resultView.setText("پرسش خود را وارد کنید.");return;}JSONObject data=new JSONObject();try{data.put("question",q);data.put("verse",verseInput.getText().toString().trim());}catch(Exception ignored){}request("POST","/api/chat",data.toString(),"chat|"+verseInput.getText().toString()+"|"+q);}));paragraph("دستیار هوشمند به اینترنت و فعال بودن سرویس هوش مصنوعی روی سرور نیاز دارد.");}
     private void request(String method,String path,String bodyText,String cacheKey){String cached=getPreferences(0).getString(cacheKey,null);resultView.setText(cached==null?"در حال اتصال و بازیابی منابع…":"نسخه ذخیره‌شده روی دستگاه:\n\n"+formatResponse(cached));worker.execute(()->{String response=null,error=null;try{HttpURLConnection c=(HttpURLConnection)new URL(API+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(12000);c.setReadTimeout(20000);c.setRequestProperty("Accept","application/json");if(bodyText!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");try(OutputStream os=c.getOutputStream()){os.write(bodyText.getBytes("UTF-8"));}}int code=c.getResponseCode();InputStream in=code<400?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1)out.write(b,0,n);response=out.toString("UTF-8");if(code>=400)error=response;c.disconnect();}catch(Exception e){error=e.getMessage();}final String result=response,err=error;runOnUiThread(()->{if(result!=null&&!result.isEmpty()){getPreferences(0).edit().putString(cacheKey,result).apply();resultView.setText(formatResponse(result));}else if(cached!=null)resultView.setText("اتصال برقرار نشد؛ نسخه ذخیره‌شده نمایش داده می‌شود.\n\n"+formatResponse(cached));else resultView.setText("اتصال برقرار نشد؛ داده‌ای از این درخواست در دستگاه ذخیره نشده است.\n"+(err==null?"":err));});});}
