@@ -2,81 +2,53 @@ package ir.nooralquran.app;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.webkit.WebResourceRequest;
-import android.content.Intent;
-import android.net.Uri;
-import android.view.KeyEvent;
-import android.view.View;
-import android.widget.FrameLayout;
-import android.widget.ProgressBar;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.*;
+import org.json.*;
+import java.io.*;
+import java.net.*;
+import java.text.Normalizer;
+import java.util.Locale;
+import java.util.concurrent.*;
 
 public class MainActivity extends Activity {
-    private static final String APP_URL = "https://noor-al-quran.sakooapps.ir/";
-    private WebView webView;
-    private ProgressBar progress;
+    private static final String API="https://noor-al-quran.sakooapps.ir";
+    private static final int GREEN=Color.rgb(19,63,48), GOLD=Color.rgb(190,157,91), PAPER=Color.rgb(247,246,239), INK=Color.rgb(34,54,44);
+    private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private JSONArray surahs=new JSONArray(); private JSONObject[] chapters=new JSONObject[115];
+    private LinearLayout root,body; private String currentTab="home",researchKind="hadith";
+    private EditText researchInput,questionInput,verseInput; private TextView resultView;
 
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(16, 43, 37));
-        getWindow().setNavigationBarColor(Color.rgb(16, 43, 37));
-        FrameLayout root = new FrameLayout(this);
-        webView = new WebView(this);
-        progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        progress.setMax(100);
-        FrameLayout.LayoutParams bar = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, 6);
-        root.addView(webView, new FrameLayout.LayoutParams(-1, -1));
-        root.addView(progress, bar);
-        setContentView(root);
-
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setLoadsImagesAutomatically(true);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setAllowFileAccess(false);
-        settings.setMediaPlaybackRequiresUserGesture(true);
-        webView.setBackgroundColor(Color.rgb(245, 246, 240));
-        webView.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                String host = uri.getHost() == null ? "" : uri.getHost();
-                if (host.equals("noor-al-quran.sakooapps.ir")) return false;
-                if ("https".equals(uri.getScheme()) || "http".equals(uri.getScheme())) {
-                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                    return true;
-                }
-                return true;
-            }
-        });
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override public void onProgressChanged(WebView view, int value) {
-                progress.setProgress(value);
-                progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
-            }
-        });
-        if (state != null) webView.restoreState(state);
-        else webView.loadUrl(APP_URL);
-    }
-
-    @Override protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        if (webView != null) webView.saveState(out);
-    }
-
-    @Override public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
-    }
-
-    @Override protected void onDestroy() {
-        if (webView != null) { webView.stopLoading(); webView.destroy(); }
-        super.onDestroy();
-    }
+    @Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(GREEN);getWindow().setNavigationBarColor(GREEN);loadQuranAssets();showHome();}
+    private void loadQuranAssets(){try{surahs=new JSONArray(readAsset("quran/surah.json"));for(int i=1;i<=114;i++)chapters[i]=new JSONObject(readAsset("quran/surah_"+i+".json"));}catch(Exception e){Toast.makeText(this,"فایل قرآن در بسته برنامه کامل بارگذاری نشد.",Toast.LENGTH_LONG).show();}}
+    private String readAsset(String path)throws Exception{InputStream in=getAssets().open(path);ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);in.close();return out.toString("UTF-8");}
+    private int dp(int x){return (int)(x*getResources().getDisplayMetrics().density+.5f);}
+    private GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
+    private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.RIGHT);t.setTextDirection(View.TEXT_DIRECTION_RTL);if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);t.setLineSpacing(dp(4),1f);return t;}
+    private void shell(String subtitle){root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(PAPER);setContentView(root);LinearLayout h=new LinearLayout(this);h.setOrientation(1);h.setPadding(dp(20),dp(17),dp(20),dp(16));h.setBackgroundColor(GREEN);h.addView(text("☪  نورالقرآن",22,Color.WHITE,true));h.addView(text(subtitle,12,Color.rgb(219,231,218),false));root.addView(h);ScrollView sc=new ScrollView(this);sc.setFillViewport(true);body=new LinearLayout(this);body.setOrientation(1);body.setPadding(dp(16),dp(16),dp(16),dp(20));sc.addView(body);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));LinearLayout nav=new LinearLayout(this);nav.setBackgroundColor(Color.WHITE);String[][] items={{"خانه","home"},{"قرآن","quran"},{"جست‌وجو","search"},{"پژوهش","research"},{"دستیار","ai"}};for(String[] it:items){String key=it[1];TextView t=text(it[0],12,key.equals(currentTab)?GREEN:Color.GRAY,true);t.setGravity(Gravity.CENTER);t.setPadding(dp(7),dp(14),dp(7),dp(14));t.setOnClickListener(v->navigate(key));nav.addView(t,new LinearLayout.LayoutParams(0,-2,1));}root.addView(nav);}
+    private void navigate(String k){currentTab=k;if(k.equals("home"))showHome();else if(k.equals("quran"))showSurahList();else if(k.equals("search"))showSearch();else if(k.equals("research"))showResearch();else showAssistant();}
+    private void heading(String s){TextView t=text(s,19,INK,true);t.setPadding(0,dp(8),0,dp(10));body.addView(t);}
+    private void paragraph(String s){TextView t=text(s,14,INK,false);t.setPadding(0,dp(5),0,dp(9));body.addView(t);}
+    private TextView action(String s,Runnable r){TextView t=text(s,14,Color.WHITE,true);t.setGravity(Gravity.CENTER);t.setPadding(dp(14),dp(12),dp(14),dp(12));t.setBackground(shape(GREEN,12));t.setOnClickListener(v->r.run());return t;}
+    private void card(View v){LinearLayout c=new LinearLayout(this);c.setPadding(dp(14),dp(12),dp(14),dp(12));c.setBackground(shape(Color.WHITE,15));c.setElevation(dp(2));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);body.addView(c,p);c.addView(v);}
+    private EditText field(String hint){EditText e=new EditText(this);e.setTextSize(15);e.setHint(hint);e.setTextDirection(View.TEXT_DIRECTION_RTL);e.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);e.setPadding(dp(12),dp(8),dp(12),dp(8));e.setBackground(shape(Color.WHITE,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);body.addView(e,p);return e;}
+    private void showHome(){currentTab="home";shell("دانشنامه پژوهشی قرآن کریم • نسخه بومی اندروید");TextView hero=text("قرآن کریم؛ همراه همیشگی شما",23,GREEN,true);body.addView(hero);paragraph("متن عربی کامل قرآن در خود برنامه قرار می‌گیرد؛ مطالعه و جست‌وجوی آیات بدون اینترنت انجام می‌شود.");card(action("📖  مطالعه قرآن کریم",()->navigate("quran")));card(action("⌕  جست‌وجوی آیات در کل قرآن",()->navigate("search")));card(action("📚  پژوهش، روایات و تفاسیر",()->navigate("research")));card(action("✦  دستیار هوشمند قرآنی",()->navigate("ai")));paragraph("متن قرآن آفلاین است. بانک‌های پژوهشی و دستیار هوشمند در این مرحله از سرور دریافت می‌شوند؛ نتایج قبلی روی دستگاه ذخیره می‌شوند.");}
+    private String surahName(int n){try{return surahs.getJSONObject(n-1).optString("titleAr","سوره "+n);}catch(Exception e){return "سوره "+n;}}
+    private void showSurahList(){currentTab="quran";shell("۱۱۴ سوره • متن عربی آفلاین");heading("فهرست سوره‌ها");EditText filter=field("نام سوره را جست‌وجو کنید…");LinearLayout list=new LinearLayout(this);list.setOrientation(1);body.addView(list);Runnable fill=()->{list.removeAllViews();String q=normalize(filter.getText().toString());for(int i=1;i<=114;i++){final int no=i;String name=surahName(i);if(!q.isEmpty()&&!normalize(name).contains(q)&&!String.valueOf(i).equals(q))continue;TextView row=text(String.format(Locale.US,"%03d   %s                         %d آیه",i,name,chapters[i]==null?0:chapters[i].optInt("count")),16,INK,true);row.setPadding(dp(12),dp(14),dp(12),dp(14));row.setBackground(shape(Color.WHITE,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(7);list.addView(row,p);row.setOnClickListener(v->showChapter(no));}};filter.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){fill.run();}public void afterTextChanged(android.text.Editable e){}});fill.run();}
+    private void showChapter(int n){currentTab="quran";shell("سوره "+surahName(n)+" • مطالعه آفلاین");TextView back=text("‹  بازگشت به فهرست سوره‌ها",13,GREEN,true);back.setPadding(0,0,0,dp(12));back.setOnClickListener(v->showSurahList());body.addView(back);heading("سوره "+surahName(n));JSONObject ch=chapters[n];if(ch==null){paragraph("داده این سوره در بسته فعلی موجود نیست.");return;}JSONObject verses=ch.optJSONObject("verse");if(verses==null)return;if(n!=1&&n!=9){TextView bas=text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",23,GOLD,true);bas.setGravity(Gravity.CENTER);body.addView(bas);}for(int a=1;a<=ch.optInt("count");a++){String ar=verses.optString("verse_"+a,"");if(ar.isEmpty())continue;LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(14),dp(14),dp(14),dp(14));box.setBackground(shape(Color.WHITE,14));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(9);body.addView(box,p);box.addView(text("﴿ "+a+" ﴾",12,GOLD,true));TextView verse=text(ar,24,INK,false);verse.setGravity(Gravity.CENTER);verse.setPadding(0,dp(8),0,dp(10));box.addView(verse);TextView link=text("پرونده پژوهشی این آیه  •  "+n+":"+a,12,GREEN,true);box.addView(link);link.setOnClickListener(v->showResearchWithReference(n+":"+a));}}
+    private String normalize(String s){return Normalizer.normalize(s==null?"":s,Normalizer.Form.NFD).replaceAll("[\\u064B-\\u065F\\u0670\\u0640]","").replace('ي','ی').replace('ك','ک').replace('ة','ه').replaceAll("\\s+","");}
+    private void showSearch(){currentTab="search";shell("جست‌وجوی کاملاً آفلاین در متن قرآن");heading("جست‌وجو در متن عربی قرآن");EditText q=field("واژه یا عبارت عربی را وارد کنید…");TextView count=text("نتایج در دستگاه شما جست‌وجو می‌شوند.",13,INK,false);body.addView(count);LinearLayout results=new LinearLayout(this);results.setOrientation(1);body.addView(results);body.addView(action("جست‌وجو",()->{String term=normalize(q.getText().toString());results.removeAllViews();if(term.length()<2){count.setText("حداقل دو حرف وارد کنید.");return;}int found=0;outer:for(int s=1;s<=114;s++){JSONObject ch=chapters[s];if(ch==null)continue;JSONObject vv=ch.optJSONObject("verse");if(vv==null)continue;for(int a=1;a<=ch.optInt("count");a++){String v=vv.optString("verse_"+a,"");if(normalize(v).contains(term)){final int sn=s;TextView item=text(surahName(s)+" • آیه "+a+"\n"+v,16,INK,false);item.setPadding(dp(12),dp(12),dp(12),dp(12));item.setBackground(shape(Color.WHITE,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(7);results.addView(item,p);item.setOnClickListener(x->showChapter(sn));found++;if(found>=100)break outer;}}}count.setText(found==0?"نتیجه‌ای در متن عربی پیدا نشد.":found+" نتیجه (حداکثر ۱۰۰ مورد نمایش داده شد).");}));}
+    private void showResearch(){showResearchWithReference("");}
+    private void showResearchWithReference(String ref){currentTab="research";shell("روایات • شأن نزول • مفسران • تفاسیر");heading("نوع پژوهش را انتخاب کنید");LinearLayout choices=new LinearLayout(this);body.addView(choices);String[][] opts={{"روایات","hadith"},{"شأن نزول","asbab"},{"مفسران","scholars"},{"تفسیر آیه","tafsir"}};for(String[] o:opts){TextView b=text(o[0],12,GREEN,true);b.setGravity(Gravity.CENTER);b.setPadding(dp(7),dp(10),dp(7),dp(10));b.setBackground(shape(Color.WHITE,10));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(2),0,dp(2),dp(8));choices.addView(b,p);b.setOnClickListener(v->{researchKind=o[1];showResearchWithReference(researchInput==null?ref:researchInput.getText().toString());});}paragraph("برای روایات و مفسران نام سوره یا نشانی آیه را وارد کنید. شأن نزول و تفسیر آیه با نشانی دقیق آیه جست‌وجو می‌شوند.");researchInput=field("نام سوره یا نشانی آیه؛ مانند کوثر یا 4:159");if(ref!=null&&!ref.isEmpty())researchInput.setText(ref);resultView=text("نتایج پژوهش پس از بازیابی اینجا نمایش داده می‌شود.",14,INK,false);resultView.setPadding(dp(12),dp(12),dp(12),dp(12));resultView.setBackground(shape(Color.WHITE,12));body.addView(resultView);body.addView(action("بازیابی اطلاعات",()->runResearch()));}
+    private void runResearch(){String ref=researchInput.getText().toString().trim();if(ref.isEmpty()){resultView.setText("نام سوره یا نشانی آیه را وارد کنید.");return;}if(researchKind.equals("tafsir")){request("GET","/api/tafsir/verse?reference="+enc(ref),null,"tafsir|"+ref);return;}JSONObject p=new JSONObject();try{p.put("type",researchKind);p.put("reference",ref);p.put("question","گزارش‌های مستند و منابع ثبت‌شده را نمایش بده.");}catch(Exception ignored){}request("POST","/api/research",p.toString(),"research|"+researchKind+"|"+ref);}
+    private void showAssistant(){currentTab="ai";shell("پاسخ‌گویی پژوهشی با تکیه بر منابع بازیابی‌شده");heading("پرسش قرآنی خود را مطرح کنید");verseInput=field("نشانی آیه اختیاری؛ مانند 2:255");questionInput=field("پرسش خود را بنویسید…");resultView=text("پاسخ دستیار پس از اتصال به سرور نمایش داده می‌شود.",14,INK,false);resultView.setPadding(dp(12),dp(12),dp(12),dp(12));resultView.setBackground(shape(Color.WHITE,12));body.addView(resultView);body.addView(action("ارسال پرسش",()->{String q=questionInput.getText().toString().trim();if(q.isEmpty()){resultView.setText("پرسش خود را وارد کنید.");return;}JSONObject data=new JSONObject();try{data.put("question",q);data.put("verse",verseInput.getText().toString().trim());}catch(Exception ignored){}request("POST","/api/chat",data.toString(),"chat|"+verseInput.getText().toString()+"|"+q);}));paragraph("دستیار هوشمند به اینترنت و فعال بودن سرویس هوش مصنوعی روی سرور نیاز دارد.");}
+    private void request(String method,String path,String bodyText,String cacheKey){String cached=getPreferences(0).getString(cacheKey,null);resultView.setText(cached==null?"در حال اتصال و بازیابی منابع…":"نسخه ذخیره‌شده روی دستگاه:\n\n"+formatResponse(cached));worker.execute(()->{String response=null,error=null;try{HttpURLConnection c=(HttpURLConnection)new URL(API+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(12000);c.setReadTimeout(20000);c.setRequestProperty("Accept","application/json");if(bodyText!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");try(OutputStream os=c.getOutputStream()){os.write(bodyText.getBytes("UTF-8"));}}int code=c.getResponseCode();InputStream in=code<400?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1)out.write(b,0,n);response=out.toString("UTF-8");if(code>=400)error=response;c.disconnect();}catch(Exception e){error=e.getMessage();}final String result=response,err=error;runOnUiThread(()->{if(result!=null&&!result.isEmpty()){getPreferences(0).edit().putString(cacheKey,result).apply();resultView.setText(formatResponse(result));}else if(cached!=null)resultView.setText("اتصال برقرار نشد؛ نسخه ذخیره‌شده نمایش داده می‌شود.\n\n"+formatResponse(cached));else resultView.setText("اتصال برقرار نشد؛ داده‌ای از این درخواست در دستگاه ذخیره نشده است.\n"+(err==null?"":err));});});}
+    private String formatResponse(String raw){try{JSONObject j=new JSONObject(raw);StringBuilder b=new StringBuilder(j.optString("answer",""));JSONObject st=j.optJSONObject("sourceTexts");if(st!=null)b.append("\n\nمتون تفسیری:\n").append(st.toString(2));JSONArray records=j.optJSONArray("records");if(records!=null)for(int i=0;i<records.length();i++)b.append("\n\n").append(records.optJSONObject(i).toString(2));return b.length()==0?j.toString(2):b.toString();}catch(Exception e){return raw;}}
+    private String enc(String s){try{return URLEncoder.encode(s,"UTF-8");}catch(Exception e){return s;}}
+    @Override public void onBackPressed(){if(currentTab.equals("quran"))showSurahList();else if(!currentTab.equals("home"))showHome();else super.onBackPressed();}
+    @Override protected void onDestroy(){worker.shutdownNow();super.onDestroy();}
 }
