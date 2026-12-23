@@ -22,6 +22,14 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Bundle complete offline Quran text
+        run: |
+          mkdir -p android/app/src/main/assets/quran
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/semarketir/quranjson/master/source/surah.json -o android/app/src/main/assets/quran/surah.json
+          for n in $(seq 1 114); do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/semarketir/quranjson/master/source/surah/surah_${n}.json" -o "android/app/src/main/assets/quran/surah_${n}.json"
+          done
+          echo "Bundled Quran chapters: $(find android/app/src/main/assets/quran -name 'surah_*.json' | wc -l)"
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
