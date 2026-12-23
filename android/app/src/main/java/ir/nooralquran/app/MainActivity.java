@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
     }
     private void showOfflineTafsir(String ref){
         String digits=ref.replace('۰','0').replace('۱','1').replace('۲','2').replace('۳','3').replace('۴','4').replace('۵','5').replace('۶','6').replace('۷','7').replace('۸','8').replace('۹','9').replace('٠','0').replace('١','1').replace('٢','2').replace('٣','3').replace('٤','4').replace('٥','5').replace('٦','6').replace('٧','7').replace('٨','8').replace('٩','9');
-        java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(\d{1,3})\s*[:：/]\s*(\d{1,3})$").matcher(digits);
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(\\d{1,3})\\s*[:：/]\\s*(\\d{1,3})$").matcher(digits);
         if(!m.matches()){resultView.setText("برای تفسیر آفلاین، نشانی دقیق آیه را وارد کنید؛ مانند 2:255.");return;}
         int surah=Integer.parseInt(m.group(1)), ayah=Integer.parseInt(m.group(2));
         if(surah<1||surah>114||ayah<1||chapters[surah]==null||ayah>chapters[surah].optInt("count")){resultView.setText("نشانی آیه معتبر نیست.");return;}
