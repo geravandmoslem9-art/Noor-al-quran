@@ -34,6 +34,31 @@ jobs:
           cp public/data/asbab.json android/app/src/main/assets/research/asbab.json
           cp public/data/hadith.json android/app/src/main/assets/research/hadith.json
           echo "Bundled local research banks: asbab + hadith (offline-ready)"
+      - name: Bundle offline Persian tafsir databases
+        run: |
+          set -e
+          BASE="https://raw.githubusercontent.com/app-furqan/quran-app-data/main/data"
+          mkdir -p android/app/src/main/assets/tafsir/mizan android/app/src/main/assets/tafsir/nemuneh android/app/src/main/assets/tafsir/noor
+          mkdir -p /tmp/noor-tafsir/mizan /tmp/noor-tafsir/nemuneh /tmp/noor-tafsir/noor
+          curl -fsSL --retry 3 "$BASE/tafsir_almizan_fa.db.tar.xz" -o /tmp/noor-tafsir/mizan/source.tar.xz
+          curl -fsSL --retry 3 "$BASE/tafsir_nemouneh_fa_en_ur.tar.xz" -o /tmp/noor-tafsir/nemuneh/source.tar.xz
+          curl -fsSL --retry 3 "$BASE/tafsir-noor.tar.xz" -o /tmp/noor-tafsir/noor/source.tar.xz
+          for book in mizan nemuneh noor; do
+            mkdir -p "/tmp/noor-tafsir/$book/extracted"
+            tar -xJf "/tmp/noor-tafsir/$book/source.tar.xz" -C "/tmp/noor-tafsir/$book/extracted"
+            mapfile -t dbs < <(find "/tmp/noor-tafsir/$book/extracted" -type f \( -iname '*.db' -o -iname '*.sqlite' -o -iname '*.sqlite3' \) | sort)
+            if [ "${#dbs[@]}" -eq 0 ]; then
+              echo "No SQLite database found for $book" >&2
+              exit 1
+            fi
+            index=0
+            for db in "${dbs[@]}"; do
+              index=$((index+1))
+              cp "$db" "android/app/src/main/assets/tafsir/$book/$(printf '%02d' "$index")-$(basename "$db")"
+            done
+            echo "$book databases bundled: ${#dbs[@]}"
+          done
+          echo "Bundled original Persian tafsir databases; no source text transformations performed."
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
