@@ -176,6 +176,7 @@ public class MainActivity extends Activity {
             String[] authors={"علامه سید محمدحسین طباطبایی؛ ترجمه فارسی سید محمدباقر موسوی همدانی","آیت‌الله ناصر مکارم شیرازی و همکاران","حجت‌الاسلام محسن قرائتی"};
             String[] columns={"content","content","content_fa"};
             int found=0;
+            JSONObject comparisonSources=new JSONObject();
             for(int i=0;i<keys.length;i++){
                 String folder="tafsir/"+keys[i];SQLiteDatabase db=null;
                 try{
@@ -195,15 +196,18 @@ public class MainActivity extends Activity {
                         StringBuilder book=new StringBuilder();
                         while(cur.moveToNext()){String value=cur.getString(0);if(value!=null&&!value.trim().isEmpty()){if(book.length()>0)book.append("\n\n");book.append(value.trim());}}
                         cur.close();db.close();db=null;
-                        if(book.length()>0){found++;out.append("📚 ").append(titles[i]).append("\n").append("نویسنده: ").append(authors[i]).append("\n\n").append(book).append("\n\n────────────────────────\n\n");break;}
+                        if(book.length()>0){found++;comparisonSources.put(titles[i],book.toString());out.append("📚 ").append(titles[i]).append("\n").append("نویسنده: ").append(authors[i]).append("\n\n").append(book).append("\n\n────────────────────────\n\n");break;}
                     }
                 }catch(Exception e){if(db!=null)try{db.close();}catch(Exception ignored){}out.append(titles[i]).append(": خطا در خواندن پایگاه داده (").append(e.getClass().getSimpleName()).append(")\n\n");}
             }
+            String comparison=found>=2?compareTafsirOnline(fs,fa,comparisonSources):null;
             StringBuilder finalOut=new StringBuilder();
             finalOut.append("سوره ").append(surahName(fs)).append(" • آیه ").append(fa).append("\n\n");
             if(!ar.isEmpty())finalOut.append("﴿ ").append(ar).append(" ﴾\n\n");
             if(tr!=null&&!tr.isEmpty())finalOut.append("ترجمه فولادوند: ").append(tr).append("\n\n");
-            finalOut.append("📚 تحلیل تطبیقی متون تفسیری (متن هر منبع جداگانه)\n\n");
+            finalOut.append("📚 تحلیل تطبیقی دیدگاه مفسران\n\n");
+            if(comparison!=null&&!comparison.trim().isEmpty())finalOut.append(comparison).append("\n\n════════════════════════════════\nمتن اصلی منابع برای مراجعه و سنجش مستقل\n\n");
+            else finalOut.append("تحلیل هوشمند در این نوبت در دسترس نبود؛ متن منابع آفلاین در ادامه بدون تغییر نمایش داده می‌شود. برای تحلیل تطبیقی آنلاین، اتصال اینترنت و تنظیم بودن سرویس هوش مصنوعی سرور لازم است.\n\n");
             finalOut.append(out);
             appendRelatedResearch(finalOut,fs,fa);
             if(found==0)finalOut.append("برای این آیه در پایگاه‌های تفسیری همراه برنامه متن قابل بازیابی پیدا نشد. این به معنی نبود تفسیر در منابع دیگر نیست.\n");
@@ -211,6 +215,34 @@ public class MainActivity extends Activity {
             finalOut.append("\n\nتعداد کتاب‌های دارای متن بازیابی‌شده: ").append(found).append(" از ۳");
             runOnUiThread(()->{if(resultView!=null)resultView.setText(finalOut.toString());});
         });
+    }
+
+    private String compareTafsirOnline(int surah,int ayah,JSONObject sources){
+        HttpURLConnection connection=null;
+        try{
+            JSONObject payload=new JSONObject();
+            payload.put("verse",surah+":"+ayah);
+            payload.put("sources",sources);
+            connection=(HttpURLConnection)new URL(API+"/api/compare").openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(12000);
+            connection.setReadTimeout(55000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Accept","application/json");
+            connection.setRequestProperty("Content-Type","application/json; charset=utf-8");
+            try(OutputStream os=connection.getOutputStream()){os.write(payload.toString().getBytes("UTF-8"));}
+            int code=connection.getResponseCode();
+            InputStream stream=code<400?connection.getInputStream():connection.getErrorStream();
+            if(stream==null)return null;
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();byte[] buffer=new byte[4096];int n;
+            while((n=stream.read(buffer))!=-1)bytes.write(buffer,0,n);
+            stream.close();
+            JSONObject response=new JSONObject(bytes.toString("UTF-8"));
+            if(code>=400)return null;
+            String answer=response.optString("answer","").trim();
+            return answer.isEmpty()?null:answer;
+        }catch(Exception e){return null;}
+        finally{if(connection!=null)connection.disconnect();}
     }
 
     private java.util.Set<String> bookmarkSet(){java.util.Set<String> saved=getPreferences(0).getStringSet("offline_bookmarks",new java.util.HashSet<String>());return new java.util.HashSet<>(saved);}
