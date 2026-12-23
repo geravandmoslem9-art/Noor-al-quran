@@ -41,7 +41,39 @@ public class MainActivity extends Activity {
     private TextView action(String s,Runnable r){TextView t=text(s,14,Color.WHITE,true);t.setGravity(Gravity.CENTER);t.setPadding(dp(14),dp(12),dp(14),dp(12));t.setBackground(shape(GREEN,12));t.setOnClickListener(v->r.run());return t;}
     private void card(View v){LinearLayout c=new LinearLayout(this);c.setPadding(dp(14),dp(12),dp(14),dp(12));c.setBackground(shape(Color.WHITE,15));c.setElevation(dp(2));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);body.addView(c,p);c.addView(v);}
     private EditText field(String hint){EditText e=new EditText(this);e.setTextSize(15);e.setHint(hint);e.setTextDirection(View.TEXT_DIRECTION_RTL);e.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);e.setPadding(dp(12),dp(8),dp(12),dp(8));e.setBackground(shape(Color.WHITE,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);body.addView(e,p);return e;}
-    private void showHome(){currentTab="home";shell("دانشنامه پژوهشی قرآن کریم • نسخه بومی اندروید");TextView hero=text("قرآن کریم؛ همراه همیشگی شما",23,GREEN,true);body.addView(hero);paragraph("متن عربی کامل قرآن در خود برنامه قرار می‌گیرد؛ مطالعه و جست‌وجوی آیات بدون اینترنت انجام می‌شود.");card(action("📖  مطالعه قرآن کریم",()->navigate("quran")));card(action("⌕  جست‌وجوی آیات در کل قرآن",()->navigate("search")));card(action("📚  پژوهش، روایات و تفاسیر",()->navigate("research")));card(action("✦  دستیار هوشمند قرآنی",()->navigate("ai")));paragraph("قرآن کریم، ترجمه فارسی، بانک‌های همراه روایات و شأن نزول و متن تفاسیرِ بسته بدون اینترنت در دسترس‌اند. پوشش بانک‌های پژوهشی جامع همه منابع نیست؛ دستیار هوشمند و اطلاعات تازه به اینترنت نیاز دارند.");String last=getPreferences(0).getString("last_read",null);if(last!=null){String[] p=last.split(":");if(p.length==2)try{int sn=Integer.parseInt(p[0]),an=Integer.parseInt(p[1]);card(action("ادامه مطالعه • "+surahName(sn)+"، آیه "+an,()->showChapter(sn,an)));}catch(Exception ignored){}}}
+    private View homeTile(String icon,String title,String subtitle,Runnable run){
+        LinearLayout tile=new LinearLayout(this);tile.setOrientation(1);tile.setPadding(dp(13),dp(15),dp(13),dp(15));tile.setBackground(shape(Color.WHITE,17));tile.setElevation(dp(2));
+        TextView ico=text(icon,25,GOLD,true);ico.setGravity(Gravity.RIGHT);tile.addView(ico);
+        TextView name=text(title,15,GREEN,true);name.setPadding(0,dp(7),0,dp(3));tile.addView(name);
+        TextView desc=text(subtitle,11,Color.rgb(105,112,101),false);tile.addView(desc);
+        tile.setOnClickListener(v->run.run());return tile;
+    }
+    private void showHome(){
+        currentTab="home";chapterOpen=false;shell("دانشنامه هوشمند قرآن کریم");
+        LinearLayout hero=new LinearLayout(this);hero.setOrientation(1);hero.setPadding(dp(19),dp(22),dp(19),dp(22));
+        GradientDrawable gd=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(13,77,56),Color.rgb(32,103,75),Color.rgb(145,117,64)});gd.setCornerRadius(dp(22));hero.setBackground(gd);
+        TextView title=text("نورالقرآن",27,Color.WHITE,true);hero.addView(title);
+        TextView subtitle=text("همراه پژوهش و تدبر در آیات وحی",14,Color.rgb(246,239,216),false);subtitle.setPadding(0,dp(7),0,0);hero.addView(subtitle);
+        TextView offline=text("مطالعه قرآن و منابع ذخیره‌شده بدون اینترنت",12,Color.WHITE,true);offline.setPadding(0,dp(15),0,0);hero.addView(offline);
+        LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.bottomMargin=dp(18);body.addView(hero,hp);
+        heading("دسترسی سریع");
+        LinearLayout row1=new LinearLayout(this);row1.setOrientation(0);row1.setGravity(Gravity.CENTER_VERTICAL);
+        row1.addView(homeTile("📖","قرآن کریم","۱۱۴ سوره • مطالعه آفلاین",()->navigate("quran")),new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout.LayoutParams gap=new LinearLayout.LayoutParams(0,-2,1);gap.setMargins(dp(8),0,0,0);
+        row1.addView(homeTile("⌕","جست‌وجوی آیات","جست‌وجو در عربی و فارسی",()->navigate("search")),gap);body.addView(row1);
+        LinearLayout row2=new LinearLayout(this);row2.setOrientation(0);row2.setPadding(0,dp(9),0,0);
+        row2.addView(homeTile("📚","کتابخانه تفاسیر","المیزان، نمونه و نور",()->navigate("tafsir")),new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout.LayoutParams gap2=new LinearLayout.LayoutParams(0,-2,1);gap2.setMargins(dp(8),0,0,0);
+        row2.addView(homeTile("🌿","روایات و شأن نزول","جست‌وجو با نام سوره یا آیه",()->navigate("research")),gap2);body.addView(row2);
+        LinearLayout row3=new LinearLayout(this);row3.setOrientation(0);row3.setPadding(0,dp(9),0,0);
+        row3.addView(homeTile("🎓","مفسران","آشنایی با آثار تفسیری",()->navigate("scholars")),new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout.LayoutParams gap3=new LinearLayout.LayoutParams(0,-2,1);gap3.setMargins(dp(8),0,0,0);
+        row3.addView(homeTile("✦","دستیار هوشمند","پاسخ‌گویی با اتصال اینترنت",()->navigate("ai")),gap3);body.addView(row3);
+        String last=getPreferences(0).getString("last_read",null);
+        if(last!=null){String[] p=last.split(":");if(p.length==2)try{int sn=Integer.parseInt(p[0]),an=Integer.parseInt(p[1]);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(16);body.addView(action("▶  ادامه مطالعه • "+surahName(sn)+"، آیه "+an,()->showChapter(sn,an)),lp);}catch(Exception ignored){}}
+        paragraph("منابع تفسیری آفلاین همراه برنامه: المیزان، نمونه و نور. بانک‌های روایات و شأن نزول هنوز در حال تکمیل منبع‌محورند؛ نبود یک گزارش در بانک به معنی نبود آن در منابع نیست.");
+    }
+
     private String surahName(int n){try{return surahs.getJSONObject(n-1).optString("titleAr","سوره "+n);}catch(Exception e){return "سوره "+n;}}
     private void showSurahList(){currentTab="quran";chapterOpen=false;shell("۱۱۴ سوره • متن عربی آفلاین");heading("فهرست سوره‌ها");EditText filter=field("نام سوره را جست‌وجو کنید…");LinearLayout list=new LinearLayout(this);list.setOrientation(1);body.addView(list);Runnable fill=()->{list.removeAllViews();String q=normalize(filter.getText().toString());for(int i=1;i<=114;i++){final int no=i;String name=surahName(i);if(!q.isEmpty()&&!normalize(name).contains(q)&&!String.valueOf(i).equals(q))continue;TextView row=text(String.format(Locale.US,"%03d   %s                         %d آیه",i,name,chapters[i]==null?0:chapters[i].optInt("count")),16,INK,true);row.setPadding(dp(12),dp(14),dp(12),dp(14));row.setBackground(shape(Color.WHITE,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(7);list.addView(row,p);row.setOnClickListener(v->showChapter(no));}};filter.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int st,int c,int a){}public void onTextChanged(CharSequence s,int st,int before,int count){fill.run();}public void afterTextChanged(android.text.Editable e){}});fill.run();}
     private void showChapter(int n){showChapter(n,0);}
