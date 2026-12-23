@@ -226,7 +226,7 @@ public class MainActivity extends Activity {
             connection=(HttpURLConnection)new URL(API+"/api/compare").openConnection();
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(12000);
-            connection.setReadTimeout(55000);
+            connection.setReadTimeout(100000);
             connection.setDoOutput(true);
             connection.setRequestProperty("Accept","application/json");
             connection.setRequestProperty("Content-Type","application/json; charset=utf-8");
