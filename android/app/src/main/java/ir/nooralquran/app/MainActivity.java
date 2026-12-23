@@ -203,7 +203,9 @@ public class MainActivity extends Activity {
             finalOut.append("سوره ").append(surahName(fs)).append(" • آیه ").append(fa).append("\n\n");
             if(!ar.isEmpty())finalOut.append("﴿ ").append(ar).append(" ﴾\n\n");
             if(tr!=null&&!tr.isEmpty())finalOut.append("ترجمه فولادوند: ").append(tr).append("\n\n");
-            finalOut.append("📚 تحلیل تطبیقی متون تفسیری (متن هر منبع جداگانه)\\n\\n");\n            finalOut.append(out);\n            appendRelatedResearch(finalOut,fs,fa);
+            finalOut.append("📚 تحلیل تطبیقی متون تفسیری (متن هر منبع جداگانه)\n\n");
+            finalOut.append(out);
+            appendRelatedResearch(finalOut,fs,fa);
             if(found==0)finalOut.append("برای این آیه در پایگاه‌های تفسیری همراه برنامه متن قابل بازیابی پیدا نشد. این به معنی نبود تفسیر در منابع دیگر نیست.\n");
             else finalOut.append("\nمنابع داده: Furqan Apps — quran-app-data؛ متن‌های اصلی بدون تغییر. مجوز: CC BY-ND 4.0.");
             finalOut.append("\n\nتعداد کتاب‌های دارای متن بازیابی‌شده: ").append(found).append(" از ۳");
