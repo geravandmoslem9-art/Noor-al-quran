@@ -107,11 +107,15 @@ jobs:
                   for col in columns:
                       covered=con.execute(f"SELECT COUNT(DISTINCT CAST(a.surah_number AS TEXT)||':'||CAST(a.ayah_number AS TEXT)) FROM ayah_mapping a JOIN content c ON c.content_id=a.content_id WHERE c.{col} IS NOT NULL AND LENGTH(TRIM(c.{col}))>0").fetchone()[0]
                       print(f"TAFSIR_COVERAGE {book} {col} verses={covered}/6236")
-                      for surah,ayah in ((2,5),(100,5)):
+                      if covered != 6236:
+                          raise SystemExit(f"Incomplete offline tafsir coverage for {book}: {covered}/6236")
+                      for surah,ayah in ((2,5),(100,5),(108,1),(114,6)):
                           try:
                               row=con.execute(f"SELECT c.{col} FROM ayah_mapping a JOIN content c ON c.content_id=a.content_id WHERE CAST(a.surah_number AS INTEGER)=? AND CAST(a.ayah_number AS INTEGER)=? LIMIT 1",(surah,ayah)).fetchone()
                               size=len(row[0].strip()) if row and row[0] else 0
                               print(f"TAFSIR_SAMPLE {book} {surah}:{ayah} chars={size}")
+                              if size == 0:
+                                  raise SystemExit(f"Empty tafsir result for {book} {surah}:{ayah}")
                           except sqlite3.Error as e:
                               raise SystemExit(f"Invalid tafsir lookup {book} {surah}:{ayah}: {e}")
                   con.close()
@@ -131,10 +135,10 @@ jobs:
       - name: Publish stable download release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: offline-2.1.0
-          name: Noor Al-Quran - Android 2.1.0
+          tag_name: offline-2.2.0
+          name: Noor Al-Quran - Android 2.2.0
           body: |
-            نسخه اندروید نورالقرآن ۲.۱.۰؛ شامل جست‌وجوی طبیعی آیه، صفحه‌بندی قرآن و بهبودهای پایداری.
+            نسخه اندروید نورالقرآن ۲.۲.۰؛ شامل جست‌وجوی طبیعی آیه، صفحه‌بندی قرآن و بهبودهای پایداری.
             برای دریافت، فایل noor-al-quran.apk را دانلود کنید.
           files: android/app/build/outputs/apk/debug/noor-al-quran.apk
           overwrite_files: true
