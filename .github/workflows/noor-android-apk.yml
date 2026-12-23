@@ -129,10 +129,10 @@ jobs:
       - name: Publish stable download release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Noor Al-Quran - Latest Android
+          tag_name: offline-2.1.0
+          name: Noor Al-Quran - Android 2.1.0
           body: |
-            آخرین نسخه اندروید نورالقرآن.
+            نسخه اندروید نورالقرآن ۲.۱.۰؛ شامل جست‌وجوی طبیعی آیه، صفحه‌بندی قرآن و بهبودهای پایداری.
             برای دریافت، فایل noor-al-quran.apk را دانلود کنید.
           files: android/app/build/outputs/apk/debug/noor-al-quran.apk
           overwrite_files: true
