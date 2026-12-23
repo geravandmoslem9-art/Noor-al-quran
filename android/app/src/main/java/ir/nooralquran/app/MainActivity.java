@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
     private void showChapter(int n){showChapter(n,0);}
     private void showChapter(int n,int focusAyah){currentTab="quran";chapterOpen=true;getPreferences(0).edit().putString("last_read",n+":"+Math.max(1,focusAyah)).apply();shell("سوره "+surahName(n)+" • مطالعه آفلاین");heading("سوره "+surahName(n));JSONObject ch=chapters[n];if(ch==null){paragraph("داده این سوره در بسته فعلی موجود نیست.");return;}JSONObject verses=ch.optJSONObject("verse");if(verses==null)return;if(n!=1&&n!=9){TextView bas=text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",23,GOLD,true);bas.setGravity(Gravity.CENTER);body.addView(bas);}for(int a=1;a<=ch.optInt("count");a++){final int ayahNo=a;String ar=verses.optString("verse_"+a,"");if(ar.isEmpty())continue;LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(14),dp(14),dp(14),dp(14));box.setBackground(shape(Color.WHITE,14));box.setTag("verse-"+a);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(9);body.addView(box,p);box.addView(text("﴿ "+a+" ﴾",12,GOLD,true));TextView verse=text(ar,24,INK,false);verse.setGravity(Gravity.CENTER);verse.setPadding(0,dp(8),0,dp(10));box.addView(verse);String fa=translations[globalAyahIndex(n,a)];if(fa!=null&&!fa.isEmpty()){TextView translation=text(fa,16,Color.rgb(83,91,78),false);translation.setPadding(0,dp(4),0,dp(10));box.addView(translation);}TextView link=text("پرونده پژوهشی این آیه  •  "+n+":"+a,12,GREEN,true);box.addView(link);link.setOnClickListener(v->showResearchWithReference(n+":"+ayahNo));LinearLayout tools=new LinearLayout(this);tools.setGravity(Gravity.RIGHT);TextView mark=text(isBookmarked(n,a)?"★ نشان‌شده":"☆ افزودن نشانک",12,GREEN,true);mark.setPadding(dp(8),dp(8),dp(8),dp(8));mark.setOnClickListener(v->{toggleBookmark(n,ayahNo);mark.setText(isBookmarked(n,ayahNo)?"★ نشان‌شده":"☆ افزودن نشانک");});TextView note=text("✎ یادداشت",12,GREEN,true);note.setPadding(dp(8),dp(8),dp(8),dp(8));note.setOnClickListener(v->editNote(n,ayahNo));tools.addView(mark);tools.addView(note);box.addView(tools);}if(focusAyah>0){final int target=focusAyah;body.post(()->{for(int i=0;i<body.getChildCount();i++){View v=body.getChildAt(i);if(("verse-"+target).equals(v.getTag())){scroller.smoothScrollTo(0,v.getTop());break;}}});}}
     private String normalizeDigits(String s){if(s==null)return "";StringBuilder b=new StringBuilder();for(int i=0;i<s.length();i++){char c=s.charAt(i);if(c>='۰'&&c<='۹')c=(char)('0'+c-'۰');else if(c>='٠'&&c<='٩')c=(char)('0'+c-'٠');b.append(c);}return b.toString();}
-    private int findSurahNumberByName(String value){String target=normalize(value.replaceFirst("^سوره\\s*","").replace("سورهٔ",""));JSONArray ss=asbabBank.optJSONArray("surahs");if(ss!=null)for(int i=0;i<ss.length();i++){JSONObject x=ss.optJSONObject(i);if(x!=null&&normalize(x.optString("name")).equals(target))return x.optInt("number");}for(int i=1;i<=114;i++){try{JSONObject x=surahs.getJSONObject(i-1);if(normalize(x.optString("titleAr")).equals(target)||normalize(x.optString("title")).equals(target)||normalize(x.optString("name")).equals(target))return i;}catch(Exception ignored){}}return 0;}
+    private String canonicalSurahName(String value){String n=normalize(value==null?"":value.replaceFirst("^سوره\\s*","").replace("سورهٔ","").trim());if(n.startsWith("ال")&&n.length()>2)n=n.substring(2);return n;}\n    private int findSurahNumberByName(String value){String target=canonicalSurahName(value);JSONArray ss=asbabBank.optJSONArray("surahs");if(ss!=null)for(int i=0;i<ss.length();i++){JSONObject x=ss.optJSONObject(i);if(x!=null&&canonicalSurahName(x.optString("name")).equals(target))return x.optInt("number");}for(int i=1;i<=114;i++){try{JSONObject x=surahs.getJSONObject(i-1);if(canonicalSurahName(x.optString("titleAr")).equals(target)||canonicalSurahName(x.optString("title")).equals(target)||canonicalSurahName(x.optString("name")).equals(target))return i;}catch(Exception ignored){}}return 0;}
     private String normalize(String s){return Normalizer.normalize(s==null?"":s,Normalizer.Form.NFD).replaceAll("[\\u064B-\\u065F\\u0670\\u0640]","").replace('ي','ی').replace('ك','ک').replace('ة','ه').replaceAll("\\s+","");}
     private void showSearch(){currentTab="search";shell("جست‌وجوی کاملاً آفلاین در متن قرآن");heading("جست‌وجو در متن عربی و ترجمه فارسی قرآن");EditText q=field("واژه یا عبارت فارسی یا عربی را وارد کنید…");TextView count=text("نتایج در دستگاه شما جست‌وجو می‌شوند.",13,INK,false);body.addView(count);LinearLayout results=new LinearLayout(this);results.setOrientation(1);body.addView(results);body.addView(action("جست‌وجو",()->{String term=normalize(q.getText().toString());results.removeAllViews();if(term.length()<2){count.setText("حداقل دو حرف وارد کنید.");return;}int found=0;outer:for(int s=1;s<=114;s++){JSONObject ch=chapters[s];if(ch==null)continue;JSONObject vv=ch.optJSONObject("verse");if(vv==null)continue;for(int a=1;a<=ch.optInt("count");a++){String v=vv.optString("verse_"+a,"");String fa=translations[globalAyahIndex(s,a)];if(normalize(v).contains(term)||(fa!=null&&normalize(fa).contains(term))){final int sn=s,sa=a;TextView item=text(surahName(s)+" • آیه "+a+"\n"+v+"\n\n"+(fa==null?"":fa),16,INK,false);item.setPadding(dp(12),dp(12),dp(12),dp(12));item.setBackground(shape(Color.WHITE,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(7);results.addView(item,p);item.setOnClickListener(x->showChapter(sn,sa));found++;if(found>=100)break outer;}}}count.setText(found==0?"نتیجه‌ای در متن قرآن پیدا نشد.":found+" نتیجه (حداکثر ۱۰۰ مورد نمایش داده شد).");}));}
     private void showResearch(){showResearchWithReference("");}
@@ -72,45 +72,68 @@ public class MainActivity extends Activity {
         }
         resultView.setText(out.length()==0?"داده‌ای ثبت نشده است.":out.toString());
     }
+    private int[] parseVerseReference(String input){
+        String t=normalizeDigits(input==null?"":input).trim();
+        t=t.replace("تفسیر"," ").replace("قرآن کریم"," ").replace("قرآن"," ").replace("سورهٔ"," ").replace("سوره"," ").replace("آیهٔ"," ").replace("آیه"," ").replace("از"," ").replace("،"," ").replace(","," ").trim().replaceAll("\\s+"," ");
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(\\d{1,3})\\s*[:：/]\\s*(\\d{1,3})$").matcher(t);
+        if(m.matches())return new int[]{Integer.parseInt(m.group(1)),Integer.parseInt(m.group(2))};
+        m=java.util.regex.Pattern.compile("^(.+?)\\s*[:：/]\\s*(\\d{1,3})$").matcher(t);
+        if(m.matches())return new int[]{findSurahNumberByName(m.group(1)),Integer.parseInt(m.group(2))};
+        m=java.util.regex.Pattern.compile("^(\\d{1,3})\\s+(.+)$").matcher(t);
+        if(m.matches())return new int[]{findSurahNumberByName(m.group(2)),Integer.parseInt(m.group(1))};
+        m=java.util.regex.Pattern.compile("^(.+?)\\s+(\\d{1,3})$").matcher(t);
+        if(m.matches())return new int[]{findSurahNumberByName(m.group(1)),Integer.parseInt(m.group(2))};
+        return new int[]{0,0};
+    }
     private void showOfflineTafsir(String ref){
-        String digits=normalizeDigits(ref).replace("سورهٔ","").replace("سوره","").replace("آیه","").trim();
-        java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(\\d{1,3})\\s*[:：/]\\s*(\\d{1,3})$").matcher(digits);
-        int surah=0,ayah=0;if(m.matches()){surah=Integer.parseInt(m.group(1));ayah=Integer.parseInt(m.group(2));}else{java.util.regex.Matcher named=java.util.regex.Pattern.compile("^(.+?)\\s*[:：/]\\s*(\\d{1,3})$").matcher(digits);if(named.matches()){surah=findSurahNumberByName(named.group(1));ayah=Integer.parseInt(named.group(2));}else{resultView.setText("نشانی آیه را به صورت 2:255 یا بقره:255 وارد کنید.");return;}}
-        if(surah<1||surah>114||ayah<1||chapters[surah]==null||ayah>chapters[surah].optInt("count")){resultView.setText("نشانی آیه معتبر نیست.");return;}
-        StringBuilder out=new StringBuilder();
-        String[] keys={"mizan","nemuneh","noor"};
-        String[] titles={"تفسیر المیزان","تفسیر نمونه","تفسیر نور"};
-        String[] authors={"علامه سید محمدحسین طباطبایی؛ ترجمه فارسی سید محمدباقر موسوی همدانی","آیت‌الله ناصر مکارم شیرازی و همکاران","حجت‌الاسلام محسن قرائتی"};
-        String[] columns={"content","content","content_fa"};
-        int found=0;
-        for(int i=0;i<keys.length;i++){
-            String folder="tafsir/"+keys[i];
-            SQLiteDatabase db=null;
-            try{
-                String[] files=getAssets().list(folder);
-                if(files==null)continue;
-                for(String file:files){
-                    if(!file.toLowerCase(Locale.ROOT).endsWith(".db"))continue;
-                    File targetDir=new File(getFilesDir(),"tafsir/"+keys[i]);
-                    if(!targetDir.exists())targetDir.mkdirs();
-                    File target=new File(targetDir,file);
-                    if(!target.exists()||target.length()==0){
-                        try(InputStream in=getAssets().open(folder+"/"+file);FileOutputStream os=new FileOutputStream(target)){
-                            byte[] buffer=new byte[16384];int n;while((n=in.read(buffer))!=-1)os.write(buffer,0,n);
-                        }
-                    }
-                    db=SQLiteDatabase.openDatabase(target.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY);
-                    Cursor cur=db.rawQuery("SELECT c."+columns[i]+" FROM ayah_mapping a JOIN content c ON c.content_id=a.content_id WHERE CAST(a.surah_number AS INTEGER)=? AND CAST(a.ayah_number AS INTEGER)=? LIMIT 5",new String[]{String.valueOf(surah),String.valueOf(ayah)});
-                    StringBuilder book=new StringBuilder();
-                    while(cur.moveToNext()){String value=cur.getString(0);if(value!=null&&!value.trim().isEmpty()){if(book.length()>0)book.append("\n\n");book.append(value.trim());}}
-                    cur.close();db.close();db=null;
-                    if(book.length()>0){found++;out.append("📚 ").append(titles[i]).append("\n").append("نویسنده: ").append(authors[i]).append("\n").append("آیه ").append(surah).append(":").append(ayah).append("\n\n").append(book).append("\n\n").append("────────────────────\n\n");break;}
-                }
-            }catch(Exception e){if(db!=null)try{db.close();}catch(Exception ignored){}}
+        int[] parsed=parseVerseReference(ref);int surah=parsed[0],ayah=parsed[1];
+        if(surah<1||surah>114||ayah<1||chapters[surah]==null||ayah>chapters[surah].optInt("count")){
+            resultView.setText("نشانی آیه را به شکل «تفسیر آیه ۵ سوره عادیات»، «بقره آیه ۵» یا «2:5» وارد کنید.");return;
         }
-        if(found==0)out.append("برای این آیه در فایل‌های تفسیریِ همراه این نسخه متنی پیدا نشد. نبود متن در این بانک به معنی نبود تفسیر در منابع دیگر نیست.");
-        else out.append("\nمنبع داده: Furqan Apps — quran-app-data\nمجوز داده: CC BY-ND 4.0 (متن منبع بدون تغییر بازنشر شده است).");
-        resultView.setText(out.toString());
+        final int fs=surah,fa=ayah;
+        String ar=chapters[fs].optJSONObject("verse").optString("verse_"+fa,"");
+        String tr=translations[globalAyahIndex(fs,fa)];
+        resultView.setText("در حال آماده‌سازی متن تفاسیر برای "+surahName(fs)+"، آیه "+fa+"…\\nاین کار در پس‌زمینه انجام می‌شود تا برنامه هنگ نکند.");
+        worker.execute(()->{
+            StringBuilder out=new StringBuilder();
+            String[] keys={"mizan","nemuneh","noor"};
+            String[] titles={"تفسیر المیزان","تفسیر نمونه","تفسیر نور"};
+            String[] authors={"علامه سید محمدحسین طباطبایی؛ ترجمه فارسی سید محمدباقر موسوی همدانی","آیت‌الله ناصر مکارم شیرازی و همکاران","حجت‌الاسلام محسن قرائتی"};
+            String[] columns={"content","content","content_fa"};
+            int found=0;
+            for(int i=0;i<keys.length;i++){
+                String folder="tafsir/"+keys[i];SQLiteDatabase db=null;
+                try{
+                    String[] files=getAssets().list(folder);if(files==null)continue;
+                    java.util.Arrays.sort(files);
+                    for(String file:files){
+                        if(!file.toLowerCase(Locale.ROOT).endsWith(".db")&&!file.toLowerCase(Locale.ROOT).endsWith(".sqlite")&&!file.toLowerCase(Locale.ROOT).endsWith(".sqlite3"))continue;
+                        File targetDir=new File(getFilesDir(),"tafsir/"+keys[i]);if(!targetDir.exists())targetDir.mkdirs();
+                        File target=new File(targetDir,file);
+                        if(!target.exists()||target.length()==0){
+                            try(InputStream in=getAssets().open(folder+"/"+file);FileOutputStream os=new FileOutputStream(target)){
+                                byte[] buffer=new byte[32768];int n;while((n=in.read(buffer))!=-1)os.write(buffer,0,n);os.getFD().sync();
+                            }
+                        }
+                        db=SQLiteDatabase.openDatabase(target.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY);
+                        Cursor cur=db.rawQuery("SELECT DISTINCT c."+columns[i]+" FROM ayah_mapping a JOIN content c ON c.content_id=a.content_id WHERE CAST(a.surah_number AS INTEGER)=? AND CAST(a.ayah_number AS INTEGER)=? LIMIT 8",new String[]{String.valueOf(fs),String.valueOf(fa)});
+                        StringBuilder book=new StringBuilder();
+                        while(cur.moveToNext()){String value=cur.getString(0);if(value!=null&&!value.trim().isEmpty()){if(book.length()>0)book.append("\n\n");book.append(value.trim());}}
+                        cur.close();db.close();db=null;
+                        if(book.length()>0){found++;out.append("📚 ").append(titles[i]).append("\n").append("نویسنده: ").append(authors[i]).append("\n\n").append(book).append("\n\n────────────────────────\n\n");break;}
+                    }
+                }catch(Exception e){if(db!=null)try{db.close();}catch(Exception ignored){}out.append(titles[i]).append(": خطا در خواندن پایگاه داده (").append(e.getClass().getSimpleName()).append(")\n\n");}
+            }
+            StringBuilder finalOut=new StringBuilder();
+            finalOut.append("سوره ").append(surahName(fs)).append(" • آیه ").append(fa).append("\n\n");
+            if(!ar.isEmpty())finalOut.append("﴿ ").append(ar).append(" ﴾\n\n");
+            if(tr!=null&&!tr.isEmpty())finalOut.append("ترجمه فولادوند: ").append(tr).append("\n\n");
+            finalOut.append(out);
+            if(found==0)finalOut.append("برای این آیه در پایگاه‌های تفسیری همراه برنامه متن قابل بازیابی پیدا نشد. این به معنی نبود تفسیر در منابع دیگر نیست.\n");
+            else finalOut.append("\nمنابع داده: Furqan Apps — quran-app-data؛ متن‌های اصلی بدون تغییر. مجوز: CC BY-ND 4.0.");
+            finalOut.append("\n\nتعداد کتاب‌های دارای متن بازیابی‌شده: ").append(found).append(" از ۳");
+            runOnUiThread(()->{if(resultView!=null)resultView.setText(finalOut.toString());});
+        });
     }
 
     private java.util.Set<String> bookmarkSet(){java.util.Set<String> saved=getPreferences(0).getStringSet("offline_bookmarks",new java.util.HashSet<String>());return new java.util.HashSet<>(saved);}
