@@ -34,6 +34,27 @@ jobs:
           cp public/data/asbab.json android/app/src/main/assets/research/asbab.json
           cp public/data/hadith.json android/app/src/main/assets/research/hadith.json
           echo "Bundled local research banks: asbab + hadith (offline-ready)"
+      - name: Bundle offline Persian Quran translation
+        run: |
+          set -e
+          mkdir -p android/app/src/main/assets/translation
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/GlobalQuran/quran-data/master/translation/fa.fooladvand.txt -o android/app/src/main/assets/translation/fa.fooladvand.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("android/app/src/main/assets/translation/fa.fooladvand.txt")
+          lines=p.read_text(encoding="utf-8").splitlines()
+          if len(lines) < 6236 or any(not x.strip() or x.lstrip().startswith("#") for x in lines[:6236]):
+              raise SystemExit(f"Invalid Persian translation file: {len(lines)} lines")
+          print(f"Validated Persian translation verses: {len(lines[:6236])}/6236")
+          print("Translation: Mohammad Mahdi Fooladvand; data repository: GlobalQuran/quran-data; source listed by repository: Tanzil.net")
+          PY
+          cat > android/app/src/main/assets/translation/NOTICE.txt <<'EOF'
+          Persian translation: Mohammad Mahdi Fooladvand (فولادوند).
+          Data source: GlobalQuran/quran-data, translation/fa.fooladvand.txt.
+          Source attribution in upstream data: Tanzil.net.
+          Text is bundled without editorial changes. Translator and source retain any rights in the translated text.
+          App repository: https://github.com/geravandmoslem9-art/Noor-al-quran
+          EOF
       - name: Bundle offline Persian tafsir databases
         run: |
           set -e
@@ -57,6 +78,20 @@ jobs:
               cp "$db" "android/app/src/main/assets/tafsir/$book/$(printf '%02d' "$index")-$(basename "$db")"
             done
             echo "$book databases bundled: ${#dbs[@]}"
+                    python3 - <<'PY'
+                    import sqlite3
+                    from pathlib import Path
+                    for book in ("mizan","nemuneh","noor"):
+                        for db in sorted((Path("/tmp/noor-tafsir")/book/"extracted").rglob("*.db")) + sorted((Path("/tmp/noor-tafsir")/book/"extracted").rglob("*.sqlite")) + sorted((Path("/tmp/noor-tafsir")/book/"extracted").rglob("*.sqlite3")):
+                            con=sqlite3.connect(f"file:{db}?mode=ro",uri=True)
+                            tables=[r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+                            print(f"TAFSIR_SCHEMA {book} {db.name} tables={tables}")
+                            for table in tables:
+                                cols=[r[1] for r in con.execute(f'PRAGMA table_info("{table}")')]
+                                count=con.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
+                                print(f"TAFSIR_TABLE {book} {table} rows={count} columns={cols}")
+                            con.close()
+                    PY
           done
           echo "Bundled original Persian tafsir databases; no source text transformations performed."
       - name: Build debug APK
