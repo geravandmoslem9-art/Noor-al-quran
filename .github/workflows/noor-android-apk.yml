@@ -93,7 +93,6 @@ jobs:
                       print(f"TAFSIR_TABLE {book} {table} rows={count} columns={cols}")
                   con.close()
           PY
-          done
           echo "Bundled original Persian tafsir databases; no source text transformations performed."
       - name: Build debug APK
         working-directory: android
