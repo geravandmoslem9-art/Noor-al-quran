@@ -1012,9 +1012,9 @@ async function openTafsirComparison(surah, ayah, surahName) {
     if (!data || typeof data !== "object") throw new Error("پاسخ بانک تفاسیر معتبر نیست.");
 
     const sourceNames = [
-      { name: "المیزان — علامه طباطبایی", key: "المیزان" },
-      { name: "تفسیر نمونه — آیت‌الله مکارم شیرازی و همکاران", key: "تفسیر نمونه" },
-      { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" },
+      { name: "۱. تفسیر نور — محسن قرائتی", key: "تفسیر نور" },
+      { name: "۲. تفسیر نمونه — آیت‌الله مکارم شیرازی و همکاران", key: "تفسیر نمونه" },
+      { name: "۳. تفسیر المیزان — علامه طباطبایی", key: "المیزان" },
       { name: "مجمع‌البیان — فضل بن حسن طبرسی", key: "مجمع‌البیان" }
     ];
     const availableSources = {};
@@ -1188,7 +1188,7 @@ function closeTafsirComparison() {
 }
 
 document.getElementById("tafsirSurah").addEventListener("keydown", function(event) {
-  if (event.key === "Enter") openTafsir("mizan");
+  if (event.key === "Enter") openTafsir("noor");
 });
 
 function openSmartCompare(reference, surahName) {
