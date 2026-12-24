@@ -22,6 +22,15 @@
 <div class="notice">محدودیت داده: جست‌وجوی راوی فقط در رشته سند و فیلدهای ثبت‌شده در رکوردهای واردشده جواب می‌دهد؛ این ابزار هنوز جایگزین بانک مستقل رجال، توثیق و تضعیف یا بررسی طبقات نیست.</div>
 </section>
 
+<h2 id="rijal-library">کتابخانه منابع علم رجال</h2>
+<section class="panel">
+<p class="muted">منابع رجالی را بر اساس نام کتاب، مؤلف یا روش پژوهش جست‌وجو کن. این فهرست، کتاب‌شناسی راهنماست و جایگزین مراجعه به متن منبع و صفحه دقیق نیست.</p>
+<div class="row"><input id="rijalSourceQuery" type="search" placeholder="نام کتاب، مؤلف یا موضوع..."><select id="rijalTier"><option value="all">همه دوره‌ها</option><option value="primary">منابع پایه</option><option value="secondary">منابع تکمیلی</option><option value="later">منابع متأخر</option></select></div>
+<div id="rijalSourceStatus" class="muted" role="status" aria-live="polite">در حال بارگذاری فهرست منابع...</div>
+<div id="rijalSourceResults" class="results"></div>
+<div class="notice">روش استفاده: (۱) نام راوی و اختلاف اسمی/کنیه‌ای را احراز کن؛ (۲) مدخل او را در منابع اولیه بیاب؛ (۳) عبارت دقیق مدح یا ذم و گوینده آن را ثبت کن؛ (۴) سندِ روایتِ مورد استناد را جداگانه بررسی کن؛ (۵) اختلاف اقوال و نسخه‌ها را گزارش کن. «ذکر نام»، «صاحب کتاب بودن»، «مدح»، «توثیق خاص» و «اعتبار سند» مفاهیم یکسانی نیستند.</div>
+</section>
+
 <h2 id="nahj">نهج‌البلاغه</h2>
 <section class="grid">
 <article class="card"><h3>متن و فهرست خطبه‌ها، نامه‌ها و حکمت‌ها</h3><p>دسترسی به متن ساختاریافته نهج‌البلاغه در پایگاه تخصصی نهج‌البلاغه؛ دسته‌بندی خطبه، نامه و حکمت و امکان مرور متن.</p><a class="link" href="https://fa.balaghah.net/balagha/" target="_blank" rel="noopener noreferrer">ورود به متن نهج‌البلاغه ←</a></article>
@@ -108,6 +117,37 @@ async function search(){
  finally{btn.disabled=false;btn.textContent="جست‌وجو"}
 }
 $("runSearch").addEventListener("click",search);$("narratorQuery").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+async function loadRijalSources(){
+ const target=$("rijalSourceResults"),status=$("rijalSourceStatus");
+ let bank;
+ try{const response=await fetch("/data/rijal-sources.json",{cache:"no-store"});if(!response.ok)throw new Error("فهرست منابع دریافت نشد.");bank=await response.json();}
+ catch(error){status.textContent="فهرست منابع فعلاً بارگذاری نشد: "+error.message;return}
+ const input=$("rijalSourceQuery"),tier=$("rijalTier");
+ function draw(){
+  const q=input.value.trim().toLocaleLowerCase("fa");
+  const selected=tier.value;
+  const rows=(bank.sources||[]).filter(item=>(selected==="all"||item.tier===selected)&&(!q||[item.title,item.author,item.kind,item.scope,item.limitations,item.period].join(" ").toLocaleLowerCase("fa").includes(q)));
+  target.replaceChildren();
+  rows.forEach(item=>{
+   const card=node("article","record");
+   card.appendChild(node("h3","",item.title));
+   card.appendChild(node("p","muted","مؤلف: "+item.author+" • "+item.period));
+   card.appendChild(node("p","", "روش/گونه: "+item.kind));
+   card.appendChild(node("p","", "دامنه اطلاعات: "+item.scope));
+   card.appendChild(node("p","muted","محدودیت پژوهشی: "+item.limitations));
+   const tag=node("span","tag",item.tier==="primary"?"منبع پایه":item.tier==="secondary"?"منبع تکمیلی":"منبع متأخر");card.appendChild(tag);
+   target.appendChild(card);
+  });
+  status.textContent=rows.length.toLocaleString("fa-IR")+" منبع از "+(bank.sources||[]).length.toLocaleString("fa-IR")+" منبع فهرست شده.";
+ }
+ input.addEventListener("input",draw);tier.addEventListener("change",draw);
+ const refs=node("p","muted","برای مطالعه معرفی منابع و نسخه‌شناسی: ");
+ const a=node("a","link","معرفی منابع رجالی شیعه ←");a.href=bank.bibliographyUrl;a.target="_blank";a.rel="noopener noreferrer";refs.appendChild(a);target.appendChild(refs);
+ const manuscript=node("p","muted","نمونه فهرست نسخه خطی اختیار معرفة الرجال: ");
+ const m=node("a","link","مشاهده شناسنامه نسخه ←");m.href=bank.manuscriptUrl;m.target="_blank";m.rel="noopener noreferrer";manuscript.appendChild(m);target.appendChild(manuscript);
+ draw();
+}
+loadRijalSources();
 const initial=new URLSearchParams(location.search);if(initial.get("q")){$("narratorQuery").value=initial.get("q");search()}
 })();
 </script>
