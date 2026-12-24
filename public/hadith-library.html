@@ -38,10 +38,12 @@ button.secondary{background:#e8efe7;color:var(--green);border:1px solid #d5e2d4}
 <option value="tahdhib-al-ahkam">تهذیب الأحکام</option><option value="al-istibsar">الاستبصار</option>
 </select></div>
 </div>
+<div><label for="category">موضوع روایت (در صورت ثبت در داده)</label><select id="category"><option value="">همه موضوعات</option><option value="اعتقادات">اعتقادات</option><option value="اخلاق">اخلاق</option><option value="عبادات">عبادات</option><option value="معاملات">معاملات</option><option value="خانواده">خانواده</option><option value="دعا">دعا</option></select></div>
+<div><label for="imam">نام امام یا منسوب‌الیه (در صورت ثبت)</label><input id="imam" type="search" placeholder="مثلاً امام صادق یا امام رضا"></div>
 <div class="actions"><button id="search">جست‌وجو در کتابخانه</button><button id="clear" class="secondary">پاک‌کردن</button><a href="/">بازگشت به نورالقرآن</a></div>
 <div id="status" class="status" role="status" aria-live="polite">برای آغاز، عبارت موردنظر را وارد کن.</div>
 </div>
-<div id="summary" class="muted"></div>
+<section class="panel" aria-labelledby="coverageTitle"><h2 id="coverageTitle" style="margin-top:0;color:var(--green)">وضعیت واقعی کتابخانه چهارگانه</h2><p class="muted">آمار زیر مستقیماً از بانک‌های ذخیره‌شده روی سرور خوانده می‌شود؛ تعداد رکوردها به معنی تصحیح سند یا ترجمه کامل فارسی نیست.</p><div id="hadithCoverage" class="controls" aria-live="polite"><div class="status">در حال دریافت وضعیت کتاب‌ها...</div></div></section><div id="summary" class="muted"></div>
 <div id="results" aria-live="polite"></div>
 <div id="pagination" class="panel" hidden><div class="pager"><button id="previous" class="secondary">صفحه قبل</button><span id="pageInfo" class="muted"></span><button id="next">صفحه بعد</button></div></div>
 <p class="muted">هدف این کتابخانه ارائه متن فارسی همه روایات است. ترجمه ماشینی فقط ترجمه کمکی و بازبینی‌نشده محسوب می‌شود و جای ترجمه معتبر انسانی را نمی‌گیرد.</p>
