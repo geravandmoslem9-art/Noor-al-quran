@@ -8,7 +8,7 @@ android {
         applicationId 'ir.nooralquran.app'
         minSdk 24
         targetSdk 35
-        versionCode 14
+        versionCode 15
         versionName '2.2.9'
     }
     compileOptions {
