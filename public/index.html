@@ -302,6 +302,18 @@
     <a href="#ai"><button>گفت‌وگو با دستیار قرآنی</button></a>
   </section>
 
+
+  <section class="card" id="offline-center" style="border:1px solid #d8e5d7;background:linear-gradient(145deg,#fff,#f2f7ef);">
+    <div class="section-kicker">مطالعه بدون اینترنت</div>
+    <h2>📥 آماده‌سازی نسخه آفلاین</h2>
+    <p>با اتصال اینترنت، بسته آفلاین را یک‌بار روی همین دستگاه ذخیره کن. پس از تکمیل، متن کامل قرآن عربی، ترجمه فولادوند، جست‌وجوی عربی و فارسی و بانک‌های داخلی شأن نزول و روایات بدون اینترنت در دسترس خواهند بود. متن تفاسیرِ بازشده نیز به‌تدریج ذخیره می‌شود.</p>
+    <button id="prepareOfflineButton" type="button">دانلود محتوای لازم برای استفاده آفلاین</button>
+    <button id="checkOfflineButton" type="button" class="secondary" style="margin-right:6px;">بررسی وضعیت ذخیره‌سازی</button>
+    <div id="offlineProgress" class="verse-translation" role="status" aria-live="polite">هنوز وضعیت بسته آفلاین بررسی نشده است.</div>
+    <p class="muted">دستیار هوشمند و دریافت مطالب جدید از منابع آنلاین، همچنان به اینترنت نیاز دارند. برای جلوگیری از پاک‌شدن داده‌ها، حافظه مرورگر را پاک نکن.</p>
+    <p class="muted">در آیفون: صفحه را در Safari باز کن، دکمه اشتراک‌گذاری را بزن و «افزودن به صفحه اصلی» را انتخاب کن؛ سپس بسته آفلاین را از داخل برنامه دریافت کن.</p>
+  </section>
+
   <section class="grid">
     <div class="card">
       <h3>📖 قرآن کریم</h3>
@@ -599,7 +611,7 @@
   });
 })();
 </script>
-<script src="/app.js?v=38" defer></script>
+<script src="/app.js?v=39" defer></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
