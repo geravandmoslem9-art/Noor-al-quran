@@ -623,7 +623,7 @@ function scopeTafsirTextToAyah(rawText, ayah) {
 
   let commentary = text.slice(heading.index + heading[0].length).trim();
   const normalizedCommentary = toAscii(commentary);
-  const notesHeading = normalizedCommentary.search(/(?:^|\n)\s*#{1,4}\s*(?:نکته(?:‌| )?ها|نكته(?:‌| )?ها|پیام(?:‌| )?ها|پيام(?:‌| )?ها)\b/i);
+  const notesHeading = normalizedCommentary.search(/(?:^|\n)\s*#{1,4}\s*(?:نکته(?:‌| )?ها|نكته(?:‌| )?ها|پیام(?:‌| )?ها|پيام(?:‌| )?ها)(?=\s|$)/i);
   if (notesHeading >= 0) commentary = commentary.slice(0, notesHeading).trim();
 
   // Split only if the commentary contains one explicit separator-delimited
