@@ -126,8 +126,19 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
+      - name: Explicitly align and sign APK
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          test -x "$BUILD_TOOLS/zipalign"
+          test -x "$BUILD_TOOLS/apksigner"
+          keytool -genkeypair -v -keystore /tmp/noor-debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" -noprompt
+          "$BUILD_TOOLS/zipalign" -f -v 4 "$APK" /tmp/noor-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks /tmp/noor-debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out android/app/build/outputs/apk/debug/noor-al-quran.apk /tmp/noor-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose android/app/build/outputs/apk/debug/noor-al-quran.apk
       - name: Prepare stable APK filename
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/noor-al-quran.apk
+        run: test -s android/app/build/outputs/apk/debug/noor-al-quran.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
