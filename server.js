@@ -1652,6 +1652,84 @@ app.post("/api/chat", async (req, res) => {
         : "برای این آیه در بانک‌های داخلی فعلی متن تفسیری، گزارش شأن نزول یا نقل روایی بازیابی نشد. این نبودِ رکورد، اثبات نبود منبع در همه کتاب‌ها نیست.";
     }
 
+    const requestedSources = Array.isArray(req.body.sources)
+      ? req.body.sources.filter(value => ["quran", "tafsir", "hadith", "asbab"].includes(value))
+      : ["quran", "tafsir", "hadith", "asbab"];
+    const sourceCards = [];
+    const searchText = normalizeHadithSearchText([question, verse].filter(Boolean).join(" "));
+    const stopWords = new Set(["درباره","برای","درباره","چیست","چگونه","آیا","چه","است","هست","را","از","به","در","با","و","یا","که","این","آن","من","ما","شده","شود","کنید","لطفا","لطفاً","مورد"]);
+    const terms = [...new Set(searchText.split(/\\s+/).filter(term => term.length >= 3 && !stopWords.has(term)))].slice(0, 8);
+    if (reference && requestedSources.includes("tafsir")) {
+      for (const [name, text] of Object.entries(sourceTexts)) {
+        sourceCards.push({ type: "tafsir", title: name, text: text.slice(0, 5000), reference: contextMeta.reference,
+          notice: "متن از بانک تفسیری داخلی بازیابی شده است؛ شماره صفحه در رکورد موجود نبود." });
+      }
+    }
+    if (requestedSources.includes("hadith") && terms.length) {
+      try {
+        const [translationBank] = await Promise.all([readHadithTranslationBank()]);
+        const ranked = [];
+        for (const book of BOOKS) {
+          const records = await getPrimaryBookForSearch(book);
+          for (const record of records) {
+            const saved = translationBank.records[book.id + ":" + record.id];
+            const translations = {
+              ...(record.translations && typeof record.translations === "object" ? record.translations : {}),
+              ...(saved?.text ? { fa_ai: saved.text } : {})
+            };
+            const searchable = normalizeHadithSearchText([
+              record.arabicText, translations.fa, translations.fa_ai,
+              record.chapterTitle, record.chapterPath, record.topics, record.tags
+            ]);
+            const score = terms.reduce((sum, term) => sum + (searchable.includes(term) ? 1 : 0), 0);
+            if (score > 0) ranked.push({ score, book, record, translations, saved });
+          }
+        }
+        ranked.sort((a,b) => b.score-a.score);
+        for (const item of ranked.slice(0, 6)) {
+          const fa = flattenHadithSearchValue(item.translations.fa_ai || item.translations.fa || "");
+          const text = fa || item.record.arabicText || "متن روایت در رکورد موجود نیست.";
+          const machine = Boolean(item.translations.fa_ai);
+          sourceCards.push({
+            type: "hadith", title: item.record.sourceBook || item.book.name,
+            text: text.slice(0, 2500),
+            reference: [item.record.author || item.book.author, item.record.volume ? "جلد " + item.record.volume : "", item.record.chapterTitle || "", item.record.localNumber ? "شماره " + item.record.localNumber : ""].filter(Boolean).join("؛ "),
+            notice: machine ? "ترجمه فارسی کمکی هوش مصنوعی و بازبینی‌نشده است." :
+              (item.translations.fa ? "ترجمه فارسی در داده منبع ثبت شده؛ مشخصات مترجم باید در رکورد منبع بررسی شود." :
+              "متن عربی منبع نمایش داده شده؛ ترجمه فارسی ثبت‌شده‌ای در این رکورد پیدا نشد.")
+          });
+        }
+        contextMeta.hadithCount = Math.max(contextMeta.hadithCount, sourceCards.filter(item => item.type === "hadith").length);
+      } catch (error) {
+        console.error("General hadith retrieval failed:", error.message);
+      }
+    }
+    if (requestedSources.includes("asbab") && terms.length) {
+      try {
+        const bank = await readResearchJson("asbab.json");
+        const reports = (bank.surahs || []).flatMap(surah => (surah.reports || []).map(report => ({...report, surahName:surah.name})));
+        const ranked = reports.map(report => {
+          const text = normalizeHadithSearchText([report.summary, report.source, report.scope].join(" "));
+          return { report, score: terms.reduce((sum,term)=>sum+(text.includes(term)?1:0),0) };
+        }).filter(item => item.score > 0).sort((a,b)=>b.score-a.score).slice(0,5);
+        for (const item of ranked) {
+          sourceCards.push({
+            type: "asbab", title: "گزارش شأن نزول — " + (item.report.surahName || "سوره ثبت‌شده"),
+            text: item.report.summary || "خلاصه گزارش ثبت نشده است.",
+            reference: item.report.verse || "",
+            notice: "منبع: " + (item.report.source || "ثبت نشده") + "؛ ارزیابی: " + (item.report.reliability || "بررسی‌نشده") + "؛ این گزارش نیازمند بررسی مستقل است."
+          });
+        }
+        contextMeta.asbabCount = Math.max(contextMeta.asbabCount, ranked.length);
+      } catch (error) {
+        console.error("General asbab retrieval failed:", error.message);
+      }
+    }
+    if (sourceCards.length) {
+      contextText += "\\n\\nمنابع موضوعی بازیابی‌شده:\\n" + sourceCards.map(item =>
+        item.title + "؛ " + (item.reference || "ارجاع دقیق ثبت نشده") + "\\n" + item.text + "\\n" + (item.notice || "")
+      ).join("\\n\\n");
+    }
     const instructions = `
 تو دستیار پژوهشی دانشنامه هوشمند نورالقرآن با رویکرد منابع شیعه هستی.
 به فارسی دقیق، روشن و بی‌طرف پاسخ بده.
@@ -1674,6 +1752,7 @@ app.post("/api/chat", async (req, res) => {
         context: contextMeta,
         sourceTexts,
         sourceContext: contextText,
+        sources: sourceCards,
         analysisStatus: "unavailable"
       });
     }
@@ -1683,7 +1762,7 @@ app.post("/api/chat", async (req, res) => {
       if (!answer) throw new Error("پاسخ معتبری از دستیار دریافت نشد.");
       return res.json({
         answer, context: contextMeta, sourceTexts,
-        sourceContext: contextText, analysisStatus: "completed"
+        sourceContext: contextText, sources: sourceCards, analysisStatus: "completed"
       });
     } catch (error) {
       console.error("AI assistant unavailable; returning local research context:", error.message);
@@ -1692,6 +1771,7 @@ app.post("/api/chat", async (req, res) => {
         context: contextMeta,
         sourceTexts,
         sourceContext: contextText,
+        sources: sourceCards,
         analysisStatus: "unavailable"
       });
     }
