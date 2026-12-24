@@ -1083,7 +1083,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-source-range-v6-2026-12-24",
+    build_marker: "tafsir-mizan-related-excerpt-v7-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
