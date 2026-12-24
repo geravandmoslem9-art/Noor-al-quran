@@ -1253,7 +1253,7 @@ async function loadOfflinePrimaryHadithRecords(reference) {
   function hasReference(record) {
     for (const paths of Object.values(record.relations || {})) {
       for (const item of (Array.isArray(paths) ? paths : [])) {
-        const match = String(item).match(/quran[:/](\\d{1,3})[:/](\\d{1,3})/);
+        const match = String(item).match(/quran[:/](\d{1,3})[:/](\d{1,3})/);
         if (match && Number(match[1]) + ":" + Number(match[2]) === ref) return "پیوند ثبت‌شده در روابط منبع";
       }
     }
