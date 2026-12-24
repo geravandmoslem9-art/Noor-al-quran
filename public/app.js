@@ -1833,6 +1833,11 @@ async function runResearch() {
       else params.set("q", [reference, question].filter(Boolean).join(" "));
       params.set("book", (document.getElementById("primaryHadithBookFilter") || {}).value || "all");
       params.set("limit", "30");
+      // فیلترهای انتخاب‌شده همراه هر درخواست به سرور فرستاده می‌شوند تا روی کل بانک اعمال شوند.
+      ["category", "source", "imam"].forEach(function(kind) {
+        const selected = [...hadithFilterSelections[kind]];
+        if (selected.length) params.set(kind, selected.join("|"));
+      });
       const response = await fetch("/api/hadith-library/search?" + params.toString(), { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "جست‌وجو در کتابخانه حدیثی انجام نشد.");
@@ -1914,7 +1919,17 @@ async function runResearch() {
             if (Number(nextData.totalPages) > currentPage) {
               next.disabled = false; next.textContent = "نمایش صفحه بعد"; result.insertBefore(next, note);
             }
-          } catch (error) { next.disabled = false; next.textContent = "تلاش دوباره برای صفحه بعد"; }
+          } catch (error) {
+            next.disabled = false;
+            next.textContent = "تلاش دوباره برای صفحه بعد";
+            let pageError = result.querySelector(".hadith-page-error");
+            if (!pageError) {
+              pageError = document.createElement("p");
+              pageError.className = "muted hadith-page-error";
+              result.insertBefore(pageError, note);
+            }
+            pageError.textContent = "دریافت صفحه بعد ناموفق بود: " + error.message;
+          }
         });
         result.appendChild(next);
       }
