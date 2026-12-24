@@ -727,6 +727,69 @@ function getTafsirVerseText(key, surah, ayah) {
       const tableNames = db.prepare(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
       ).all().map(row => row.name);
+      if (key === "mizan" && tableNames.includes("ayah_mapping") && tableNames.includes("content")) {
+        // Always keep the requested ayah visible. If Mizan has no independent
+        // paragraph for it, collect directly-anchored paragraphs from the
+        // two preceding and two following ayat across neighboring DB entries.
+        const firstNearby = Math.max(1, ayah - 2);
+        const lastNearby = Math.min(QURAN_SURAH_AYAH_COUNTS[surah - 1] || ayah + 2, ayah + 2);
+        const nearbyRows = db.prepare(
+          "SELECT c.content_id AS content_id, c.content AS tafsir_text " +
+          "FROM content AS c JOIN ayah_mapping AS a ON a.content_id = c.content_id " +
+          "WHERE CAST(a.surah_number AS INTEGER) = ? " +
+          "AND CAST(a.ayah_number AS INTEGER) BETWEEN ? AND ? " +
+          "AND c.content IS NOT NULL AND LENGTH(TRIM(c.content)) > 0 " +
+          "GROUP BY c.content_id ORDER BY MIN(ABS(CAST(a.ayah_number AS INTEGER) - ?)) ASC LIMIT 30"
+        ).all(surah, firstNearby, lastNearby, ayah);
+
+        const directSections = new Map();
+        for (const row of nearbyRows) {
+          if (typeof row.tafsir_text !== "string" || !row.tafsir_text.trim()) continue;
+          const mappedAyahs = db.prepare(
+            "SELECT DISTINCT CAST(ayah_number AS INTEGER) AS ayah " +
+            "FROM ayah_mapping WHERE content_id = ? AND CAST(surah_number AS INTEGER) = ? " +
+            "AND CAST(ayah_number AS INTEGER) BETWEEN ? AND ? " +
+            "ORDER BY CAST(ayah_number AS INTEGER) ASC"
+          ).all(row.content_id, surah, firstNearby, lastNearby)
+            .map(item => Number(item.ayah))
+            .filter(number => Number.isInteger(number) && number >= firstNearby && number <= lastNearby);
+
+          for (const mappedAyah of mappedAyahs) {
+            const scoped = scopeTafsirTextToAyah(row.tafsir_text, mappedAyah, "mizan");
+            const directHeading = "### بخش دارای ارجاع مستقیم به آیه " + mappedAyah;
+            if (!scoped.startsWith(directHeading)) continue;
+            const excerpt = scoped.slice(directHeading.length).trim();
+            const keyForVerse = String(mappedAyah);
+            if (!directSections.has(keyForVerse)) directSections.set(keyForVerse, excerpt);
+          }
+        }
+
+        const exact = directSections.get(String(ayah));
+        const neighbors = [...directSections.entries()]
+          .map(([number, excerpt]) => ({ ayah: Number(number), excerpt }))
+          .filter(item => item.ayah !== ayah)
+          .sort((a, b) => a.ayah - b.ayah);
+
+        let output = "### تفسیر المیزان برای آیه " + ayah + "\n\n";
+        if (exact) {
+          output += "### تفسیر مستقل آیه " + ayah +
+            "\n\nاین بند با نقل مستقیم و قابل‌تطبیق از متن همین آیه شناسایی شده است.\n\n" + exact;
+          if (neighbors.length) {
+            output += "\n\n### آیات نزدیک در همان محدوده\n\n" +
+              neighbors.map(item => "#### آیه " + item.ayah + "\n\n" + item.excerpt).join("\n\n");
+          }
+        } else {
+          output += "برای آیه " + ayah + " بند مستقلِ دارای نقل مستقیم در مدخل‌های بررسی‌شده پیدا نشد. " +
+            "بااین‌حال خود آیه " + ayah + " آیه اصلیِ درخواست‌شده است و در ادامه، فقط بندهای مستقلی از آیات نزدیکِ همین سوره (حداکثر دو آیه قبل و بعد) آورده می‌شود؛ " +
+            "این بندها به‌جای تفسیر آیه " + ayah + " جا زده نمی‌شوند.\n\n";
+          output += neighbors.length
+            ? "### بخش‌های نزدیک به آیه " + ayah + " (محدوده " + firstNearby + " تا " + lastNearby + ")\n\n" +
+              neighbors.map(item => "#### آیه " + item.ayah + "\n\n" + item.excerpt).join("\n\n")
+            : "در این محدوده نیز بندِ دارای نقل مستقیم و قابل‌تطبیق پیدا نشد؛ برای جلوگیری از انتساب نادرست، متن نامرتبط نمایش داده نمی‌شود.";
+        }
+        return output.slice(0, 24000);
+      }
+
       if (contentColumn && tableNames.includes("ayah_mapping") && tableNames.includes("content")) {
         const mapped = db.prepare(
           "SELECT c.content_id AS content_id, c." + quoteIdentifier(contentColumn) + " AS tafsir_text " +
@@ -1145,7 +1208,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-neighbor-context-v13-2026-12-24",
+    build_marker: "tafsir-mizan-required-verse-window-v14-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
