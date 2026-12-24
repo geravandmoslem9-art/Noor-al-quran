@@ -7,6 +7,7 @@ const SHELL_FILES = ["/", "/app.js?v=39", "/manifest.webmanifest", "/icon.svg"];
 const OFFLINE_ASSETS = [
   { url: "/api/quran/full?edition=quran-uthmani", label: "متن کامل عربی قرآن" },
   { url: "/api/quran/full?edition=fa.fooladvand", label: "ترجمه فارسی فولادوند" },
+  { url: "/api/quran/full?edition=fa.makarem", label: "ترجمه فارسی مکارم شیرازی" },
   { url: "/api/quran/full?edition=quran-simple", label: "متن ساده قرآن برای جست‌وجو" },
   { url: "/api/research/coverage", label: "دفتر پوشش پژوهش" },
   { url: "/api/banks/asbab", label: "بانک شأن نزول" },
