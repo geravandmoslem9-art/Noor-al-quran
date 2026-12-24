@@ -1604,17 +1604,20 @@ app.post("/api/chat", async (req, res) => {
     let contextText = "برای این پرسش، متن منبع داخلیِ آیه‌محور بازیابی نشده است.";
     const contextMeta = { reference: null, tafsirSources: [], asbabCount: 0, hadithCount: 0 };
     const sourceTexts = {};
+    const requestedSources = Array.isArray(req.body.sources)
+      ? req.body.sources.filter(value => ["quran", "tafsir", "hadith", "asbab"].includes(value))
+      : ["quran", "tafsir", "hadith", "asbab"];
     const reference = parseVerseReference(verse) || parseVerseReference(question);
     if (reference) {
       contextMeta.reference = reference.surah + ":" + reference.ayah;
-      const tafsir = getAvailableTafsirTexts(reference.surah, reference.ayah);
+      const tafsir = requestedSources.includes("tafsir") ? getAvailableTafsirTexts(reference.surah, reference.ayah) : {};
       contextMeta.tafsirSources = Object.keys(tafsir);
       Object.assign(sourceTexts, tafsir);
       const contextParts = [];
       for (const [name, text] of Object.entries(tafsir)) {
         contextParts.push("متن بازیابی‌شده از " + name + ":\n" + text.slice(0, 3500));
       }
-      try {
+      if (requestedSources.includes("asbab")) try {
         const asbab = await readResearchJson("asbab.json");
         const surah = (asbab.surahs || []).find(item => Number(item.number) === reference.surah);
         const reports = (surah?.reports || []).filter(item =>
@@ -1630,7 +1633,7 @@ app.post("/api/chat", async (req, res) => {
       } catch (error) {
         contextParts.push("بانک شأن نزول در این درخواست قابل خواندن نبود.");
       }
-      try {
+      if (requestedSources.includes("hadith")) try {
         const hadith = await readResearchJson("hadith.json");
         const records = (hadith.records || []).filter(item =>
           reportCoversVerse({ verse: item.verse }, reference.surah, reference.ayah)
@@ -1652,13 +1655,33 @@ app.post("/api/chat", async (req, res) => {
         : "برای این آیه در بانک‌های داخلی فعلی متن تفسیری، گزارش شأن نزول یا نقل روایی بازیابی نشد. این نبودِ رکورد، اثبات نبود منبع در همه کتاب‌ها نیست.";
     }
 
-    const requestedSources = Array.isArray(req.body.sources)
-      ? req.body.sources.filter(value => ["quran", "tafsir", "hadith", "asbab"].includes(value))
-      : ["quran", "tafsir", "hadith", "asbab"];
     const sourceCards = [];
     const searchText = normalizeHadithSearchText([question, verse].filter(Boolean).join(" "));
     const stopWords = new Set(["درباره","برای","درباره","چیست","چگونه","آیا","چه","است","هست","را","از","به","در","با","و","یا","که","این","آن","من","ما","شده","شود","کنید","لطفا","لطفاً","مورد"]);
     const terms = [...new Set(searchText.split(/\\s+/).filter(term => term.length >= 3 && !stopWords.has(term)))].slice(0, 8);
+    if (reference && requestedSources.includes("quran")) {
+      const editions = [
+        ["quran-uthmani", "متن عربی قرآن"],
+        ["fa.fooladvand", "ترجمه محمدمهدی فولادوند"],
+        ["fa.makarem", "ترجمه آیت‌الله مکارم شیرازی"],
+        ["fa.ghomshei", "ترجمه الهی قمشه‌ای"]
+      ];
+      for (const [edition, title] of editions) {
+        try {
+          const result = await getCachedQuranApiResponse(
+            QURAN_API_BASE + "/ayah/" + encodeURIComponent(reference.surah + ":" + reference.ayah) + "/" + encodeURIComponent(edition)
+          );
+          const verseData = result.data?.data || {};
+          if (verseData.text) sourceCards.push({
+            type: "quran", title, text: String(verseData.text),
+            reference: reference.surah + ":" + reference.ayah,
+            notice: "داده آیه از سرویس متن قرآن بازیابی شد؛ ترجمه‌ها به نام مترجم مشخص شده‌اند."
+          });
+        } catch (error) {
+          console.error("Quran verse source unavailable (" + edition + "):", error.message);
+        }
+      }
+    }
     if (reference && requestedSources.includes("tafsir")) {
       for (const [name, text] of Object.entries(sourceTexts)) {
         sourceCards.push({ type: "tafsir", title: name, text: text.slice(0, 5000), reference: contextMeta.reference,
