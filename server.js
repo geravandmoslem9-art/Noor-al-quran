@@ -1659,6 +1659,31 @@ app.post("/api/chat", async (req, res) => {
     const searchText = normalizeHadithSearchText([question, verse].filter(Boolean).join(" "));
     const stopWords = new Set(["درباره","برای","درباره","چیست","چگونه","آیا","چه","است","هست","را","از","به","در","با","و","یا","که","این","آن","من","ما","شده","شود","کنید","لطفا","لطفاً","مورد"]);
     const terms = [...new Set(searchText.split(/\s+/).filter(term => term.length >= 3 && !stopWords.has(term)))].slice(0, 8);
+    if (!reference && requestedSources.includes("quran") && terms.length) {
+      try {
+        const result = await getCachedQuranApiResponse(QURAN_API_BASE + "/quran/fa.fooladvand");
+        const surahs = result.data?.data?.surahs || [];
+        const matches = [];
+        for (const surah of surahs) {
+          for (const ayah of surah.ayahs || []) {
+            const normalized = normalizeHadithSearchText(ayah.text || "");
+            const score = terms.reduce((sum, term) => sum + (normalized.includes(term) ? 1 : 0), 0);
+            if (score > 0) matches.push({ score, surah: surah.number, surahName: surah.name, ayah: ayah.numberInSurah, text: ayah.text });
+          }
+        }
+        matches.sort((a,b) => b.score-a.score);
+        for (const item of matches.slice(0, 5)) {
+          sourceCards.push({
+            type: "quran", title: "قرآن کریم — ترجمه فولادوند",
+            text: item.text,
+            reference: item.surah + ":" + item.ayah + (item.surahName ? "؛ سوره " + item.surahName : ""),
+            notice: "نتیجه بر اساس جست‌وجوی واژگانی در ترجمه فولادوند بازیابی شده است؛ ارتباط معنایی آیات باید با مطالعه سیاق بررسی شود."
+          });
+        }
+      } catch (error) {
+        console.error("Topical Quran search unavailable:", error.message);
+      }
+    }
     if (reference && requestedSources.includes("quran")) {
       const editions = [
         ["quran-uthmani", "متن عربی قرآن"],
