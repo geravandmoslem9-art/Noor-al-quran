@@ -535,8 +535,18 @@ async function loadSurahReader() {
           String(Number(item.numberInSurah)).padStart(3, "0") + ".mp3";
         return "https://huggingface.co/datasets/maqra-project/parhizgar-48kbps/resolve/main/" + fileName;
       }
-      return "https://cdn.islamic.network/quran/audio/192/ar.abdulbasit/" +
-        Number(item.number) + ".mp3";
+      // شناسه رسمی عبدالباسط در AlQuran Cloud: ar.abdulbasit (Murattal)
+      return "https://api.alquran.cloud/v1/ayah/" + Number(item.number) + "/ar.abdulbasit";
+    }
+    async function resolveAudioFileUrl(index) {
+      const rawUrl = audioUrlFor(index);
+      if (reciterSelect.value === "parhizgar") return rawUrl;
+      const response = await fetch(rawUrl, { cache: "no-store" });
+      if (!response.ok) throw new Error("Audio API HTTP " + response.status);
+      const payload = await response.json();
+      const audioUrl = payload && payload.data && payload.data.audio;
+      if (!audioUrl || typeof audioUrl !== "string") throw new Error("Audio URL missing from API response");
+      return audioUrl;
     }
     function updateAudioDownload() {
       const url = audioUrlFor(activeAudioIndex);
@@ -555,24 +565,22 @@ async function loadSurahReader() {
       ayahSelect.value = String(index);
       const ayahNumber = Number(arabicAyat[index].numberInSurah);
       const reciterName = reciterSelect.value === "parhizgar" ? "شهریار پرهیزگار" : "عبدالباسط عبدالصمد";
-      const url = audioUrlFor(index);
-      audioStatus.textContent = "در حال بارگذاری آیه " + ayahNumber + " با صدای " + reciterName + "…";
+      audioStatus.textContent = "در حال دریافت نشانی معتبر فایل آیه " + ayahNumber + " با صدای " + reciterName + "…";
       audioPlayButton.disabled = true;
       audioElement.pause();
-      audioElement.src = url;
-      audioElement.load();
-      updateAudioDownload();
       try {
+        const url = await resolveAudioFileUrl(index);
+        audioElement.src = url;
+        audioElement.load();
+        audioDownload.href = url;
+        audioDownload.style.display = "inline-block";
         await audioElement.play();
         audioSequenceActive = true;
         audioStatus.textContent = "در حال پخش آیه " + ayahNumber + " — " + reciterName;
         audioPlayButton.textContent = "Ⅱ مکث";
       } catch (error) {
         audioSequenceActive = false;
-        audioStatus.textContent = "پخش انجام نشد: " +
-          (error && error.name === "NotSupportedError" ? "قالب یا فایل صوتی پشتیبانی نشد." :
-           error && error.name === "NotAllowedError" ? "اجازه پخش صادر نشد؛ دوباره دکمه پخش را بزنید." :
-           "فایل دریافت نشد یا اتصال به منبع صوت برقرار نیست.");
+        audioStatus.textContent = "پخش انجام نشد: " + (error && error.message ? error.message : "فایل دریافت نشد یا اتصال به منبع صوت برقرار نیست.");
         audioPlayButton.textContent = "▶ تلاش دوباره";
       } finally {
         audioPlayButton.disabled = false;
