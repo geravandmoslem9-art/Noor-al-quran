@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v49";
+const SHELL_CACHE = "noor-shell-v50";
 const DATA_CACHE = "noor-data-v3";
-const SHELL_FILES = ["/", "/app.js?v=67", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js"];
+const SHELL_FILES = ["/", "/app.js?v=67", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html"];
 
 
 const OFFLINE_ASSETS = [
@@ -14,6 +14,7 @@ const OFFLINE_ASSETS = [
   { url: "/data/asbab.json", label: "نسخه محلی شأن نزول" },
   { url: "/data/hadith.json", label: "بانک روایات" },
   { url: "/data/hadith-sources.json", label: "فهرست منابع روایی" },
+  { url: "/data/rijal-sources.json", label: "کتابخانه منابع رجال" },
   { url: "/api/hadith-library/book/al-kafi", label: "کتاب الکافی" },
   { url: "/api/hadith-library/book/man-la-yahduruhu-al-faqih", label: "من لا یحضره الفقیه" },
   { url: "/api/hadith-library/book/tahdhib-al-ahkam", label: "تهذیب الأحکام" },
