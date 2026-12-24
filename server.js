@@ -7,6 +7,7 @@ const { Readable } = require("stream");
 const { pipeline } = require("stream/promises");
 const tar = require("tar");
 const crypto = require("crypto");
+const { runPrimaryHadithImport, getPrimaryHadithStatus } = require("./lib/primary-hadith-importer");
 const DATA_ROOT = process.env.DATA_DIR || "/data";
 const QURAN_CACHE_ROOT = path.join(DATA_ROOT, "cache", "quran");
 const quranResponseCache = new Map();
@@ -172,6 +173,11 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/api/hadith-library/status", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(getPrimaryHadithStatus());
+});
 
 async function getCachedQuranApiResponse(url) {
   const key = crypto.createHash("sha256").update(url).digest("hex");
@@ -1720,6 +1726,13 @@ function startServer() {
   app.listen(PORT, () => {
     console.log("Noor Al-Quran server running on port " + PORT + "; persistent storage: " + DATA_ROOT);
     initializeTafsirBanks().catch(error => console.error("Tafsir initialization error:", error));
+    if (process.env.ENABLE_PRIMARY_HADITH_IMPORT !== "false") {
+      runPrimaryHadithImport(DATA_ROOT).then(status => {
+        console.log("Primary hadith library import status: " + JSON.stringify(status));
+      }).catch(error => {
+        console.error("Primary hadith library import failed:", error.message);
+      });
+    }
   });
 }
 initializePersistentStorage().then(startServer).catch(error => {
