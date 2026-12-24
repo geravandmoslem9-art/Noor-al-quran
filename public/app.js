@@ -614,7 +614,7 @@ async function openTafsirComparison(surah, ayah, surahName) {
   document.getElementById("comparisonTitle").textContent =
     "مقایسه متن تفاسیر سوره " + surahName + " (آیه " + ayah + ")";
   document.getElementById("comparisonNote").textContent =
-    "در این بخش فقط متن مربوط به همین آیه نمایش داده می‌شود؛ متن منبع از تحلیل هوشمند جداست.";
+    "متن مستقل آیه در صورت وجود بخش‌بندی روشن نمایش داده می‌شود؛ اگر منبع چندآیه‌ای و غیرقابل‌تفکیک باشد، محدوده اصلی منبع حفظ می‌شود.";
   const panels = document.getElementById("comparisonPanels");
   if (!panels) throw new Error("بخش نمایش تفاسیر در صفحه پیدا نشد؛ صفحه را به‌روزرسانی کنید.");
   let verseBox = document.getElementById("comparisonVerse");
