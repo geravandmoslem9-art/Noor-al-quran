@@ -645,18 +645,18 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
       .replace(/ک/g, "ك")
       .replace(/[^\p{L}\p{N}]/gu, "");
 
-    // Mizan must have an explicit Arabic verse anchor for verse-level display.
-    // Never substitute a neighboring verse's paragraph as the requested verse's tafsir.
+    // Extract Mizan's explicitly quoted verse paragraphs and map them to
+    // the Arabic verse blocks bundled in the same source record.
     const markerPattern = /^\s*\*\s*﴿([^﴿]*?)﴾/gm;
+    const anchors = [];
     for (const match of commentary.matchAll(markerPattern)) {
       const quote = normalizeArabic(match[1]);
       if (quote.length < 18) continue;
       const candidates = verseBlocks.filter(item => {
         const verse = normalizeArabic(item.arabic);
-        return verse.includes(quote);
+        return verse.includes(quote) || quote.includes(verse);
       });
-      if (candidates.length !== 1 || candidates[0].number !== target) continue;
-
+      if (candidates.length !== 1) continue;
       const lineStart = commentary.lastIndexOf("\n", match.index) + 1;
       const nextMarker = commentary.slice(match.index + match[0].length)
         .search(/\n\s*\*\s*﴿/);
@@ -664,16 +664,41 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
         ? commentary.length
         : match.index + match[0].length + nextMarker;
       const excerpt = commentary.slice(lineStart, end).trim();
-      if (excerpt.length >= 80) {
-        return "### بخش دارای ارجاع مستقیم به آیه " + target +
-          "\n\nاین بخش با عبارت عربی همین آیه در متن المیزان تطبیق داده شده است.\n\n" + excerpt;
+      if (excerpt.length >= 50) {
+        anchors.push({ ayah: candidates[0].number, excerpt });
       }
     }
 
-    return "### متن مستقل آیه " + target + " در این مدخل یافت نشد\n\n" +
-      "بانک دیجیتال فعلی المیزان، این آیه را در یک مدخل مشترک با آیات دیگر ثبت کرده است؛ " +
-      "اما در متن بازیابی‌شده، بند تفسیریِ دارای ارجاع مستقیم و قابل‌تطبیق با عبارت عربی آیه " +
-      target + " پیدا نشد. برای جلوگیری از انتساب نادرست، تفسیر آیات مجاور به‌جای تفسیر این آیه نمایش داده نمی‌شود. " +
+    const exact = anchors.filter(item => item.ayah === target);
+    if (exact.length) {
+      return "### بخش دارای ارجاع مستقیم به آیه " + target +
+        "\n\nاین بخش با عبارت عربی همین آیه در متن المیزان تطبیق داده شده است.\n\n" +
+        exact.map(item => item.excerpt).join("\n\n");
+    }
+
+    // If Mizan stores several verses as one entry and has no separate
+    // paragraph for the requested verse, show only a small, clearly-labelled
+    // neighborhood rather than silently substituting another verse.
+    const nearby = anchors
+      .filter(item => Math.abs(item.ayah - target) <= 2)
+      .sort((a, b) => a.ayah - b.ayah)
+      .slice(0, 5);
+    if (nearby.length) {
+      const numbers = [...new Set(nearby.map(item => item.ayah))];
+      return "### بخش‌های نزدیک به آیه " + target + " در المیزان" +
+        "\n\nبرای آیه " + target + " بند مستقلِ قابل‌تطبیقی در این مدخل پیدا نشد؛ " +
+        "بنابراین به‌جای نسبت‌دادن متن آیات دیگر به این آیه، فقط بندهای دارای نقل مستقیم از آیات نزدیک (حداکثر دو آیه قبل یا بعد) نمایش داده می‌شود. " +
+        "این متن، تفسیر مستقل آیه " + target + " محسوب نمی‌شود." +
+        "\n\n**آیاتِ دارای بند در این گزیده:** " + numbers.join("، ") +
+        "\n\n" + nearby.map(item =>
+          "#### آیه " + item.ayah + "\n\n" + item.excerpt
+        ).join("\n\n");
+    }
+
+    return "### متن مستقل آیه " + target + " در این مدخل یافت نشد" +
+      "\n\nبانک دیجیتال فعلی المیزان این آیه را در یک مدخل مشترک ثبت کرده است، " +
+      "اما نه بند مستقلی با نقل مستقیم از همین آیه پیدا شد و نه بند مشخصی از دو آیه قبل یا بعد. " +
+      "برای جلوگیری از انتساب نادرست، متن نامرتبط نمایش داده نمی‌شود. " +
       "این پیام به معنی نبود بحث درباره آیه در تمام نسخه‌های چاپی یا دیگر منابع المیزان نیست.";
   }
 
@@ -1120,7 +1145,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-phrase-search-v12-2026-12-24",
+    build_marker: "tafsir-mizan-neighbor-context-v13-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
