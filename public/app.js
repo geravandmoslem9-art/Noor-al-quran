@@ -485,7 +485,7 @@ async function loadSurahReader() {
     const reciterSelect = document.createElement("select");
     reciterSelect.setAttribute("aria-label", "انتخاب قاری قرآن");
     [
-      { value: "abdulbasit", label: "ترتیل عبدالباسط عبدالصمد" },
+      { value: "abdulbasit", label: "صوت عبدالباسط عبدالصمد" },
       { value: "parhizgar", label: "ترتیل شهریار پرهیزگار" }
     ].forEach(item => {
       const option = document.createElement("option");
