@@ -1359,6 +1359,14 @@ async function askAI() {
         const body = document.createElement("p");
         body.textContent = source.text || "متن در دسترس نیست.";
         panel.append(title, body);
+        if (source.sourceUrl && /^https?:\\/\\//i.test(source.sourceUrl)) {
+          const sourceLink = document.createElement("a");
+          sourceLink.href = source.sourceUrl;
+          sourceLink.target = "_blank";
+          sourceLink.rel = "noopener noreferrer";
+          sourceLink.textContent = "مشاهده رکورد در منبع اصلی";
+          panel.appendChild(sourceLink);
+        }
         if (source.reference) {
           const ref = document.createElement("p");
           ref.className = "muted";
