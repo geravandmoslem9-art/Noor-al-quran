@@ -1,0 +1,55 @@
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const state={page:1,totalPages:0,total:0,query:"",book:"all",busy:false};
+function text(value){return value===null||value===undefined?"":String(value)}
+function flatten(value){if(value===null||value===undefined)return"";if(Array.isArray(value))return value.map(flatten).filter(Boolean).join(" ");if(typeof value==="object")return Object.values(value).map(flatten).filter(Boolean).join(" ");return String(value)}
+function el(tag,cls,content){const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=content;return node}
+function addTags(parent,values){const list=Array.isArray(values)?values:[];list.forEach(value=>{const label=typeof value==="string"?value:text(value?.name||value?.title||value?.topic);if(label.trim())parent.appendChild(el("span","tag",label))})}
+function renderRecord(item,index){
+ const card=el("article","record");
+ const title=el("h3","",((state.page-1)*20+index+1).toLocaleString("fa-IR")+". "+text(item.sourceBook||"کتاب حدیثی"));
+ card.appendChild(title);
+ const meta=[item.author,item.volume?"جلد "+item.volume:"",item.localNumber?"شماره "+item.localNumber:"",item.globalIndex?"شناسه کل "+item.globalIndex:""].filter(Boolean).join(" • ");
+ if(meta)card.appendChild(el("div","meta",meta));
+ if(item.chapterTitle||item.chapterPath)card.appendChild(el("p","muted","باب: "+text(item.chapterTitle||item.chapterPath)));
+ card.appendChild(el("p","arabic",text(item.arabicText)||"متن عربی در رکورد ثبت نشده است."));
+ const translations=flatten(item.translations);
+ if(translations.trim())card.appendChild(el("div","translation","ترجمه / متن تکمیلی: "+translations));
+ else card.appendChild(el("p","muted","ترجمه فارسی در داده دریافتی این روایت موجود نیست."));
+ card.appendChild(el("p","chain muted","سلسله راویان: "+(text(item.narratorChain).trim()||"در داده منبع ثبت نشده است.")));
+ const topics=el("div");addTags(topics,item.topics);addTags(topics,item.tags);if(topics.childNodes.length){card.appendChild(el("strong","", "موضوعات و برچسب‌ها:"));card.appendChild(topics)}
+ if(Array.isArray(item.relatedQuran)&&item.relatedQuran.length){card.appendChild(el("p","muted","آیات مرتبط ثبت‌شده: "+item.relatedQuran.map(x=>text(x.ref||x)).join("، ")))}
+ card.appendChild(el("p","muted","وضعیت پژوهشی: نیازمند مقابله با چاپ معتبر و ارزیابی مستقل سند."));
+ if(item.sourceUrl){try{const url=new URL(item.sourceUrl);if(url.protocol==="https:"){const a=el("a","", "مشاهده منبع دیجیتال");a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";card.appendChild(a)}}catch(_){}}
+ return card;
+}
+function setBusy(value){state.busy=value;$("search").disabled=value;$("previous").disabled=value||state.page<=1;$("next").disabled=value||state.page>=state.totalPages}
+async function search(page){
+ const q=$("query").value.trim();
+ const ref=/^[0-9۰-۹٠-٩]+\s*[:：/]\s*[0-9۰-۹٠-٩]+$/.test(q);
+ if(!q||(!ref&&q.length<2)){ $("status").textContent="حداقل دو نویسه یا نشانی آیه مانند ۲:۲۵۵ وارد کن.";return}
+ state.query=q;state.book=$("book").value;state.page=page||1;setBusy(true);
+ $("status").textContent="در حال جست‌وجو در متن کتاب‌ها...";
+ $("results").replaceChildren();$("summary").textContent="";$("pagination").hidden=true;
+ try{
+  const params=new URLSearchParams({book:state.book,page:String(state.page),limit:"20"});
+  if(ref)params.set("reference",q);else params.set("q",q);
+  const response=await fetch("/api/hadith-library/search?"+params.toString(),{cache:"no-store"});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"جست‌وجو ناموفق بود.");
+  state.total=Number(data.total)||0;state.totalPages=Number(data.totalPages)||0;state.page=Number(data.page)||1;
+  $("summary").textContent="تعداد نتایج: "+state.total.toLocaleString("fa-IR")+" • صفحه "+state.page.toLocaleString("fa-IR")+" از "+state.totalPages.toLocaleString("fa-IR");
+  (data.records||[]).forEach((item,index)=>$("results").appendChild(renderRecord(item,index)));
+  if(!(data.records||[]).length)$("results").appendChild(el("div","panel","در متن دیجیتال دریافت‌شده نتیجه‌ای پیدا نشد. نبود نتیجه، به معنی نبود روایت در همه منابع نیست."));
+  $("status").textContent=data.note||"جست‌وجو انجام شد.";
+  $("pagination").hidden=state.totalPages<=1;$("pageInfo").textContent="صفحه "+state.page.toLocaleString("fa-IR")+" از "+state.totalPages.toLocaleString("fa-IR");
+ }catch(error){$("status").textContent="خطا: "+error.message}
+ finally{setBusy(false)}
+}
+$("search").addEventListener("click",()=>search(1));
+$("query").addEventListener("keydown",event=>{if(event.key==="Enter")search(1)});
+$("book").addEventListener("change",()=>{if(state.query)search(1)});
+$("previous").addEventListener("click",()=>{if(state.page>1)search(state.page-1)});
+$("next").addEventListener("click",()=>{if(state.page<state.totalPages)search(state.page+1)});
+$("clear").addEventListener("click",()=>{$("query").value="";$("results").replaceChildren();$("summary").textContent="";$("status").textContent="عبارت جست‌وجو پاک شد.";$("pagination").hidden=true;state.query="";state.page=1;state.totalPages=0});
+})();
