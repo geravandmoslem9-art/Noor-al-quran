@@ -642,9 +642,9 @@ async function openTafsir(book) {
     return;
   }
   const books = {
-    mizan: { title: "تفسیر المیزان", key: "mizan" },
-    nemuneh: { title: "تفسیر نمونه", key: "nemuneh" },
     noor: { title: "تفسیر نور", key: "noor" },
+    nemuneh: { title: "تفسیر نمونه", key: "nemuneh" },
+    mizan: { title: "تفسیر المیزان", key: "mizan" },
     majma: { title: "تفسیر مجمع‌البیان", key: "majma" }
   };
   const selected = books[book];
@@ -786,9 +786,9 @@ async function openTafsirComparison(surah, ayah, surahName) {
     if (!data || typeof data !== "object") throw new Error("پاسخ بانک تفاسیر معتبر نیست.");
     panels.replaceChildren();
     const books = [
-      { name: "المیزان — علامه طباطبایی", key: "المیزان" },
+      { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" },
       { name: "تفسیر نمونه — آیت‌الله مکارم شیرازی و همکاران", key: "تفسیر نمونه" },
-      { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" }
+      { name: "المیزان — علامه طباطبایی", key: "المیزان" }
     ];
     books.forEach(function(book) {
       const panel = document.createElement("section");
@@ -974,7 +974,7 @@ async function runSmartComparison() {
       try {
         const data = await fetchTafsirJsonWithWait("/api/tafsir/verse?reference=" +
           encodeURIComponent(match[1] + ":" + match[2]));
-        const names = ["المیزان", "تفسیر نمونه", "تفسیر نور"];
+        const names = ["تفسیر نور", "تفسیر نمونه", "المیزان"];
         names.forEach(function(name) {
           const text = data.sources && data.sources[name];
           if (!text) return;
@@ -1436,7 +1436,12 @@ async function runResearch() {
         ? "متن‌های بازیابی‌شده از بانک تفاسیر برای سوره " + (data.name || surahNames[surahNumber - 1]) + ". فقط منابعی نمایش داده می‌شوند که متنشان واقعاً در بانک داخلی موجود است."
         : "متن‌های تفسیری بازیابی‌شده برای آیه " + data.reference + ".";
       result.appendChild(intro);
-      const sourceEntries = Object.entries(sources);
+      const tafsirDisplayOrder = ["تفسیر نور", "تفسیر نمونه", "المیزان"];
+      const sourceEntries = Object.entries(sources).sort(function(a, b) {
+        const ai = tafsirDisplayOrder.indexOf(a[0]);
+        const bi = tafsirDisplayOrder.indexOf(b[0]);
+        return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+      });
       if (!sourceEntries.length) {
         const empty = document.createElement("p");
         empty.textContent = "برای این " + (surahNumber ? "سوره" : "آیه") + " متنی از بانک‌های داخلی المیزان، نمونه یا نور بازیابی نشد؛ بنابراین دیدگاهی به مفسری نسبت داده نمی‌شود.";
