@@ -251,6 +251,13 @@
     .reader-verse-actions { display:flex; gap:7px; flex-wrap:wrap; margin-top:10px; }
     .reader-verse-actions button { padding:7px 11px; font-size:12px; }
     .reader-verse-actions .secondary { background:#edf3eb; }
+    .reader-translations { display:grid; gap:8px; margin-top:10px; }
+    .reader-translation-item { background:#f7f9f3; border:1px solid #e8eee4; border-radius:10px; padding:9px 11px; line-height:2; color:#405449; }
+    .reader-translation-item strong { display:block; color:#66804e; font-size:12px; margin-bottom:3px; }
+    .reader-audio-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #edf0e9; }
+    .reader-audio-actions button,.reader-audio-actions a { display:inline-flex; align-items:center; gap:6px; border-radius:9px; padding:8px 11px; font:inherit; font-size:12px; text-decoration:none; }
+    .reader-audio-actions a { background:#edf3eb; color:#24513e; }
+    .reader-audio-actions button.audio-playing { background:#8a7041; }
     .card h2 { display:flex; align-items:center; gap:9px; }
     .card h2:after { content:""; height:2px; flex:1; background:linear-gradient(90deg,#d9e5d7,transparent); }
     button,a,select,input,textarea { -webkit-tap-highlight-color:transparent; }
@@ -421,6 +428,7 @@
         <select id="translationEdition" aria-label="انتخاب ترجمه فارسی">
           <option value="fa.fooladvand">ترجمه فولادوند</option>
           <option value="fa.makarem">ترجمه آیت‌الله مکارم شیرازی</option>
+          <option value="fa.ghomshei">ترجمه الهی قمشه‌ای</option>
         </select>
         <label for="readerSurah">انتخاب سوره</label>
         <select id="readerSurah" aria-label="انتخاب سوره برای مطالعه"></select>
