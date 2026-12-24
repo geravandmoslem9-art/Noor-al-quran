@@ -1449,6 +1449,7 @@ async function runResearch() {
       const params = new URLSearchParams();
       if (verseMatch) params.set("reference", toLatin(verseMatch[1]) + ":" + toLatin(verseMatch[2]));
       else params.set("q", [reference, question].filter(Boolean).join(" "));
+      params.set("book", (document.getElementById("primaryHadithBookFilter") || {}).value || "all");
       params.set("limit", "30");
       const response = await fetch("/api/hadith-library/search?" + params.toString(), { cache: "no-store" });
       const data = await response.json();
@@ -1456,7 +1457,8 @@ async function runResearch() {
       const records = data.records || [];
       result.replaceChildren();
       const intro = document.createElement("p");
-      intro.textContent = "نتایج جست‌وجو در متن کامل چهار کتاب اربعه: " +
+      const selectedBook = (data.books || []).map(book => book.name).join("، ");
+      intro.textContent = "نتایج جست‌وجو در " + (selectedBook || "کتابخانه حدیثی") + ": " +
         Number(data.total || 0).toLocaleString("fa-IR") + " رکورد. " +
         "صفحه " + Number(data.page || 1).toLocaleString("fa-IR") + " از " +
         Number(data.totalPages || 0).toLocaleString("fa-IR");
@@ -1480,6 +1482,20 @@ async function runResearch() {
         arabic.style.cssText = "font-family:serif;line-height:2.2;text-align:justify";
         arabic.textContent = item.arabicText || "متن عربی در این رکورد ثبت نشده است.";
         card.appendChild(arabic);
+        Object.entries(item.translations || {}).forEach(function(entry) {
+          const flatten = function(value) {
+            if (value === null || value === undefined) return "";
+            if (Array.isArray(value)) return value.map(flatten).filter(Boolean).join(" ");
+            if (typeof value === "object") return Object.values(value).map(flatten).filter(Boolean).join(" ");
+            return String(value);
+          };
+          const translationText = flatten(entry[1]);
+          if (!translationText.trim()) return;
+          const translation = document.createElement("p");
+          translation.className = "verse-translation";
+          translation.textContent = "ترجمه / متن تکمیلی (" + entry[0] + "): " + translationText;
+          card.appendChild(translation);
+        });
         const chain = document.createElement("p");
         chain.className = "muted";
         chain.textContent = "سلسله راویان: " + (item.narratorChain || "در داده منبع ثبت نشده");
