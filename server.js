@@ -278,6 +278,9 @@ app.get("/api/hadith-library/search", async (req, res) => {
   const referenceMatch = rawReference.match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})$/);
   const reference = referenceMatch ? Number(referenceMatch[1]) + ":" + Number(referenceMatch[2]) : null;
   const bookId = String(req.query.book || "all");
+  const categoryFilters = String(req.query.category || "").split("|").map(value => normalizeHadithSearchText(value)).filter(Boolean);
+  const sourceFilters = String(req.query.source || "").split("|").map(value => String(value).trim()).filter(Boolean);
+  const imamFilters = String(req.query.imam || "").split("|").map(value => normalizeHadithSearchText(value)).filter(Boolean);
   const page = Math.max(1, Math.min(100000, Number.parseInt(req.query.page, 10) || 1));
   const limit = Math.max(1, Math.min(50, Number.parseInt(req.query.limit, 10) || 20));
   if (bookId !== "all" && !BOOKS.some(book => book.id === bookId)) {
@@ -288,7 +291,11 @@ app.get("/api/hadith-library/search", async (req, res) => {
   }
   if (q.length > 100) return res.status(400).json({ error: "عبارت جست‌وجو بیش از حد طولانی است." });
   try {
-    const selectedBooks = bookId === "all" ? BOOKS : BOOKS.filter(book => book.id === bookId);
+    let selectedBooks = bookId === "all" ? BOOKS : BOOKS.filter(book => book.id === bookId);
+    const knownSourceIds = sourceFilters.filter(id => BOOKS.some(book => book.id === id));
+    if (knownSourceIds.length) {
+      selectedBooks = selectedBooks.filter(book => knownSourceIds.includes(book.id));
+    }
     const matches = [];
     const translationBank = await readHadithTranslationBank();
     for (const book of selectedBooks) {
@@ -301,6 +308,20 @@ app.get("/api/hadith-library/search", async (req, res) => {
         };
         const relationTypes = reference ? primaryHadithMatchesReference(record, reference) : [];
         if (reference && !relationTypes.length) continue;
+        if (sourceFilters.length && !knownSourceIds.length) {
+          const sourceText = normalizeHadithSearchText(record.sourceBook || book.name);
+          if (!sourceFilters.some(value => sourceText.includes(normalizeHadithSearchText(value)))) continue;
+        }
+        if (categoryFilters.length) {
+          const categoryText = normalizeHadithSearchText([
+            record.category, record.categories, record.type, record.topics, record.tags
+          ]);
+          if (!categoryFilters.some(value => categoryText.includes(value))) continue;
+        }
+        if (imamFilters.length) {
+          const imamText = normalizeHadithSearchText([record.imam, record.imams, record.attribution]);
+          if (!imamFilters.some(value => imamText.includes(value))) continue;
+        }
         if (q) {
           const haystack = normalizeHadithSearchText([
             record.arabicText, mergedTranslations, record.sourceBook, record.chapterTitle,
