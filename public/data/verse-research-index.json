@@ -14232,9 +14232,9 @@
       "ayah": 1,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 1
     },
     {
       "reference": "10:2",
