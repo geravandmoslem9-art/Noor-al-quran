@@ -391,10 +391,9 @@ app.get("/api/research/surah", async (req, res) => {
         readResearchJson("asbab.json"), readResearchJson("hadith.json")
       ]);
       const asbabSurah = (asbabBank.surahs || []).find(item => Number(item.number) === surahNumber);
-      const asbabReports = (asbabSurah?.reports || []).filter(item => {
-        const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
-        return match && Number(match[1]) === surahNumber;
-      });
+      const asbabReports = (asbabSurah?.reports || []).filter(item =>
+        reportCoversSurah(item, surahNumber)
+      );
       const hadithRecords = (hadithBank.records || []).filter(item => reportCoversSurah(item, surahNumber));
       const tafsirCounts = {};
       for (const [key, title] of Object.entries({ mizan: "المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" })) {
