@@ -309,6 +309,7 @@
 
 <nav class="main-nav" aria-label="منوی اصلی نورالقرآن">
   <a class="nav-brand" href="#home"><span class="nav-brand-mark">۞</span> نورالقرآن</a>
+  <a href="/encyclopedia.html"><span>✧</span> دانشنامه جامع</a>
   <span class="nav-group-title">مطالعه</span>
   <a href="#home"><span>⌂</span> خانه</a>
   <a href="#quran"><span>📖</span> قرآن کریم</a>
@@ -538,7 +539,17 @@
       <button id="runResearchButton" type="button" data-action="run-research">شروع پژوهش</button>
     </div>
     <div id="hadithFilters" class="research-form" hidden style="margin-top:12px">
-      <strong>فیلترهای انتخابی روایات</strong>
+      <strong>جست‌وجوی کتابخانه چهارگانه</strong>
+      <label for="primaryHadithBookFilter">محدوده جست‌وجو</label>
+      <select id="primaryHadithBookFilter" style="width:100%;margin:8px 0;padding:11px;border:1px solid #dce5d8;border-radius:10px;background:#fff">
+        <option value="all">هر چهار کتاب اربعه</option>
+        <option value="al-kafi">الکافی</option>
+        <option value="man-la-yahduruhu-al-faqih">من لا یحضره الفقیه</option>
+        <option value="tahdhib-al-ahkam">تهذیب الأحکام</option>
+        <option value="al-istibsar">الاستبصار</option>
+      </select>
+      <p class="muted">عبارت عربی یا فارسی، نام راوی یا نشانی آیه را در کادر بالای صفحه وارد کن. جست‌وجو در متن دیجیتال کتاب‌های انتخاب‌شده انجام می‌شود.</p>
+      <strong>فیلترهای تکمیلی روایات</strong>
       <p class="muted">گزینه‌ها از مأخذهای ثبت‌شده در بانک آفلاین ساخته می‌شوند؛ می‌توانی چند کتاب، دسته و انتساب را هم‌زمان انتخاب کنی. این فهرست، منابعِ نقل‌شده در رکوردهای موجود را نشان می‌دهد، نه متن کامل همه کتاب‌ها.</p>
       <details style="padding:8px 0;border-bottom:1px solid #e3e9df">
         <summary style="cursor:pointer;font-weight:700">دسته‌بندی روایت‌ها</summary>

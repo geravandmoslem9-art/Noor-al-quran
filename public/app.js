@@ -1444,104 +1444,116 @@ async function runResearch() {
       }
     }
     if (activeResearchType === "hadith") {
-      const bankResponse = await fetch("/data/hadith.json", { cache: "no-store" });
-      if (!bankResponse.ok) throw new Error("بانک آفلاین روایات در این دستگاه در دسترس نیست؛ ابتدا بسته آفلاین را دریافت کن.");
-      const bank = await bankResponse.json();
-      const allRecords = Array.isArray(bank.records) ? bank.records : [];
       const verseMatch = reference.match(/^\s*([0-9۰-۹٠-٩]+)\s*[:：/]\s*([0-9۰-۹٠-٩]+)\s*$/);
       const toLatin = value => String(value || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
-      const surahInput = reference.replace(/^سوره\s*/i, "").trim();
-      const surahNumber = verseMatch ? null : resolveSurah(surahInput);
-      let matched;
-      if (verseMatch) {
-        const requestedSurah = Number(toLatin(verseMatch[1]));
-        const requestedAyah = Number(toLatin(verseMatch[2]));
-        matched = allRecords.filter(item => String(item.verse || "").split(/[;,،]+/).some(part => {
-          const m = part.trim().match(/^(\d+)\s*:\s*(\d+)(?:\s*[-–]\s*(\d+))?$/);
-          if (!m || Number(m[1]) !== requestedSurah) return false;
-          return requestedAyah >= Number(m[2]) && requestedAyah <= Number(m[3] || m[2]);
-        }));
-      } else if (surahNumber) {
-        matched = allRecords.filter(item => String(item.verse || "").split(/[;,،]+/).some(part => {
-          const m = part.trim().match(/^(\d+)\s*:/);
-          return m && Number(m[1]) === surahNumber;
-        }));
-      } else {
-        const query = (reference + " " + question).trim().toLocaleLowerCase("fa");
-        const normalize = value => String(value || "").replace(/[\u064B-\u065F\u0670ـ]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک").toLocaleLowerCase("fa");
-        const q = normalize(query);
-        matched = allRecords.filter(item => normalize([
-          item.summary, item.sourceBook, item.imam, item.narratorChain, item.researchNote, item.verse,
-          item.arabicText, item.persianTranslation, item.chapter, item.sourceLocator
-        ].join(" ")).includes(q));
-      }
-      const records = applyHadithFilters(matched);
+      const params = new URLSearchParams();
+      if (verseMatch) params.set("reference", toLatin(verseMatch[1]) + ":" + toLatin(verseMatch[2]));
+      else params.set("q", [reference, question].filter(Boolean).join(" "));
+      params.set("book", (document.getElementById("primaryHadithBookFilter") || {}).value || "all");
+      params.set("limit", "30");
+      const response = await fetch("/api/hadith-library/search?" + params.toString(), { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "جست‌وجو در کتابخانه حدیثی انجام نشد.");
+      const records = data.records || [];
       result.replaceChildren();
       const intro = document.createElement("p");
-      intro.textContent = "جست‌وجوی آفلاین در بانک ثبت‌شده نورالقرآن: " +
-        records.length.toLocaleString("fa-IR") + " نتیجه از " + allRecords.length.toLocaleString("fa-IR") +
-        " نقل موجود. مأخذها در کارت هر روایت جداگانه ذکر شده‌اند.";
+      const selectedBook = (data.books || []).map(book => book.name).join("، ");
+      intro.textContent = "نتایج جست‌وجو در " + (selectedBook || "کتابخانه حدیثی") + ": " +
+        Number(data.total || 0).toLocaleString("fa-IR") + " رکورد. " +
+        "صفحه " + Number(data.page || 1).toLocaleString("fa-IR") + " از " +
+        Number(data.totalPages || 0).toLocaleString("fa-IR");
       result.appendChild(intro);
-      if (!records.length) {
-        const empty = document.createElement("p");
-        empty.textContent = "در بانک آفلاین فعلی برای این جست‌وجو رکوردی پیدا نشد. این نتیجه به‌هیچ‌وجه به معنی نبود روایت در منابع حدیثی نیست؛ فقط یعنی در داده‌های ذخیره‌شده این دستگاه نتیجه‌ای ثبت نشده است. می‌توانی عبارت دیگری جست‌وجو کنی یا فیلترها را پاک کنی.";
-        result.appendChild(empty);
-      }
       records.forEach(function(item, index) {
         const card = document.createElement("section");
         card.className = "comparison-panel";
         const title = document.createElement("h4");
-        title.textContent = (index + 1) + ". " + (item.imam || "نقل روایی") + " — " + (item.verse || "ارجاع آیه ثبت نشده");
+        title.textContent = (index + 1) + ". " + (item.sourceBook || "کتاب حدیثی") +
+          (item.volume ? " | جلد " + item.volume : "") +
+          (item.localNumber ? " | شماره " + item.localNumber : "");
         card.appendChild(title);
-        const summary = document.createElement("p");
-        summary.textContent = item.summary || "خلاصه‌ای ثبت نشده است.";
-        card.appendChild(summary);
-        if (item.arabicText) {
-          const arabicLabel = document.createElement("h5");
-          arabicLabel.textContent = "متن عربی روایت";
-          card.appendChild(arabicLabel);
-          const arabic = document.createElement("p");
-          arabic.dir = "rtl";
-          arabic.lang = "ar";
-          arabic.style.cssText = "font-family:serif;line-height:2.1;text-align:justify";
-          arabic.textContent = item.arabicText;
-          card.appendChild(arabic);
+        if (item.chapterTitle || item.chapterPath) {
+          const chapter = document.createElement("p");
+          chapter.className = "muted";
+          chapter.textContent = "باب: " + (item.chapterTitle || item.chapterPath);
+          card.appendChild(chapter);
         }
-        if (item.persianTranslation) {
-          const translationLabel = document.createElement("h5");
-          translationLabel.textContent = "ترجمه فارسی";
-          card.appendChild(translationLabel);
+        const arabic = document.createElement("p");
+        arabic.dir = "rtl"; arabic.lang = "ar";
+        arabic.style.cssText = "font-family:serif;line-height:2.2;text-align:justify";
+        arabic.textContent = item.arabicText || "متن عربی در این رکورد ثبت نشده است.";
+        card.appendChild(arabic);
+        Object.entries(item.translations || {}).forEach(function(entry) {
+          const flatten = function(value) {
+            if (value === null || value === undefined) return "";
+            if (Array.isArray(value)) return value.map(flatten).filter(Boolean).join(" ");
+            if (typeof value === "object") return Object.values(value).map(flatten).filter(Boolean).join(" ");
+            return String(value);
+          };
+          const translationText = flatten(entry[1]);
+          if (!translationText.trim()) return;
           const translation = document.createElement("p");
-          translation.textContent = item.persianTranslation;
+          translation.className = "verse-translation";
+          translation.textContent = "ترجمه / متن تکمیلی (" + entry[0] + "): " + translationText;
           card.appendChild(translation);
-          if (item.translationNote) {
-            const translationNote = document.createElement("small");
-            translationNote.className = "muted";
-            translationNote.textContent = item.translationNote;
-            card.appendChild(translationNote);
-          }
-        }
-        const meta = document.createElement("p");
-        meta.textContent = "مأخذ ثبت‌شده: " + (item.sourceBook || "نامشخص") + "؛ " +
-          (item.sourceLocator || ("جلد " + (item.volume || "؟") + "، فصل " + (item.chapter || "؟") + "، روایت " + (item.hadithNumber || "؟"))) +
-          "\nراوی/طریق: " + (item.narratorChain || "در متن بازیابی‌شده مشخص نشده") +
-          "\nوضعیت بررسی سند: " + (item.chainStatus || "بررسی نشده") +
-          "\nیادداشت پژوهشی: " + (item.researchNote || "ندارد");
-        card.appendChild(meta);
+        });
+        const chain = document.createElement("p");
+        chain.className = "muted";
+        chain.textContent = "سلسله راویان: " + (item.narratorChain || "در داده منبع ثبت نشده");
+        card.appendChild(chain);
+        const status = document.createElement("p");
+        status.className = "muted";
+        status.textContent = "وضعیت: متن دیجیتال؛ نیازمند مقابله با چاپ و ارزیابی مستقل سند.";
+        card.appendChild(status);
         if (item.sourceUrl) {
           const link = document.createElement("a");
-          link.href = item.sourceUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "مشاهده مأخذ دیجیتال (نیازمند اینترنت)";
+          link.href = item.sourceUrl; link.target = "_blank"; link.rel = "noopener noreferrer";
+          link.textContent = "مشاهده منبع دیجیتال";
           card.appendChild(link);
         }
         result.appendChild(card);
       });
-      const caution = document.createElement("p");
-      caution.className = "muted";
-      caution.textContent = "این بانک چند مأخذ روایی را در نقل‌های گردآوری‌شده در تفسیر البرهان ثبت کرده است؛ فهرست منابع به معنی دسترسی کامل به متن همه آن کتاب‌ها نیست. نقل در کتاب نیز به‌تنهایی به معنای تصحیح سند نیست.";
-      result.appendChild(caution);
+      if (!records.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "در متن دیجیتال دریافت‌شده نتیجه‌ای پیدا نشد. نبود نتیجه، به معنی نبود روایت در همه منابع نیست.";
+        result.appendChild(empty);
+      }
+      const note = document.createElement("p");
+      note.className = "muted"; note.textContent = data.note || "";
+      result.appendChild(note);
+      if (Number(data.totalPages) > Number(data.page)) {
+        let currentPage = Number(data.page);
+        const next = document.createElement("button");
+        next.type = "button"; next.className = "secondary"; next.textContent = "نمایش صفحه بعد";
+        next.addEventListener("click", async function() {
+          params.set("page", String(currentPage + 1));
+          next.disabled = true; next.textContent = "در حال دریافت...";
+          try {
+            const nextResponse = await fetch("/api/hadith-library/search?" + params.toString(), { cache: "no-store" });
+            const nextData = await nextResponse.json();
+            if (!nextResponse.ok) throw new Error(nextData.error || "صفحه بعد دریافت نشد.");
+            next.remove();
+            nextData.records.forEach(function(item, index) {
+              const card = document.createElement("section"); card.className = "comparison-panel";
+              const title = document.createElement("h4");
+              title.textContent = (currentPage * 30 + index + 1) + ". " + item.sourceBook +
+                (item.volume ? " | جلد " + item.volume : "") + (item.localNumber ? " | شماره " + item.localNumber : "");
+              const body = document.createElement("p"); body.dir = "rtl"; body.lang = "ar";
+              body.style.cssText = "font-family:serif;line-height:2.2;text-align:justify"; body.textContent = item.arabicText;
+              const chapter = document.createElement("p"); chapter.className = "muted";
+              chapter.textContent = "باب: " + (item.chapterTitle || item.chapterPath || "ثبت نشده") +
+                " | سلسله راویان: " + (item.narratorChain || "ثبت نشده") +
+                " | وضعیت سند: نیازمند بررسی مستقل";
+              card.append(title, chapter, body); result.insertBefore(card, note);
+            });
+            currentPage = Number(nextData.page);
+            params.set("page", String(currentPage + 1));
+            if (Number(nextData.totalPages) > currentPage) {
+              next.disabled = false; next.textContent = "نمایش صفحه بعد"; result.insertBefore(next, note);
+            }
+          } catch (error) { next.disabled = false; next.textContent = "تلاش دوباره برای صفحه بعد"; }
+        });
+        result.appendChild(next);
+      }
       return;
     }
     if (activeResearchType === "scholars") {

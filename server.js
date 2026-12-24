@@ -202,6 +202,114 @@ app.get("/api/hadith-library/status", (req, res) => {
   });
 });
 
+
+// Full-text search across the four imported primary hadith books.
+// Records remain on persistent storage; only a lightweight in-memory cache is kept per book.
+const primaryHadithSearchCache = new Map();
+function flattenHadithSearchValue(value) {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value)) return value.map(flattenHadithSearchValue).filter(Boolean).join(" ");
+  if (typeof value === "object") return Object.values(value).map(flattenHadithSearchValue).filter(Boolean).join(" ");
+  return String(value);
+}
+function normalizeHadithSearchText(value) {
+  return flattenHadithSearchValue(value).normalize("NFC")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
+    .replace(/[ةۀ]/g, "ه").replace(/[\u200c\u200f\u200e]/g, " ")
+    .replace(/\s+/g, " ").trim().toLocaleLowerCase("fa");
+}
+async function getPrimaryBookForSearch(book) {
+  const file = path.join(DATA_ROOT, "banks", "hadith-primary", book.id + ".json");
+  const stat = await fs.stat(file);
+  const cached = primaryHadithSearchCache.get(book.id);
+  if (cached && cached.mtimeMs === stat.mtimeMs) return cached.records;
+  const parsed = JSON.parse(await fs.readFile(file, "utf8"));
+  const records = Array.isArray(parsed.records) ? parsed.records : [];
+  primaryHadithSearchCache.set(book.id, { mtimeMs: stat.mtimeMs, records });
+  return records;
+}
+function primaryHadithMatchesReference(record, reference) {
+  const refs = [];
+  for (const [relation, paths] of Object.entries(record.relations || {})) {
+    for (const item of (Array.isArray(paths) ? paths : [])) {
+      const match = String(item).match(/quran[:/](\d{1,3})[:/](\d{1,3})/);
+      if (match && Number(match[1]) + ":" + Number(match[2]) === reference) refs.push(relation);
+    }
+  }
+  for (const item of record.relatedQuran || []) {
+    const match = String(item.ref || "").match(/(\d{1,3})[:/](\d{1,3})/);
+    if (match && Number(match[1]) + ":" + Number(match[2]) === reference) refs.push(item.relationship || "related_quran");
+  }
+  return refs;
+}
+app.get("/api/hadith-library/search", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const q = normalizeHadithSearchText(req.query.q || "");
+  const rawReference = String(req.query.reference || "").trim()
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const referenceMatch = rawReference.match(/^(\d{1,3})\s*[:：/]\s*(\d{1,3})$/);
+  const reference = referenceMatch ? Number(referenceMatch[1]) + ":" + Number(referenceMatch[2]) : null;
+  const bookId = String(req.query.book || "all");
+  const page = Math.max(1, Math.min(100000, Number.parseInt(req.query.page, 10) || 1));
+  const limit = Math.max(1, Math.min(50, Number.parseInt(req.query.limit, 10) || 20));
+  if (bookId !== "all" && !BOOKS.some(book => book.id === bookId)) {
+    return res.status(400).json({ error: "شناسه کتاب معتبر نیست." });
+  }
+  if (!reference && q.length < 2) {
+    return res.status(400).json({ error: "برای جست‌وجو حداقل دو نویسه وارد کنید یا نشانی آیه را به شکل 2:255 بنویسید." });
+  }
+  if (q.length > 100) return res.status(400).json({ error: "عبارت جست‌وجو بیش از حد طولانی است." });
+  try {
+    const selectedBooks = bookId === "all" ? BOOKS : BOOKS.filter(book => book.id === bookId);
+    const matches = [];
+    for (const book of selectedBooks) {
+      const records = await getPrimaryBookForSearch(book);
+      for (const record of records) {
+        const relationTypes = reference ? primaryHadithMatchesReference(record, reference) : [];
+        if (reference && !relationTypes.length) continue;
+        if (q) {
+          const haystack = normalizeHadithSearchText([
+            record.arabicText, record.translations, record.sourceBook, record.chapterTitle,
+            record.chapterPath, record.path, record.localNumber, record.globalIndex,
+            record.narratorChain, record.topics, record.tags
+          ]);
+          if (!haystack.includes(q)) continue;
+        }
+        const chain = record.narratorChain;
+        const narratorChain = typeof chain === "string" ? chain :
+          Array.isArray(chain?.parts) ? chain.parts.map(part => part.text || "").filter(Boolean).join("، ") :
+          Array.isArray(chain) ? chain.map(part => typeof part === "string" ? part : part.text || "").filter(Boolean).join("، ") : "";
+        matches.push({
+          id: record.id, sourceId: book.id, sourceBook: record.sourceBook || book.name,
+          author: record.author || book.author, volume: record.volume || null,
+          chapterTitle: record.chapterTitle || null, chapterPath: record.chapterPath || null,
+          localNumber: record.localNumber || null, globalIndex: record.globalIndex || null,
+          path: record.path || null, arabicText: record.arabicText || "",
+          translations: record.translations || {}, narratorChain: narratorChain || "",
+          relatedQuran: record.relatedQuran || [], relationTypes,
+          topics: record.topics || [], tags: record.tags || [],
+          sourceUrl: record.sourceUrl || "", verificationStatus: "needs_verification",
+          attribution: record.attribution || "متن دیجیتال؛ نیازمند مقابله و بررسی سند"
+        });
+      }
+    }
+    const total = matches.length;
+    const start = (page - 1) * limit;
+    return res.json({
+      query: q, reference, book: bookId, page, limit, total,
+      totalPages: Math.ceil(total / limit),
+      records: matches.slice(start, start + limit),
+      books: selectedBooks.map(book => ({ id: book.id, name: book.name })),
+      note: "جست‌وجو در متن دیجیتال دریافت‌شده انجام می‌شود؛ نتایج، تصحیح سند یا مقابله با چاپ را اثبات نمی‌کنند."
+    });
+  } catch (error) {
+    console.error("Primary hadith search failed:", error);
+    return res.status(503).json({ error: "کتابخانه حدیثی هنوز روی دیسک پایدار قابل خواندن نیست؛ وضعیت دریافت کتاب‌ها را بررسی کنید." });
+  }
+});
+
 app.get("/api/hadith-library/book/:bookId", async (req, res) => {
   const book = BOOKS.find(item => item.id === req.params.bookId);
   if (!book) return res.status(404).json({ error: "شناسه کتاب معتبر نیست." });
