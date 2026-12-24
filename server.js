@@ -1658,7 +1658,7 @@ app.post("/api/chat", async (req, res) => {
     const sourceCards = [];
     const searchText = normalizeHadithSearchText([question, verse].filter(Boolean).join(" "));
     const stopWords = new Set(["درباره","برای","درباره","چیست","چگونه","آیا","چه","است","هست","را","از","به","در","با","و","یا","که","این","آن","من","ما","شده","شود","کنید","لطفا","لطفاً","مورد"]);
-    const terms = [...new Set(searchText.split(/\\s+/).filter(term => term.length >= 3 && !stopWords.has(term)))].slice(0, 8);
+    const terms = [...new Set(searchText.split(/\s+/).filter(term => term.length >= 3 && !stopWords.has(term)))].slice(0, 8);
     if (reference && requestedSources.includes("quran")) {
       const editions = [
         ["quran-uthmani", "متن عربی قرآن"],
@@ -1749,9 +1749,9 @@ app.post("/api/chat", async (req, res) => {
       }
     }
     if (sourceCards.length) {
-      contextText += "\\n\\nمنابع موضوعی بازیابی‌شده:\\n" + sourceCards.map(item =>
+      contextText += "\n\nمنابع موضوعی بازیابی‌شده:\n" + sourceCards.map(item =>
         item.title + "؛ " + (item.reference || "ارجاع دقیق ثبت نشده") + "\\n" + item.text + "\\n" + (item.notice || "")
-      ).join("\\n\\n");
+      ).join("\n\n");
     }
     const instructions = `
 تو دستیار پژوهشی دانشنامه هوشمند نورالقرآن با رویکرد منابع شیعه هستی.
