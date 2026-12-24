@@ -19,7 +19,7 @@ button.secondary{background:#e8efe7;color:var(--green);border:1px solid #d5e2d4}
 .muted{color:var(--muted);font-size:13px}.status{background:#f4f7f0;border-radius:10px;padding:10px;margin-top:12px}
 .record h3{margin:0 0 5px;color:var(--green);font-size:17px}.meta{color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);padding-bottom:8px}
 .arabic{font-family:serif;font-size:20px;line-height:2.25;text-align:justify;white-space:pre-wrap}
-.translation{background:#f5f8f2;padding:10px 12px;border-radius:10px;line-height:2.1}
+.translation{background:#f5f8f2;padding:10px 12px;border-radius:10px;line-height:2.1}.machine-translation{background:#fff8e8;border:1px solid #ead9a8}.machine-translation p{margin:6px 0}.machine-translation small{display:block}
 .chain{overflow-wrap:anywhere}.tag{display:inline-block;background:#edf3e9;color:#315b43;border-radius:20px;padding:2px 9px;margin:3px;font-size:12px}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 @media(max-width:600px){.controls{grid-template-columns:1fr}main{margin:12px auto}.panel,.record{padding:13px}}
@@ -29,7 +29,7 @@ button.secondary{background:#e8efe7;color:var(--green);border:1px solid #d5e2d4}
 <header><h1>🌿 کتابخانه حدیثی نورالقرآن</h1><p>جست‌وجوی تمام‌متن در کتب اربعه شیعه</p></header>
 <main>
 <div class="panel">
-<p>در متن دیجیتال چهار کتاب جست‌وجو کن؛ عبارت عربی یا فارسی، نام راوی، یا نشانی آیه مانند ۲:۲۵۵ را وارد کن.</p>
+<p>در متن دیجیتال چهار کتاب جست‌وجو کن؛ عبارت عربی یا فارسی، نام راوی، یا نشانی آیه مانند ۲:۲۵۵ را وارد کن. برای هر روایت می‌توانی ترجمه کمکی هوش مصنوعی بگیری؛ این ترجمه‌ها جدا از ترجمه‌های چاپی‌اند و نیازمند بازبینی هستند.</p>
 <div class="controls">
 <div><label for="query">عبارت جست‌وجو یا نشانی آیه</label><input id="query" type="search" placeholder="مثلاً الصلاه، توحید، یا ۲:۲۵۵"></div>
 <div><label for="book">انتخاب کتاب</label><select id="book">
@@ -44,6 +44,7 @@ button.secondary{background:#e8efe7;color:var(--green);border:1px solid #d5e2d4}
 <div id="summary" class="muted"></div>
 <div id="results" aria-live="polite"></div>
 <div id="pagination" class="panel" hidden><div class="pager"><button id="previous" class="secondary">صفحه قبل</button><span id="pageInfo" class="muted"></span><button id="next">صفحه بعد</button></div></div>
+<p class="muted">ترجمه‌های ماشینی پس از تولید روی دیسک پایدار ذخیره می‌شوند و در جست‌وجوی فارسی هم قابل بازیابی‌اند. این ترجمه‌ها به نام هیچ مترجم یا چاپی ثبت نمی‌شوند.</p>
 <p class="muted">تذکر پژوهشی: وجود یک رکورد در منبع دیجیتال به معنی اعتبار سند، صحت انتساب یا مقابله با چاپ معتبر نیست. وضعیت همه رکوردها تا زمان بررسی مستقل «نیازمند بررسی» است. نبود نتیجه نیز اثبات نمی‌کند که روایت در هیچ منبعی وجود ندارد.</p>
 </main>
 <script src="/hadith-library.js"></script>

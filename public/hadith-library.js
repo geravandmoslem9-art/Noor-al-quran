@@ -14,9 +14,38 @@ function renderRecord(item,index){
  if(meta)card.appendChild(el("div","meta",meta));
  if(item.chapterTitle||item.chapterPath)card.appendChild(el("p","muted","باب: "+text(item.chapterTitle||item.chapterPath)));
  card.appendChild(el("p","arabic",text(item.arabicText)||"متن عربی در رکورد ثبت نشده است."));
- const translations=flatten(item.translations);
- if(translations.trim())card.appendChild(el("div","translation","ترجمه / متن تکمیلی: "+translations));
- else card.appendChild(el("p","muted","ترجمه فارسی در داده دریافتی این روایت موجود نیست."));
+ const translationObject=item.translations&&typeof item.translations==="object"?item.translations:{};
+ const humanTranslations=Object.fromEntries(Object.entries(translationObject).filter(([key])=>key!=="fa_ai"));
+ const translations=flatten(humanTranslations);
+ if(translations.trim())card.appendChild(el("div","translation","ترجمه ثبت‌شده در داده منبع: "+translations));
+ const aiTranslation=text(translationObject.fa_ai);
+ if(aiTranslation.trim()){
+  const aiBox=el("div","translation machine-translation");
+  aiBox.appendChild(el("strong","","ترجمه کمکی هوش مصنوعی — بازبینی‌نشده"));
+  aiBox.appendChild(el("p","",aiTranslation));
+  aiBox.appendChild(el("small","muted",text(item.machineTranslation?.notice||"این ترجمه ماشینی است و باید با متن عربی بازبینی شود.")));
+  card.appendChild(aiBox);
+ }else if(!translations.trim()){
+  card.appendChild(el("p","muted","ترجمه انسانیِ ثبت‌شده برای این روایت در داده فعلی موجود نیست."));
+ }
+ if(!aiTranslation.trim()){
+  const translateButton=el("button","secondary","تهیه ترجمه کمکی فارسی");
+  translateButton.type="button";
+  translateButton.addEventListener("click",async()=>{
+   translateButton.disabled=true;translateButton.textContent="در حال ترجمه...";
+   try{
+    const response=await fetch("/api/hadith-library/translate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bookId:item.sourceId,recordId:item.id,arabicText:item.arabicText})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||"ترجمه انجام نشد.");
+    const result=data.translation||{};
+    const aiBox=el("div","translation machine-translation");
+    aiBox.appendChild(el("strong","","ترجمه کمکی هوش مصنوعی — بازبینی‌نشده"));
+    aiBox.appendChild(el("p","",text(result.text)));
+    aiBox.appendChild(el("small","muted",text(result.notice||"ترجمه ماشینی؛ نیازمند بازبینی.")));
+    translateButton.replaceWith(aiBox);
+   }catch(error){translateButton.disabled=false;translateButton.textContent="تلاش دوباره برای ترجمه";$( "status" ).textContent="ترجمه انجام نشد: "+error.message}
+  });
+  card.appendChild(translateButton);
+ }
  card.appendChild(el("p","chain muted","سلسله راویان: "+(text(item.narratorChain).trim()||"در داده منبع ثبت نشده است.")));
  const topics=el("div");addTags(topics,item.topics);addTags(topics,item.tags);if(topics.childNodes.length){card.appendChild(el("strong","", "موضوعات و برچسب‌ها:"));card.appendChild(topics)}
  if(Array.isArray(item.relatedQuran)&&item.relatedQuran.length){card.appendChild(el("p","muted","آیات مرتبط ثبت‌شده: "+item.relatedQuran.map(x=>text(x.ref||x)).join("، ")))}

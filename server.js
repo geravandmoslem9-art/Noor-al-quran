@@ -219,6 +219,32 @@ function normalizeHadithSearchText(value) {
     .replace(/[ةۀ]/g, "ه").replace(/[\u200c\u200f\u200e]/g, " ")
     .replace(/\s+/g, " ").trim().toLocaleLowerCase("fa");
 }
+
+const HADITH_TRANSLATIONS_FILE = path.join(BANK_ROOT, "hadith-translations.json");
+const hadithTranslationRateLimits = new Map();
+let hadithTranslationCache = null;
+async function readHadithTranslationBank() {
+  if (hadithTranslationCache) return hadithTranslationCache;
+  try {
+    const data = JSON.parse(await fs.readFile(HADITH_TRANSLATIONS_FILE, "utf8"));
+    hadithTranslationCache = data && data.records && typeof data.records === "object"
+      ? data : { version: 1, records: {} };
+  } catch (error) {
+    if (error.code !== "ENOENT") console.error("Hadith translation bank read failed:", error.message);
+    hadithTranslationCache = { version: 1, records: {} };
+  }
+  return hadithTranslationCache;
+}
+async function saveHadithMachineTranslation(bookId, recordId, entry) {
+  const bank = await readHadithTranslationBank();
+  bank.records[bookId + ":" + recordId] = entry;
+  const temp = HADITH_TRANSLATIONS_FILE + ".tmp";
+  await fs.mkdir(BANK_ROOT, { recursive: true });
+  await fs.writeFile(temp, JSON.stringify(bank, null, 2), "utf8");
+  await fs.rename(temp, HADITH_TRANSLATIONS_FILE);
+  hadithTranslationCache = bank;
+}
+
 async function getPrimaryBookForSearch(book) {
   const file = path.join(DATA_ROOT, "banks", "hadith-primary", book.id + ".json");
   const stat = await fs.stat(file);
@@ -264,14 +290,20 @@ app.get("/api/hadith-library/search", async (req, res) => {
   try {
     const selectedBooks = bookId === "all" ? BOOKS : BOOKS.filter(book => book.id === bookId);
     const matches = [];
+    const translationBank = await readHadithTranslationBank();
     for (const book of selectedBooks) {
       const records = await getPrimaryBookForSearch(book);
       for (const record of records) {
+        const savedTranslation = translationBank.records[book.id + ":" + record.id];
+        const mergedTranslations = {
+          ...(record.translations && typeof record.translations === "object" ? record.translations : {}),
+          ...(savedTranslation?.text ? { fa_ai: savedTranslation.text } : {})
+        };
         const relationTypes = reference ? primaryHadithMatchesReference(record, reference) : [];
         if (reference && !relationTypes.length) continue;
         if (q) {
           const haystack = normalizeHadithSearchText([
-            record.arabicText, record.translations, record.sourceBook, record.chapterTitle,
+            record.arabicText, mergedTranslations, record.sourceBook, record.chapterTitle,
             record.chapterPath, record.path, record.localNumber, record.globalIndex,
             record.narratorChain, record.topics, record.tags
           ]);
@@ -287,7 +319,7 @@ app.get("/api/hadith-library/search", async (req, res) => {
           chapterTitle: record.chapterTitle || null, chapterPath: record.chapterPath || null,
           localNumber: record.localNumber || null, globalIndex: record.globalIndex || null,
           path: record.path || null, arabicText: record.arabicText || "",
-          translations: record.translations || {}, narratorChain: narratorChain || "",
+          translations: mergedTranslations, machineTranslation: savedTranslation ? { provider: savedTranslation.provider, model: savedTranslation.model, createdAt: savedTranslation.createdAt, status: savedTranslation.status, notice: savedTranslation.notice } : null, narratorChain: narratorChain || "",
           relatedQuran: record.relatedQuran || [], relationTypes,
           topics: record.topics || [], tags: record.tags || [],
           sourceUrl: record.sourceUrl || "", verificationStatus: "needs_verification",
@@ -737,6 +769,85 @@ function aiErrorResponse(res, error, label) {
   return res.status(status).json({ error: message, details: detail });
 }
 
+
+
+app.post("/api/hadith-library/translate", async (req, res) => {
+  const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
+  const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
+  if (!apiKey) return res.status(503).json({
+    error: "کلید هوش مصنوعی روی سرور تنظیم نشده است؛ ترجمه ماشینی هنوز فعال نیست.",
+    aiConfigured: false
+  });
+  const bookId = String(req.body.bookId || "");
+  const recordId = String(req.body.recordId || "");
+  if (!BOOKS.some(book => book.id === bookId) || !recordId || recordId.length > 180) {
+    return res.status(400).json({ error: "شناسه روایت برای ترجمه معتبر نیست." });
+  }
+  const clientIp = String(req.ip || "unknown");
+  const now = Date.now();
+  const recent = (hadithTranslationRateLimits.get(clientIp) || []).filter(time => now - time < 60000);
+  if (recent.length >= 8) return res.status(429).json({ error: "برای جلوگیری از مصرف بی‌رویه، حداکثر ۸ ترجمه در هر دقیقه مجاز است." });
+  recent.push(now);
+  hadithTranslationRateLimits.set(clientIp, recent);
+  try {
+    const sourceBook = BOOKS.find(book => book.id === bookId);
+    const sourceRecords = await getPrimaryBookForSearch(sourceBook);
+    const sourceRecord = sourceRecords.find(record => String(record.id) === recordId);
+    const arabicText = String(sourceRecord?.arabicText || "").trim();
+    if (!arabicText || arabicText.length > 12000) {
+      return res.status(404).json({ error: "متن اصلی این روایت در بانک فعلی پیدا نشد یا طول آن بیش از حد مجاز است." });
+    }
+    const bank = await readHadithTranslationBank();
+    const existing = bank.records[bookId + ":" + recordId];
+    if (existing?.text) return res.json({ translation: existing, cached: true });
+    const instructions = `
+تو مترجم تخصصی متن حدیث عربی به فارسی معیار هستی.
+فقط متن عربی داده‌شده را به فارسی دقیق و روان ترجمه کن.
+هیچ توضیح، تفسیر، داوری سندی، شأن نزول، عبارت افزوده یا منبعی جعل نکن.
+نام‌ها و اصطلاحات دینی را امانت‌دارانه منتقل کن؛ اگر واژه‌ای مبهم است، نزدیک‌ترین برگردان را انتخاب کن و از حدس تفسیری بپرهیز.
+خروجی فقط ترجمه فارسی باشد؛ بدون عنوان، مقدمه یا یادداشت.
+`;
+    const translated = await askGroq({
+      apiKey, model, instructions,
+      input: "متن عربی روایت برای ترجمه فارسی:\n" + arabicText
+    });
+    if (!translated) throw new Error("ترجمه خالی از سرویس هوش مصنوعی دریافت شد.");
+    const entry = {
+      text: translated,
+      language: "fa",
+      status: "machine_translation_unreviewed",
+      provider: process.env.GROQ_API_KEY ? "Groq" : "OpenRouter",
+      model,
+      createdAt: new Date().toISOString(),
+      sourceBook: bookId,
+      sourceRecordId: recordId,
+      sourceTextSha256: crypto.createHash("sha256").update(arabicText).digest("hex"),
+      notice: "ترجمه کمکی هوش مصنوعی است؛ ترجمه انسانی یا متن چاپی معتبر نیست و باید بازبینی شود."
+    };
+    await saveHadithMachineTranslation(bookId, recordId, entry);
+    res.json({ translation: entry, cached: false });
+  } catch (error) {
+    return aiErrorResponse(res, error, "Hadith translation error");
+  }
+});
+
+app.get("/api/hadith-library/translations/status", async (req, res) => {
+  try {
+    const bank = await readHadithTranslationBank();
+    const counts = Object.fromEntries(BOOKS.map(book => [book.id,
+      Object.keys(bank.records).filter(key => key.startsWith(book.id + ":")).length
+    ]));
+    res.json({
+      status: "ready",
+      machineTranslatedRecords: Object.values(counts).reduce((sum, value) => sum + value, 0),
+      byBook: counts,
+      humanTranslationRecords: 0,
+      notice: "ترجمه‌های ماشینی از ترجمه‌های چاپی و انسانی جدا نگهداری می‌شوند."
+    });
+  } catch (error) {
+    res.status(500).json({ error: "وضعیت بانک ترجمه خوانده نشد." });
+  }
+});
 
 function parseVerseReference(value) {
   const normalized = String(value || "")
