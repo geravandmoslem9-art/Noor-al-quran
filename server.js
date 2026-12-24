@@ -597,6 +597,27 @@ function quoteIdentifier(value) {
   return '"' + String(value).replace(/"/g, '""') + '"';
 }
 
+function scopeTafsirTextToAyah(rawText, ayah) {
+  const text = String(rawText || "").trim();
+  if (!text || !Number.isInteger(Number(ayah))) return text;
+  const toAscii = value => String(value).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const normalized = toAscii(text);
+  const target = Number(ayah);
+  const rangeMatch = normalized.match(/(?:آيات|آیات|آيه(?:ها)?|آیه(?:ها)?|verses?)\s*[:：]?\s*(\d{1,3})\s*(?:تا|الی|[-–—])\s*(\d{1,3})/i);
+  if (!rangeMatch) return text;
+  const first = Number(rangeMatch[1]), last = Number(rangeMatch[2]);
+  if (target < first || target > last || last < first || last - first > 30) return text;
+
+  const heading = normalized.match(/(?:^|\n)\s*#{1,4}\s*(?:تفسير|تفسیر|شرح|بيان|بیان)\b/i);
+  if (!heading) return text;
+  const commentary = text.slice(heading.index + heading[0].length).trim();
+  if (!commentary) return text;
+  const sections = commentary.split(/\n\s*[-*_]{3,}\s*\n/g).map(part => part.trim()).filter(Boolean);
+  if (sections.length !== last - first + 1) return text;
+  return sections[target - first] || text;
+}
+
 function getTafsirVerseText(key, surah, ayah) {
   const state = tafsirBankState[key];
   if (!state || state.status !== "ready") return null;
@@ -633,7 +654,7 @@ function getTafsirVerseText(key, surah, ayah) {
           .map(row => row.tafsir_text)
           .filter(value => typeof value === "string" && value.trim())
           .join("\n\n").trim();
-        if (text) return text.slice(0, 6000);
+        if (text) return scopeTafsirTextToAyah(text, ayah).slice(0, 6000);
       }
 
       const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
@@ -775,7 +796,9 @@ function getTafsirSurahTexts(key, surah, exactAyah = null) {
       ).all(surah);
       const verses = rows.map(row => ({
         ayah: Number(row.ayah),
-        text: typeof row.tafsir_text === "string" ? row.tafsir_text.trim() : ""
+        text: typeof row.tafsir_text === "string"
+          ? (exactAyah ? scopeTafsirTextToAyah(row.tafsir_text, exactAyah) : row.tafsir_text.trim())
+          : ""
       })).filter(row => row.ayah > 0 && row.text);
       if (verses.length) return verses;
     } catch (error) {
