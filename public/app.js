@@ -474,6 +474,159 @@ async function loadSurahReader() {
       output.appendChild(note);
     }
 
+    // پخش‌کننده یکپارچه: هر دو قاری، پخش آیه‌ای و ادامه خودکار تا پایان سوره
+    const audioPanel = document.createElement("section");
+    audioPanel.className = "reader-audio-panel";
+    audioPanel.style.cssText = "border:1px solid #d9e4d7;border-radius:14px;padding:14px;margin:16px 0;background:#f8fbf7;display:grid;gap:10px";
+    const audioTitle = document.createElement("strong");
+    audioTitle.textContent = "🎧 پخش صوت و ترتیل قرآن";
+    const reciterLabel = document.createElement("label");
+    reciterLabel.textContent = "انتخاب قاری";
+    const reciterSelect = document.createElement("select");
+    reciterSelect.setAttribute("aria-label", "انتخاب قاری قرآن");
+    [
+      { value: "abdulbasit", label: "ترتیل عبدالباسط عبدالصمد" },
+      { value: "parhizgar", label: "ترتیل شهریار پرهیزگار" }
+    ].forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.value;
+      option.textContent = item.label;
+      reciterSelect.appendChild(option);
+    });
+    const ayahLabel = document.createElement("label");
+    ayahLabel.textContent = "شروع از آیه";
+    const ayahSelect = document.createElement("select");
+    ayahSelect.setAttribute("aria-label", "انتخاب آیه برای شروع پخش");
+    arabicAyat.forEach((item, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = "آیه " + Number(item.numberInSurah).toLocaleString("fa-IR");
+      ayahSelect.appendChild(option);
+    });
+    const audioControls = document.createElement("div");
+    audioControls.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+    const audioPlayButton = document.createElement("button");
+    audioPlayButton.type = "button";
+    audioPlayButton.textContent = "▶ پخش";
+    const audioStopButton = document.createElement("button");
+    audioStopButton.type = "button";
+    audioStopButton.className = "secondary";
+    audioStopButton.textContent = "■ توقف";
+    const audioDownload = document.createElement("a");
+    audioDownload.textContent = "دریافت فایل همین آیه";
+    audioDownload.target = "_blank";
+    audioDownload.rel = "noopener";
+    audioDownload.style.cssText = "padding:8px";
+    const audioStatus = document.createElement("span");
+    audioStatus.className = "muted";
+    audioStatus.setAttribute("aria-live", "polite");
+    audioStatus.textContent = "قاری و آیه شروع را انتخاب کنید.";
+    const audioElement = document.createElement("audio");
+    audioElement.preload = "none";
+    audioElement.controls = true;
+    audioElement.style.width = "100%";
+    let activeAudioIndex = 0;
+    let audioSequenceActive = false;
+    function audioUrlFor(index) {
+      const item = arabicAyat[index];
+      if (!item) return "";
+      if (reciterSelect.value === "parhizgar") {
+        const fileName = String(number).padStart(3, "0") +
+          String(Number(item.numberInSurah)).padStart(3, "0") + ".mp3";
+        return "https://huggingface.co/datasets/maqra-project/parhizgar-48kbps/resolve/main/" + fileName;
+      }
+      return "https://cdn.islamic.network/quran/audio/192/ar.abdulbasit/" +
+        Number(item.number) + ".mp3";
+    }
+    function updateAudioDownload() {
+      const url = audioUrlFor(activeAudioIndex);
+      audioDownload.href = url;
+      audioDownload.download = "";
+      audioDownload.style.display = url ? "inline-block" : "none";
+    }
+    async function playAudioAt(index) {
+      if (index < 0 || index >= arabicAyat.length) {
+        audioSequenceActive = false;
+        audioStatus.textContent = "پایان سوره.";
+        audioPlayButton.textContent = "▶ پخش دوباره";
+        return;
+      }
+      activeAudioIndex = index;
+      ayahSelect.value = String(index);
+      const ayahNumber = Number(arabicAyat[index].numberInSurah);
+      const reciterName = reciterSelect.value === "parhizgar" ? "شهریار پرهیزگار" : "عبدالباسط عبدالصمد";
+      const url = audioUrlFor(index);
+      audioStatus.textContent = "در حال بارگذاری آیه " + ayahNumber + " با صدای " + reciterName + "…";
+      audioPlayButton.disabled = true;
+      audioElement.pause();
+      audioElement.src = url;
+      audioElement.load();
+      updateAudioDownload();
+      try {
+        await audioElement.play();
+        audioSequenceActive = true;
+        audioStatus.textContent = "در حال پخش آیه " + ayahNumber + " — " + reciterName;
+        audioPlayButton.textContent = "Ⅱ مکث";
+      } catch (error) {
+        audioSequenceActive = false;
+        audioStatus.textContent = "پخش انجام نشد: " +
+          (error && error.name === "NotSupportedError" ? "قالب یا فایل صوتی پشتیبانی نشد." :
+           error && error.name === "NotAllowedError" ? "اجازه پخش صادر نشد؛ دوباره دکمه پخش را بزنید." :
+           "فایل دریافت نشد یا اتصال به منبع صوت برقرار نیست.");
+        audioPlayButton.textContent = "▶ تلاش دوباره";
+      } finally {
+        audioPlayButton.disabled = false;
+      }
+    }
+    audioPlayButton.addEventListener("click", function() {
+      if (!audioElement.paused) {
+        audioElement.pause();
+        audioSequenceActive = false;
+        audioPlayButton.textContent = "▶ ادامه پخش";
+        audioStatus.textContent = "پخش مکث شد.";
+      } else {
+        playAudioAt(activeAudioIndex);
+      }
+    });
+    audioStopButton.addEventListener("click", function() {
+      audioSequenceActive = false;
+      audioElement.pause();
+      audioElement.removeAttribute("src");
+      audioElement.load();
+      audioPlayButton.textContent = "▶ پخش";
+      audioStatus.textContent = "پخش متوقف شد.";
+    });
+    ayahSelect.addEventListener("change", function() {
+      activeAudioIndex = Number(ayahSelect.value) || 0;
+      audioSequenceActive = false;
+      audioElement.pause();
+      audioPlayButton.textContent = "▶ پخش از این آیه";
+      audioStatus.textContent = "آیه شروع به‌روزرسانی شد.";
+      updateAudioDownload();
+    });
+    reciterSelect.addEventListener("change", function() {
+      const wasPlaying = !audioElement.paused;
+      audioSequenceActive = false;
+      audioElement.pause();
+      audioPlayButton.textContent = "▶ پخش";
+      audioStatus.textContent = "قاری تغییر کرد؛ برای پخش دوباره دکمه را بزنید.";
+      updateAudioDownload();
+      if (wasPlaying) audioStatus.textContent = "قاری تغییر کرد؛ برای ادامه با قاری جدید دکمه پخش را بزنید.";
+    });
+    audioElement.addEventListener("ended", function() {
+      if (audioSequenceActive) playAudioAt(activeAudioIndex + 1);
+    });
+    audioElement.addEventListener("error", function() {
+      audioSequenceActive = false;
+      audioPlayButton.disabled = false;
+      audioPlayButton.textContent = "▶ تلاش دوباره";
+      audioStatus.textContent = "خطا در دریافت فایل صوتی این آیه؛ اتصال یا دسترسی به میزبان صوت را بررسی کنید.";
+    });
+    audioControls.append(audioPlayButton, audioStopButton, audioDownload);
+    audioPanel.append(audioTitle, reciterLabel, reciterSelect, ayahLabel, ayahSelect, audioControls, audioStatus, audioElement);
+    output.appendChild(audioPanel);
+    updateAudioDownload();
+
     const fragment = document.createDocumentFragment();
     arabicAyat.forEach(function(ayah, index) {
       const reference = number + ":" + ayah.numberInSurah;
@@ -531,74 +684,17 @@ async function loadSurahReader() {
 
       const audioActions = document.createElement("div");
       audioActions.className = "reader-audio-actions";
-      // AlQuran Cloud documents the Abdulbasit Mujawwad ayah edition.
-      // Its "ar.parhizgar" identifier is not Shahriar Parhizgar; do not mislabel it.
-      const audioSources = [
-        { title: "صوت عبدالباسط", edition: "ar.abdulbasitmujawwad", bitrate: 192 }
-      ];
-      const parhizgarLink = document.createElement("a");
-      parhizgarLink.href = "https://qari.my/shahriar-parhizgar";
-      parhizgarLink.target = "_blank";
-      parhizgarLink.rel = "noopener";
-      parhizgarLink.textContent = "ترتیل کامل سوره‌ها با صدای شهریار پرهیزگار";
-      parhizgarLink.setAttribute("aria-label", "بازکردن فهرست سوره‌ها با صدای شهریار پرهیزگار");
-      audioActions.appendChild(parhizgarLink);
-      audioSources.forEach(function(source) {
-        const url = "https://cdn.islamic.network/quran/audio/" + source.bitrate +
-          "/" + source.edition + "/" + Number(ayah.number) + ".mp3";
-        const playButton = document.createElement("button");
-        playButton.type = "button";
-        playButton.className = "secondary";
-        playButton.textContent = "▶ " + source.title;
-        const player = document.createElement("audio");
-        player.preload = "none";
-        player.src = url;
-        player.setAttribute("aria-label", source.title + "، آیه " + ayah.numberInSurah);
-        player.addEventListener("ended", function() {
-          playButton.textContent = "▶ " + source.title;
-          playButton.classList.remove("audio-playing");
-          if (window.noorCurrentAudio === player) window.noorCurrentAudio = null;
-        });
-        player.addEventListener("error", function() {
-          playButton.textContent = "خطا در دریافت صوت";
-          playButton.disabled = true;
-          playButton.classList.remove("audio-playing");
-        });
-        playButton.addEventListener("click", async function() {
-          if (window.noorCurrentAudio && window.noorCurrentAudio !== player) {
-            window.noorCurrentAudio.pause();
-            window.noorCurrentAudio.currentTime = 0;
-            const oldButton = window.noorCurrentAudio.noorButton;
-            if (oldButton) {
-              oldButton.classList.remove("audio-playing");
-              oldButton.textContent = oldButton.dataset.idleLabel || oldButton.textContent;
-            }
-          }
-          if (player.paused) {
-            try {
-              await player.play();
-              window.noorCurrentAudio = player;
-              player.noorButton = playButton;
-              playButton.dataset.idleLabel = "▶ " + source.title;
-              playButton.textContent = "Ⅱ توقف " + source.title;
-              playButton.classList.add("audio-playing");
-            } catch (_) {
-              playButton.textContent = "پخش در دسترس نیست";
-            }
-          } else {
-            player.pause();
-            playButton.textContent = "▶ " + source.title;
-            playButton.classList.remove("audio-playing");
-          }
-        });
-        const download = document.createElement("a");
-        download.href = url;
-        download.target = "_blank";
-        download.rel = "noopener";
-        download.textContent = "دریافت فایل";
-        download.setAttribute("aria-label", "بازکردن فایل صوتی " + source.title);
-        audioActions.append(playButton, download, player);
+      const playFromAyah = document.createElement("button");
+      playFromAyah.type = "button";
+      playFromAyah.className = "secondary";
+      playFromAyah.textContent = "▶ پخش از این آیه";
+      playFromAyah.addEventListener("click", function() {
+        activeAudioIndex = index;
+        ayahSelect.value = String(index);
+        playAudioAt(index);
+        audioPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
+      audioActions.appendChild(playFromAyah);
 
       card.append(top, arabicText, translationList, actions, audioActions);
       fragment.appendChild(card);
