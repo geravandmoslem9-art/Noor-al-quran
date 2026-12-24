@@ -76,8 +76,8 @@ async function fetchTafsirJsonWithWait(url, options = {}) {
 
 function selectedTranslationEdition() {
   const selector = document.getElementById("translationEdition");
-  const edition = selector ? selector.value : "fa.makarem";
-  return ["fa.makarem", "fa.fooladvand", "fa.ghomshei"].includes(edition) ? edition : "fa.makarem";
+  const edition = selector ? selector.value : "fa.fooladvand";
+  return ["fa.makarem", "fa.fooladvand", "fa.ghomshei", "all"].includes(edition) ? edition : "fa.fooladvand";
 }
 function selectedTranslationLabel(edition = selectedTranslationEdition()) {
   return ({
@@ -422,7 +422,10 @@ async function loadSurahReader() {
   button.textContent = "در حال دریافت سوره...";
   output.textContent = "در حال دریافت متن عربی و سه ترجمه فارسی...";
   try {
-    const editions = ["fa.makarem", "fa.fooladvand", "fa.ghomshei"];
+    const selectedEdition = selectedTranslationEdition();
+    const editions = selectedEdition === "all"
+      ? ["fa.makarem", "fa.fooladvand", "fa.ghomshei"]
+      : [selectedEdition];
     const [arabicResult, ...translationResults] = await Promise.allSettled([
       fetchSurahWithOfflineFallback(number, "quran-uthmani"),
       ...editions.map(edition => fetchSurahWithOfflineFallback(number, edition))
@@ -455,7 +458,7 @@ async function loadSurahReader() {
     const meta = document.createElement("p");
     meta.className = "muted";
     meta.textContent = (arabic.revelationType === "Meccan" ? "مکی" : "مدنی") +
-      " • ترجمه‌های مکارم شیرازی، فولادوند و الهی قمشه‌ای";
+      " • " + (selectedEdition === "all" ? "نمایش هر سه ترجمه" : "ترجمه " + selectedTranslationLabel(selectedEdition));
     heading.appendChild(meta);
     output.appendChild(heading);
 
