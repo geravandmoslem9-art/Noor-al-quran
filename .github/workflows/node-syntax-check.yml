@@ -18,5 +18,7 @@ jobs:
           node-version: 22
       - name: Check server syntax
         run: node --check server.js
+      - name: Validate Quran research data
+        run: npm test
       - name: Check browser script syntax
         run: node --check public/app.js
