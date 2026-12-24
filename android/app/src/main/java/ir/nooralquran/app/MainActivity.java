@@ -264,7 +264,31 @@ public class MainActivity extends Activity {
         String q=normalize(query);int count=0;for(String[] item:scholars){String hay=normalize(item[0]+item[1]+item[2]);if(!q.isEmpty()&&!hay.contains(q))continue;count++;LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(dp(12),dp(12),dp(12),dp(12));card.setBackground(shape(Color.WHITE,12));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);body.addView(card,lp);card.addView(text(item[0],16,GREEN,true));card.addView(text(item[1],15,INK,true));card.addView(text(item[2],13,INK,false));}if(count==0)paragraph("در فهرست آفلاین نام یا اثر منطبق پیدا نشد.");paragraph("این بخش فهرست راهنمای مفسران و آثار است؛ وجود نام در فهرست به معنی همراه بودن متن کامل همه آثار در این نسخه نیست.");}
     private void showAssistant(){currentTab="ai";shell("پاسخ‌گویی پژوهشی با تکیه بر منابع بازیابی‌شده");heading("پرسش قرآنی خود را مطرح کنید");verseInput=field("نشانی آیه اختیاری؛ مانند 2:255");questionInput=field("پرسش خود را بنویسید…");resultView=text("پاسخ دستیار پس از اتصال به سرور نمایش داده می‌شود.",14,INK,false);resultView.setPadding(dp(12),dp(12),dp(12),dp(12));resultView.setBackground(shape(Color.WHITE,12));body.addView(resultView);body.addView(action("ارسال پرسش",()->{String q=questionInput.getText().toString().trim();if(q.isEmpty()){resultView.setText("پرسش خود را وارد کنید.");return;}JSONObject data=new JSONObject();try{data.put("question",q);data.put("verse",verseInput.getText().toString().trim());}catch(Exception ignored){}request("POST","/api/chat",data.toString(),"chat|"+verseInput.getText().toString()+"|"+q);}));paragraph("دستیار هوشمند به اینترنت و فعال بودن سرویس هوش مصنوعی روی سرور نیاز دارد.");}
     private void request(String method,String path,String bodyText,String cacheKey){String cached=getPreferences(0).getString(cacheKey,null);resultView.setText(cached==null?"در حال اتصال و بازیابی منابع…":"نسخه ذخیره‌شده روی دستگاه:\n\n"+formatResponse(cached));worker.execute(()->{String response=null,error=null;try{HttpURLConnection c=(HttpURLConnection)new URL(API+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(12000);c.setReadTimeout(20000);c.setRequestProperty("Accept","application/json");if(bodyText!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");try(OutputStream os=c.getOutputStream()){os.write(bodyText.getBytes("UTF-8"));}}int code=c.getResponseCode();InputStream in=code<400?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1)out.write(b,0,n);response=out.toString("UTF-8");if(code>=400)error=response;c.disconnect();}catch(Exception e){error=e.getMessage();}final String result=response,err=error;runOnUiThread(()->{if(result!=null&&!result.isEmpty()){getPreferences(0).edit().putString(cacheKey,result).apply();resultView.setText(formatResponse(result));}else if(cached!=null)resultView.setText("اتصال برقرار نشد؛ نسخه ذخیره‌شده نمایش داده می‌شود.\n\n"+formatResponse(cached));else resultView.setText("اتصال برقرار نشد؛ داده‌ای از این درخواست در دستگاه ذخیره نشده است.\n"+(err==null?"":err));});});}
-    private String formatResponse(String raw){try{JSONObject j=new JSONObject(raw);StringBuilder b=new StringBuilder(j.optString("answer",""));JSONObject st=j.optJSONObject("sourceTexts");if(st!=null)b.append("\n\nمتون تفسیری:\n").append(st.toString(2));JSONArray records=j.optJSONArray("records");if(records!=null)for(int i=0;i<records.length();i++)b.append("\n\n").append(records.optJSONObject(i).toString(2));return b.length()==0?j.toString(2):b.toString();}catch(Exception e){return raw;}}
+    private String formatResponse(String raw){
+        try{
+            JSONObject j=new JSONObject(raw);
+            StringBuilder b=new StringBuilder();
+            String status=j.optString("analysisStatus","");
+            if("unavailable".equals(status))b.append("وضعیت: تحلیل هوشمند در دسترس نبود؛ متن زیر پاسخ ماشینی تأییدشده نیست.\\n\\n");
+            String answer=j.optString("answer","").trim();
+            if(!answer.isEmpty())b.append(answer);
+            JSONObject context=j.optJSONObject("context");
+            if(context!=null){
+                String reference=context.optString("reference","");
+                if(!reference.isEmpty())b.append("\\n\\nارجاع بررسی‌شده: ").append(reference);
+                b.append("\\nمنابع تفسیری بازیابی‌شده: ").append(context.optJSONArray("tafsirSources")==null?"۰":context.optJSONArray("tafsirSources").length());
+                b.append(" • گزارش شأن نزول: ").append(context.optInt("asbabCount"));
+                b.append(" • نقل روایی: ").append(context.optInt("hadithCount"));
+            }
+            JSONObject st=j.optJSONObject("sourceTexts");
+            if(st!=null&&st.length()>0)b.append("\\n\\nمتون تفسیری بازیابی‌شده:\\n").append(st.toString(2));
+            String sourceContext=j.optString("sourceContext","").trim();
+            if(!sourceContext.isEmpty())b.append("\\n\\nپشتوانه پژوهشی و جزئیات منابع:\\n").append(sourceContext);
+            JSONArray records=j.optJSONArray("records");
+            if(records!=null)for(int i=0;i<records.length();i++)b.append("\\n\\n").append(records.optJSONObject(i).toString(2));
+            return b.length()==0?j.toString(2):b.toString();
+        }catch(Exception e){return raw;}
+    }
     private String enc(String s){try{return URLEncoder.encode(s,"UTF-8");}catch(Exception e){return s;}}
     @Override public void onBackPressed(){if(currentTab.equals("quran"))showSurahList();else if(!currentTab.equals("home"))showHome();else super.onBackPressed();}
     @Override protected void onDestroy(){worker.shutdownNow();super.onDestroy();}
