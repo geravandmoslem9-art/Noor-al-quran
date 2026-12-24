@@ -949,7 +949,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-verse-scope-v3-2026-12-24",
+    build_marker: "tafsir-verse-scope-v4-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
