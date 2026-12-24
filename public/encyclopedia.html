@@ -55,6 +55,94 @@ a{color:inherit;text-decoration:none}.hero{background:radial-gradient(circle at 
   <div id="contentSearchResults" class="content-search-results" aria-live="polite"></div>
  </section>
  <h2 class="section-title" id="quran">قرآن و علوم قرآنی</h2>
+
+ <section id="encyQuranReader" class="content-search" aria-labelledby="encyQuranTitle">
+  <h2 id="encyQuranTitle">مطالعه و جست‌وجوی مستقیم قرآن کریم</h2>
+  <p>در همین دانشنامه سوره را انتخاب کن، متن عربی و ترجمه دلخواه را بخوان یا عبارت را در متن قرآن جست‌وجو کن.</p>
+  <div class="content-search-form" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+   <select id="encySurahSelect" aria-label="انتخاب سوره"><option value="">انتخاب سوره از ۱۱۴ سوره</option></select>
+   <select id="encyTranslationSelect" aria-label="انتخاب ترجمه">
+    <option value="fa.fooladvand">ترجمه فولادوند</option>
+    <option value="fa.makarem">ترجمه آیت‌الله مکارم</option>
+    <option value="fa.ghomshei">ترجمه الهی قمشه‌ای</option>
+    <option value="all">هر سه ترجمه</option>
+   </select>
+   <button id="encyLoadSurah" type="button">نمایش سوره</button>
+  </div>
+  <div id="encySurahStatus" class="content-search-status" role="status" aria-live="polite">۱۱۴ سوره در فهرست قرار دارد؛ برای مطالعه یکی را انتخاب کن.</div>
+  <div id="encySurahOutput" class="content-search-results" aria-live="polite"></div>
+  <div style="height:1px;background:var(--line);margin:18px 0;"></div>
+  <form id="encyQuranSearchForm" class="content-search-form">
+   <input id="encyQuranSearchInput" type="search" maxlength="80" placeholder="جست‌وجو در ترجمه فارسی؛ مثلاً صبر، عدالت، رحمت..." aria-label="جست‌وجو در قرآن" required>
+   <button id="encyQuranSearchButton" type="submit">جست‌وجو در قرآن</button>
+  </form>
+  <div id="encyQuranSearchStatus" class="content-search-status" role="status" aria-live="polite">جست‌وجو در ترجمه انتخاب‌شده انجام می‌شود.</div>
+  <div id="encyQuranSearchResults" class="content-search-results" aria-live="polite"></div>
+  <p class="content-result-meta">برای تفسیر آیات، از <a href="/#tafsir">کتابخانه تفاسیر</a> استفاده کن؛ برای شأن نزول و تحلیل موضوعی، <a href="/#history">مرکز پژوهش آیات</a> در دسترس است.</p>
+ </section>
+ <script>
+ (function(){
+  const names=["فاتحه","بقره","آل عمران","نساء","مائده","انعام","اعراف","انفال","توبه","یونس","هود","یوسف","رعد","ابراهیم","حجر","نحل","اسراء","کهف","مریم","طه","انبیاء","حج","مؤمنون","نور","فرقان","شعراء","نمل","قصص","عنکبوت","روم","لقمان","سجده","احزاب","سبأ","فاطر","یس","صافات","ص","زمر","غافر","فصلت","شوری","زخرف","دخان","جاثیه","احقاف","محمد","فتح","حجرات","ق","ذاریات","طور","نجم","قمر","الرحمن","واقعه","حدید","مجادله","حشر","ممتحنه","صف","جمعه","منافقون","تغابن","طلاق","تحریم","ملک","قلم","حاقه","معارج","نوح","جن","مزمل","مدثر","قیامه","انسان","مرسلات","نبأ","نازعات","عبس","تکویر","انفطار","مطففین","انشقاق","بروج","طارق","اعلی","غاشیه","فجر","بلد","شمس","لیل","ضحی","شرح","تین","علق","قدر","بینه","زلزال","عادیات","قارعه","تکاثر","عصر","همزه","فیل","قریش","ماعون","کوثر","کافرون","نصر","مسد","اخلاص","فلق","ناس"];
+  const select=document.getElementById('encySurahSelect');
+  const edition=document.getElementById('encyTranslationSelect');
+  const status=document.getElementById('encySurahStatus');
+  const output=document.getElementById('encySurahOutput');
+  const load=document.getElementById('encyLoadSurah');
+  const searchForm=document.getElementById('encyQuranSearchForm');
+  const searchInput=document.getElementById('encyQuranSearchInput');
+  const searchButton=document.getElementById('encyQuranSearchButton');
+  const searchStatus=document.getElementById('encyQuranSearchStatus');
+  const searchOutput=document.getElementById('encyQuranSearchResults');
+  names.forEach((name,index)=>{const option=document.createElement('option');option.value=String(index+1);option.textContent=(index+1)+' ـ '+name;select.appendChild(option);});
+  const safe=(v)=>String(v??'');
+  async function getJson(url){const response=await fetch(url,{cache:'no-store'});const payload=await response.json();if(!response.ok)throw new Error(payload.message||payload.error||('خطای سرور '+response.status));if(payload.code&&payload.code!==200)throw new Error(payload.message||'دریافت اطلاعات ناموفق بود.');return payload.data||payload;}
+  function addVerse(parent,ayah,translations){
+   const card=document.createElement('article');card.className='content-result';
+   const ref=document.createElement('h3');ref.textContent='آیه '+(ayah.numberInSurah||'');card.appendChild(ref);
+   const arabic=document.createElement('p');arabic.dir='rtl';arabic.style.cssText='font-size:21px;line-height:2.2;text-align:right;font-family:Tahoma,serif';arabic.textContent=safe(ayah.arabic||ayah.textArabic||ayah.text);card.appendChild(arabic);
+   translations.forEach(item=>{if(!item.text)return;const tag=document.createElement('span');tag.className='content-result-source';tag.textContent=item.label;card.appendChild(tag);const p=document.createElement('p');p.textContent=item.text;card.appendChild(p);});
+   parent.appendChild(card);
+  }
+  async function loadSurah(){
+   const number=Number(select.value);if(!number){status.textContent='ابتدا یک سوره را انتخاب کن.';return;}
+   load.disabled=true;load.textContent='در حال دریافت...';output.replaceChildren();status.textContent='در حال دریافت متن سوره و ترجمه...';
+   try{
+    const editions=edition.value==='all'?['fa.fooladvand','fa.makarem','fa.ghomshei']:[edition.value];
+    const [arabic,...translations]=await Promise.all([getJson('/api/quran/surah?number='+number+'&edition=quran-uthmani'),...editions.map(e=>getJson('/api/quran/surah?number='+number+'&edition='+encodeURIComponent(e)))]);
+    const arabicSurah=arabic.surah||arabic;const arabicAyahs=arabicSurah.ayahs||arabic.verses||[];
+    const translationSets=translations.map((data,index)=>({edition:editions[index],ayahs:(data.surah||data).ayahs||(data.surah||data).verses||[]}));
+    if(!arabicAyahs.length)throw new Error('متن آیات این سوره در پاسخ منبع پیدا نشد.');
+    const labels={'fa.fooladvand':'فولادوند','fa.makarem':'مکارم شیرازی','fa.ghomshei':'الهی قمشه‌ای'};
+    arabicAyahs.forEach((ayah,index)=>{
+      const translated=translationSets.map(set=>({label:labels[set.edition],text:safe(set.ayahs[index]?.text)}));
+      addVerse(output,{...ayah,arabic:ayah.text},translated);
+    });
+    status.textContent=names[number-1]+'؛ '+arabicAyahs.length+' آیه نمایش داده شد.';
+   }catch(error){status.textContent='دریافت سوره ناموفق بود: '+error.message+' — اتصال اینترنت یا وضعیت منبع را بررسی کن.';}
+   finally{load.disabled=false;load.textContent='نمایش سوره';}
+  }
+  load.addEventListener('click',loadSurah);
+  select.addEventListener('change',()=>{if(select.value)loadSurah();});
+  searchForm.addEventListener('submit',async event=>{
+   event.preventDefault();const term=searchInput.value.trim();if(term.length<2){searchStatus.textContent='حداقل دو نویسه وارد کن.';return;}
+   searchButton.disabled=true;searchButton.textContent='در حال جست‌وجو...';searchOutput.replaceChildren();searchStatus.textContent='در حال جست‌وجو در متن ترجمه قرآن...';
+   try{
+    const selected=edition.value==='all'?'fa.fooladvand':edition.value;
+    const data=await getJson('/api/quran/search?term='+encodeURIComponent(term)+'&edition='+encodeURIComponent(selected)+'&surah=all');
+    const matches=Array.isArray(data.matches)?data.matches:(Array.isArray(data.ayahs)?data.ayahs:[]);
+    matches.slice(0,30).forEach(item=>{
+     const surah=item.surah||{};const card=document.createElement('article');card.className='content-result';
+     const h=document.createElement('h3');h.textContent=(surah.name||'قرآن کریم')+'، آیه '+(item.numberInSurah||'');card.appendChild(h);
+     const p=document.createElement('p');p.textContent=safe(item.text);card.appendChild(p);
+     const meta=document.createElement('div');meta.className='content-result-meta';meta.textContent='شماره آیه در کل قرآن: '+(item.number||'نامشخص');card.appendChild(meta);searchOutput.appendChild(card);
+    });
+    searchStatus.textContent=matches.length?'تعداد نتایج: '+matches.length+'؛ حداکثر ۳۰ نتیجه نخست نمایش داده شده است.':'نتیجه‌ای برای این عبارت پیدا نشد.';
+   }catch(error){searchStatus.textContent='جست‌وجو انجام نشد: '+error.message;}
+   finally{searchButton.disabled=false;searchButton.textContent='جست‌وجو در قرآن';}
+  });
+ })();
+ </script>
+
  <div class="grid">
   <article class="item" data-status="ready"><div class="icon">📖</div><h3>قرآن کریم و ترجمه‌ها</h3><p>مطالعه سوره‌ها، متن عربی، ترجمه‌های فعال و جست‌وجوی واژه و عبارت در قرآن.</p><div class="bottom"><span class="status ready">فعال</span><a class="go" href="/#quran">ورود به قرآن ←</a></div></article>
   <article class="item" data-status="ready"><div class="icon">📚</div><h3>کتابخانه تفاسیر</h3><p>بانک‌های تفسیری موجود شامل المیزان، نمونه و نور؛ همراه با پژوهش و مقایسه در امکانات فعلی.</p><div class="bottom"><span class="status ready">فعال؛ پوشش در حال توسعه</span><a class="go" href="/#tafsir">مشاهده تفاسیر ←</a></div></article>
