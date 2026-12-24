@@ -936,9 +936,9 @@ function auditTafsirCoverage(key, includeMissing = false) {
 function getAvailableTafsirTexts(surah, ayah) {
   // Display exact verse-level tafsirs first; grouped Mizan entries come last.
   const names = [
-    ["noor", "تفسیر نور"],
+    ["mizan", "المیزان"],
     ["nemuneh", "تفسیر نمونه"],
-    ["mizan", "المیزان"]
+    ["noor", "تفسیر نور"]
   ];
   const result = {};
   for (const [key, name] of names) {
@@ -1147,6 +1147,11 @@ app.get("/api/tafsir/verse", async (req, res) => {
   const reference = parseVerseReference(req.query.reference);
   if (!reference) return res.status(400).json({ error: "ارجاع آیه معتبر نیست؛ نمونه: 2:255" });
   const sources = getAvailableTafsirTexts(reference.surah, reference.ayah);
+  const anyPreparing = Object.keys(TAFSIR_SOURCES).some(key => !tafsirBankState[key] || tafsirBankState[key].status === "preparing");
+  if (!Object.keys(sources).length && anyPreparing) {
+    res.set("Retry-After", "4");
+    return res.status(503).json({ error: "بانک‌های تفسیری هنوز در حال آماده‌سازی‌اند؛ چند لحظه دیگر دوباره تلاش کنید.", preparing: true });
+  }
 
   // When Mizan has no independently anchored paragraph for the requested
   // ayah, always show the complete five-ayah Quran window (target +/- 2).
@@ -1449,6 +1454,10 @@ app.post("/api/compare", async (req, res) => {
     }
     if (totalLength > 20000) {
       return res.status(413).json({ error: "حجم متن‌های بازیابی‌شده و واردشده برای تحلیل بیش از حد مجاز است؛ متن دستی را کوتاه‌تر کنید." });
+    }
+    const anyPreparing = Object.keys(TAFSIR_SOURCES).some(key => !tafsirBankState[key] || tafsirBankState[key].status === "preparing");
+    if (Object.keys(sources).length < 2 && anyPreparing) {
+      return res.status(503).json({ error: "بانک‌های تفسیری هنوز در حال آماده‌سازی‌اند؛ چند لحظه دیگر دوباره تلاش کنید.", preparing: true });
     }
     if (Object.keys(sources).length < 2) {
       const bankStatus = Object.entries(tafsirBankState)
