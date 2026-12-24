@@ -660,7 +660,7 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
 
     // Prefer explicitly verse-anchored Mizan paragraphs. When a verse has no
     // standalone anchor, return only the nearest source passage spanning it.
-    const markerPattern = /^\\s*\\*\\s*﴿([^﴿]*?)﴾/gm;
+    const markerPattern = /^\s*\*\s*﴿([^﴿]*?)﴾/gm;
     const markers = [];
     for (const match of commentary.matchAll(markerPattern)) {
       const quote = normalizeArabic(match[1]).value;
@@ -670,7 +670,7 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
         return verse.includes(quote) || quote.includes(verse.slice(0, Math.min(verse.length, 36)));
       });
       if (candidates.length !== 1) continue;
-      const lineStart = commentary.lastIndexOf("\\n", match.index) + 1;
+      const lineStart = commentary.lastIndexOf("\n", match.index) + 1;
       markers.push({ number: candidates[0].number, start: lineStart });
     }
     markers.sort((a, b) => a.start - b.start);
@@ -705,9 +705,9 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
           const exactLabel = exactIndex >= 0
             ? "بخش دارای ارجاع مستقیم به آیه"
             : "نزدیک‌ترین بخش منبع که آیه در محدوده آن قرار می‌گیرد";
-          return "### بخش مرتبط با آیه " + target + "\\n\\n" +
+          return "### بخش مرتبط با آیه " + target + "\n\n" +
             "این گزیده از بخش " + rangeLabel + " انتخاب شده است؛ " + exactLabel +
-            " است و نباید تمام آن را تفسیر مستقل آیه دانست.\\n\\n" + excerpt;
+            " است و نباید تمام آن را تفسیر مستقل آیه دانست.\n\n" + excerpt;
         }
       }
     }
