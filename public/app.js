@@ -1343,6 +1343,64 @@ const hadithCategoryLabels = {
   theological_narration: "روایت اعتقادی"
 };
 
+function appendHadithPersianTranslation(card, item) {
+  const translations = item.translations && typeof item.translations === "object" ? item.translations : {};
+  const existingText = String(translations.fa_ai || translations.fa || "").trim();
+  const panel = document.createElement("div");
+  panel.className = "verse-translation";
+  panel.style.marginTop = "10px";
+  const heading = document.createElement("strong");
+  heading.textContent = existingText ? "ترجمه فارسی کمکی (هوش مصنوعی؛ بازبینی‌نشده)" : "ترجمه فارسی";
+  panel.appendChild(heading);
+  const text = document.createElement("p");
+  text.style.margin = "8px 0 0";
+  text.textContent = existingText || "برای این روایت هنوز ترجمه فارسی ثبت نشده است.";
+  panel.appendChild(text);
+  if (item.machineTranslation?.notice) {
+    const notice = document.createElement("p");
+    notice.className = "muted";
+    notice.textContent = item.machineTranslation.notice;
+    panel.appendChild(notice);
+  }
+  card.appendChild(panel);
+  if (existingText) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary";
+  button.style.marginTop = "8px";
+  button.textContent = "ترجمه فارسی با هوش مصنوعی";
+  button.addEventListener("click", async function() {
+    button.disabled = true;
+    button.textContent = "در حال ترجمه...";
+    try {
+      const response = await fetch("/api/hadith-library/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookId: item.sourceId, recordId: item.id })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "ترجمه روایت انجام نشد.");
+      const translated = String(data.translation?.text || "").trim();
+      if (!translated) throw new Error("ترجمه خالی دریافت شد.");
+      heading.textContent = "ترجمه فارسی کمکی (هوش مصنوعی؛ بازبینی‌نشده)";
+      text.textContent = translated;
+      const notice = document.createElement("p");
+      notice.className = "muted";
+      notice.textContent = data.translation.notice || "این ترجمه ماشینی است و نیازمند بازبینی علمی است.";
+      panel.appendChild(notice);
+      button.remove();
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "تلاش دوباره برای ترجمه فارسی";
+      const errorText = document.createElement("p");
+      errorText.className = "muted";
+      errorText.textContent = error.message;
+      panel.appendChild(errorText);
+    }
+  });
+  card.appendChild(button);
+}
+
 async function loadHadithFilterOptions() {
   const box = document.getElementById("hadithFilters");
   if (!box || hadithFilterOptionsLoaded) return;
@@ -1721,6 +1779,7 @@ async function runResearch() {
           translation.textContent = "ترجمه / متن تکمیلی (" + entry[0] + "): " + translationText;
           card.appendChild(translation);
         });
+        appendHadithPersianTranslation(card, item);
         const chain = document.createElement("p");
         chain.className = "muted";
         chain.textContent = "سلسله راویان: " + (item.narratorChain || "در داده منبع ثبت نشده");
@@ -1764,6 +1823,7 @@ async function runResearch() {
                 (item.volume ? " | جلد " + item.volume : "") + (item.localNumber ? " | شماره " + item.localNumber : "");
               const body = document.createElement("p"); body.dir = "rtl"; body.lang = "ar";
               body.style.cssText = "font-family:serif;line-height:2.2;text-align:justify"; body.textContent = item.arabicText;
+              appendHadithPersianTranslation(card, item);
               const chapter = document.createElement("p"); chapter.className = "muted";
               chapter.textContent = "باب: " + (item.chapterTitle || item.chapterPath || "ثبت نشده") +
                 " | سلسله راویان: " + (item.narratorChain || "ثبت نشده") +
