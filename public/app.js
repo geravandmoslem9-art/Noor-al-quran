@@ -36,6 +36,14 @@ async function fetchJson(url) {
   return data.data;
 }
 
+function selectedTranslationEdition() {
+  const selector = document.getElementById("translationEdition");
+  return selector && selector.value === "fa.makarem" ? "fa.makarem" : "fa.fooladvand";
+}
+function selectedTranslationLabel() {
+  return selectedTranslationEdition() === "fa.makarem" ? "مکارم شیرازی" : "فولادوند";
+}
+
 async function fetchAyah(globalNumber, edition) {
   const query = API_BASE + "/ayah?reference=" +
     encodeURIComponent(globalNumber) + "&edition=" + encodeURIComponent(edition);
@@ -135,7 +143,7 @@ async function searchQuran() {
   result.textContent = "در حال بررسی متن قرآن کریم...";
 
   try {
-    const edition = mode === "persian" ? "fa.fooladvand" : "quran-simple";
+    const edition = mode === "persian" ? selectedTranslationEdition() : "quran-simple";
     const searchTerm = mode === "arabic" ? normalizeArabicSearchText(value) : value;
     // جست‌وجوی عبارت روی کل متن قرآن انجام می‌شود؛ به رفتار جست‌وجوی واژه‌ای سرویس بیرونی وابسته نیست.
     const fullData = await fetchJson("/api/quran/full?edition=" + encodeURIComponent(edition));
@@ -198,7 +206,7 @@ async function searchQuran() {
 
       const label = document.createElement("div");
       label.className = "translation-label";
-      label.textContent = "ترجمه فارسی — فولادوند";
+      label.textContent = "ترجمه فارسی — " + selectedTranslationLabel();
 
       const translationText = document.createElement("div");
       translationText.textContent = "در حال دریافت ترجمه...";
@@ -300,7 +308,7 @@ async function searchQuran() {
         try {
           const translation = await fetchAyah(
             verse.surah.number + ":" + verse.numberInSurah,
-            "fa.fooladvand"
+            selectedTranslationEdition()
           );
           item.translationElement.textContent = translation.text;
         } catch (error) {
@@ -323,7 +331,7 @@ async function searchQuran() {
     const source = document.createElement("p");
     source.className = "muted";
     source.textContent =
-      "متن و ترجمه از طریق مخزن داخلی نورالقرآن دریافت شد؛ ترجمه فارسی: فولادوند.";
+      "متن و ترجمه از طریق مخزن داخلی نورالقرآن دریافت شد؛ ترجمه فارسی: " + selectedTranslationLabel() + ".";
     result.appendChild(source);
 
   } catch (error) {
@@ -373,7 +381,7 @@ async function loadSurahReader() {
   try {
     const [arabic, persian] = await Promise.all([
       fetchSurahWithOfflineFallback(number, "quran-uthmani"),
-      fetchSurahWithOfflineFallback(number, "fa.fooladvand")
+      fetchSurahWithOfflineFallback(number, selectedTranslationEdition())
     ]);
     const arabicAyat = arabic.ayahs || [];
     const persianAyat = persian.ayahs || [];
@@ -392,7 +400,7 @@ async function loadSurahReader() {
     meta.className = "muted";
     meta.textContent = (arabic.revelationType === "Meccan" ? "مکی" : "مدنی") +
       " • شماره سوره " + number.toLocaleString("fa-IR") +
-      " • متن عربی و ترجمه فارسی فولادوند";
+      " • متن عربی و ترجمه فارسی " + selectedTranslationLabel();
     heading.appendChild(meta);
     output.appendChild(heading);
 
@@ -704,7 +712,7 @@ async function openTafsirComparison(surah, ayah, surahName) {
     const reference = surah + ":" + ayah;
     const [arabicResult, translationResult, tafsirResponse] = await Promise.allSettled([
       fetchAyah(reference, "quran-uthmani"),
-      fetchAyah(reference, "fa.fooladvand"),
+      fetchAyah(reference, selectedTranslationEdition()),
       fetch("/api/tafsir/verse?reference=" + encodeURIComponent(reference), { cache: "no-store" })
     ]);
     verseBox.replaceChildren();
@@ -723,7 +731,7 @@ async function openTafsirComparison(surah, ayah, surahName) {
     arabicText.textContent = arabicResult.status === "fulfilled" ? arabicResult.value.text : "متن عربی این آیه دریافت نشد: " + (arabicResult.reason?.message || "");
     verseCard.appendChild(arabicText);
     const translationLabel = document.createElement("strong");
-    translationLabel.textContent = "ترجمه فارسی — فولادوند";
+    translationLabel.textContent = "ترجمه فارسی — " + selectedTranslationLabel();
     verseCard.appendChild(translationLabel);
     const translationText = document.createElement("p");
     translationText.dir = "rtl";
