@@ -1212,7 +1212,10 @@ function applyHadithFilters(records) {
     if (selected.size === 0) return true;
     const value = String(item[field] || "").trim();
     if (kind !== "source") return selected.has(value);
-    return [...selected].some(id => (sourceAliases[id] || []).some(alias => value.includes(alias)));
+    return [...selected].some(id => {
+      if (id === "prophets-imams") return Boolean(item.imam);
+      return (sourceAliases[id] || []).some(alias => value.includes(alias));
+    });
   }));
 }
 
