@@ -631,114 +631,50 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
     .split(/\n\s*[-*_]{3,}\s*\n/g)
     .map(part => part.trim())
     .filter(Boolean);
-  if (sections.length === uniqueVerseNumbers.length) {
+  if (sourceKey !== "mizan" && sections.length === uniqueVerseNumbers.length) {
     const index = uniqueVerseNumbers.indexOf(target);
     if (index >= 0 && sections[index]) return sections[index];
   }
 
   if (sourceKey === "mizan") {
-    const normalizeArabic = value => {
-      let result = "";
-      const offsets = [];
-      let sourceOffset = 0;
-      for (const char of String(value || "")) {
-        const folded = char.normalize("NFD")
-          .replace(/\p{M}/gu, "")
-          .replace(/[أإآٱ]/g, "ا")
-          .replace(/ى/g, "ي")
-          .replace(/ک/g, "ك");
-        for (const part of folded) {
-          if (/[\p{L}\p{N}]/u.test(part)) {
-            result += part;
-            offsets.push(sourceOffset);
-          }
-        }
-        sourceOffset += char.length;
-      }
-      return { value: result, offsets };
-    };
+    const normalizeArabic = value => String(value || "")
+      .normalize("NFD")
+      .replace(/\\p{M}/gu, "")
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ک/g, "ك")
+      .replace(/[^\\p{L}\\p{N}]/gu, "");
 
-    // Prefer explicitly verse-anchored Mizan paragraphs. When a verse has no
-    // standalone anchor, return only the nearest source passage spanning it.
-    const markerPattern = /^\s*\*\s*﴿([^﴿]*?)﴾/gm;
-    const markers = [];
+    // Mizan must have an explicit Arabic verse anchor for verse-level display.
+    // Never substitute a neighboring verse's paragraph as the requested verse's tafsir.
+    const markerPattern = /^\\s*\\*\\s*﴿([^﴿]*?)﴾/gm;
     for (const match of commentary.matchAll(markerPattern)) {
-      const quote = normalizeArabic(match[1]).value;
+      const quote = normalizeArabic(match[1]);
       if (quote.length < 18) continue;
       const candidates = verseBlocks.filter(item => {
-        const verse = normalizeArabic(item.arabic).value;
-        return verse.includes(quote) || quote.includes(verse.slice(0, Math.min(verse.length, 36)));
+        const verse = normalizeArabic(item.arabic);
+        return verse.includes(quote);
       });
-      if (candidates.length !== 1) continue;
-      const lineStart = commentary.lastIndexOf("\n", match.index) + 1;
-      markers.push({ number: candidates[0].number, start: lineStart });
-    }
-    markers.sort((a, b) => a.start - b.start);
-    const uniqueMarkers = markers.filter((item, index) =>
-      index === 0 || item.number !== markers[index - 1].number
-    );
-    if (uniqueMarkers.length) {
-      const exactIndex = uniqueMarkers.findIndex(item => item.number === target);
-      let selectedIndex = exactIndex;
-      let rangeStart = target;
-      let rangeEnd = target;
-      if (selectedIndex < 0) {
-        selectedIndex = -1;
-        for (let i = 0; i < uniqueMarkers.length; i++) {
-          if (uniqueMarkers[i].number < target) selectedIndex = i;
-        }
-        if (selectedIndex >= 0) {
-          rangeStart = uniqueMarkers[selectedIndex].number;
-          const nextMarker = uniqueMarkers[selectedIndex + 1];
-          rangeEnd = nextMarker ? Math.min(target, nextMarker.number - 1) : target;
-        }
-      }
-      if (selectedIndex >= 0) {
-        const start = uniqueMarkers[selectedIndex].start;
-        const next = uniqueMarkers[selectedIndex + 1];
-        const end = next ? next.start : commentary.length;
-        const excerpt = commentary.slice(start, end).trim();
-        if (excerpt.length >= 100 && rangeEnd >= rangeStart) {
-          const rangeLabel = rangeStart === rangeEnd
-            ? "آیه " + rangeStart
-            : "آیات " + rangeStart + " تا " + rangeEnd;
-          const exactLabel = exactIndex >= 0
-            ? "بخش دارای ارجاع مستقیم به آیه"
-            : "نزدیک‌ترین بخش منبع که آیه در محدوده آن قرار می‌گیرد";
-          return "### بخش مرتبط با آیه " + target + "\n\n" +
-            "این گزیده از بخش " + rangeLabel + " انتخاب شده است؛ " + exactLabel +
-            " است و نباید تمام آن را تفسیر مستقل آیه دانست.\n\n" + excerpt;
-        }
+      if (candidates.length !== 1 || candidates[0].number !== target) continue;
+
+      const lineStart = commentary.lastIndexOf("\\n", match.index) + 1;
+      const nextMarker = commentary.slice(match.index + match[0].length)
+        .search(/\\n\\s*\\*\\s*﴿/);
+      const end = nextMarker < 0
+        ? commentary.length
+        : match.index + match[0].length + nextMarker;
+      const excerpt = commentary.slice(lineStart, end).trim();
+      if (excerpt.length >= 80) {
+        return "### بخش دارای ارجاع مستقیم به آیه " + target +
+          "\\n\\nاین بخش با عبارت عربی همین آیه در متن المیزان تطبیق داده شده است.\\n\\n" + excerpt;
       }
     }
 
-    const targetIndex = uniqueVerseNumbers.indexOf(target);
-    const targetBlock = verseBlocks.find(item => item.number === target);
-    if (targetBlock && targetIndex >= 0) {
-      const haystack = normalizeArabic(commentary);
-      const needle = normalizeArabic(targetBlock.arabic).value;
-      const foundAt = needle.length >= 30 ? haystack.value.indexOf(needle) : -1;
-      if (foundAt >= 0) {
-        const originalStart = haystack.offsets[foundAt];
-        let originalEnd = commentary.length;
-        const nextNumber = uniqueVerseNumbers[targetIndex + 1];
-        if (nextNumber) {
-          const nextBlock = verseBlocks.find(item => item.number === nextNumber);
-          const nextNeedle = normalizeArabic(nextBlock?.arabic || "").value;
-          const nextAt = nextNeedle.length >= 30
-            ? haystack.value.indexOf(nextNeedle, foundAt + needle.length)
-            : -1;
-          if (nextAt < 0) return text;
-          originalEnd = haystack.offsets[nextAt];
-        }
-        const lineStart = commentary.lastIndexOf("\n", Math.max(0, originalStart - 1)) + 1;
-        const nextLineStart = originalEnd >= commentary.length
-          ? commentary.length
-          : commentary.lastIndexOf("\n", Math.max(0, originalEnd - 1)) + 1;
-        const scoped = commentary.slice(lineStart, nextLineStart).trim();
-        if (scoped.length >= 80) return scoped;
-      }
-    }
+    return "### متن مستقل آیه " + target + " در این مدخل یافت نشد\\n\\n" +
+      "بانک دیجیتال فعلی المیزان، این آیه را در یک مدخل مشترک با آیات دیگر ثبت کرده است؛ " +
+      "اما در متن بازیابی‌شده، بند تفسیریِ دارای ارجاع مستقیم و قابل‌تطبیق با عبارت عربی آیه " +
+      target + " پیدا نشد. برای جلوگیری از انتساب نادرست، تفسیر آیات مجاور به‌جای تفسیر این آیه نمایش داده نمی‌شود. " +
+      "این پیام به معنی نبود بحث درباره آیه در تمام نسخه‌های چاپی یا دیگر منابع المیزان نیست.";
   }
 
   return text;
@@ -1083,7 +1019,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-related-excerpt-v8-2026-12-24",
+    build_marker: "tafsir-mizan-exact-verse-only-v9-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
