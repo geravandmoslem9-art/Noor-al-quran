@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const state={page:1,totalPages:0,total:0,query:"",book:"all",busy:false};
+const state={page:1,totalPages:0,total:0,query:"",book:"all",category:"",imam:"",busy:false};
 function text(value){return value===null||value===undefined?"":String(value)}
 function flatten(value){if(value===null||value===undefined)return"";if(Array.isArray(value))return value.map(flatten).filter(Boolean).join(" ");if(typeof value==="object")return Object.values(value).map(flatten).filter(Boolean).join(" ");return String(value)}
 function el(tag,cls,content){const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=content;return node}
@@ -74,6 +74,27 @@ function renderRecord(item,index){
  if(item.sourceUrl){try{const url=new URL(item.sourceUrl);if(url.protocol==="https:"){const a=el("a","", "مشاهده منبع دیجیتال");a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";card.appendChild(a)}}catch(_){}}
  return card;
 }
+async function loadCoverage(){
+ const target=$("hadithCoverage");if(!target)return;
+ try{
+  const response=await fetch("/api/hadith-library/status",{cache:"no-store"});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"وضعیت کتابخانه دریافت نشد.");
+  target.replaceChildren();
+  (data.catalog||[]).forEach(book=>{
+   const box=el("div","status");box.appendChild(el("strong","",text(book.name)));
+   box.appendChild(el("div","", "رکوردهای موجود: "+Number(book.actualRecords||0).toLocaleString("fa-IR")+" از "+Number(book.expectedRecords||0).toLocaleString("fa-IR")));
+   const progress=el("div");progress.style.cssText="height:7px;background:#e4eadf;border-radius:10px;overflow:hidden;margin:7px 0";
+   const bar=el("div");bar.style.cssText="height:100%;width:"+Math.max(0,Math.min(100,Number(book.progressPercent)||0))+"%;background:#28664c;border-radius:10px";progress.appendChild(bar);box.appendChild(progress);
+   const label=book.status==="ready"?"دریافت آماده":book.status==="unavailable"?"دریافت ناموفق":book.status==="preparing"?"در حال آماده‌سازی":"در انتظار آماده‌سازی";
+   box.appendChild(el("small","muted",label+" • "+Number(book.progressPercent||0).toLocaleString("fa-IR")+"٪"));
+   if(book.error)box.appendChild(el("small","muted",text(book.error)));
+   target.appendChild(box);
+  });
+  const note=el("p","muted","مجموع رکوردهای مورد انتظار: "+Number(data.expectedTotalRecords||0).toLocaleString("fa-IR")+" • کتاب‌های آماده: "+Number(data.completedBooksCount||0).toLocaleString("fa-IR")+" از ۴");
+  note.style.gridColumn="1/-1";target.appendChild(note);
+ }catch(error){target.textContent="وضعیت بانک‌ها فعلاً قابل دریافت نیست: "+error.message}
+}
+
 function setBusy(value){state.busy=value;$("search").disabled=value;$("previous").disabled=value||state.page<=1;$("next").disabled=value||state.page>=state.totalPages}
 async function search(page){
  const q=$("query").value.trim();
@@ -85,6 +106,9 @@ async function search(page){
  try{
   const params=new URLSearchParams({book:state.book,page:String(state.page),limit:"20"});
   if(ref)params.set("reference",q);else params.set("q",q);
+  state.category=$("category").value;state.imam=$("imam").value.trim();
+  if(state.category)params.set("category",state.category);
+  if(state.imam)params.set("imam",state.imam);
   const response=await fetch("/api/hadith-library/search?"+params.toString(),{cache:"no-store"});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"جست‌وجو ناموفق بود.");
   state.total=Number(data.total)||0;state.totalPages=Number(data.totalPages)||0;state.page=Number(data.page)||1;
@@ -99,7 +123,10 @@ async function search(page){
 $("search").addEventListener("click",()=>search(1));
 $("query").addEventListener("keydown",event=>{if(event.key==="Enter")search(1)});
 $("book").addEventListener("change",()=>{if(state.query)search(1)});
+$("category").addEventListener("change",()=>{if(state.query)search(1)});
+$("imam").addEventListener("keydown",event=>{if(event.key==="Enter")search(1)});
 $("previous").addEventListener("click",()=>{if(state.page>1)search(state.page-1)});
 $("next").addEventListener("click",()=>{if(state.page<state.totalPages)search(state.page+1)});
+loadCoverage();
 $("clear").addEventListener("click",()=>{$("query").value="";$("results").replaceChildren();$("summary").textContent="";$("status").textContent="عبارت جست‌وجو پاک شد.";$("pagination").hidden=true;state.query="";state.page=1;state.totalPages=0});
 })();
