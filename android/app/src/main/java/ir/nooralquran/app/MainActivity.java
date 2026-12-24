@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
     }
     private void showOfflineHadithLibrary(){
         JSONArray records=hadithBank.optJSONArray("records");
-        StringBuilder out=new StringBuilder("کتابخانه روایات و گزارش‌های ثبت‌شده در بسته آفلاین نورالقرآن\\n");
+        StringBuilder out=new StringBuilder("کتابخانه روایات و گزارش‌های ثبت‌شده در بسته آفلاین نورالقرآن\n");
         int count=0;
         if(records!=null)for(int i=0;i<records.length();i++){
             JSONObject r=records.optJSONObject(i);if(r==null)continue;
@@ -229,14 +229,14 @@ public class MainActivity extends Activity {
             for(String filter:hadithImamFilters)if(imam.equals(filter)){imamMatch=true;break;}
             if(!sourceMatch||!categoryMatch||!imamMatch)continue;
             count++;
-            out.append("\\n════════════════════════════════\\n").append(count).append(") ").append(r.optString("verse","نشانی آیه ثبت نشده")).append(" • ").append(category).append("\\n\\n");
-            out.append(r.optString("summary","خلاصه‌ای ثبت نشده است.")).append("\\nانتساب: ").append(imam).append("\\nمنبع: ").append(source).append("؛ ").append(r.optString("sourceLocator","نشانی ثبت نشده")).append("\\nراویان: ").append(r.optString("narratorChain","در بانک ثبت نشده")).append("\\nوضعیت سند: ").append(r.optString("chainStatus","بررسی نشده")).append("\\nوضعیت بررسی: ").append(r.optString("verificationStatus","ثبت نشده")).append("\\n");
-            if(!r.optString("researchNote","").isEmpty())out.append("یادداشت پژوهشی: ").append(r.optString("researchNote")).append("\\n");
-            if(!r.optString("sourceUrl","").isEmpty())out.append("پیوند منبع: ").append(r.optString("sourceUrl")).append("\\n");
+            out.append("\n════════════════════════════════\n").append(count).append(") ").append(r.optString("verse","نشانی آیه ثبت نشده")).append(" • ").append(category).append("\n\n");
+            out.append(r.optString("summary","خلاصه‌ای ثبت نشده است.")).append("\nانتساب: ").append(imam).append("\nمنبع: ").append(source).append("؛ ").append(r.optString("sourceLocator","نشانی ثبت نشده")).append("\nراویان: ").append(r.optString("narratorChain","در بانک ثبت نشده")).append("\nوضعیت سند: ").append(r.optString("chainStatus","بررسی نشده")).append("\nوضعیت بررسی: ").append(r.optString("verificationStatus","ثبت نشده")).append("\n");
+            if(!r.optString("researchNote","").isEmpty())out.append("یادداشت پژوهشی: ").append(r.optString("researchNote")).append("\n");
+            if(!r.optString("sourceUrl","").isEmpty())out.append("پیوند منبع: ").append(r.optString("sourceUrl")).append("\n");
         }
-        out.insert(0,"فیلترها: "+(hadithCategoryFilters.isEmpty()?"همه دسته‌ها":hadithCategoryFilters.size()+" دسته")+" • "+(hadithSourceFilters.isEmpty()?"همه منابع":hadithSourceFilters.size()+" منبع")+" • "+(hadithImamFilters.isEmpty()?"همه انتساب‌ها":hadithImamFilters.size()+" انتساب")+"\\n");
-        if(count==0)out.append("\\nدر بانک آفلاین برای ترکیب انتخاب‌شده موردی ثبت نشده است؛ این به معنی نبود روایت در منابع نیست.");
-        else out.append("\\n\\nتعداد موارد نمایش‌داده‌شده: ").append(count).append("\\nیادآوری: وجود نقل در یک منبع به‌تنهایی به معنی صحت سند نیست. بانک فعلی گزیده پژوهشی است، نه ادعای جامع‌بودن همه روایات شیعه.");
+        out.insert(0,"فیلترها: "+(hadithCategoryFilters.isEmpty()?"همه دسته‌ها":hadithCategoryFilters.size()+" دسته")+" • "+(hadithSourceFilters.isEmpty()?"همه منابع":hadithSourceFilters.size()+" منبع")+" • "+(hadithImamFilters.isEmpty()?"همه انتساب‌ها":hadithImamFilters.size()+" انتساب")+"\n");
+        if(count==0)out.append("\nدر بانک آفلاین برای ترکیب انتخاب‌شده موردی ثبت نشده است؛ این به معنی نبود روایت در منابع نیست.");
+        else out.append("\n\nتعداد موارد نمایش‌داده‌شده: ").append(count).append("\nیادآوری: وجود نقل در یک منبع به‌تنهایی به معنی صحت سند نیست. بانک فعلی گزیده پژوهشی است، نه ادعای جامع‌بودن همه روایات شیعه.");
         resultView.setText(out.toString());
         android.text.util.Linkify.addLinks(resultView,android.text.util.Linkify.WEB_URLS);
         resultView.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
