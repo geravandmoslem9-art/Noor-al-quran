@@ -531,10 +531,18 @@ async function loadSurahReader() {
 
       const audioActions = document.createElement("div");
       audioActions.className = "reader-audio-actions";
+      // AlQuran Cloud documents the Abdulbasit Mujawwad ayah edition.
+      // Its "ar.parhizgar" identifier is not Shahriar Parhizgar; do not mislabel it.
       const audioSources = [
-        { title: "صوت عبدالباسط", edition: "ar.abdulbasitmujawwad", bitrate: 192 },
-        { title: "ترتیل پرهیزکار", edition: "ar.parhizgar", bitrate: 48 }
+        { title: "صوت عبدالباسط", edition: "ar.abdulbasitmujawwad", bitrate: 192 }
       ];
+      const parhizgarLink = document.createElement("a");
+      parhizgarLink.href = "https://qari.my/shahriar-parhizgar";
+      parhizgarLink.target = "_blank";
+      parhizgarLink.rel = "noopener";
+      parhizgarLink.textContent = "ترتیل کامل سوره‌ها با صدای شهریار پرهیزگار";
+      parhizgarLink.setAttribute("aria-label", "بازکردن فهرست سوره‌ها با صدای شهریار پرهیزگار");
+      audioActions.appendChild(parhizgarLink);
       audioSources.forEach(function(source) {
         const url = "https://cdn.islamic.network/quran/audio/" + source.bitrate +
           "/" + source.edition + "/" + Number(ayah.number) + ".mp3";
