@@ -1246,6 +1246,53 @@ function openResearch(type, reference) {
   document.getElementById("history").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+async function loadOfflinePrimaryHadithRecords(reference) {
+  const bookIds = ["al-kafi", "man-la-yahduruhu-al-faqih", "tahdhib-al-ahkam", "al-istibsar"];
+  const matches = [];
+  const ref = String(reference || "").trim();
+  function hasReference(record) {
+    for (const paths of Object.values(record.relations || {})) {
+      for (const item of (Array.isArray(paths) ? paths : [])) {
+        const match = String(item).match(/quran[:/](\\d{1,3})[:/](\\d{1,3})/);
+        if (match && Number(match[1]) + ":" + Number(match[2]) === ref) return "پیوند ثبت‌شده در روابط منبع";
+      }
+    }
+    for (const item of (record.relatedQuran || [])) {
+      if (String(item.ref || "") === ref) return item.relationship || "پیوند موضوعی";
+    }
+    return "";
+  }
+  for (const bookId of bookIds) {
+    try {
+      const response = await fetch("/api/hadith-library/book/" + bookId, { cache: "no-store" });
+      if (!response.ok) continue;
+      const bank = await response.json();
+      for (const record of (bank.records || [])) {
+        const relation = hasReference(record);
+        if (!relation) continue;
+        const chain = record.narratorChain;
+        const chainText = typeof chain === "string" ? chain :
+          Array.isArray(chain && chain.parts) ? chain.parts.map(part => part.text || "").filter(Boolean).join("، ") :
+          Array.isArray(chain) ? chain.map(part => typeof part === "string" ? part : part.text || "").filter(Boolean).join("، ") : "";
+        matches.push({
+          id: record.id,
+          verse: ref,
+          category: "primary_hadith",
+          imam: "در داده ساختاریافته مشخص نشده",
+          summary: record.arabicText || "متن عربی در داده موجود نیست.",
+          sourceBook: record.sourceBook || bank.title || bookId,
+          sourceLocator: [record.volume ? "جلد " + record.volume : "", record.chapterTitle || "", record.path || ""].filter(Boolean).join("، "),
+          narratorChain: chainText || "در داده دریافت‌شده مشخص نشده",
+          chainStatus: "ارزیابی رجالی مستقل انجام نشده است.",
+          sourceUrl: record.sourceUrl || "",
+          researchNote: "نوع پیوند آیه در داده منبع: " + relation + "؛ پیوند موضوعی به‌تنهایی نقل مستقیم آیه در متن روایت را ثابت نمی‌کند."
+        });
+      }
+    } catch (_) {}
+  }
+  return matches;
+}
+
 async function runResearch() {
   const reference = document.getElementById("researchReference").value.trim();
   const question = document.getElementById("researchQuestion").value.trim();
@@ -1515,7 +1562,18 @@ async function runResearch() {
         const verseRef = Number(latin(verseMatch[1])) + ":" + Number(latin(verseMatch[2]));
         const response = await fetch("/api/research/verse?reference=" + encodeURIComponent(verseRef), { cache: "no-store" });
         data = await response.json();
-        if (!response.ok) throw new Error(data.error || "پرونده پژوهشی آیه دریافت نشد.");
+        if (!response.ok) {
+          if (activeResearchType === "hadith") {
+            const offlineRecords = await loadOfflinePrimaryHadithRecords(verseRef);
+            if (offlineRecords.length) {
+              data = { reference: verseRef, hadith: { records: offlineRecords } };
+            } else {
+              throw new Error(data.error || "این آیه در بانک آفلاین ذخیره‌شده روایات، پیوندی ثبت‌شده ندارد.");
+            }
+          } else {
+            throw new Error(data.error || "پرونده پژوهشی آیه دریافت نشد.");
+          }
+        }
       }
 
       result.replaceChildren();
