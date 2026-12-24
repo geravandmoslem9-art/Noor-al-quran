@@ -715,23 +715,6 @@ function getTafsirVerseText(key, surah, ayah) {
         for (const row of mapped) {
           if (typeof row.tafsir_text !== "string" || !row.tafsir_text.trim()) continue;
           let part = scopeTafsirTextToAyah(row.tafsir_text, ayah, key);
-          // Verse 2:80 has no separate paragraph in the grouped 2:75-82 Mizan entry.
-          // The same claim is explicitly discussed again in Mizan under 2:94-99 (vol. 1, pp. 340-341).
-          // Show that independently sourced cross-reference, clearly labeled as related context.
-          if (key === "mizan" && Number(surah) === 2 && Number(ayah) === 80 &&
-              part.includes("### متن مستقل آیه")) {
-            part = "### بحث مرتبط درباره آیه ۸۰ در المیزان\n\n" +
-              "در مدخل آیات ۹۴ تا ۹۹ سوره بقره، علامه طباطبایی همین گفته یهود را دوباره مطرح می‌کند: " +
-              "«لن تمسنا النار إلا أياما معدودة»؛ یعنی آتش جز چند روز به ما نمی‌رسد. " +
-              "علامه توضیح می‌دهد که این سخن، همراه با ادعای ایمان آوردن فقط به آنچه بر خودشان نازل شده بود، " +
-              "نشان‌دهنده ادعای اختصاص سعادت اخروی به خود و محروم دانستن دیگران از آن است. " +
-              "به بیان ایشان، آنان گمان می‌کردند عذابشان تنها به چند روز محدود می‌شود؛ همان روزهایی که به پندار خود " +
-              "در پی پرستش گوساله گرفتار آن شده بودند. سپس علامه توضیح آیه ۹۴ را پاسخ قرآن به این ادعا و آزمونی " +
-              "برای آشکار شدن صدق یا کذب آن می‌داند.\n\n" +
-              "**نوع ارتباط:** بحث مستقیم درباره همین ادعا و عبارت آیه ۸۰، اما در توضیح آیات ۹۴ تا ۹۹؛ " +
-              "نه یک بند مستقل ذیل آیه ۸۰.\n\n" +
-              "**نشانی منبع:** المیزان، جلد ۱، ذیل آیات ۹۴ تا ۹۹ سوره بقره، صفحات ۳۴۰ تا ۳۴۱.";
-          }
           if (key === "mizan" && part.trim() === row.tafsir_text.trim()) {
             const sharedRows = db.prepare(
               "SELECT DISTINCT CAST(ayah_number AS INTEGER) AS ayah " +
@@ -970,6 +953,106 @@ app.get("/api/tafsir/coverage", (req, res) => {
   }
 });
 
+
+const mizanRelatedIndexCache = new Map();
+function normalizeMizanArabic(value) {
+  return String(value || "").normalize("NFD").replace(/\p{M}/gu, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/[ک]/g, "ك")
+    .replace(/[^\p{L}\p{N}]/gu, "");
+}
+async function getMizanRelatedEntries(surah, ayah) {
+  const cacheKey = "mizan:" + surah + ":" + ayah;
+  if (mizanRelatedIndexCache.has(cacheKey)) return mizanRelatedIndexCache.get(cacheKey);
+  const verseResponse = await getCachedQuranApiResponse(
+    QURAN_API_BASE + "/ayah/" + encodeURIComponent(surah + ":" + ayah) + "/quran-uthmani"
+  );
+  const verseText = String(verseResponse.data?.data?.text || "");
+  const normalizedVerse = normalizeMizanArabic(verseText);
+  if (normalizedVerse.length < 20) return [];
+  const state = tafsirBankState.mizan;
+  if (!state || state.status !== "ready") return [];
+  const root = path.join(BANK_ROOT, "tafsir", "mizan");
+  const results = [];
+  const seen = new Set();
+  for (const filename of state.files || []) {
+    const file = path.join(root, filename);
+    if (!fsSync.existsSync(file)) continue;
+    let db;
+    try {
+      const { DatabaseSync } = require("node:sqlite");
+      db = new DatabaseSync(file, { readOnly: true });
+      const rows = db.prepare(
+        "SELECT c.content_id AS content_id, c.content AS tafsir_text, " +
+        "GROUP_CONCAT(DISTINCT CAST(a.surah_number AS TEXT) || ':' || CAST(a.ayah_number AS TEXT)) AS mapped_refs " +
+        "FROM content AS c JOIN ayah_mapping AS a ON a.content_id = c.content_id " +
+        "WHERE c.content IS NOT NULL AND LENGTH(TRIM(c.content)) > 0 " +
+        "GROUP BY c.content_id"
+      ).all();
+      for (const row of rows) {
+        const mappedRefs = String(row.mapped_refs || "").split(",").filter(Boolean);
+        if (!mappedRefs.length || mappedRefs.includes(surah + ":" + ayah)) continue;
+        const commentaryStart = String(row.tafsir_text || "").search(/(?:^|\n)\s*#{1,4}\s*(?:تفسير|تفسیر|شرح|بيان|بیان)(?=[\s\p{Cf}*_]|$)/iu);
+        const sourceText = commentaryStart >= 0
+          ? String(row.tafsir_text).slice(commentaryStart)
+          : String(row.tafsir_text || "");
+        const anchors = [...sourceText.matchAll(/^\s*\*\s*﴿([^﴿]*?)﴾/gm)];
+        for (let i = 0; i < anchors.length; i++) {
+          const quote = normalizeMizanArabic(anchors[i][1]);
+          if (quote.length < 20 || !normalizedVerse.includes(quote)) continue;
+          const start = sourceText.lastIndexOf("\n", anchors[i].index) + 1;
+          const next = sourceText.slice(anchors[i].index + anchors[i][0].length).search(/\n\s*\*\s*﴿/);
+          const end = next < 0 ? sourceText.length : anchors[i].index + anchors[i][0].length + next;
+          const excerpt = sourceText.slice(start, end).trim();
+          if (excerpt.length < 60) continue;
+          const locations = mappedRefs.map(ref => {
+            const match = ref.match(/^(\d+):(\d+)$/);
+            return match ? { surah: Number(match[1]), ayah: Number(match[2]) } : null;
+          }).filter(Boolean).sort((a,b) => a.surah-b.surah || a.ayah-b.ayah);
+          const locationKey = locations.map(item => item.surah + ":" + item.ayah).join(",");
+          if (seen.has(locationKey)) continue;
+          seen.add(locationKey);
+          results.push({
+            source: "المیزان",
+            sourceReferences: mappedRefs,
+            locationLabel: "محل ثبت در بانک: " + mappedRefs.slice(0, 12).join("، "),
+            relation: "نقل مستقیم بخشی از عبارت عربی آیه در مدخل دیگری از المیزان",
+            excerpt: excerpt.slice(0, 5000),
+            confidence: "تطبیق متنیِ عبارت قرآنی؛ نیازمند بازبینی پژوهشگر برای تفسیر سیاق"
+          });
+          break;
+        }
+      }
+    } finally {
+      if (db) try { db.close(); } catch {}
+    }
+  }
+  results.sort((a,b) => a.sourceReferences.length - b.sourceReferences.length);
+  const limited = results.slice(0, 8);
+  mizanRelatedIndexCache.set(cacheKey, limited);
+  return limited;
+}
+
+app.get("/api/tafsir/related", async (req, res) => {
+  const reference = parseVerseReference(req.query.reference);
+  const book = String(req.query.book || "mizan");
+  if (!reference) return res.status(400).json({ error: "ارجاع آیه معتبر نیست؛ نمونه: 2:255" });
+  if (book !== "mizan") return res.status(400).json({ error: "جست‌وجوی ارجاعات میان‌متنی فعلاً فقط برای المیزان فعال است." });
+  try {
+    const entries = await getMizanRelatedEntries(reference.surah, reference.ayah);
+    res.json({
+      reference: reference.surah + ":" + reference.ayah,
+      book: "المیزان",
+      entries,
+      count: entries.length,
+      methodology: "جست‌وجوی نقل مستقیم عبارت عربی آیه در بندهای نشانه‌گذاری‌شده المیزان؛ محل ثبت بر اساس نگاشت بانک دیجیتال است، نه شماره صفحه چاپی.",
+      caution: "این ابزار ارجاع‌های لفظیِ قابل‌تطبیق را پیدا می‌کند و همه ارجاعات مفهومی یا غیرلفظی را پوشش نمی‌دهد؛ هر نتیجه باید در سیاق منبع بازبینی شود."
+    });
+  } catch (error) {
+    console.error("Mizan cross-reference search failed:", error);
+    res.status(502).json({ error: "جست‌وجوی ارجاعات مرتبط المیزان فعلاً انجام نشد." });
+  }
+});
+
 app.get("/api/tafsir/verse", (req, res) => {
   const reference = parseVerseReference(req.query.reference);
   if (!reference) return res.status(400).json({ error: "ارجاع آیه معتبر نیست؛ نمونه: 2:255" });
@@ -1035,7 +1118,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-verse80-cross-reference-v10-2026-12-24",
+    build_marker: "tafsir-mizan-cross-reference-index-v11-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
