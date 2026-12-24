@@ -220,7 +220,7 @@ function normalizeHadithSearchText(value) {
     .replace(/\s+/g, " ").trim().toLocaleLowerCase("fa");
 }
 
-const HADITH_TRANSLATIONS_FILE = path.join(BANK_ROOT, "hadith-translations.json");
+const HADITH_TRANSLATIONS_FILE = path.join(BANK_ROOT, "hadith-translations.json");\nconst hadithTranslationRateLimits = new Map();
 let hadithTranslationCache = null;
 async function readHadithTranslationBank() {
   if (hadithTranslationCache) return hadithTranslationCache;
@@ -779,12 +779,23 @@ app.post("/api/hadith-library/translate", async (req, res) => {
   });
   const bookId = String(req.body.bookId || "");
   const recordId = String(req.body.recordId || "");
-  const arabicText = String(req.body.arabicText || "").trim();
-  if (!BOOKS.some(book => book.id === bookId) || !recordId || recordId.length > 180 ||
-      !arabicText || arabicText.length > 12000) {
-    return res.status(400).json({ error: "اطلاعات روایت برای ترجمه معتبر نیست." });
+  if (!BOOKS.some(book => book.id === bookId) || !recordId || recordId.length > 180) {
+    return res.status(400).json({ error: "شناسه روایت برای ترجمه معتبر نیست." });
   }
+  const clientIp = String(req.ip || "unknown");
+  const now = Date.now();
+  const recent = (hadithTranslationRateLimits.get(clientIp) || []).filter(time => now - time < 60000);
+  if (recent.length >= 8) return res.status(429).json({ error: "برای جلوگیری از مصرف بی‌رویه، حداکثر ۸ ترجمه در هر دقیقه مجاز است." });
+  recent.push(now);
+  hadithTranslationRateLimits.set(clientIp, recent);
   try {
+    const sourceBook = BOOKS.find(book => book.id === bookId);
+    const sourceRecords = await getPrimaryBookForSearch(sourceBook);
+    const sourceRecord = sourceRecords.find(record => String(record.id) === recordId);
+    const arabicText = String(sourceRecord?.arabicText || "").trim();
+    if (!arabicText || arabicText.length > 12000) {
+      return res.status(404).json({ error: "متن اصلی این روایت در بانک فعلی پیدا نشد یا طول آن بیش از حد مجاز است." });
+    }
     const bank = await readHadithTranslationBank();
     const existing = bank.records[bookId + ":" + recordId];
     if (existing?.text) return res.json({ translation: existing, cached: true });
