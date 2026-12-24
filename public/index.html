@@ -537,6 +537,25 @@
       <textarea id="researchQuestion" rows="2" placeholder="مثلاً گزارش‌های مختلف شأن نزول را با ذکر میزان اعتبار جدا کن..."></textarea>
       <button id="runResearchButton" type="button" data-action="run-research">شروع پژوهش</button>
     </div>
+    <div id="hadithFilters" class="research-form" hidden style="margin-top:12px">
+      <strong>فیلترهای انتخابی روایات</strong>
+      <p class="muted">گزینه‌ها فقط از رکوردهای موجود در بانک فعلی نورالقرآن ساخته می‌شوند. می‌توانی از هر بخش چند مورد انتخاب کنی.</p>
+      <details style="padding:8px 0;border-bottom:1px solid #e3e9df">
+        <summary style="cursor:pointer;font-weight:700">دسته‌بندی روایت‌ها</summary>
+        <div id="hadithCategoryChoices" style="max-height:190px;overflow:auto;padding:6px 10px"></div>
+      </details>
+      <details style="padding:8px 0;border-bottom:1px solid #e3e9df">
+        <summary style="cursor:pointer;font-weight:700">کتاب و مأخذ</summary>
+        <div id="hadithSourceChoices" style="max-height:190px;overflow:auto;padding:6px 10px"></div>
+      </details>
+      <details style="padding:8px 0;border-bottom:1px solid #e3e9df">
+        <summary style="cursor:pointer;font-weight:700">امام یا انتساب</summary>
+        <div id="hadithImamChoices" style="max-height:190px;overflow:auto;padding:6px 10px"></div>
+      </details>
+      <p id="hadithFilterStatus" class="muted" aria-live="polite">در انتظار بارگذاری گزینه‌ها...</p>
+      <p id="hadithFilterSelectionSummary" class="muted">همه روایاتِ مرتبط نمایش داده می‌شوند؛ هیچ فیلتری اعمال نشده است.</p>
+      <button type="button" class="secondary" onclick="clearHadithFilters()">پاک‌کردن انتخاب‌ها</button>
+    </div>
     <div id="researchCoverageSummary" class="verse-translation" aria-live="polite">در حال بارگذاری دفتر پوشش پژوهش آیه‌به‌آیه...</div>
     <div id="researchResult" class="chat-box" aria-live="polite">نتیجه پژوهش پس از اجرا در این قسمت نمایش داده می‌شود.</div>
     <div class="research-form" style="margin-top:14px">
@@ -643,7 +662,7 @@
   });
 })();
 </script>
-<script src="/app.js?v=43" defer></script>
+<script src="/app.js?v=44" defer></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
