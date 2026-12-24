@@ -1552,6 +1552,7 @@ document.addEventListener("click", function(event) {
     "close-smart-compare": closeSmartCompare,
     "run-comparison": runSmartComparison,
     "run-research": runResearch,
+    "clear-hadith-filters": clearHadithFilters,
     "ask-ai": askAI,
     "check-ai": checkAIStatus
   };
