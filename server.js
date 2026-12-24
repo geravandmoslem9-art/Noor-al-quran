@@ -762,13 +762,6 @@ function getTafsirSurahTexts(key, surah, exactAyah = null) {
     try {
       const { DatabaseSync } = require("node:sqlite");
       db = new DatabaseSync(file, { readOnly: true });
-      const rows = db.prepare(
-        "SELECT a.ayah_number AS ayah, c." + quoteIdentifier(contentColumn) + " AS tafsir_text " +
-        "FROM ayah_mapping AS a JOIN content AS c ON c.content_id = a.content_id " +
-        "WHERE CAST(a.surah_number AS INTEGER) = ? " +
-        (exactAyah ? "AND CAST(a.ayah_number AS INTEGER) = ? " : "") +
-        "ORDER BY CAST(a.ayah_number AS INTEGER) ASC LIMIT 300"
-      );
       const rows = exactAyah ? db.prepare(
         "SELECT a.ayah_number AS ayah, c." + quoteIdentifier(contentColumn) + " AS tafsir_text " +
         "FROM ayah_mapping AS a JOIN content AS c ON c.content_id = a.content_id " +
