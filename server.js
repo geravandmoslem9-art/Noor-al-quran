@@ -319,7 +319,7 @@ app.get("/api/hadith-library/search", async (req, res) => {
           if (!categoryFilters.some(value => categoryText.includes(value))) continue;
         }
         if (imamFilters.length) {
-          const imamText = normalizeHadithSearchText([record.imam, record.imams, record.attribution]);
+          const imamText = normalizeHadithSearchText([record.imam, record.imams, record.attributedTo]);
           if (!imamFilters.some(value => imamText.includes(value))) continue;
         }
         if (q) {
