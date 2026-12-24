@@ -1,7 +1,60 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v11";
+const SHELL_CACHE = "noor-shell-v12";
 const DATA_CACHE = "noor-data-v1";
-const SHELL_FILES = ["/", "/app.js?v=38", "/manifest.webmanifest", "/icon.svg"];
+const SHELL_FILES = ["/", "/app.js?v=39", "/manifest.webmanifest", "/icon.svg"];
+
+
+const OFFLINE_ASSETS = [
+  { url: "/api/quran/full?edition=quran-uthmani", label: "متن کامل عربی قرآن" },
+  { url: "/api/quran/full?edition=fa.fooladvand", label: "ترجمه فارسی فولادوند" },
+  { url: "/api/quran/full?edition=quran-simple", label: "متن ساده قرآن برای جست‌وجو" },
+  { url: "/api/research/coverage", label: "دفتر پوشش پژوهش" },
+  { url: "/api/banks/asbab", label: "بانک شأن نزول" },
+  { url: "/data/asbab.json", label: "نسخه محلی شأن نزول" },
+  { url: "/data/hadith.json", label: "بانک روایات" },
+  { url: "/data/verse-research-index.json", label: "نمایه پژوهش آیه‌به‌آیه" }
+];
+
+self.addEventListener("message", event => {
+  const message = event.data || {};
+  if (message.type === "CHECK_OFFLINE") {
+    event.waitUntil((async () => {
+      const cache = await caches.open(DATA_CACHE);
+      let saved = 0;
+      for (const item of OFFLINE_ASSETS) if (await cache.match(item.url)) saved++;
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      clients.forEach(client => client.postMessage({
+        type: "OFFLINE_STATUS", saved, total: OFFLINE_ASSETS.length
+      }));
+    })());
+  }
+  if (message.type === "PREPARE_OFFLINE") {
+    event.waitUntil((async () => {
+      const cache = await caches.open(DATA_CACHE);
+      const failed = [];
+      let completed = 0;
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const report = payload => clients.forEach(client => client.postMessage(payload));
+      for (const item of OFFLINE_ASSETS) {
+        try {
+          const response = await fetch(item.url, { cache: "no-store" });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          await cache.put(item.url, response.clone());
+        } catch (error) {
+          failed.push(item.label + " (" + error.message + ")");
+        }
+        completed++;
+        report({
+          type: "OFFLINE_PROGRESS",
+          completed,
+          total: OFFLINE_ASSETS.length,
+          label: item.label
+        });
+      }
+      report({ type: "OFFLINE_DONE", completed: completed - failed.length, total: OFFLINE_ASSETS.length, failed });
+    })());
+  }
+});
 
 self.addEventListener("install", event => {
   event.waitUntil(
