@@ -715,6 +715,23 @@ function getTafsirVerseText(key, surah, ayah) {
         for (const row of mapped) {
           if (typeof row.tafsir_text !== "string" || !row.tafsir_text.trim()) continue;
           let part = scopeTafsirTextToAyah(row.tafsir_text, ayah, key);
+          // Verse 2:80 has no separate paragraph in the grouped 2:75-82 Mizan entry.
+          // The same claim is explicitly discussed again in Mizan under 2:94-99 (vol. 1, pp. 340-341).
+          // Show that independently sourced cross-reference, clearly labeled as related context.
+          if (key === "mizan" && Number(surah) === 2 && Number(ayah) === 80 &&
+              part.includes("### متن مستقل آیه")) {
+            part = "### بحث مرتبط درباره آیه ۸۰ در المیزان\n\n" +
+              "در مدخل آیات ۹۴ تا ۹۹ سوره بقره، علامه طباطبایی همین گفته یهود را دوباره مطرح می‌کند: " +
+              "«لن تمسنا النار إلا أياما معدودة»؛ یعنی آتش جز چند روز به ما نمی‌رسد. " +
+              "علامه توضیح می‌دهد که این سخن، همراه با ادعای ایمان آوردن فقط به آنچه بر خودشان نازل شده بود، " +
+              "نشان‌دهنده ادعای اختصاص سعادت اخروی به خود و محروم دانستن دیگران از آن است. " +
+              "به بیان ایشان، آنان گمان می‌کردند عذابشان تنها به چند روز محدود می‌شود؛ همان روزهایی که به پندار خود " +
+              "در پی پرستش گوساله گرفتار آن شده بودند. سپس علامه توضیح آیه ۹۴ را پاسخ قرآن به این ادعا و آزمونی " +
+              "برای آشکار شدن صدق یا کذب آن می‌داند.\n\n" +
+              "**نوع ارتباط:** بحث مستقیم درباره همین ادعا و عبارت آیه ۸۰، اما در توضیح آیات ۹۴ تا ۹۹؛ " +
+              "نه یک بند مستقل ذیل آیه ۸۰.\n\n" +
+              "**نشانی منبع:** المیزان، جلد ۱، ذیل آیات ۹۴ تا ۹۹ سوره بقره، صفحات ۳۴۰ تا ۳۴۱.";
+          }
           if (key === "mizan" && part.trim() === row.tafsir_text.trim()) {
             const sharedRows = db.prepare(
               "SELECT DISTINCT CAST(ayah_number AS INTEGER) AS ayah " +
@@ -1018,7 +1035,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-exact-verse-only-v9-2026-12-24",
+    build_marker: "tafsir-mizan-verse80-cross-reference-v10-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
