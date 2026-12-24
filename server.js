@@ -1143,10 +1143,47 @@ app.get("/api/tafsir/related", async (req, res) => {
   }
 });
 
-app.get("/api/tafsir/verse", (req, res) => {
+app.get("/api/tafsir/verse", async (req, res) => {
   const reference = parseVerseReference(req.query.reference);
   if (!reference) return res.status(400).json({ error: "ارجاع آیه معتبر نیست؛ نمونه: 2:255" });
   const sources = getAvailableTafsirTexts(reference.surah, reference.ayah);
+
+  // Mizan sometimes stores an explicit discussion of an ayah under another
+  // database mapping. Surface only strong, same-surah cross-references and
+  // label them as cross-references, never as independent tafsir of the target.
+  if (sources["المیزان"]) {
+    try {
+      const related = await getMizanRelatedEntries(reference.surah, reference.ayah);
+      const ranked = related.map(entry => {
+        const refs = (entry.sourceReferences || []).map(value => String(value));
+        const sameSurah = refs.some(value => value.startsWith(reference.surah + ":"));
+        const excerpt = String(entry.excerpt || "");
+        const hasTargetQuote = normalizeMizanArabic(excerpt).includes(
+          normalizeMizanArabic(String(entry.matchedPhrase || ""))
+        );
+        const hasContext = /يهود|یهود|گوساله|گوساله|چند روز|ايام معدودة|أياما معدودة/i.test(excerpt);
+        return { entry, score: (sameSurah ? 100 : 0) + (hasTargetQuote ? 20 : 0) + (hasContext ? 30 : 0) };
+      }).filter(item => item.score >= 130)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 2)
+        .map(item => item.entry);
+
+      if (ranked.length) {
+        const crossReferences = ranked.map(entry =>
+          "#### محل ثبت در بانک: " + (entry.sourceReferences || []).join("، ") +
+          "\n\nاین متن در محل دیگری از المیزان ثبت شده و به‌عنوان ارجاع مرتبط نمایش داده می‌شود؛ شماره آیه اصلی همچنان " +
+          reference.surah + ":" + reference.ayah + " است.\n\n" + entry.excerpt
+        ).join("\n\n---\n\n");
+        sources["المیزان"] +=
+          "\n\n### ارجاع تفسیری مرتبط در بخش دیگری از المیزان\n\n" +
+          "در متن فعلی بانک، بند مستقل این آیه در محل اصلی پیدا نشد؛ اما بحث مستقیم درباره عبارت همین آیه در مدخل‌های زیر یافت شد. این ارجاع‌ها جایگزین تفسیر مستقل آیه نیستند.\n\n" +
+          crossReferences;
+      }
+    } catch (error) {
+      console.error("Mizan verse cross-reference enrichment failed:", error.message);
+    }
+  }
+
   res.json({
     reference: reference.surah + ":" + reference.ayah,
     available: Object.keys(sources),
@@ -1208,7 +1245,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-required-verse-window-v14-2026-12-24",
+    build_marker: "tafsir-mizan-contextual-crossref-v15-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
