@@ -1492,12 +1492,12 @@ function appendHadithPersianTranslation(card, item) {
   }
   card.appendChild(panel);
 
-  if (!existingText) {
+  if (!existingText || isMachine) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "secondary";
     button.style.marginTop = "8px";
-    button.textContent = "دریافت ترجمه فارسی این روایت";
+    button.textContent = existingText ? "بازترجمه روان فارسی" : "دریافت ترجمه فارسی این روایت";
     button.addEventListener("click", async function() {
       button.disabled = true;
       button.textContent = "در حال ترجمه از عربی به فارسی...";
