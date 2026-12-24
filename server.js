@@ -639,15 +639,15 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
   if (sourceKey === "mizan") {
     const normalizeArabic = value => String(value || "")
       .normalize("NFD")
-      .replace(/\\p{M}/gu, "")
+      .replace(/\p{M}/gu, "")
       .replace(/[أإآٱ]/g, "ا")
       .replace(/ى/g, "ي")
       .replace(/ک/g, "ك")
-      .replace(/[^\\p{L}\\p{N}]/gu, "");
+      .replace(/[^\p{L}\p{N}]/gu, "");
 
     // Mizan must have an explicit Arabic verse anchor for verse-level display.
     // Never substitute a neighboring verse's paragraph as the requested verse's tafsir.
-    const markerPattern = /^\\s*\\*\\s*﴿([^﴿]*?)﴾/gm;
+    const markerPattern = /^\s*\*\s*﴿([^﴿]*?)﴾/gm;
     for (const match of commentary.matchAll(markerPattern)) {
       const quote = normalizeArabic(match[1]);
       if (quote.length < 18) continue;
@@ -657,20 +657,20 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
       });
       if (candidates.length !== 1 || candidates[0].number !== target) continue;
 
-      const lineStart = commentary.lastIndexOf("\\n", match.index) + 1;
+      const lineStart = commentary.lastIndexOf("\n", match.index) + 1;
       const nextMarker = commentary.slice(match.index + match[0].length)
-        .search(/\\n\\s*\\*\\s*﴿/);
+        .search(/\n\s*\*\s*﴿/);
       const end = nextMarker < 0
         ? commentary.length
         : match.index + match[0].length + nextMarker;
       const excerpt = commentary.slice(lineStart, end).trim();
       if (excerpt.length >= 80) {
         return "### بخش دارای ارجاع مستقیم به آیه " + target +
-          "\\n\\nاین بخش با عبارت عربی همین آیه در متن المیزان تطبیق داده شده است.\\n\\n" + excerpt;
+          "\n\nاین بخش با عبارت عربی همین آیه در متن المیزان تطبیق داده شده است.\n\n" + excerpt;
       }
     }
 
-    return "### متن مستقل آیه " + target + " در این مدخل یافت نشد\\n\\n" +
+    return "### متن مستقل آیه " + target + " در این مدخل یافت نشد\n\n" +
       "بانک دیجیتال فعلی المیزان، این آیه را در یک مدخل مشترک با آیات دیگر ثبت کرده است؛ " +
       "اما در متن بازیابی‌شده، بند تفسیریِ دارای ارجاع مستقیم و قابل‌تطبیق با عبارت عربی آیه " +
       target + " پیدا نشد. برای جلوگیری از انتساب نادرست، تفسیر آیات مجاور به‌جای تفسیر این آیه نمایش داده نمی‌شود. " +
@@ -679,7 +679,6 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
 
   return text;
 }
-
 function getTafsirVerseText(key, surah, ayah) {
   const state = tafsirBankState[key];
   if (!state || state.status !== "ready") return null;
