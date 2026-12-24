@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v4";
+const SHELL_CACHE = "noor-shell-v5";
 const DATA_CACHE = "noor-data-v1";
-const SHELL_FILES = ["/", "/app.js?v=31", "/manifest.webmanifest", "/icon.svg"];
+const SHELL_FILES = ["/", "/app.js?v=32", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
