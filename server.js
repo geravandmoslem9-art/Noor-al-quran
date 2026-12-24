@@ -968,7 +968,16 @@ async function getMizanRelatedEntries(surah, ayah) {
   );
   const verseText = String(verseResponse.data?.data?.text || "");
   const normalizedVerse = normalizeMizanArabic(verseText);
-  if (normalizedVerse.length < 20) return [];
+  const verseWords = verseText.split(/\s+/).map(normalizeMizanArabic).filter(Boolean);
+  if (normalizedVerse.length < 20 || verseWords.length < 4) return [];
+  // Prefer distinctive contiguous phrases (4-7 words), not generic single words.
+  const phraseCandidates = [];
+  for (let size = Math.min(7, verseWords.length); size >= 4; size--) {
+    for (let i = 0; i <= verseWords.length - size; i++) {
+      const phrase = verseWords.slice(i, i + size).join("");
+      if (phrase.length >= 20 && !phraseCandidates.includes(phrase)) phraseCandidates.push(phrase);
+    }
+  }
   const state = tafsirBankState.mizan;
   if (!state || state.status !== "ready") return [];
   const root = path.join(BANK_ROOT, "tafsir", "mizan");
@@ -991,36 +1000,29 @@ async function getMizanRelatedEntries(surah, ayah) {
       for (const row of rows) {
         const mappedRefs = String(row.mapped_refs || "").split(",").filter(Boolean);
         if (!mappedRefs.length || mappedRefs.includes(surah + ":" + ayah)) continue;
-        const commentaryStart = String(row.tafsir_text || "").search(/(?:^|\n)\s*#{1,4}\s*(?:تفسير|تفسیر|شرح|بيان|بیان)(?=[\s\p{Cf}*_]|$)/iu);
-        const sourceText = commentaryStart >= 0
-          ? String(row.tafsir_text).slice(commentaryStart)
-          : String(row.tafsir_text || "");
-        const anchors = [...sourceText.matchAll(/^\s*\*\s*﴿([^﴿]*?)﴾/gm)];
-        for (let i = 0; i < anchors.length; i++) {
-          const quote = normalizeMizanArabic(anchors[i][1]);
-          if (quote.length < 20 || !normalizedVerse.includes(quote)) continue;
-          const start = sourceText.lastIndexOf("\n", anchors[i].index) + 1;
-          const next = sourceText.slice(anchors[i].index + anchors[i][0].length).search(/\n\s*\*\s*﴿/);
-          const end = next < 0 ? sourceText.length : anchors[i].index + anchors[i][0].length + next;
-          const excerpt = sourceText.slice(start, end).trim();
-          if (excerpt.length < 60) continue;
-          const locations = mappedRefs.map(ref => {
-            const match = ref.match(/^(\d+):(\d+)$/);
-            return match ? { surah: Number(match[1]), ayah: Number(match[2]) } : null;
-          }).filter(Boolean).sort((a,b) => a.surah-b.surah || a.ayah-b.ayah);
-          const locationKey = locations.map(item => item.surah + ":" + item.ayah).join(",");
-          if (seen.has(locationKey)) continue;
-          seen.add(locationKey);
-          results.push({
-            source: "المیزان",
-            sourceReferences: mappedRefs,
-            locationLabel: "محل ثبت در بانک: " + mappedRefs.slice(0, 12).join("، "),
-            relation: "نقل مستقیم بخشی از عبارت عربی آیه در مدخل دیگری از المیزان",
-            excerpt: excerpt.slice(0, 5000),
-            confidence: "تطبیق متنیِ عبارت قرآنی؛ نیازمند بازبینی پژوهشگر برای تفسیر سیاق"
-          });
-          break;
+        const sourceText = String(row.tafsir_text || "");
+        const commentaryStart = sourceText.search(/(?:^|\n)\s*#{1,4}\s*(?:تفسير|تفسیر|شرح|بيان|بیان)(?=[\s\p{Cf}*_]|$)/iu);
+        const commentary = commentaryStart >= 0 ? sourceText.slice(commentaryStart) : sourceText;
+        const paragraphs = commentary.split(/\n\s*\n/).map(part => part.trim()).filter(Boolean);
+        let matched = null;
+        for (const paragraph of paragraphs) {
+          const normalizedParagraph = normalizeMizanArabic(paragraph);
+          const phrase = phraseCandidates.find(candidate => normalizedParagraph.includes(candidate));
+          if (phrase) { matched = { paragraph, phrase }; break; }
         }
+        if (!matched) continue;
+        const locationKey = mappedRefs.slice().sort().join(",");
+        if (seen.has(locationKey)) continue;
+        seen.add(locationKey);
+        results.push({
+          source: "المیزان",
+          sourceReferences: mappedRefs,
+          locationLabel: "محل ثبت در بانک دیجیتال: " + mappedRefs.slice(0, 12).join("، "),
+          relation: "عبارت شاخصی از متن عربی آیه در این مدخل المیزان یافت شد؛ این نتیجه ارجاع لفظی است و به‌تنهایی اثبات‌کننده تفسیر مستقل آیه در این محل نیست.",
+          matchedPhrase: matched.phrase,
+          excerpt: matched.paragraph.slice(0, 5000),
+          confidence: "تطبیق عبارت پیوسته حداقل چهارواژه‌ای؛ سیاق و ارتباط تفسیری باید بازبینی شود"
+        });
       }
     } finally {
       if (db) try { db.close(); } catch {}
@@ -1044,8 +1046,8 @@ app.get("/api/tafsir/related", async (req, res) => {
       book: "المیزان",
       entries,
       count: entries.length,
-      methodology: "جست‌وجوی نقل مستقیم عبارت عربی آیه در بندهای نشانه‌گذاری‌شده المیزان؛ محل ثبت بر اساس نگاشت بانک دیجیتال است، نه شماره صفحه چاپی.",
-      caution: "این ابزار ارجاع‌های لفظیِ قابل‌تطبیق را پیدا می‌کند و همه ارجاعات مفهومی یا غیرلفظی را پوشش نمی‌دهد؛ هر نتیجه باید در سیاق منبع بازبینی شود."
+      methodology: "جست‌وجوی عبارت‌های پیوسته و شاخص از متن عربی آیه در تمام مدخل‌های بانک المیزان؛ محل ثبت بر اساس نگاشت بانک دیجیتال است، نه شماره صفحه چاپی.",
+      caution: "این ابزار عبارت‌های پیوسته حداقل چهارواژه‌ای را جست‌وجو می‌کند؛ ممکن است ارجاعات مفهومی، بازنویسی‌ها یا نقل‌های با اختلاف لفظ را پیدا نکند. هر نتیجه باید در سیاق منبع بازبینی شود."
     });
   } catch (error) {
     console.error("Mizan cross-reference search failed:", error);
@@ -1118,7 +1120,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-cross-reference-index-v11-2026-12-24",
+    build_marker: "tafsir-mizan-phrase-search-v12-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
