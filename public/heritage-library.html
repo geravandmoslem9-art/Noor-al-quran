@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b37"><meta name="description" content="کتابخانه میراث اهل‌بیت؛ جست‌وجوی حدیث و راویان، نهج‌البلاغه، صحیفه سجادیه و پرونده‌های شخصیت‌ها">
+<title>میراث اهل‌بیت | نورالقرآن</title>
+<style>
+:root{--green:#174b37;--deep:#0b241e;--gold:#b49a5a;--paper:#f4f6f0;--ink:#20342c;--muted:#68766d;--line:#e1e8dc}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/2 Tahoma,Arial,sans-serif}a{color:inherit;text-decoration:none}.hero{background:linear-gradient(130deg,var(--deep),var(--green));color:white;padding:22px 15px 32px}.wrap{width:min(1080px,calc(100% - 26px));margin:auto}.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.nav a,.chip{border:1px solid #ffffff55;border-radius:999px;padding:5px 12px;font-size:12px}.hero h1{font-size:clamp(25px,5vw,38px);margin:18px 0 2px}.hero p{margin:0;color:#e3ecdf}.intro{background:white;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:-16px auto 20px;position:relative}.intro p{margin:4px 0;color:var(--muted)}h2{font-size:20px;color:var(--green);margin:25px 0 10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.card,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 5px 18px #173d2608}.card h3{margin:0 0 5px;color:var(--green);font-size:16px}.card p{margin:5px 0;color:var(--muted);font-size:13px}.link{display:inline-block;margin-top:8px;color:var(--green);font-weight:bold;font-size:13px}.tag{display:inline-block;background:#edf3eb;color:#345a42;padding:2px 8px;border-radius:99px;font-size:11px;margin:2px}.row{display:flex;gap:8px;flex-wrap:wrap}.row input,.row select{flex:1;min-width:170px;border:1px solid #d5dfd3;border-radius:11px;padding:11px;font:inherit;background:white}.row button,.btn{border:0;border-radius:11px;background:var(--green);color:white;padding:10px 16px;font:inherit;cursor:pointer}.row button:disabled{opacity:.55}.muted{color:var(--muted);font-size:12px}.results{display:grid;gap:10px;margin-top:12px}.record{background:white;border:1px solid var(--line);border-radius:12px;padding:13px}.record h3{font-size:15px;color:var(--green);margin:0}.record p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.arabic{font-size:19px;line-height:2.2}.notice{background:#fff8e9;border:1px solid #eadfbe;border-radius:12px;padding:12px;color:#66552e;font-size:12px;margin:12px 0}.profile{scroll-margin-top:15px}.profile dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.profile dl div{background:#f5f8f2;padding:8px;border-radius:9px}.profile dt{font-size:11px;color:var(--muted)}.profile dd{margin:0;font-size:13px}.foot{margin:30px 0 0;background:var(--deep);color:#dce8df;padding:18px;text-align:center;border-radius:15px;font-size:12px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="nav"><a href="/encyclopedia.html">← بازگشت به دانشنامه</a><a href="/">صفحه اصلی نورالقرآن</a></div><h1>میراث حدیثی و اهل‌بیت (ع)</h1><p>کتابخانه، شخصیت‌ها و مسیرهای پژوهش با تفکیک متن منبع از تحلیل و ترجمه کمکی</p></div></header>
+<main class="wrap">
+<section class="intro"><strong>راهنمای پژوهش</strong><p>این صفحه میان متن‌های دیجیتال، ترجمه‌های ثبت‌شده، ترجمه ماشینی و گزارش‌های تاریخی تفاوت می‌گذارد. وجود یک روایت در پایگاه دیجیتال به‌تنهایی به معنای صحت سند یا اعتبار انتساب نیست.</p></section>
+
+<h2 id="narrators">جست‌وجوی حدیث و راویان</h2>
+<section class="panel">
+<p class="muted">نام راوی، بخشی از سلسله سند، عبارت حدیث یا موضوع را وارد کن. جست‌وجو در رکوردهای واردشده از چهار کتاب اربعه انجام می‌شود؛ اگر زنجیره راویان در داده موجود باشد، در همان متن نیز جست‌وجو می‌شود.</p>
+<div class="row"><input id="narratorQuery" type="search" maxlength="100" placeholder="مثلاً زراره، محمد بن مسلم، هشام بن حکم یا عدالت..."><select id="bookFilter"><option value="all">همه کتب اربعه</option><option value="al-kafi">الکافی</option><option value="man-la-yahduruhu-al-faqih">من لا یحضره الفقیه</option><option value="tahdhib-al-ahkam">تهذیب الأحکام</option><option value="al-istibsar">الاستبصار</option></select><button id="runSearch">جست‌وجو</button></div>
+<div id="searchStatus" class="muted" role="status" aria-live="polite">برای آغاز، یک نام یا عبارت وارد کن.</div><div id="searchResults" class="results"></div>
+<div class="notice">محدودیت داده: جست‌وجوی راوی فقط در رشته سند و فیلدهای ثبت‌شده در رکوردهای واردشده جواب می‌دهد؛ این ابزار هنوز جایگزین بانک مستقل رجال، توثیق و تضعیف یا بررسی طبقات نیست.</div>
+</section>
+
+<h2 id="nahj">نهج‌البلاغه</h2>
+<section class="grid">
+<article class="card"><h3>متن و فهرست خطبه‌ها، نامه‌ها و حکمت‌ها</h3><p>دسترسی به متن ساختاریافته نهج‌البلاغه در پایگاه تخصصی نهج‌البلاغه؛ دسته‌بندی خطبه، نامه و حکمت و امکان مرور متن.</p><a class="link" href="https://fa.balaghah.net/balagha/" target="_blank" rel="noopener noreferrer">ورود به متن نهج‌البلاغه ←</a></article>
+<article class="card"><h3>پژوهش درباره سید رضی</h3><p>شناخت گردآورنده نهج‌البلاغه و جایگاه تاریخی تدوین کتاب؛ همراه با توجه به تفاوت گوینده متن‌ها و گردآورنده اثر.</p><a class="link" href="https://fa.balaghah.net/شرح-حال-سید-رضی-پدیدآورنده-نهج-البلاغه/" target="_blank" rel="noopener noreferrer">مطالعه زندگی‌نامه سید رضی ←</a></article>
+</section>
+
+<h2 id="sahifa">صحیفه سجادیه</h2>
+<section class="grid">
+<article class="card"><h3>متن دعاها و ترجمه فارسی</h3><p>مرور دعاهای صحیفه سجادیه با متن عربی و ترجمه فارسی؛ در صفحه منبع، مترجم نسخه معرفی شده است.</p><a class="link" href="https://shaheedmudassir.com/fa/library/sahifa" target="_blank" rel="noopener noreferrer">ورود به کتابخانه صحیفه سجادیه ←</a></article>
+<article class="card"><h3>نسخه و ترجمه دیگر</h3><p>دسترسی به نسخه دیجیتال صحیفه سجادیه در ویکی‌نبشته؛ صفحه منبع، ترجمه مهدی الهی قمشه‌ای را معرفی می‌کند.</p><a class="link" href="https://fa.wikisource.org/wiki/صحیفه_سجادیه" target="_blank" rel="noopener noreferrer">مطالعه نسخه ویکی‌نبشته ←</a></article>
+</section>
+<div class="notice">متن کامل نهج‌البلاغه و صحیفه در حال حاضر از پایگاه‌های بیرونی باز می‌شود؛ هنوز نسخه داخلی و آفلاینِ مقابله‌شده در سرور نورالقرآن نصب نشده است. حقوق مترجمان و ناشران باید پیش از واردکردن متن کامل رعایت شود.</div>
+
+<h2 id="ahl-bayt">فهرست چهارده معصوم (ع)</h2>
+<div class="grid" id="personGrid"></div>
+
+<h2 id="imam-reza">پرونده نمونه: امام علی بن موسی الرضا (ع)</h2>
+<section class="panel profile">
+<p>امام رضا (ع)، امام هشتم در اعتقاد شیعه دوازده‌امامی، فرزند امام موسی کاظم (ع) و از شخصیت‌های برجسته علمی و معنوی خاندان پیامبر (ص) است. بنابر گزارش مشهور اسلام‌کوئست، ولادت ایشان در یازدهم ذی‌القعده سال ۱۴۸ قمری در مدینه و مدت امامتشان حدود بیست سال بوده است؛ درباره برخی جزئیات تاریخی و تاریخ دقیق شهادت، در منابع گزارش‌های متفاوتی دیده می‌شود.</p>
+<dl><div><dt>نام</dt><dd>علی بن موسی</dd></div><div><dt>کنیه</dt><dd>ابوالحسن</dd></div><div><dt>لقب مشهور</dt><dd>الرضا</dd></div><div><dt>جایگاه</dt><dd>امام هشتم شیعیان دوازده‌امامی</dd></div><div><dt>پدر</dt><dd>امام موسی کاظم (ع)</dd></div><div><dt>مادر</dt><dd>نجمه (س)</dd></div><div><dt>زادگاه</dt><dd>مدینه</dd></div><div><dt>مدت امامت</dt><dd>حدود ۲۰ سال</dd></div></dl>
+<p class="muted">منابع برای مطالعه و مقایسه:</p>
+<a class="link" href="https://www.islamquest.net/fa/phrases/fa-316" target="_blank" rel="noopener noreferrer">اسلام‌کوئست: مدخل امام رضا (ع) ←</a><br>
+<a class="link" href="https://al-islam.org/person/imam-ali-al-rida" target="_blank" rel="noopener noreferrer">Al-Islam.org: زندگی و آثار امام رضا (ع) ←</a><br>
+<a class="link" href="https://imam-us.org/islamic-awareness/islam-101/beliefs/ahl-al-bayt/imamrida" target="_blank" rel="noopener noreferrer">IMAM-US: زندگی و سخنان امام رضا (ع) ←</a>
+<div class="notice">این پرونده، مدخل معرفی اولیه است نه زندگی‌نامه جامع. نقل‌های تاریخی درباره تاریخ شهادت، علت وفات و برخی جزئیات باید با ذکر اختلاف منابع جداگانه بررسی شوند.</div>
+</section>
+<footer class="foot">نورالقرآن — پژوهش با امانت علمی؛ هرجا منبع کافی نیست، محدودیت داده آشکارا اعلام می‌شود.</footer>
+</main>
+<script>
+(function(){
+"use strict";
+const people=[
+["پیامبر اکرم حضرت محمد (ص)","رسول خدا و پیامبر اسلام","پیامبر اکرم حضرت محمد"],
+["حضرت فاطمه زهرا (س)","دختر پیامبر و از شخصیت‌های محوری اهل‌بیت","حضرت فاطمه زهرا"],
+["امیرالمؤمنین امام علی (ع)","امام نخست شیعیان دوازده‌امامی","امام علی"],
+["امام حسن مجتبی (ع)","امام دوم شیعیان دوازده‌امامی","امام حسن مجتبی"],
+["امام حسین (ع)","امام سوم شیعیان دوازده‌امامی","امام حسین"],
+["امام زین‌العابدین (ع)","امام چهارم؛ مشهور به سجاد","امام زین العابدین"],
+["امام محمد باقر (ع)","امام پنجم شیعیان دوازده‌امامی","امام محمد باقر"],
+["امام جعفر صادق (ع)","امام ششم شیعیان دوازده‌امامی","امام جعفر صادق"],
+["امام موسی کاظم (ع)","امام هفتم؛ مشهور به کاظم","امام موسی کاظم"],
+["امام علی بن موسی الرضا (ع)","امام هشتم؛ مشهور به امام رضا","امام رضا"],
+["امام محمد جواد (ع)","امام نهم؛ مشهور به جواد و تقی","امام محمد جواد"],
+["امام علی هادی (ع)","امام دهم؛ مشهور به هادی و نقی","امام علی هادی"],
+["امام حسن عسکری (ع)","امام یازدهم شیعیان دوازده‌امامی","امام حسن عسکری"],
+["امام مهدی (عج)","امام دوازدهم؛ مشهور به مهدی و قائم","امام مهدی"]
+];
+const grid=document.getElementById("personGrid");
+people.forEach((p,i)=>{
+ const card=document.createElement("article");card.className="card";
+ const h=document.createElement("h3");h.textContent=p[0];card.appendChild(h);
+ const d=document.createElement("p");d.textContent=p[1];card.appendChild(d);
+ const link=document.createElement("a");link.className="link";link.href="/?topic="+encodeURIComponent(p[2])+"#ai";link.textContent="پژوهش با دستیار نورالقرآن ←";card.appendChild(link);
+ const hadith=document.createElement("a");hadith.className="link";hadith.href="/hadith-library.html?q="+encodeURIComponent(p[2]);hadith.textContent="جست‌وجوی روایات مرتبط ←";card.appendChild(hadith);
+ if(i===9){const badge=document.createElement("span");badge.className="tag";badge.textContent="پرونده معرفی در همین صفحه";card.appendChild(badge)}
+ grid.appendChild(card);
+});
+const $=id=>document.getElementById(id);
+function node(tag,cls,value){const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n}
+function flatten(v){if(v===null||v===undefined)return"";if(Array.isArray(v))return v.map(flatten).filter(Boolean).join(" ");if(typeof v==="object")return Object.values(v).map(flatten).filter(Boolean).join(" ");return String(v)}
+function render(record){
+ const box=node("article","record");box.appendChild(node("h3","",record.sourceBook||"کتاب حدیثی"));
+ const meta=[record.author,record.volume?"جلد "+record.volume:"",record.localNumber?"شماره "+record.localNumber:""].filter(Boolean).join(" • ");
+ if(meta)box.appendChild(node("p","muted",meta));
+ if(record.chapterTitle||record.chapterPath)box.appendChild(node("p","muted","باب: "+(record.chapterTitle||record.chapterPath)));
+ const translations=record.translations||{};const fa=Object.entries(translations).filter(([k,v])=>/^fa($|[-_])/i.test(k)&&flatten(v).trim());
+ if(fa.length){box.appendChild(node("strong","","ترجمه فارسی ثبت‌شده در منبع"));fa.forEach(x=>box.appendChild(node("p","",flatten(x[1]))))}
+ else if(translations.fa_ai){box.appendChild(node("strong","","ترجمه کمکی هوش مصنوعی، بازبینی‌نشده"));box.appendChild(node("p","",flatten(translations.fa_ai)))}
+ const details=document.createElement("details");const summary=node("summary","","متن عربی و سند");details.appendChild(summary);details.appendChild(node("p","arabic",record.arabicText||"متن عربی در این رکورد ثبت نشده است."));details.appendChild(node("p","muted","سلسله راویان: "+(record.narratorChain||"در داده منبع ثبت نشده است.")));box.appendChild(details);
+ box.appendChild(node("p","muted","وضعیت: نیازمند بررسی مستقل سند و مقابله با چاپ معتبر."));
+ if(record.sourceUrl){try{const u=new URL(record.sourceUrl);if(u.protocol==="https:"){const a=node("a","link","مشاهده منبع دیجیتال ←");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";box.appendChild(a)}}catch(e){}}
+ return box;
+}
+async function search(){
+ const q=$("narratorQuery").value.trim();if(q.length<2){$("searchStatus").textContent="حداقل دو نویسه وارد کن.";return}
+ const btn=$("runSearch");btn.disabled=true;btn.textContent="در حال جست‌وجو...";$("searchResults").replaceChildren();$("searchStatus").textContent="در حال جست‌وجو در متن و سند رکوردهای موجود...";
+ try{
+  const params=new URLSearchParams({q,book:$("bookFilter").value,page:"1",limit:"20"});
+  const response=await fetch("/api/hadith-library/search?"+params.toString(),{cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"جست‌وجو ناموفق بود.");
+  (data.records||[]).forEach(item=>$("searchResults").appendChild(render(item)));
+  $("searchStatus").textContent="نتیجه: "+Number(data.total||0).toLocaleString("fa-IR")+" رکورد؛ نمایش حداکثر ۲۰ مورد نخست. "+(data.note||"");
+  if(!data.total)$("searchResults").appendChild(node("p","muted","در داده‌های فعلی نتیجه‌ای یافت نشد؛ این به معنی نبودن راوی یا روایت در منابع دیگر نیست."));
+ }catch(error){$("searchStatus").textContent="خطا: "+error.message}
+ finally{btn.disabled=false;btn.textContent="جست‌وجو"}
+}
+$("runSearch").addEventListener("click",search);$("narratorQuery").addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+const initial=new URLSearchParams(location.search);if(initial.get("q")){$("narratorQuery").value=initial.get("q");search()}
+})();
+</script>
+</body></html>
