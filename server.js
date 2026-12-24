@@ -618,7 +618,7 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
   const uniqueVerseNumbers = [...new Set(verseBlocks.map(item => item.number))];
   if (!uniqueVerseNumbers.includes(target)) return text;
 
-  const heading = normalized.match(/(?:^|\n)\s*#{1,4}\s*(?:تفسير|تفسیر|شرح|بيان|بیان)(?=\s|[*_]|$)/i);
+  const heading = normalized.match(/(?:^|\n)\s*#{1,4}\s*(?:تفسير|تفسیر|شرح|بيان|بیان)(?=[\s\p{Cf}*_]|$)/iu);
   if (!heading) return text;
 
   let commentary = text.slice(heading.index + heading[0].length).trim();
@@ -1083,7 +1083,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-related-excerpt-v7-2026-12-24",
+    build_marker: "tafsir-mizan-related-excerpt-v8-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
