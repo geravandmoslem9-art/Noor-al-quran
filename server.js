@@ -1200,7 +1200,15 @@ app.get("/api/tafsir/verse", async (req, res) => {
         );
         const hasContext = /يهود|یهود|گوساله|گوساله|چند روز|ايام معدودة|أياما معدودة/i.test(excerpt);
         return { entry, score: (sameSurah ? 100 : 0) + (hasTargetQuote ? 20 : 0) + (hasContext ? 30 : 0) };
-      }).filter(item => item.score >= 130)
+      }).filter(item =>
+        // A lexical match alone is not enough: require the same surah,
+        // the quoted target phrase, and explicit thematic context.
+        item.entry.sourceReferences?.some(value => String(value).startsWith(reference.surah + ":")) &&
+        normalizeMizanArabic(String(item.entry.excerpt || "")).includes(
+          normalizeMizanArabic(String(item.entry.matchedPhrase || ""))
+        ) &&
+        /يهود|یهود|گوساله|چند روز|ايام معدودة|أياما معدودة/i.test(String(item.entry.excerpt || ""))
+      )
         .sort((a, b) => b.score - a.score)
         .slice(0, 2)
         .map(item => item.entry);
