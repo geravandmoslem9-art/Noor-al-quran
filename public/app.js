@@ -632,7 +632,10 @@ async function loadSurahReader() {
       if (wasPlaying) audioStatus.textContent = "قاری تغییر کرد؛ برای ادامه با قاری جدید دکمه پخش را بزنید.";
     });
     audioElement.addEventListener("ended", function() {
-      if (audioSequenceActive) playAudioAt(activeAudioIndex + 1);
+      if (!audioSequenceActive) return;
+      // Repeat the selected ayah unless whole-surah playback was explicitly selected.
+      if (playWholeSurah) playAudioAt(activeAudioIndex + 1);
+      else playAudioAt(activeAudioIndex);
     });
     audioElement.addEventListener("error", function() {
       audioSequenceActive = false;
@@ -707,6 +710,7 @@ async function loadSurahReader() {
       playFromAyah.className = "secondary";
       playFromAyah.textContent = "▶ پخش از این آیه";
       playFromAyah.addEventListener("click", function() {
+        playWholeSurah = false;
         activeAudioIndex = index;
         ayahSelect.value = String(index);
         playAudioAt(index);
