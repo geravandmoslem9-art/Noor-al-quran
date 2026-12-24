@@ -269,23 +269,23 @@ public class MainActivity extends Activity {
             JSONObject j=new JSONObject(raw);
             StringBuilder b=new StringBuilder();
             String status=j.optString("analysisStatus","");
-            if("unavailable".equals(status))b.append("وضعیت: تحلیل هوشمند در دسترس نبود؛ متن زیر پاسخ ماشینی تأییدشده نیست.\\n\\n");
+            if("unavailable".equals(status))b.append("وضعیت: تحلیل هوشمند در دسترس نبود؛ متن زیر پاسخ ماشینی تأییدشده نیست.\n\n");
             String answer=j.optString("answer","").trim();
             if(!answer.isEmpty())b.append(answer);
             JSONObject context=j.optJSONObject("context");
             if(context!=null){
                 String reference=context.optString("reference","");
-                if(!reference.isEmpty())b.append("\\n\\nارجاع بررسی‌شده: ").append(reference);
-                b.append("\\nمنابع تفسیری بازیابی‌شده: ").append(context.optJSONArray("tafsirSources")==null?"۰":context.optJSONArray("tafsirSources").length());
+                if(!reference.isEmpty())b.append("\n\nارجاع بررسی‌شده: ").append(reference);
+                b.append("\nمنابع تفسیری بازیابی‌شده: ").append(context.optJSONArray("tafsirSources")==null?"۰":context.optJSONArray("tafsirSources").length());
                 b.append(" • گزارش شأن نزول: ").append(context.optInt("asbabCount"));
                 b.append(" • نقل روایی: ").append(context.optInt("hadithCount"));
             }
             JSONObject st=j.optJSONObject("sourceTexts");
-            if(st!=null&&st.length()>0)b.append("\\n\\nمتون تفسیری بازیابی‌شده:\\n").append(st.toString(2));
+            if(st!=null&&st.length()>0)b.append("\n\nمتون تفسیری بازیابی‌شده:\n").append(st.toString(2));
             String sourceContext=j.optString("sourceContext","").trim();
-            if(!sourceContext.isEmpty())b.append("\\n\\nپشتوانه پژوهشی و جزئیات منابع:\\n").append(sourceContext);
+            if(!sourceContext.isEmpty())b.append("\n\nپشتوانه پژوهشی و جزئیات منابع:\n").append(sourceContext);
             JSONArray records=j.optJSONArray("records");
-            if(records!=null)for(int i=0;i<records.length();i++)b.append("\\n\\n").append(records.optJSONObject(i).toString(2));
+            if(records!=null)for(int i=0;i<records.length();i++)b.append("\n\n").append(records.optJSONObject(i).toString(2));
             return b.length()==0?j.toString(2):b.toString();
         }catch(Exception e){return raw;}
     }
