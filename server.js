@@ -176,7 +176,30 @@ app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/api/hadith-library/status", (req, res) => {
   res.set("Cache-Control", "no-store");
-  res.json(getPrimaryHadithStatus());
+  const status = getPrimaryHadithStatus();
+  const catalog = BOOKS.map(book => {
+    const progress = status.books?.[book.id] || {};
+    const records = Number(progress.records || 0);
+    return {
+      id: book.id,
+      name: book.name,
+      author: book.author,
+      expectedRecords: book.expected,
+      actualRecords: records,
+      remainingRecords: Math.max(0, book.expected - records),
+      progressPercent: Math.min(100, Math.round(records / book.expected * 1000) / 10),
+      status: progress.status || "pending",
+      error: progress.error || null
+    };
+  });
+  res.json({
+    ...status,
+    catalog,
+    completedBooksCount: catalog.filter(book => book.status === "ready").length,
+    totalBooksCount: BOOKS.length,
+    expectedTotalRecords: BOOKS.reduce((sum, book) => sum + book.expected, 0),
+    checkedAt: new Date().toISOString()
+  });
 });
 
 app.get("/api/hadith-library/book/:bookId", async (req, res) => {
