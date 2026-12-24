@@ -132,5 +132,5 @@ $("book").value=state.book;
 if(initialParams.get("q")){$("query").value=initialParams.get("q");}
 loadCoverage();
 if(initialParams.get("q"))search(1);
-$("clear").addEventListener("click",()=>{$("query").value="";$("results").replaceChildren();$("summary").textContent="";$("status").textContent="عبارت جست‌وجو پاک شد.";$("pagination").hidden=true;state.query="";state.page=1;state.totalPages=0});
+$("clear").addEventListener("click",()=>{$("query").value="";$("category").value="";$("imam").value="";$("results").replaceChildren();$("summary").textContent="";$("status").textContent="عبارت و فیلترهای جست‌وجو پاک شدند.";$("pagination").hidden=true;state.query="";state.category="";state.imam="";state.page=1;state.totalPages=0});
 })();
