@@ -643,7 +643,7 @@ async function openTafsir(book) {
       }
     }
     document.getElementById("tafsirModalNote").textContent = ayah
-      ? "متن ثبت‌شده برای همین آیه بارگذاری شد."
+      ? "متن آیه یا بخش‌های نزدیکِ مشخص‌شده در منبع بارگذاری شد؛ دامنه هر بخش در متن آمده است."
       : "متن داخلی تفسیر بارگذاری شد؛ برای مطالعه، در همین پنجره به پایین بروید.";
   } catch (error) {
     document.getElementById("tafsirModalNote").textContent = error.message;
