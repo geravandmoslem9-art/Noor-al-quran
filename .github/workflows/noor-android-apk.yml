@@ -40,14 +40,16 @@ jobs:
           set -e
           mkdir -p android/app/src/main/assets/translation
           curl -fsSL --retry 3 https://raw.githubusercontent.com/GlobalQuran/quran-data/master/translation/fa.fooladvand.txt -o android/app/src/main/assets/translation/fa.fooladvand.txt
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/GlobalQuran/quran-data/master/translation/fa.makarem.txt -o android/app/src/main/assets/translation/fa.makarem.txt
           python3 - <<'PY'
           from pathlib import Path
-          p=Path("android/app/src/main/assets/translation/fa.fooladvand.txt")
-          lines=p.read_text(encoding="utf-8").splitlines()
-          if len(lines) < 6236 or any(not x.strip() or x.lstrip().startswith("#") for x in lines[:6236]):
-              raise SystemExit(f"Invalid Persian translation file: {len(lines)} lines")
-          print(f"Validated Persian translation verses: {len(lines[:6236])}/6236")
-          print("Translation: Mohammad Mahdi Fooladvand; data repository: GlobalQuran/quran-data; source listed by repository: Tanzil.net")
+          for name, label in (("fa.fooladvand.txt","Fooladvand"),("fa.makarem.txt","Makarem")):
+              p=Path("android/app/src/main/assets/translation")/name
+              lines=p.read_text(encoding="utf-8").splitlines()
+              if len(lines) < 6236 or any(not x.strip() or x.lstrip().startswith("#") for x in lines[:6236]):
+                  raise SystemExit(f"Invalid {label} translation file: {len(lines)} lines")
+              print(f"Validated {label} translation verses: {len(lines[:6236])}/6236")
+          print("Translation sources: GlobalQuran/quran-data; upstream source attribution: Tanzil.net")
           PY
           cat > android/app/src/main/assets/translation/NOTICE.txt <<'EOF'
           Persian translation: Mohammad Mahdi Fooladvand (فولادوند).
@@ -136,10 +138,10 @@ jobs:
       - name: Publish stable download release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: offline-2.2.9
-          name: Noor Al-Quran - Android 2.2.9
+          tag_name: offline-2.3.0
+          name: Noor Al-Quran - Android 2.3.0
           body: |
-            نسخه اندروید نورالقرآن ۲.۲.۹؛ بهبود جست‌وجوی پژوهشی، نمایش پیوندهای منابع شأن نزول در حالت آفلاین، و تکمیل بانک‌های پژوهشی. متن قرآن، ترجمه فولادوند و سه پایگاه تفسیر در بسته آفلاین قرار دارند.
+            نسخه اندروید نورالقرآن ۲.۳.۰؛ ترتیب تفاسیر نور، نمونه و المیزان اصلاح شد و ترجمه‌های فولادوند و مکارم شیرازی با امکان انتخاب در مطالعه و جست‌وجو به بسته آفلاین افزوده شدند.
             برای دریافت، فایل noor-al-quran.apk را دانلود کنید.
           files: android/app/build/outputs/apk/debug/noor-al-quran.apk
           overwrite_files: true
