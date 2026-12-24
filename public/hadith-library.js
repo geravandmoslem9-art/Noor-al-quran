@@ -1,7 +1,8 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const state={page:1,totalPages:0,total:0,query:"",book:"all",category:"",imam:"",busy:false};
+const initialParams=new URLSearchParams(window.location.search);
+const state={page:1,totalPages:0,total:0,query:"",book:["all","al-kafi","man-la-yahduruhu-al-faqih","tahdhib-al-ahkam","al-istibsar"].includes(initialParams.get("book"))?initialParams.get("book"):"all",category:"",imam:"",busy:false};
 function text(value){return value===null||value===undefined?"":String(value)}
 function flatten(value){if(value===null||value===undefined)return"";if(Array.isArray(value))return value.map(flatten).filter(Boolean).join(" ");if(typeof value==="object")return Object.values(value).map(flatten).filter(Boolean).join(" ");return String(value)}
 function el(tag,cls,content){const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=content;return node}
@@ -127,6 +128,9 @@ $("category").addEventListener("change",()=>{if(state.query)search(1)});
 $("imam").addEventListener("keydown",event=>{if(event.key==="Enter")search(1)});
 $("previous").addEventListener("click",()=>{if(state.page>1)search(state.page-1)});
 $("next").addEventListener("click",()=>{if(state.page<state.totalPages)search(state.page+1)});
+$("book").value=state.book;
+if(initialParams.get("q")){$("query").value=initialParams.get("q");}
 loadCoverage();
+if(initialParams.get("q"))search(1);
 $("clear").addEventListener("click",()=>{$("query").value="";$("results").replaceChildren();$("summary").textContent="";$("status").textContent="عبارت جست‌وجو پاک شد.";$("pagination").hidden=true;state.query="";state.page=1;state.totalPages=0});
 })();
