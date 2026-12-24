@@ -266,6 +266,12 @@ app.get("/api/quran/ayah", async (req, res) => {
   return serveQuranApiResponse(res, QURAN_API_BASE + "/ayah/" + encodeURIComponent(reference) + "/" + encodeURIComponent(edition));
 });
 
+app.get("/api/quran/full", async (req, res) => {
+  const edition = String(req.query.edition || "quran-simple");
+  if (!validQuranEdition(edition)) return res.status(400).json({ error: "نسخه متن قرآن معتبر نیست." });
+  return serveQuranApiResponse(res, QURAN_API_BASE + "/quran/" + encodeURIComponent(edition));
+});
+
 app.get("/api/quran/search", async (req, res) => {
   const term = String(req.query.term || "").trim();
   const edition = String(req.query.edition || "quran-simple");
@@ -743,7 +749,7 @@ function getAvailableTafsirTexts(surah, ayah) {
   return result;
 }
 
-function getTafsirSurahTexts(key, surah) {
+function getTafsirSurahTexts(key, surah, exactAyah = null) {
   const state = tafsirBankState[key];
   if (!state || state.status !== "ready") return null;
   const contentColumn = ({ mizan: "content", nemuneh: "content", noor: "content_fa" })[key];
@@ -757,6 +763,18 @@ function getTafsirSurahTexts(key, surah) {
       const { DatabaseSync } = require("node:sqlite");
       db = new DatabaseSync(file, { readOnly: true });
       const rows = db.prepare(
+        "SELECT a.ayah_number AS ayah, c." + quoteIdentifier(contentColumn) + " AS tafsir_text " +
+        "FROM ayah_mapping AS a JOIN content AS c ON c.content_id = a.content_id " +
+        "WHERE CAST(a.surah_number AS INTEGER) = ? " +
+        (exactAyah ? "AND CAST(a.ayah_number AS INTEGER) = ? " : "") +
+        "ORDER BY CAST(a.ayah_number AS INTEGER) ASC LIMIT 300"
+      );
+      const rows = exactAyah ? db.prepare(
+        "SELECT a.ayah_number AS ayah, c." + quoteIdentifier(contentColumn) + " AS tafsir_text " +
+        "FROM ayah_mapping AS a JOIN content AS c ON c.content_id = a.content_id " +
+        "WHERE CAST(a.surah_number AS INTEGER) = ? AND CAST(a.ayah_number AS INTEGER) = ? " +
+        "ORDER BY CAST(a.ayah_number AS INTEGER) ASC LIMIT 5"
+      ).all(surah, exactAyah) : db.prepare(
         "SELECT a.ayah_number AS ayah, c." + quoteIdentifier(contentColumn) + " AS tafsir_text " +
         "FROM ayah_mapping AS a JOIN content AS c ON c.content_id = a.content_id " +
         "WHERE CAST(a.surah_number AS INTEGER) = ? " +
@@ -792,15 +810,12 @@ app.get("/api/tafsir/surah", (req, res) => {
   if (!["mizan", "nemuneh", "noor"].includes(book)) {
     return res.status(404).json({ error: "این تفسیر هنوز در بانک داخلی نورالقرآن موجود نیست." });
   }
-  let verses = getTafsirSurahTexts(book, surah);
+  let verses = getTafsirSurahTexts(book, surah, ayah);
   if (!verses || !verses.length) {
     return res.status(404).json({ error: "متن این سوره در بانک تفسیر پیدا نشد یا بانک آماده نیست." });
   }
-  if (ayah) {
-    verses = verses.filter(item => Number(item.ayah) === ayah);
-    if (!verses.length) {
-      return res.status(404).json({ error: "برای این آیه در بانک فعلی این تفسیر متنی ثبت نشده است." });
-    }
+  if (ayah && (!verses || !verses.some(item => Number(item.ayah) === ayah))) {
+    return res.status(404).json({ error: "برای همین آیه در بانک فعلی این تفسیر متنی ثبت نشده است." });
   }
   const names = { mizan: "تفسیر المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" };
   const authors = {
