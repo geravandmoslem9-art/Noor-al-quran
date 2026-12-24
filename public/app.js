@@ -525,6 +525,15 @@ async function loadTafsirBook(book, surah, target, ayah) {
   const response = await fetch(query, { cache: "no-store" });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "دریافت متن تفسیر ممکن نشد.");
+  // دفاع سمت کاربر: حتی اگر سرور/کش متن آیات مجاور را برگرداند،
+  // در حالت انتخاب آیه فقط همان شماره آیه نمایش داده شود.
+  const requestedAyah = ayah ? Number(ayah) : null;
+  const versesToRender = requestedAyah
+    ? (data.verses || []).filter(item => Number(item.ayah) === requestedAyah)
+    : (data.verses || []);
+  if (requestedAyah && versesToRender.length === 0) {
+    throw new Error("برای همین آیه متن تفسیری ثبت‌شده‌ای در بانک فعلی پیدا نشد؛ متن آیات مجاور نمایش داده نمی‌شود.");
+  }
   const heading = document.createElement("div");
   heading.style.cssText = "background:#eef5ed;border:1px solid #dce8dc;border-radius:12px;padding:12px;margin-bottom:14px;line-height:2";
   const author = document.createElement("strong");
@@ -535,7 +544,7 @@ async function loadTafsirBook(book, surah, target, ayah) {
   heading.appendChild(author);
   heading.appendChild(source);
   target.appendChild(heading);
-  data.verses.forEach(function(item) {
+  versesToRender.forEach(function(item) {
     const section = document.createElement("section");
     section.className = "tafsir-verse-card";
     section.style.cssText = "background:#fff;border:1px solid #e5eadf;border-radius:13px;padding:14px;margin:12px 0;line-height:2.2;box-shadow:0 2px 8px #183d2608";
