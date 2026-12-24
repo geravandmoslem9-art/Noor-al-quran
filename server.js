@@ -609,7 +609,7 @@ function scopeTafsirTextToAyah(rawText, ayah) {
   const first = Number(rangeMatch[1]), last = Number(rangeMatch[2]);
   if (target < first || target > last || last < first || last - first > 30) return text;
 
-  const heading = normalized.match(/(?:^|\n)\s*#{1,4}\s*(?:تفسير|تفسیر|شرح|بيان|بیان)\b/i);
+  const heading = normalized.match(/(?:^|\n)\s*#{1,4}\s*(?:تفسير|تفسیر|شرح|بيان|بیان)(?=\s|[*_]|$)/i);
   if (!heading) return text;
   const commentary = text.slice(heading.index + heading[0].length).trim();
   if (!commentary) return text;
