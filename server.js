@@ -599,23 +599,43 @@ function quoteIdentifier(value) {
 
 function scopeTafsirTextToAyah(rawText, ayah) {
   const text = String(rawText || "").trim();
-  if (!text || !Number.isInteger(Number(ayah))) return text;
-  const toAscii = value => String(value).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+  const target = Number(ayah);
+  if (!text || !Number.isInteger(target) || target < 1) return text;
+
+  const toAscii = value => String(value)
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
     .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
   const normalized = toAscii(text);
-  const target = Number(ayah);
-  const rangeMatch = normalized.match(/(?:آيات|آیات|آيه(?:ها)?|آیه(?:ها)?|verses?)\s*[:：]?\s*(\d{1,3})\s*(?:تا|الی|[-–—])\s*(\d{1,3})/i);
-  if (!rangeMatch) return text;
-  const first = Number(rangeMatch[1]), last = Number(rangeMatch[2]);
-  if (target < first || target > last || last < first || last - first > 30) return text;
+
+  // Read verse numbers from the source's own Arabic verse blocks.
+  const verseNumbers = [...normalized.matchAll(/\`\`\`arabic\s*([\s\S]*?)\`\`\`/gi)]
+    .map(match => {
+      const numbers = [...match[1].matchAll(/\((\d{1,3})\)/g)];
+      return numbers.length ? Number(numbers[numbers.length - 1][1]) : null;
+    })
+    .filter(number => Number.isInteger(number) && number > 0);
+
+  const uniqueVerseNumbers = [...new Set(verseNumbers)];
+  if (!uniqueVerseNumbers.includes(target)) return text;
 
   const heading = normalized.match(/(?:^|\n)\s*#{1,4}\s*(?:تفسير|تفسیر|شرح|بيان|بیان)(?=\s|[*_]|$)/i);
   if (!heading) return text;
-  const commentary = text.slice(heading.index + heading[0].length).trim();
-  if (!commentary) return text;
-  const sections = commentary.split(/\n\s*[-*_]{3,}\s*\n/g).map(part => part.trim()).filter(Boolean);
-  if (sections.length !== last - first + 1) return text;
-  return sections[target - first] || text;
+
+  let commentary = text.slice(heading.index + heading[0].length).trim();
+  const normalizedCommentary = toAscii(commentary);
+  const notesHeading = normalizedCommentary.search(/(?:^|\n)\s*#{1,4}\s*(?:نکته(?:‌| )?ها|نكته(?:‌| )?ها|پیام(?:‌| )?ها|پيام(?:‌| )?ها)\b/i);
+  if (notesHeading >= 0) commentary = commentary.slice(0, notesHeading).trim();
+
+  // Split only if the commentary contains one explicit separator-delimited
+  // section for every verse listed in the source's Arabic blocks.
+  const sections = commentary
+    .split(/\n\s*[-*_]{3,}\s*\n/g)
+    .map(part => part.trim())
+    .filter(Boolean);
+
+  if (sections.length !== uniqueVerseNumbers.length) return text;
+  const index = uniqueVerseNumbers.indexOf(target);
+  return index >= 0 && sections[index] ? sections[index] : text;
 }
 
 function getTafsirVerseText(key, surah, ayah) {
@@ -928,7 +948,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-verse-scope-v2-2026-12-24",
+    build_marker: "tafsir-verse-scope-v3-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
