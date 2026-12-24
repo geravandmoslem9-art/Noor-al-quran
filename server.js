@@ -314,11 +314,33 @@ app.get("/api/banks/asbab", async (req, res) => {
 async function readResearchJson(filename) {
   return JSON.parse(await fs.readFile(path.join(__dirname, "public", "data", filename), "utf8"));
 }
-function reportCoversVerse(report, surah, ayah) {
-  const match = String(report.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
-  if (!match || Number(match[1]) !== surah) return false;
-  return ayah >= Number(match[2]) && ayah <= Number(match[3] || match[2]);
+function parseVerseReferenceParts(value) {
+  const refs = [];
+  for (const part of String(value || "").split(";")) {
+    const match = part.trim().match(/^(\\d{1,3}):(\\d{1,3})(?:-(\\d{1,3}))?$/);
+    if (!match) continue;
+    const surah = Number(match[1]), first = Number(match[2]), last = Number(match[3] || match[2]);
+    if (surah >= 1 && surah <= 114 && first >= 1 && last >= first &&
+        last <= QURAN_SURAH_AYAH_COUNTS[surah - 1]) refs.push({ surah, first, last });
+  }
+  return refs;
 }
+function reportCoversVerse(report, surah, ayah) {
+  return parseVerseReferenceParts(report.verse).some(ref =>
+    ref.surah === surah && ayah >= ref.first && ayah <= ref.last
+  );
+}
+function reportCoversSurah(report, surah) {
+  return parseVerseReferenceParts(report.verse).some(ref => ref.surah === surah);
+}
+function expandResearchReferences(items, getReference) {
+  const refs = new Set();
+  for (const item of items || []) for (const ref of parseVerseReferenceParts(getReference(item))) {
+    for (let ayah = ref.first; ayah <= ref.last; ayah++) refs.add(ref.surah + ":" + ayah);
+  }
+  return refs;
+}
+
 app.get("/api/research/coverage", async (req, res) => {
   try {
     const [index, asbab, hadith] = await Promise.all([
@@ -326,13 +348,9 @@ app.get("/api/research/coverage", async (req, res) => {
       readResearchJson("asbab.json"),
       readResearchJson("hadith.json")
     ]);
-    const asbabRefs = new Set();
-    for (const surah of asbab.surahs || []) for (const report of surah.reports || []) {
-      const match = String(report.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
-      if (!match) continue;
-      for (let ayah = Number(match[2]); ayah <= Number(match[3] || match[2]); ayah++) asbabRefs.add(Number(match[1]) + ":" + ayah);
-    }
-    const hadithRefs = new Set((hadith.records || []).map(item => item.verse).filter(Boolean));
+    const asbabReports = (asbab.surahs || []).flatMap(item => item.reports || []);
+    const asbabRefs = expandResearchReferences(asbabReports, item => item.verse);
+    const hadithRefs = expandResearchReferences(hadith.records, item => item.verse);
     const total = (index.verses || []).length;
     res.json({
       totalSurahs: index.totalSurahs || 114,
@@ -362,10 +380,7 @@ app.get("/api/research/surah", async (req, res) => {
   try {
     if (kind === "hadith") {
       const hadithBank = await readResearchJson("hadith.json");
-      const records = (hadithBank.records || []).filter(item => {
-        const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
-        return match && Number(match[1]) === surahNumber;
-      });
+      const records = (hadithBank.records || []).filter(item => reportCoversSurah(item, surahNumber));
       return res.json({
         surah: surahNumber, hadith: { records }, counts: { hadith: records.length },
         caution: "این خروجی فقط نقل‌های ثبت‌شده در بانک داخلی را نشان می‌دهد؛ نبود رکورد، اثبات نبود روایت در همه منابع نیست."
@@ -380,10 +395,7 @@ app.get("/api/research/surah", async (req, res) => {
         const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
         return match && Number(match[1]) === surahNumber;
       });
-      const hadithRecords = (hadithBank.records || []).filter(item => {
-        const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
-        return match && Number(match[1]) === surahNumber;
-      });
+      const hadithRecords = (hadithBank.records || []).filter(item => reportCoversSurah(item, surahNumber));
       const tafsirCounts = {};
       for (const [key, title] of Object.entries({ mizan: "المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" })) {
         const verses = getTafsirSurahTexts(key, surahNumber);
