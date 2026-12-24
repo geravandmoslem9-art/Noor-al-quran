@@ -820,7 +820,7 @@ app.post("/api/hadith-library/translate", async (req, res) => {
     }
     const bank = await readHadithTranslationBank();
     const existing = bank.records[bookId + ":" + recordId];
-    if (existing?.text) return res.json({ translation: existing, cached: true });
+    if (existing?.text && existing.translationVersion === 2) return res.json({ translation: existing, cached: true });
     const instructions = `
 تو مترجم تخصصی متن حدیث عربی به فارسی معیار هستی.
 تمام متن عربی داده‌شده را به فارسی معیار، روان، کامل و جمله‌به‌جمله ترجمه کن؛ هیچ جمله، عبارت یا بخش معناداری را حذف یا خلاصه نکن.
@@ -836,6 +836,7 @@ app.post("/api/hadith-library/translate", async (req, res) => {
     if (!translated) throw new Error("ترجمه خالی از سرویس هوش مصنوعی دریافت شد.");
     const entry = {
       text: translated,
+      translationVersion: 2,
       language: "fa",
       status: "machine_translation_unreviewed",
       provider: process.env.GROQ_API_KEY ? "Groq" : "OpenRouter",
