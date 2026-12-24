@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v20";
+const SHELL_CACHE = "noor-shell-v21";
 const DATA_CACHE = "noor-data-v3";
-const SHELL_FILES = ["/", "/app.js?v=49", "/manifest.webmanifest", "/icon.svg"];
+const SHELL_FILES = ["/", "/app.js?v=49", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js"];
 
 
 const OFFLINE_ASSETS = [
@@ -120,6 +120,9 @@ self.addEventListener("fetch", event => {
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match("/")));
+    event.respondWith(fetch(request).catch(async () => {
+      const savedPage = await caches.match(request, { ignoreSearch: true });
+      return savedPage || caches.match("/");
+    }));
   }
 });
