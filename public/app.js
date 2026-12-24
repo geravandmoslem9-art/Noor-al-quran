@@ -36,6 +36,44 @@ async function fetchJson(url) {
   return data.data;
 }
 
+async function fetchTafsirJsonWithWait(url, options = {}) {
+  const maxWaitMs = Number(options.maxWaitMs || 120000);
+  const started = Date.now();
+  let lastError = null;
+  while (Date.now() - started <= maxWaitMs) {
+    let response;
+    try {
+      response = await fetch(url, { cache: "no-store" });
+      const data = await response.json();
+      if (response.ok) return data;
+      lastError = new Error(data.error || "دریافت متن تفسیر ممکن نشد.");
+      if (![404, 503].includes(response.status)) throw lastError;
+    } catch (error) {
+      if (error === lastError) throw error;
+      lastError = error;
+    }
+
+    let status;
+    try {
+      const statusResponse = await fetch("/api/tafsir/status", { cache: "no-store" });
+      if (statusResponse.ok) status = await statusResponse.json();
+    } catch (_) {}
+    const books = status && Array.isArray(status.books) ? status.books : [];
+    const preparing = books.some(book => book.status === "preparing");
+    const ready = books.some(book => book.status === "ready");
+    if (!preparing) {
+      if (ready && lastError) throw lastError;
+      const failures = books.filter(book => book.status === "unavailable")
+        .map(book => (book.title || book.key) + ": " + (book.error || "نامشخص"));
+      throw new Error(failures.length
+        ? "آماده‌سازی بعضی بانک‌های تفسیر ناموفق بود؛ " + failures.join(" | ")
+        : (lastError ? lastError.message : "بانک‌های تفسیری آماده نیستند."));
+    }
+    await new Promise(resolve => setTimeout(resolve, 4000));
+  }
+  throw new Error("آماده‌سازی بانک‌های تفسیری بیش از دو دقیقه طول کشید. صفحه را باز نگه دارید و دوباره تلاش کنید.");
+}
+
 function selectedTranslationEdition() {
   const selector = document.getElementById("translationEdition");
   return selector && selector.value === "fa.makarem" ? "fa.makarem" : "fa.fooladvand";
@@ -551,9 +589,8 @@ async function loadTafsirBook(book, surah, target, ayah) {
   const query = "/api/tafsir/surah?book=" + encodeURIComponent(book) +
     "&surah=" + encodeURIComponent(surah) +
     (ayah ? "&ayah=" + encodeURIComponent(ayah) : "");
-  const response = await fetch(query, { cache: "no-store" });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "دریافت متن تفسیر ممکن نشد.");
+  const data = await fetchTafsirJsonWithWait(query);
+  
   // دفاع سمت کاربر: حتی اگر سرور/کش متن آیات مجاور را برگرداند،
   // در حالت انتخاب آیه فقط همان شماره آیه نمایش داده شود.
   const requestedAyah = ayah ? Number(ayah) : null;
@@ -713,7 +750,7 @@ async function openTafsirComparison(surah, ayah, surahName) {
     const [arabicResult, translationResult, tafsirResponse] = await Promise.allSettled([
       fetchAyah(reference, "quran-uthmani"),
       fetchAyah(reference, selectedTranslationEdition()),
-      fetch("/api/tafsir/verse?reference=" + encodeURIComponent(reference), { cache: "no-store" })
+      fetchTafsirJsonWithWait("/api/tafsir/verse?reference=" + encodeURIComponent(reference))
     ]);
     verseBox.replaceChildren();
     const verseCard = document.createElement("section");
@@ -749,9 +786,9 @@ async function openTafsirComparison(surah, ayah, surahName) {
     if (!response.ok) throw new Error(data.error || "بازیابی متن آیه ناموفق بود.");
     panels.replaceChildren();
     const books = [
-      { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" },
+      { name: "المیزان — علامه طباطبایی", key: "المیزان" },
       { name: "تفسیر نمونه — آیت‌الله مکارم شیرازی و همکاران", key: "تفسیر نمونه" },
-      { name: "المیزان — علامه طباطبایی", key: "المیزان" }
+      { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" }
     ];
     books.forEach(function(book) {
       const panel = document.createElement("section");
@@ -882,6 +919,20 @@ function closeSmartCompare() {
   document.body.style.overflow = "";
 }
 
+async function waitForTafsirBanks() {
+  const started = Date.now();
+  while (Date.now() - started < 120000) {
+    const response = await fetch("/api/tafsir/status", { cache: "no-store" });
+    if (!response.ok) throw new Error("وضعیت بانک‌های تفسیر دریافت نشد.");
+    const data = await response.json();
+    if (!(data.books || []).some(book => book.status === "preparing")) return data;
+    document.getElementById("smartCompareResult").textContent =
+      "بانک‌های تفسیری هنوز در حال آماده‌سازی‌اند؛ پس از آماده‌شدن متن‌ها، تحلیل خودکار آغاز می‌شود...";
+    await new Promise(resolve => setTimeout(resolve, 4000));
+  }
+  throw new Error("آماده‌سازی بانک‌های تفسیر بیش از دو دقیقه طول کشید.");
+}
+
 async function runSmartComparison() {
   const verse = document.getElementById("compareVerse").value.trim();
   const result = document.getElementById("smartCompareResult");
@@ -902,6 +953,7 @@ async function runSmartComparison() {
   result.textContent = "در حال بررسی شباهت‌ها، تفاوت‌ها و نکات اختصاصی هر تفسیر...";
 
   try {
+    await waitForTafsirBanks();
     const response = await fetch("/api/compare", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -920,11 +972,9 @@ async function runSmartComparison() {
     const match = verse.match(/(\d{1,3})\s*[:：/]\s*(\d{1,3})/);
     if (match) {
       try {
-        const response = await fetch("/api/tafsir/verse?reference=" +
-          encodeURIComponent(match[1] + ":" + match[2]), { cache: "no-store" });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || "بازیابی متن منابع ناموفق بود.");
-        const names = ["تفسیر نور", "تفسیر نمونه", "المیزان"];
+        const data = await fetchTafsirJsonWithWait("/api/tafsir/verse?reference=" +
+          encodeURIComponent(match[1] + ":" + match[2]));
+        const names = ["المیزان", "تفسیر نمونه", "تفسیر نور"];
         names.forEach(function(name) {
           const text = data.sources && data.sources[name];
           if (!text) return;
