@@ -1524,8 +1524,14 @@ async function loadHadithFilterOptions() {
       const target = document.getElementById(targetId);
       if (!target) return;
       target.replaceChildren();
-      const values = kind === "source" && Array.isArray(sourceCatalog.sources) && sourceCatalog.sources.length
-        ? sourceCatalog.sources.map(item => item.id)
+      const primaryBookOptions = [
+        ["al-kafi", "الکافی"],
+        ["man-la-yahduruhu-al-faqih", "من لا یحضره الفقیه"],
+        ["tahdhib-al-ahkam", "تهذیب الأحکام"],
+        ["al-istibsar", "الاستبصار"]
+      ];
+      const values = kind === "source"
+        ? primaryBookOptions.map(item => item[0])
         : [...new Set(records.map(item => String(item[field] || "").trim()).filter(Boolean))]
             .sort((a,b) => a.localeCompare(b, "fa"));
       values.forEach(value => {
@@ -1543,10 +1549,8 @@ async function loadHadithFilterOptions() {
         });
         const text = document.createElement("span");
         if (kind === "source") {
-          const source = (sourceCatalog.sources || []).find(item => item.id === value);
-          text.textContent = source
-            ? source.name + " — " + (source.offlineStatus === "partial" ? "محتوای محدود/نمونه‌های ثبت‌شده" : "متن کامل هنوز وارد نشده")
-            : value;
+          const source = primaryBookOptions.find(item => item[0] === value);
+          text.textContent = source ? source[1] : value;
         } else {
           text.textContent = kind === "category" ? (hadithCategoryLabels[value] || value) : value;
         }
@@ -1559,8 +1563,9 @@ async function loadHadithFilterOptions() {
         " (" + values.length.toLocaleString("fa-IR") + " گزینه)";
     });
     hadithFilterOptionsLoaded = true;
-    if (status) status.textContent = "گزینه‌ها از " + records.length.toLocaleString("fa-IR") +
-      " رکورد واقعی بانک فعلی استخراج شد. با انتخاب چند مورد، نتایج محدود می‌شوند.";
+    if (status) status.textContent = "فهرست چهار کتاب از کتابخانه اصلی است؛ دسته‌ها و انتساب‌ها از " +
+      records.length.toLocaleString("fa-IR") +
+      " رکورد بانک پژوهشی استخراج شده‌اند. فیلترها سمت سرور و روی کل نتایج جست‌وجو اعمال می‌شوند؛ اگر یک کتاب دسته یا انتسابی را در داده خود ثبت نکرده باشد، آن فیلتر نتیجه‌ای از آن کتاب برنمی‌گرداند.";
     updateHadithFilterSummary();
   } catch (error) {
     if (status) status.textContent = "بارگذاری فیلترها ناموفق بود: " + error.message;
