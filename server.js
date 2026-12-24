@@ -206,11 +206,18 @@ app.get("/api/hadith-library/status", (req, res) => {
 // Full-text search across the four imported primary hadith books.
 // Records remain on persistent storage; only a lightweight in-memory cache is kept per book.
 const primaryHadithSearchCache = new Map();
+function flattenHadithSearchValue(value) {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value)) return value.map(flattenHadithSearchValue).filter(Boolean).join(" ");
+  if (typeof value === "object") return Object.values(value).map(flattenHadithSearchValue).filter(Boolean).join(" ");
+  return String(value);
+}
 function normalizeHadithSearchText(value) {
-  return String(value || "").normalize("NFC")
+  return flattenHadithSearchValue(value).normalize("NFC")
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g, "")
     .replace(/[أإآٱ]/g, "ا").replace(/[يى]/g, "ی").replace(/ك/g, "ک")
-    .replace(/[ةۀ]/g, "ه").replace(/\s+/g, " ").trim().toLocaleLowerCase("fa");
+    .replace(/[ةۀ]/g, "ه").replace(/[\u200c\u200f\u200e]/g, " ")
+    .replace(/\s+/g, " ").trim().toLocaleLowerCase("fa");
 }
 async function getPrimaryBookForSearch(book) {
   const file = path.join(DATA_ROOT, "banks", "hadith-primary", book.id + ".json");
@@ -263,12 +270,11 @@ app.get("/api/hadith-library/search", async (req, res) => {
         const relationTypes = reference ? primaryHadithMatchesReference(record, reference) : [];
         if (reference && !relationTypes.length) continue;
         if (q) {
-          const translationText = Object.values(record.translations || {}).flat().join(" ");
           const haystack = normalizeHadithSearchText([
-            record.arabicText, translationText, record.sourceBook, record.chapterTitle,
+            record.arabicText, record.translations, record.sourceBook, record.chapterTitle,
             record.chapterPath, record.path, record.localNumber, record.globalIndex,
-            record.narratorChain, (record.topics || []).join(" "), (record.tags || []).join(" ")
-          ].join(" "));
+            record.narratorChain, record.topics, record.tags
+          ]);
           if (!haystack.includes(q)) continue;
         }
         const chain = record.narratorChain;
