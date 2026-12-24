@@ -653,7 +653,7 @@ async function openTafsirComparison(surah, ayah, surahName) {
     panels.replaceChildren();
     const books = [
       { name: "المیزان — علامه طباطبایی", key: "المیزان" },
-      { name: "تفسیر نمونه — آیت‌الله فولادوند", key: "تفسیر نمونه" },
+      { name: "تفسیر نمونه — آیت‌الله مکارم شیرازی و همکاران", key: "تفسیر نمونه" },
       { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" }
     ];
     books.forEach(function(book) {
