@@ -57,7 +57,7 @@ function renderEntries(){
  });
 }
 async function init(){
- try{const response=await fetch("/data/islamic-knowledge.json",{cache:"no-store"});if(!response.ok)throw new Error("دریافت بانک دانش ناموفق بود.");bank=await response.json();if(!Array.isArray(bank.entries)||!Array.isArray(bank.categories))throw new Error("ساختار بانک دانش معتبر نیست.");renderCategories();renderEntries();$("query").addEventListener("input",renderEntries);$("category").addEventListener("change",()=>{active=$("category").value;renderCategories();renderEntries()});}
+ try{const response=await fetch("/data/islamic-knowledge.json",{cache:"no-store"});if(!response.ok)throw new Error("دریافت بانک دانش ناموفق بود.");bank=await response.json();if(!Array.isArray(bank.entries)||!Array.isArray(bank.categories))throw new Error("ساختار بانک دانش معتبر نیست.");const requested=new URLSearchParams(location.search).get("category");if(["beliefs","ethics","fiqh","history"].includes(requested)){active=requested;$("category").value=requested;}renderCategories();renderEntries();$("query").addEventListener("input",renderEntries);$("category").addEventListener("change",()=>{active=$("category").value;renderCategories();renderEntries()});}
  catch(error){$("status").textContent="خطا در بارگذاری دانشنامه: "+error.message;$("results").appendChild(el("div","empty","اتصال اینترنت یا فایل بانک دانش را بررسی کنید."))}
 }
 init();
