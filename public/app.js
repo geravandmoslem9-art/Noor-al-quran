@@ -113,7 +113,7 @@ async function searchQuran() {
   result.textContent = "در حال بررسی متن قرآن کریم...";
 
   try {
-    const edition = mode === "persian" ? "fa.makarem" : "quran-simple";
+    const edition = mode === "persian" ? "fa.fooladvand" : "quran-simple";
 
     const searchTerm = mode === "arabic" ? normalizeArabicSearchText(value) : value;
     const searchUrl = API_BASE + "/search?term=" +
@@ -162,7 +162,7 @@ async function searchQuran() {
 
       const label = document.createElement("div");
       label.className = "translation-label";
-      label.textContent = "ترجمه فارسی — مکارم شیرازی";
+      label.textContent = "ترجمه فارسی — فولادوند";
 
       const translationText = document.createElement("div");
       translationText.textContent = "در حال دریافت ترجمه...";
@@ -264,7 +264,7 @@ async function searchQuran() {
         try {
           const translation = await fetchAyah(
             verse.surah.number + ":" + verse.numberInSurah,
-            "fa.makarem"
+            "fa.fooladvand"
           );
           item.translationElement.textContent = translation.text;
         } catch (error) {
@@ -287,7 +287,7 @@ async function searchQuran() {
     const source = document.createElement("p");
     source.className = "muted";
     source.textContent =
-      "متن و ترجمه از طریق مخزن داخلی نورالقرآن دریافت شد؛ ترجمه فارسی: مکارم شیرازی.";
+      "متن و ترجمه از طریق مخزن داخلی نورالقرآن دریافت شد؛ ترجمه فارسی: فولادوند.";
     result.appendChild(source);
 
   } catch (error) {
@@ -338,7 +338,7 @@ async function loadSurahReader() {
     const query = "/api/quran/surah?number=" + number;
     const [arabic, persian] = await Promise.all([
       fetchJson(query + "&edition=quran-uthmani"),
-      fetchJson(query + "&edition=fa.makarem")
+      fetchJson(query + "&edition=fa.fooladvand")
     ]);
     const arabicAyat = arabic.ayahs || [];
     const persianAyat = persian.ayahs || [];
@@ -615,7 +615,7 @@ async function openTafsirComparison(surah, ayah, surahName) {
     const reference = surah + ":" + ayah;
     const [arabicResult, translationResult, tafsirResponse] = await Promise.allSettled([
       fetchAyah(reference, "quran-uthmani"),
-      fetchAyah(reference, "fa.makarem"),
+      fetchAyah(reference, "fa.fooladvand"),
       fetch("/api/tafsir/verse?reference=" + encodeURIComponent(reference), { cache: "no-store" })
     ]);
     verseBox.replaceChildren();
@@ -634,7 +634,7 @@ async function openTafsirComparison(surah, ayah, surahName) {
     arabicText.textContent = arabicResult.status === "fulfilled" ? arabicResult.value.text : "متن عربی این آیه دریافت نشد: " + (arabicResult.reason?.message || "");
     verseCard.appendChild(arabicText);
     const translationLabel = document.createElement("strong");
-    translationLabel.textContent = "ترجمه فارسی — مکارم شیرازی";
+    translationLabel.textContent = "ترجمه فارسی — فولادوند";
     verseCard.appendChild(translationLabel);
     const translationText = document.createElement("p");
     translationText.dir = "rtl";
@@ -653,7 +653,7 @@ async function openTafsirComparison(surah, ayah, surahName) {
     panels.replaceChildren();
     const books = [
       { name: "المیزان — علامه طباطبایی", key: "المیزان" },
-      { name: "تفسیر نمونه — آیت‌الله مکارم شیرازی", key: "تفسیر نمونه" },
+      { name: "تفسیر نمونه — آیت‌الله فولادوند", key: "تفسیر نمونه" },
       { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" }
     ];
     books.forEach(function(book) {
