@@ -220,7 +220,8 @@ function normalizeHadithSearchText(value) {
     .replace(/\s+/g, " ").trim().toLocaleLowerCase("fa");
 }
 
-const HADITH_TRANSLATIONS_FILE = path.join(BANK_ROOT, "hadith-translations.json");\nconst hadithTranslationRateLimits = new Map();
+const HADITH_TRANSLATIONS_FILE = path.join(BANK_ROOT, "hadith-translations.json");
+const hadithTranslationRateLimits = new Map();
 let hadithTranslationCache = null;
 async function readHadithTranslationBank() {
   if (hadithTranslationCache) return hadithTranslationCache;
