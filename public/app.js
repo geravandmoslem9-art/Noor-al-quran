@@ -357,7 +357,7 @@ async function loadSurahReader() {
     meta.className = "muted";
     meta.textContent = (arabic.revelationType === "Meccan" ? "مکی" : "مدنی") +
       " • شماره سوره " + number.toLocaleString("fa-IR") +
-      " • متن عربی و ترجمه فارسی مکارم";
+      " • متن عربی و ترجمه فارسی فولادوند";
     heading.appendChild(meta);
     output.appendChild(heading);
 
@@ -1016,10 +1016,12 @@ async function runResearch() {
       const requestedEnd = referenceMatch && referenceMatch[2] ? Number(toLatin(referenceMatch[2])) : requestedAyah;
       const allReports = Array.isArray(record.reports) ? record.reports : [];
       const reports = requestedAyah ? allReports.filter(item => {
-        const match = String(item.verse || "").match(/^(\d+):(\d+)(?:-(\d+))?/);
-        if (!match || Number(match[1]) !== surahNumber) return false;
-        const first = Number(match[2]), last = Number(match[3] || match[2]);
-        return requestedAyah <= last && requestedEnd >= first;
+        return String(item.verse || "").split(";").some(part => {
+          const match = part.trim().match(/^(\d+):(\d+)(?:-(\d+))?$/);
+          if (!match || Number(match[1]) !== surahNumber) return false;
+          const first = Number(match[2]), last = Number(match[3] || match[2]);
+          return requestedAyah <= last && requestedEnd >= first;
+        });
       }) : allReports;
       if (!reports.length) {
         const status = requestedAyah ? "not_reviewed" : (record.status || "not_reviewed");
