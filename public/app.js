@@ -1359,7 +1359,7 @@ async function askAI() {
         const body = document.createElement("p");
         body.textContent = source.text || "متن در دسترس نیست.";
         panel.append(title, body);
-        if (source.sourceUrl && /^https?:\\/\\//i.test(source.sourceUrl)) {
+        if (source.sourceUrl && (source.sourceUrl.startsWith("https://") || source.sourceUrl.startsWith("http://"))) {
           const sourceLink = document.createElement("a");
           sourceLink.href = source.sourceUrl;
           sourceLink.target = "_blank";
