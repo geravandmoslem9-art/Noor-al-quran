@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v26";
+const SHELL_CACHE = "noor-shell-v27";
 const DATA_CACHE = "noor-data-v3";
-const SHELL_FILES = ["/", "/app.js?v=53", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js"];
+const SHELL_FILES = ["/", "/app.js?v=54", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js"];
 
 
 const OFFLINE_ASSETS = [
