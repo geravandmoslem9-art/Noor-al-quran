@@ -1310,7 +1310,8 @@ async function askAI() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         question: question,
-        verse: verse
+        verse: verse,
+        sources: Array.from(document.querySelectorAll('input[name="askSource"]:checked')).map(input => input.value)
       })
     });
 
@@ -1343,6 +1344,33 @@ async function askAI() {
         heading.textContent = entry[0];
         panel.appendChild(heading);
         appendReadableTafsirText(panel, entry[1]);
+        chat.appendChild(panel);
+      });
+    }
+    if (Array.isArray(data.sources) && data.sources.length) {
+      const heading = document.createElement("h3");
+      heading.textContent = "منابع بازیابی‌شده برای این پرسش";
+      chat.appendChild(heading);
+      data.sources.forEach(function(source) {
+        const panel = document.createElement("section");
+        panel.className = "source-result";
+        const title = document.createElement("h4");
+        title.textContent = source.title || "منبع داخلی";
+        const body = document.createElement("p");
+        body.textContent = source.text || "متن در دسترس نیست.";
+        panel.append(title, body);
+        if (source.reference) {
+          const ref = document.createElement("p");
+          ref.className = "muted";
+          ref.textContent = "ارجاع ثبت‌شده: " + source.reference;
+          panel.appendChild(ref);
+        }
+        if (source.notice) {
+          const note = document.createElement("p");
+          note.className = "muted";
+          note.textContent = source.notice;
+          panel.appendChild(note);
+        }
         chat.appendChild(panel);
       });
     }
