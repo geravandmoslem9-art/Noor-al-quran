@@ -179,6 +179,23 @@ app.get("/api/hadith-library/status", (req, res) => {
   res.json(getPrimaryHadithStatus());
 });
 
+app.get("/api/hadith-library/book/:bookId", async (req, res) => {
+  const book = BOOKS.find(item => item.id === req.params.bookId);
+  if (!book) return res.status(404).json({ error: "شناسه کتاب معتبر نیست." });
+  const file = path.join(DATA_ROOT, "banks", "hadith-primary", book.id + ".json");
+  try {
+    await fs.access(file);
+    res.set("Cache-Control", "public, max-age=31536000, immutable");
+    res.set("X-Noor-Hadith-Source", book.id);
+    return res.sendFile(file);
+  } catch (_) {
+    return res.status(503).json({
+      error: "متن کامل این کتاب هنوز روی سرور آماده نشده است.",
+      status: getPrimaryHadithStatus()
+    });
+  }
+});
+
 async function getCachedQuranApiResponse(url) {
   const key = crypto.createHash("sha256").update(url).digest("hex");
   const now = Date.now();
