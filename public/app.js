@@ -39,7 +39,17 @@ async function fetchJson(url) {
 async function fetchAyah(globalNumber, edition) {
   const query = API_BASE + "/ayah?reference=" +
     encodeURIComponent(globalNumber) + "&edition=" + encodeURIComponent(edition);
-  return await fetchJson(query);
+  try {
+    return await fetchJson(query);
+  } catch (networkError) {
+    // آیه‌های منفرد هم از بسته کامل ذخیره‌شده بازیابی می‌شوند.
+    const full = await fetchJson(API_BASE + "/full?edition=" + encodeURIComponent(edition));
+    for (const surah of (full.surahs || [])) {
+      const ayah = (surah.ayahs || []).find(item => Number(item.number) === Number(globalNumber));
+      if (ayah) return ayah;
+    }
+    throw networkError;
+  }
 }
 
 
