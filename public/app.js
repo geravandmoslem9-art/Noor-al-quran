@@ -1041,8 +1041,6 @@ async function openTafsirComparison(surah, ayah, surahName) {
     analysisOutput.className = "tafsir-readable-text";
     analysisOutput.textContent = "در حال تحلیل تطبیقی...";
     analysisPanel.appendChild(analysisOutput);
-    panels.appendChild(analysisPanel);
-
     const sourceHeading = document.createElement("h4");
     sourceHeading.textContent = "متن منابع اصلیِ بازیابی‌شده";
     sourceHeading.style.gridColumn = "1 / -1";
@@ -1063,6 +1061,8 @@ async function openTafsirComparison(surah, ayah, surahName) {
       }
       panels.appendChild(panel);
     });
+    // جمع‌بندی تطبیقی باید بعد از نمایش هر سه تفسیر بیاید.
+    panels.appendChild(analysisPanel);
 
     if (Object.keys(availableSources).length < 2) {
       analysisOutput.textContent =
