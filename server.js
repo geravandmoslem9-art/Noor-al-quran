@@ -1717,6 +1717,7 @@ app.post("/api/chat", async (req, res) => {
             type: "hadith", title: item.record.sourceBook || item.book.name,
             text: text.slice(0, 2500),
             reference: [item.record.author || item.book.author, item.record.volume ? "جلد " + item.record.volume : "", item.record.chapterTitle || "", item.record.localNumber ? "شماره " + item.record.localNumber : ""].filter(Boolean).join("؛ "),
+            sourceUrl: item.record.sourceUrl || "",
             notice: machine ? "ترجمه فارسی کمکی هوش مصنوعی و بازبینی‌نشده است." :
               (item.translations.fa ? "ترجمه فارسی در داده منبع ثبت شده؛ مشخصات مترجم باید در رکورد منبع بررسی شود." :
               "متن عربی منبع نمایش داده شده؛ ترجمه فارسی ثبت‌شده‌ای در این رکورد پیدا نشد.")
@@ -1750,7 +1751,7 @@ app.post("/api/chat", async (req, res) => {
     }
     if (sourceCards.length) {
       contextText += "\n\nمنابع موضوعی بازیابی‌شده:\n" + sourceCards.map(item =>
-        item.title + "؛ " + (item.reference || "ارجاع دقیق ثبت نشده") + "\\n" + item.text + "\\n" + (item.notice || "")
+        item.title + "؛ " + (item.reference || "ارجاع دقیق ثبت نشده") + "\n" + item.text + "\n" + (item.notice || "")
       ).join("\n\n");
     }
     const instructions = `
