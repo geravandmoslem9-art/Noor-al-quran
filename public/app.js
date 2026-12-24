@@ -114,18 +114,26 @@ async function searchQuran() {
 
   try {
     const edition = mode === "persian" ? "fa.fooladvand" : "quran-simple";
-
     const searchTerm = mode === "arabic" ? normalizeArabicSearchText(value) : value;
-    const searchUrl = API_BASE + "/search?term=" +
-      encodeURIComponent(searchTerm) + "&surah=all&edition=" + encodeURIComponent(edition);
-
-    const searchData = await fetchJson(searchUrl);
-    let matches = searchData.matches || [];
-    if (mode === "arabic") {
-      matches = matches.filter(verse =>
-        hasExactArabicWordOrPhrase(verse.text, searchTerm)
-      );
-    }
+    // جست‌وجوی عبارت روی کل متن قرآن انجام می‌شود؛ به رفتار جست‌وجوی واژه‌ای سرویس بیرونی وابسته نیست.
+    const fullData = await fetchJson("/api/quran/full?edition=" + encodeURIComponent(edition));
+    let matches = (fullData.surahs || []).flatMap(surah =>
+      (surah.ayahs || []).map(ayah => ({
+        number: ayah.number,
+        numberInSurah: ayah.numberInSurah,
+        text: ayah.text,
+        surah: { number: surah.number, name: surah.name, englishName: surah.englishName }
+      }))
+    );
+    const normalizedQuery = mode === "arabic"
+      ? normalizeArabicSearchText(searchTerm)
+      : String(searchTerm).normalize("NFC").replace(/[ًٌٍَُِّْٰـ]/g, "").replace(/[\u064A]/g, "ی").replace(/\s+/g, " ").trim();
+    matches = matches.filter(verse => {
+      const haystack = mode === "arabic"
+        ? normalizeArabicSearchText(verse.text)
+        : String(verse.text || "").normalize("NFC").replace(/[ًٌٍَُِّْٰـ]/g, "").replace(/[\u064A]/g, "ی").replace(/\s+/g, " ").trim();
+      return haystack.includes(normalizedQuery);
+    });
 
     result.replaceChildren();
 
