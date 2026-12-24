@@ -597,6 +597,51 @@ async function openTafsir(book) {
   try {
     if (book === "majma") throw new Error("مجمع‌البیان هنوز در بانک داخلی برنامه موجود نیست؛ برای جلوگیری از نمایش منبع نامطمئن، فعلاً متن آن ارائه نمی‌شود.");
     await loadTafsirBook(selected.key, surah, content, ayah);
+    if (book === "mizan" && ayah) {
+      const relatedHeading = document.createElement("h3");
+      relatedHeading.textContent = "ارجاعات مرتبط در بخش‌های دیگر المیزان";
+      relatedHeading.style.cssText = "margin:22px 0 8px;color:#245d43";
+      const relatedNote = document.createElement("p");
+      relatedNote.textContent = "در حال جست‌وجوی نقل‌های مستقیم این آیه در سراسر متن دیجیتال المیزان...";
+      relatedNote.style.cssText = "line-height:2;color:#64736a";
+      content.appendChild(relatedHeading);
+      content.appendChild(relatedNote);
+      try {
+        const relatedResponse = await fetch("/api/tafsir/related?book=mizan&reference=" +
+          encodeURIComponent(surah + ":" + ayah), { cache: "no-store" });
+        const relatedData = await relatedResponse.json();
+        if (!relatedResponse.ok) throw new Error(relatedData.error || "جست‌وجوی ارجاعات مرتبط انجام نشد.");
+        relatedNote.textContent = relatedData.count
+          ? "تعداد " + relatedData.count + " ارجاع لفظیِ قابل‌تطبیق پیدا شد. محل ثبت در بانک دیجیتال مشخص شده است؛ شماره صفحه چاپی در داده فعلی تضمین‌شده نیست."
+          : "در بانک دیجیتال فعلی، نقل مستقیمِ قابل‌تطبیقی از عبارت این آیه در مدخل‌های دیگر پیدا نشد. این نتیجه، نبود ارتباط مفهومی یا بحث غیرلفظی را ثابت نمی‌کند.";
+        (relatedData.entries || []).forEach(function(entry) {
+          const card = document.createElement("section");
+          card.className = "tafsir-verse-card";
+          card.style.cssText = "background:#f6f8f2;border:1px solid #dfe8d8;border-radius:12px;padding:13px;margin:10px 0;line-height:2";
+          const location = document.createElement("strong");
+          location.textContent = entry.locationLabel || "محل ثبت در بانک دیجیتال";
+          card.appendChild(location);
+          const relation = document.createElement("p");
+          relation.textContent = entry.relation || "ارجاع لفظی مرتبط";
+          relation.style.cssText = "margin:6px 0;color:#52675a";
+          card.appendChild(relation);
+          appendReadableTafsirText(card, entry.excerpt || "");
+          const caution = document.createElement("small");
+          caution.textContent = entry.confidence || "نیازمند بازبینی در سیاق منبع";
+          caution.style.cssText = "display:block;color:#66736b;line-height:1.9";
+          card.appendChild(caution);
+          content.appendChild(card);
+        });
+        if (relatedData.caution) {
+          const caution = document.createElement("p");
+          caution.textContent = relatedData.caution;
+          caution.style.cssText = "font-size:12px;color:#66736b;line-height:2";
+          content.appendChild(caution);
+        }
+      } catch (relatedError) {
+        relatedNote.textContent = relatedError.message || "جست‌وجوی ارجاعات مرتبط فعلاً در دسترس نیست.";
+      }
+    }
     document.getElementById("tafsirModalNote").textContent = ayah
       ? "متن ثبت‌شده برای همین آیه بارگذاری شد."
       : "متن داخلی تفسیر بارگذاری شد؛ برای مطالعه، در همین پنجره به پایین بروید.";
