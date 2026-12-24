@@ -7,7 +7,7 @@ const { Readable } = require("stream");
 const { pipeline } = require("stream/promises");
 const tar = require("tar");
 const crypto = require("crypto");
-const { runPrimaryHadithImport, getPrimaryHadithStatus } = require("./lib/primary-hadith-importer");
+const { runPrimaryHadithImport, getPrimaryHadithStatus, getPrimaryHadithForVerse } = require("./lib/primary-hadith-importer");
 const DATA_ROOT = process.env.DATA_DIR || "/data";
 const QURAN_CACHE_ROOT = path.join(DATA_ROOT, "cache", "quran");
 const quranResponseCache = new Map();
@@ -447,7 +447,12 @@ app.get("/api/research/verse", async (req, res) => {
     const surah = (asbab.surahs || []).find(item => Number(item.number) === reference.surah);
     const verseRow = (index.verses || []).find(item => item.reference === reference.surah + ":" + reference.ayah);
     const asbabReports = (surah?.reports || []).filter(item => reportCoversVerse(item, reference.surah, reference.ayah));
-    const hadithRecords = (hadith.records || []).filter(item => reportCoversVerse({ verse: item.verse }, reference.surah, reference.ayah));
+    const existingHadithRecords = (hadith.records || []).filter(item => reportCoversVerse({ verse: item.verse }, reference.surah, reference.ayah));
+    const primaryHadithRecords = await getPrimaryHadithForVerse(
+      DATA_ROOT,
+      reference.surah + ":" + reference.ayah
+    );
+    const hadithRecords = existingHadithRecords.concat(primaryHadithRecords);
     const tafsir = getAvailableTafsirTexts(reference.surah, reference.ayah);
     res.json({
       reference: reference.surah + ":" + reference.ayah,
