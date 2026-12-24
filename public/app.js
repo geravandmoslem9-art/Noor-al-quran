@@ -1901,12 +1901,13 @@ async function runResearch() {
               const title = document.createElement("h4");
               title.textContent = (currentPage * 30 + index + 1) + ". " + item.sourceBook +
                 (item.volume ? " | جلد " + item.volume : "") + (item.localNumber ? " | شماره " + item.localNumber : "");
+              card.appendChild(title);
               appendHadithPersianTranslation(card, item);
               const chapter = document.createElement("p"); chapter.className = "muted";
               chapter.textContent = "باب: " + (item.chapterTitle || item.chapterPath || "ثبت نشده") +
                 " | سلسله راویان: " + (item.narratorChain || "ثبت نشده") +
                 " | وضعیت سند: نیازمند بررسی مستقل";
-              card.append(title, chapter); result.insertBefore(card, note);
+              card.appendChild(chapter); result.insertBefore(card, note);
             });
             currentPage = Number(nextData.page);
             params.set("page", String(currentPage + 1));
