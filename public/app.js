@@ -1128,6 +1128,11 @@ async function loadHadithFilterOptions() {
     if (!response.ok) throw new Error("بانک آفلاین روایات دریافت نشد.");
     const bank = await response.json();
     const records = Array.isArray(bank.records) ? bank.records : [];
+    let sourceCatalog = { sources: [] };
+    try {
+      const catalogResponse = await fetch("/data/hadith-sources.json", { cache: "no-store" });
+      if (catalogResponse.ok) sourceCatalog = await catalogResponse.json();
+    } catch (_) {}
     const groups = [
       ["category", "category", "hadithCategoryChoices"],
       ["source", "sourceBook", "hadithSourceChoices"],
@@ -1137,8 +1142,10 @@ async function loadHadithFilterOptions() {
       const target = document.getElementById(targetId);
       if (!target) return;
       target.replaceChildren();
-      const values = [...new Set(records.map(item => String(item[field] || "").trim()).filter(Boolean))]
-        .sort((a,b) => a.localeCompare(b, "fa"));
+      const values = kind === "source" && Array.isArray(sourceCatalog.sources) && sourceCatalog.sources.length
+        ? sourceCatalog.sources.map(item => item.id)
+        : [...new Set(records.map(item => String(item[field] || "").trim()).filter(Boolean))]
+            .sort((a,b) => a.localeCompare(b, "fa"));
       values.forEach(value => {
         const label = document.createElement("label");
         label.style.cssText = "display:flex;align-items:flex-start;gap:8px;padding:5px 2px;line-height:1.9;cursor:pointer";
@@ -1153,7 +1160,14 @@ async function loadHadithFilterOptions() {
           updateHadithFilterSummary();
         });
         const text = document.createElement("span");
-        text.textContent = kind === "category" ? (hadithCategoryLabels[value] || value) : value;
+        if (kind === "source") {
+          const source = (sourceCatalog.sources || []).find(item => item.id === value);
+          text.textContent = source
+            ? source.name + " — " + (source.offlineStatus === "partial" ? "محتوای محدود/نمونه‌های ثبت‌شده" : "متن کامل هنوز وارد نشده")
+            : value;
+        } else {
+          text.textContent = kind === "category" ? (hadithCategoryLabels[value] || value) : value;
+        }
         label.append(input, text);
         target.appendChild(label);
       });
@@ -1187,9 +1201,18 @@ function clearHadithFilters() {
 }
 
 function applyHadithFilters(records) {
+  const sourceAliases = {
+    "al-kafi": ["الکافی", "الكافي"],
+    "man-la-yahduruhu-al-faqih": ["من لا یحضره الفقیه", "من لا يحضره الفقيه"],
+    "tahdhib-al-ahkam": ["تهذیب الأحکام", "تهذيب الأحكام"],
+    "prophets-imams": []
+  };
   return (records || []).filter(item => Object.entries(hadithFilterFields).every(([kind, field]) => {
     const selected = hadithFilterSelections[kind];
-    return selected.size === 0 || selected.has(String(item[field] || "").trim());
+    if (selected.size === 0) return true;
+    const value = String(item[field] || "").trim();
+    if (kind !== "source") return selected.has(value);
+    return [...selected].some(id => (sourceAliases[id] || []).some(alias => value.includes(alias)));
   }));
 }
 
