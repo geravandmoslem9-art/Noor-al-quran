@@ -308,7 +308,14 @@
     .portal-all{display:inline-flex;margin-top:14px;padding:9px 15px;border-radius:10px;background:#174b37;color:#fff;text-decoration:none;font-size:13px;font-weight:bold}
     @media(max-width:700px){.portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.encyclopedia-portal{padding:15px}}
 
-  </style>
+  
+    .source-scope{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .source-scope label{display:inline-flex;align-items:center;gap:6px;border:1px solid #dce7dc;border-radius:999px;padding:7px 11px;background:#f8fbf7;font-size:13px}
+    .source-scope input{accent-color:#246044}
+    .source-result{border:1px solid #dce7dc;border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+    .source-result h4{margin:0 0 8px;color:#24513e}
+    .source-result p{line-height:2;white-space:pre-wrap;margin:6px 0}
+</style>
 </head>
 <body>
 <div id="noorWelcomeSplash" role="dialog" aria-label="تقدیم‌نامه نورالقرآن">
@@ -671,13 +678,19 @@
 
   <section class="card" id="ai">
     <h2>🤖 دستیار هوشمند نورالقرآن</h2>
-    <p>درباره یک آیه، مفهوم قرآنی یا موضوع تفسیری سؤال کنید.</p>
-    <input id="verse" placeholder="آیه یا موضوع مورد بررسی (اختیاری)">
-    <textarea id="question" rows="4" placeholder="پرسش خود را اینجا بنویسید..."></textarea>
+    <p>هر پرسشی درباره قرآن و معارف اسلامی دارید بنویسید. نورالقرآن منابع مرتبط را جست‌وجو می‌کند و پاسخ را همراه با مأخذ و محدودیت داده‌ها ارائه می‌دهد.</p>
+    <div class="source-scope" role="group" aria-label="منابع مورد جست‌وجو">
+      <label><input type="checkbox" name="askSource" value="quran" checked> قرآن و ترجمه‌ها</label>
+      <label><input type="checkbox" name="askSource" value="tafsir" checked> تفاسیر</label>
+      <label><input type="checkbox" name="askSource" value="hadith" checked> روایات کتب اربعه</label>
+      <label><input type="checkbox" name="askSource" value="asbab" checked> شأن نزول</label>
+    </div>
+    <input id="verse" placeholder="نشانی آیه در صورت ارتباط (مثلاً 2:255) — اختیاری">
+    <textarea id="question" rows="4" maxlength="4000" placeholder="مثلاً: در قرآن و روایات، عدالت حاکم چه جایگاهی دارد؟"></textarea>
     <button id="sendButton" data-action="ask-ai">ارسال پرسش</button>
     <button id="checkAIButton" class="secondary" type="button" data-action="check-ai">بررسی اتصال هوش مصنوعی</button>
     <div id="aiStatus" class="chat-box" aria-live="polite">برای بررسی دسترسی کلید تنظیم‌شده به Groq، دکمه بالا را بزنید.</div>
-    <p class="muted">پاسخ هوش مصنوعی نیازمند بررسی منابع اصلی است و جایگزین نظر تخصصی قرآن‌پژوهان نیست.</p>
+    <p class="muted">منابع بازیابی‌شده از متن پاسخ جدا نمایش داده می‌شوند. ترجمه ماشینی یا داده بررسی‌نشده به‌عنوان منبع معتبر قطعی معرفی نمی‌شود؛ نبود نتیجه نیز به معنی نبود مطلب در همه منابع نیست.</p>
     <div id="chat" class="chat-box">پاسخ دستیار در این قسمت نمایش داده می‌شود.</div>
   </section>
 </main>
@@ -713,7 +726,7 @@
   });
 })();
 </script>
-<script src="/app.js?v=59" defer></script>
+<script src="//app.js?v=60" defer></script>
 <script>
 (function () {
   var params = new URLSearchParams(window.location.search);
