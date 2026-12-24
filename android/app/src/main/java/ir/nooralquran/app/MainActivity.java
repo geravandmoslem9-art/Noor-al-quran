@@ -134,7 +134,7 @@ public class MainActivity extends Activity {
             if(ayah<0){resultView.setText("نام سوره یا نشانی آیه را وارد کنید؛ مانند بقره یا 2:189.");return;}
             JSONArray ss=asbabBank.optJSONArray("surahs");JSONObject surah=null;if(ss!=null)for(int i=0;i<ss.length();i++){JSONObject s=ss.optJSONObject(i);if(s!=null&&s.optInt("number")==sn){surah=s;break;}}
             JSONArray reports=surah==null?new JSONArray():surah.optJSONArray("reports");int count=0;
-            if(reports!=null)for(int i=0;i<reports.length();i++){JSONObject r=reports.optJSONObject(i);String vr=r==null?"":r.optString("verse");if(verseRangeMatchesSurah(vr,sn)&&(ayah==0||verseRangeMatches(vr,sn,ayah))){count++;out.append(count).append(") ").append(r.optString("summary")).append("\nمنبع: ").append(r.optString("source","ثبت نشده")).append("\nارزیابی: ").append(r.optString("reliability","نیازمند بررسی")).append("\nدامنه: ").append(r.optString("scope","مشخص نشده")).append("\n\n");}}}
+            if(reports!=null)for(int i=0;i<reports.length();i++){JSONObject r=reports.optJSONObject(i);String vr=r==null?"":r.optString("verse");if(verseRangeMatchesSurah(vr,sn)&&(ayah==0||verseRangeMatches(vr,sn,ayah))){count++;out.append(count).append(") ").append(r.optString("summary")).append("\nمنبع: ").append(r.optString("source","ثبت نشده")).append("\nارزیابی: ").append(r.optString("reliability","نیازمند بررسی")).append("\nدامنه: ").append(r.optString("scope","مشخص نشده")).append("\n\n");}}
             if(count==0)out.append("در بانک فعلی نورالقرآن گزارشی برای این آیه ثبت نشده است. این موضوع به معنی نبود شأن نزول در همه منابع نیست. وضعیت بررسی سوره: ").append(surah==null?"نامشخص":surah.optString("status","نامشخص"));
         }else{
             JSONArray records=hadithBank.optJSONArray("records");int count=0;
@@ -158,8 +158,8 @@ public class MainActivity extends Activity {
         int onlySurah=findSurahNumberByName(t);if(onlySurah>0)return new int[]{onlySurah,0};
         return new int[]{0,0};
     }
-    private boolean verseRangeMatches(String value,int surah,int ayah){if(value==null)return false;for(String part:value.split(";")){java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(\\\\d+):(\\\\d+)(?:-(\\\\d+))?$").matcher(part.trim());if(m.find()&&Integer.parseInt(m.group(1))==surah){int first=Integer.parseInt(m.group(2)),last=m.group(3)==null?first:Integer.parseInt(m.group(3));if(ayah>=first&&ayah<=last)return true;}}return false;}
-    private boolean verseRangeMatchesSurah(String value,int surah){if(value==null)return false;for(String part:value.split(";")){java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(\\\\d+):(\\\\d+)(?:-(\\\\d+))?$").matcher(part.trim());if(m.find()&&Integer.parseInt(m.group(1))==surah)return true;}return false;}
+    private boolean verseRangeMatches(String value,int surah,int ayah){if(value==null)return false;for(String part:value.split(";")){java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(\\d+):(\\d+)(?:-(\\d+))?$").matcher(part.trim());if(m.find()&&Integer.parseInt(m.group(1))==surah){int first=Integer.parseInt(m.group(2)),last=m.group(3)==null?first:Integer.parseInt(m.group(3));if(ayah>=first&&ayah<=last)return true;}}return false;}
+    private boolean verseRangeMatchesSurah(String value,int surah){if(value==null)return false;for(String part:value.split(";")){java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(\\d+):(\\d+)(?:-(\\d+))?$").matcher(part.trim());if(m.find()&&Integer.parseInt(m.group(1))==surah)return true;}return false;}
 
     private void appendRelatedResearch(StringBuilder target,int surah,int ayah){
         target.append("\n\n════════════════════════════════\n🕊 شأن نزول و گزارش‌های تاریخی ثبت‌شده\n");
