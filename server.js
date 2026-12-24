@@ -857,9 +857,14 @@ function auditTafsirCoverage(key, includeMissing = false) {
 }
 
 function getAvailableTafsirTexts(surah, ayah) {
-  const names = { mizan: "المیزان", nemuneh: "تفسیر نمونه", noor: "تفسیر نور" };
+  // Display exact verse-level tafsirs first; grouped Mizan entries come last.
+  const names = [
+    ["noor", "تفسیر نور"],
+    ["nemuneh", "تفسیر نمونه"],
+    ["mizan", "المیزان"]
+  ];
   const result = {};
-  for (const [key, name] of Object.entries(names)) {
+  for (const [key, name] of names) {
     const text = getTafsirVerseText(key, surah, ayah);
     if (text) result[name] = text;
   }
