@@ -89,6 +89,7 @@ self.addEventListener("fetch", event => {
     url.pathname.startsWith("/api/quran/") ||
     url.pathname.startsWith("/api/tafsir/") ||
     url.pathname.startsWith("/api/research/") ||
+    url.pathname.startsWith("/data/") ||
     url.pathname === "/api/banks/asbab";
   if (isResearchData) {
     event.respondWith((async () => {
