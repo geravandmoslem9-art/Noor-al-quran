@@ -14,6 +14,10 @@ const OFFLINE_ASSETS = [
   { url: "/data/hadith.json", label: "بانک روایات" },
   { url: "/data/verse-research-index.json", label: "نمایه پژوهش آیه‌به‌آیه" }
 ];
+for (let surah = 1; surah <= 114; surah++) {
+  OFFLINE_ASSETS.push({ url: "/api/research/surah?number=" + surah + "&kind=hadith", label: "روایات سوره " + surah });
+  OFFLINE_ASSETS.push({ url: "/api/research/surah?number=" + surah + "&kind=overview", label: "پرونده پژوهشی سوره " + surah });
+}
 
 self.addEventListener("message", event => {
   const message = event.data || {};
