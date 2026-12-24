@@ -169,12 +169,27 @@ public class MainActivity extends Activity {
             String[][] kinds={{"📚 همه نقل‌ها",""},{"🌿 روایات تفسیری","tafsir_narration"},{"📜 گزارش‌های شأن نزول","asbab_al_nuzul"}};
             for(String[] item:kinds){TextView b=action(item[0],()->showOfflineHadithLibrary("",item[1]));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(6);categories.addView(b,p);}
             heading("کتاب‌های منبع موجود در بانک آفلاین");
-            String[][] books={{"همه منابع (۴۷ نقل)",""},{"الکافی","الکافی"},{"تفسیر قمی","قمی"},{"تفسیر عیاشی","العياشي"},{"تأویل الآیات","تأويل الآيات"},{"مجمع‌البیان","مجمع البيان"},{"امالی شیخ مفید","أمالي المفيد"},{"امالی شیخ طوسی","أمالي الطوسي"},{"التوحید شیخ صدوق","التوحيد"},{"الاحتجاج طبرسی","الاحتجاج"},{"معانی الأخبار","معاني الأخبار"}};
+            String[][] books={{"همه منابع (۴۷ نقل)",""},{"الکافی","الکافی"},{"تفسیر قمی","قمی"},{"تفسیر عیاشی","عیاشی"},{"تأویل الآیات","تأویل"},{"مجمع‌البیان","مجمع"},{"امالی شیخ مفید","مفید"},{"امالی شیخ طوسی","طوسی"},{"التوحید شیخ صدوق","توحید"},{"الاحتجاج طبرسی","احتجاج"},{"معانی الأخبار","معانی"}};
             LinearLayout bookList=new LinearLayout(this);bookList.setOrientation(1);body.addView(bookList);
             for(String[] item:books){TextView b=action("کتاب: "+item[0],()->showOfflineHadithLibrary(item[1],""));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(6);bookList.addView(b,p);}
             body.addView(action("نمایش همه روایات و گزارش‌ها",()->showOfflineHadithLibrary("","")));
         }
         body.addView(action("جست‌وجو و بازیابی",()->runResearch()));
+    }
+    private boolean matchesHadithSource(String source,String filter){
+        if(filter==null||filter.isEmpty())return true;
+        String s=source==null?"":source;
+        if(filter.equals("قمی"))return s.contains("قمی")||s.contains("القمي")||s.contains("علی بن ابراهیم");
+        if(filter.equals("عیاشی"))return s.contains("عیاشی")||s.contains("العياشي");
+        if(filter.equals("تأویل"))return s.contains("تأویل")||s.contains("تأويل");
+        if(filter.equals("مجمع"))return s.contains("مجمع")||s.contains("مجمع البيان");
+        if(filter.equals("مفید"))return s.contains("مفید")||s.contains("المفيد");
+        if(filter.equals("طوسی"))return s.contains("طوسی")||s.contains("الطوسي");
+        if(filter.equals("توحید"))return s.contains("توحید")||s.contains("التوحيد");
+        if(filter.equals("احتجاج"))return s.contains("احتجاج")||s.contains("الاحتجاج");
+        if(filter.equals("معانی"))return s.contains("معانی")||s.contains("معاني الأخبار");
+        if(filter.equals("الکافی"))return s.contains("الکافی")||s.contains("الكافي");
+        return s.contains(filter);
     }
     private void showOfflineHadithLibrary(String sourceFilter,String categoryFilter){
         JSONArray records=hadithBank.optJSONArray("records");
@@ -184,7 +199,7 @@ public class MainActivity extends Activity {
             JSONObject r=records.optJSONObject(i);if(r==null)continue;
             String source=r.optString("sourceBook","");
             String category=r.optString("category","");
-            boolean sourceMatch=sourceFilter==null||sourceFilter.isEmpty()||source.contains(sourceFilter);
+            boolean sourceMatch=matchesHadithSource(source,sourceFilter);
             boolean categoryMatch=categoryFilter==null||categoryFilter.isEmpty()||category.equals(categoryFilter);
             if(!sourceMatch||!categoryMatch)continue;
             count++;
