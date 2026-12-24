@@ -1699,9 +1699,29 @@ async function loadResearchCoverage() {
   const box = document.getElementById("researchCoverageSummary");
   if (!box) return;
   try {
-    const response = await fetch("/api/research/coverage", { cache: "no-store" });
+    const [response, hadithStatusResponse] = await Promise.all([
+      fetch("/api/research/coverage", { cache: "no-store" }),
+      fetch("/api/hadith-library/status", { cache: "no-store" }).catch(() => null)
+    ]);
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "research data unavailable");
+    let primaryLibraryText = "کتابخانه چهارگانه حدیث هنوز وضعیت دریافت را اعلام نکرده است.";
+    if (hadithStatusResponse && hadithStatusResponse.ok) {
+      const library = await hadithStatusResponse.json();
+      const names = {
+        "al-kafi": "الکافی",
+        "man-la-yahduruhu-al-faqih": "من لا یحضره الفقیه",
+        "tahdhib-al-ahkam": "تهذیب الأحکام",
+        "al-istibsar": "الاستبصار"
+      };
+      const ready = (library.completedBooks || []).map(id => names[id] || id);
+      primaryLibraryText = library.status === "ready"
+        ? "چهار کتاب اصلی حدیث آماده‌اند؛ " + Number(library.totalRecords || 0).toLocaleString("fa-IR") + " مدخل دریافت شده است."
+        : "وضعیت دریافت چهار کتاب حدیث: " + (library.status === "downloading" ? "در حال دریافت" : "نیازمند ادامه دریافت") +
+          "؛ کتاب‌های آماده: " + (ready.join("، ") || "هنوز هیچ‌کدام") +
+          (library.currentBook ? "؛ کتاب جاری: " + (names[library.currentBook] || library.currentBook) : "") +
+          (library.error ? "؛ خطا: " + library.error : "");
+    }
     box.textContent = "دفتر پوشش پژوهش نورالقرآن: " +
       Number(data.totalVerses || 0).toLocaleString("fa-IR") + " آیه در " +
       Number(data.totalSurahs || 114).toLocaleString("fa-IR") + " سوره ثبت شده است. " +
@@ -1711,7 +1731,8 @@ async function loadResearchCoverage() {
       "روایات: " + Number(data.hadithCoveredVerses || 0).toLocaleString("fa-IR") +
       " آیه دارای نقل ثبت‌شده، مجموعاً " +
       Number(data.hadithRecords || 0).toLocaleString("fa-IR") + " نقل. " +
-      "این اعداد وضعیت بانک فعلی را نشان می‌دهند، نه تکمیل پژوهش یا تصحیح سند.";
+      "این اعداد وضعیت بانک فعلی را نشان می‌دهند، نه تکمیل پژوهش یا تصحیح سند. " +
+      primaryLibraryText;
   } catch (error) {
     box.textContent = "دفتر پوشش پژوهش در حال آماده‌سازی است: " + error.message;
   }
