@@ -12,7 +12,7 @@ const surahCounts = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,1
 function parseReferences(value) {
   const refs = [];
   for (const part of String(value || "").split(";")) {
-    const match = part.trim().match(/^(\\d{1,3}):(\\d{1,3})(?:-(\\d{1,3}))?$/);
+    const match = part.trim().match(/^(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?$/);
     if (!match) continue;
     const surah = Number(match[1]);
     const first = Number(match[2]);
