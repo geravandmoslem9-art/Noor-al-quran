@@ -715,18 +715,42 @@ function getTafsirVerseText(key, surah, ayah) {
       ).all().map(row => row.name);
       if (contentColumn && tableNames.includes("ayah_mapping") && tableNames.includes("content")) {
         const mapped = db.prepare(
-          "SELECT c." + quoteIdentifier(contentColumn) + " AS tafsir_text " +
+          "SELECT c.content_id AS content_id, c." + quoteIdentifier(contentColumn) + " AS tafsir_text " +
           "FROM ayah_mapping AS a " +
           "JOIN content AS c ON c.content_id = a.content_id " +
           "WHERE CAST(a.surah_number AS INTEGER) = ? " +
           "AND CAST(a.ayah_number AS INTEGER) = ? " +
           "LIMIT 5"
         ).all(surah, ayah);
-        const text = mapped
-          .map(row => row.tafsir_text)
-          .filter(value => typeof value === "string" && value.trim())
-          .join("\n\n").trim();
-        if (text) return scopeTafsirTextToAyah(text, ayah, key).slice(0, 24000);
+        const parts = [];
+        for (const row of mapped) {
+          if (typeof row.tafsir_text !== "string" || !row.tafsir_text.trim()) continue;
+          let part = scopeTafsirTextToAyah(row.tafsir_text, ayah, key);
+          if (key === "mizan" && part.trim() === row.tafsir_text.trim()) {
+            const sharedRows = db.prepare(
+              "SELECT DISTINCT CAST(ayah_number AS INTEGER) AS ayah " +
+              "FROM ayah_mapping WHERE content_id = ? " +
+              "AND CAST(surah_number AS INTEGER) = ? " +
+              "ORDER BY CAST(ayah_number AS INTEGER) ASC"
+            ).all(row.content_id, surah);
+            const sharedAyahs = sharedRows.map(item => Number(item.ayah))
+              .filter(number => Number.isInteger(number) && number > 0);
+            if (sharedAyahs.length > 1) {
+              const isContinuous = sharedAyahs.every((number, index) =>
+                index === 0 || number === sharedAyahs[index - 1] + 1
+              );
+              const range = isContinuous
+                ? "آیات " + sharedAyahs[0] + " تا " + sharedAyahs[sharedAyahs.length - 1]
+                : "آیات " + sharedAyahs.join("، ");
+              part = "### یادداشت درباره دامنه منبع\n\nاین مدخل در بانک اصلی المیزان به‌صورت یک متن مشترک برای " +
+                range + " ثبت شده است؛ متن زیر تفسیر اختصاصی آیه " + ayah +
+                " نیست و برای حفظ امانت علمی، به‌عنوان تفسیر گروهی نمایش داده می‌شود.\n\n" + part;
+            }
+          }
+          parts.push(part);
+        }
+        const text = parts.join("\n\n").trim();
+        if (text) return text.slice(0, 24000);
       }
 
       const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
@@ -1000,7 +1024,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-ayah-scope-v5-2026-12-24",
+    build_marker: "tafsir-mizan-source-range-v6-2026-12-24",
     message: "سرور نورالقرآن فعال است."
   });
 });
