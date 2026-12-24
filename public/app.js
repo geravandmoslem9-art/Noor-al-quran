@@ -1208,8 +1208,15 @@ function openResearch(type, reference) {
   });
   const input = document.getElementById("researchReference");
   if (reference) input.value = reference;
+  const hadithFilters = document.getElementById("hadithFilters");
+  if (hadithFilters) {
+    hadithFilters.hidden = activeResearchType !== "hadith";
+    if (activeResearchType === "hadith") loadHadithFilterOptions();
+  }
   document.getElementById("researchResult").textContent =
-    "شاخه «" + (labels[activeResearchType] || "پژوهش") + "» انتخاب شد. برای آغاز، دکمه شروع پژوهش را بزنید.";
+    activeResearchType === "hadith"
+      ? "کتابخانه روایات آفلاین انتخاب شد. می‌توانی نشانی آیه یا یک موضوع را جست‌وجو کنی."
+      : "شاخه «" + (labels[activeResearchType] || "پژوهش") + "» انتخاب شد. برای آغاز، دکمه شروع پژوهش را بزنید.";
   document.getElementById("history").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -1362,7 +1369,82 @@ async function runResearch() {
         return;
       }
     }
-    if (activeResearchType === "hadith" || activeResearchType === "scholars") {
+    if (activeResearchType === "hadith") {
+      const bankResponse = await fetch("/data/hadith.json", { cache: "no-store" });
+      if (!bankResponse.ok) throw new Error("بانک آفلاین روایات در این دستگاه در دسترس نیست؛ ابتدا بسته آفلاین را دریافت کن.");
+      const bank = await bankResponse.json();
+      const allRecords = Array.isArray(bank.records) ? bank.records : [];
+      const verseMatch = reference.match(/^\s*([0-9۰-۹٠-٩]+)\s*[:：/]\s*([0-9۰-۹٠-٩]+)\s*$/);
+      const toLatin = value => String(value || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const surahInput = reference.replace(/^سوره\s*/i, "").trim();
+      const surahNumber = verseMatch ? null : resolveSurah(surahInput);
+      let matched;
+      if (verseMatch) {
+        const requestedSurah = Number(toLatin(verseMatch[1]));
+        const requestedAyah = Number(toLatin(verseMatch[2]));
+        matched = allRecords.filter(item => String(item.verse || "").split(/[;,،]+/).some(part => {
+          const m = part.trim().match(/^(\d+)\s*:\s*(\d+)(?:\s*[-–]\s*(\d+))?$/);
+          if (!m || Number(m[1]) !== requestedSurah) return false;
+          return requestedAyah >= Number(m[2]) && requestedAyah <= Number(m[3] || m[2]);
+        }));
+      } else if (surahNumber) {
+        matched = allRecords.filter(item => String(item.verse || "").split(/[;,،]+/).some(part => {
+          const m = part.trim().match(/^(\d+)\s*:/);
+          return m && Number(m[1]) === surahNumber;
+        }));
+      } else {
+        const query = (reference + " " + question).trim().toLocaleLowerCase("fa");
+        const normalize = value => String(value || "").replace(/[\u064B-\u065F\u0670ـ]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک").toLocaleLowerCase("fa");
+        const q = normalize(query);
+        matched = allRecords.filter(item => normalize([
+          item.summary, item.sourceBook, item.imam, item.narratorChain, item.researchNote, item.verse
+        ].join(" ")).includes(q));
+      }
+      const records = applyHadithFilters(matched);
+      result.replaceChildren();
+      const intro = document.createElement("p");
+      intro.textContent = "جست‌وجوی آفلاین در بانک ثبت‌شده نورالقرآن: " +
+        records.length.toLocaleString("fa-IR") + " نتیجه از " + allRecords.length.toLocaleString("fa-IR") +
+        " نقل موجود. مأخذها در کارت هر روایت جداگانه ذکر شده‌اند.";
+      result.appendChild(intro);
+      if (!records.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "در بانک آفلاین فعلی برای این جست‌وجو رکوردی پیدا نشد. این نتیجه به‌هیچ‌وجه به معنی نبود روایت در منابع حدیثی نیست؛ فقط یعنی در داده‌های ذخیره‌شده این دستگاه نتیجه‌ای ثبت نشده است. می‌توانی عبارت دیگری جست‌وجو کنی یا فیلترها را پاک کنی.";
+        result.appendChild(empty);
+      }
+      records.forEach(function(item, index) {
+        const card = document.createElement("section");
+        card.className = "comparison-panel";
+        const title = document.createElement("h4");
+        title.textContent = (index + 1) + ". " + (item.imam || "نقل روایی") + " — " + (item.verse || "ارجاع آیه ثبت نشده");
+        card.appendChild(title);
+        const summary = document.createElement("p");
+        summary.textContent = item.summary || "خلاصه‌ای ثبت نشده است.";
+        card.appendChild(summary);
+        const meta = document.createElement("p");
+        meta.textContent = "مأخذ ثبت‌شده: " + (item.sourceBook || "نامشخص") + "؛ " +
+          (item.sourceLocator || ("جلد " + (item.volume || "؟") + "، فصل " + (item.chapter || "؟") + "، روایت " + (item.hadithNumber || "؟"))) +
+          "\nراوی/طریق: " + (item.narratorChain || "در متن بازیابی‌شده مشخص نشده") +
+          "\nوضعیت بررسی سند: " + (item.chainStatus || "بررسی نشده") +
+          "\nیادداشت پژوهشی: " + (item.researchNote || "ندارد");
+        card.appendChild(meta);
+        if (item.sourceUrl) {
+          const link = document.createElement("a");
+          link.href = item.sourceUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "مشاهده مأخذ دیجیتال (نیازمند اینترنت)";
+          card.appendChild(link);
+        }
+        result.appendChild(card);
+      });
+      const caution = document.createElement("p");
+      caution.className = "muted";
+      caution.textContent = "این بانک چند مأخذ روایی را در نقل‌های گردآوری‌شده در تفسیر البرهان ثبت کرده است؛ فهرست منابع به معنی دسترسی کامل به متن همه آن کتاب‌ها نیست. نقل در کتاب نیز به‌تنهایی به معنای تصحیح سند نیست.";
+      result.appendChild(caution);
+      return;
+    }
+    if (activeResearchType === "scholars") {
       const verseMatch = reference.match(/^\s*([0-9۰-۹٠-٩]+)\s*[:：/]\s*([0-9۰-۹٠-٩]+)\s*$/);
       const surahInput = reference.replace(/^سوره\s*/i, "").trim();
       const surahNumber = verseMatch ? null : resolveSurah(surahInput);
