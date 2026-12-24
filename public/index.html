@@ -506,24 +506,24 @@
 
     <div class="grid">
       <div class="tafsir-card">
-        <h3>📘 تفسیر المیزان</h3>
-        <p>علامه سید محمدحسین طباطبایی</p>
-        <p class="muted">تفسیر قرآن به قرآن و بررسی مباحث اعتقادی، روایی و تحلیلی.</p>
-        <button data-action="tafsir-mizan">مطالعه المیزان</button>
+        <h3>📕 ۱. تفسیر نور</h3>
+        <p>حجت‌الاسلام محسن قرائتی</p>
+        <p class="muted">نکته‌ها و پیام‌های کاربردی و تربیتی آیات.</p>
+        <button data-action="tafsir-noor">مطالعه تفسیر نور</button>
       </div>
 
       <div class="tafsir-card">
-        <h3>📙 تفسیر نمونه</h3>
+        <h3>📙 ۲. تفسیر نمونه</h3>
         <p>آیت‌الله ناصر مکارم شیرازی و همکاران</p>
         <p class="muted">بیان روان آیات همراه با نکات اعتقادی، اخلاقی و اجتماعی.</p>
         <button data-action="tafsir-nemuneh">مطالعه تفسیر نمونه</button>
       </div>
 
       <div class="tafsir-card">
-        <h3>📕 تفسیر نور</h3>
-        <p>حجت‌الاسلام محسن قرائتی</p>
-        <p class="muted">نکته‌ها و پیام‌های کاربردی و تربیتی آیات.</p>
-        <button data-action="tafsir-noor">مطالعه تفسیر نور</button>
+        <h3>📘 ۳. تفسیر المیزان</h3>
+        <p>علامه سید محمدحسین طباطبایی</p>
+        <p class="muted">تفسیر قرآن به قرآن و بررسی مباحث اعتقادی، روایی و تحلیلی.</p>
+        <button data-action="tafsir-mizan">مطالعه المیزان</button>
       </div>
 
       <div class="tafsir-card">
@@ -555,7 +555,7 @@
         <h3 id="comparisonTitle" style="margin:5px 0;color:#174b37;">مقایسه متون تفسیری</h3>
         <button type="button" class="secondary" data-action="close-tafsir-comparison">بستن</button>
       </div>
-      <p id="comparisonNote" class="muted" style="margin:0;">متون در پنجره‌های جداگانه از منابع اصلی نمایش داده می‌شوند.</p>
+      <p id="comparisonNote" class="muted" style="margin:0;">ابتدا تفسیر نور، سپس نمونه و المیزان؛ در پایان شباهت‌ها، تفاوت‌ها و جمع‌بندی پژوهشی بر پایه متن‌های بازیابی‌شده.</p>
       <div id="comparisonVerse" dir="rtl" style="overflow:auto;max-height:42%;border:1px solid #dce8dc;border-radius:12px;padding:10px;background:#fbfdf9;"></div>
       <div id="comparisonPanels" class="comparison-grid"></div>
     </div>
@@ -662,12 +662,12 @@
       <p class="muted">آیه از جست‌وجوی قرآن به‌صورت خودکار وارد می‌شود. بدون نیاز به تایپ متن، دکمه تحلیل را بزنید تا یک بررسی مقدماتی دریافت کنید. اگر متن تفاسیر را در اختیار دارید، می‌توانید آن‌ها را در کادرها اضافه کنید تا مقایسه مستندتر و دقیق‌تر شود.</p>
       <label for="compareVerse">آیه مورد بررسی</label>
       <input id="compareVerse" readonly>
-      <label for="compareMizan">المیزان — بخش مربوط به آیه</label>
-      <textarea id="compareMizan" rows="3" maxlength="8000" placeholder="متن مرتبط از تفسیر المیزان..."></textarea>
-      <label for="compareNemuneh">تفسیر نمونه — بخش مربوط به آیه</label>
-      <textarea id="compareNemuneh" rows="3" maxlength="8000" placeholder="متن مرتبط از تفسیر نمونه..."></textarea>
-      <label for="compareNoor">تفسیر نور — بخش مربوط به آیه</label>
+      <label for="compareNoor">۱. تفسیر نور — بخش مربوط به آیه</label>
       <textarea id="compareNoor" rows="3" maxlength="8000" placeholder="متن مرتبط از تفسیر نور..."></textarea>
+      <label for="compareNemuneh">۲. تفسیر نمونه — بخش مربوط به آیه</label>
+      <textarea id="compareNemuneh" rows="3" maxlength="8000" placeholder="متن مرتبط از تفسیر نمونه..."></textarea>
+      <label for="compareMizan">۳. تفسیر المیزان — بخش مربوط به آیه</label>
+      <textarea id="compareMizan" rows="3" maxlength="8000" placeholder="متن مرتبط از تفسیر المیزان..."></textarea>
       <label for="compareMajma">مجمع‌البیان — بخش مربوط به آیه</label>
       <textarea id="compareMajma" rows="3" maxlength="8000" placeholder="متن مرتبط از مجمع‌البیان..."></textarea>
       <button id="runCompareButton" type="button" data-action="run-comparison">تحلیل تطبیقی آیه</button>
@@ -727,7 +727,7 @@
   });
 })();
 </script>
-<script src="/app.js?v=62" defer></script>
+<script src="/app.js?v=63" defer></script>
 <script>
 (function () {
   var params = new URLSearchParams(window.location.search);
