@@ -26,7 +26,20 @@ public class MainActivity extends Activity {
     private LinearLayout root,body; private ScrollView scroller; private String currentTab="home",researchKind="hadith"; private boolean chapterOpen=false;
     private EditText researchInput,questionInput,verseInput; private TextView resultView;
 
-    @Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(GREEN);getWindow().setNavigationBarColor(GREEN);loadQuranAssets();showHome();}
+    @Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(GREEN);getWindow().setNavigationBarColor(GREEN);showDedicationSplash();}
+    private void showDedicationSplash(){
+        LinearLayout splash=new LinearLayout(this);splash.setOrientation(1);splash.setGravity(Gravity.CENTER);splash.setPadding(dp(28),dp(32),dp(28),dp(32));
+        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(10,55,42),Color.rgb(20,91,65),Color.rgb(111,91,48)});splash.setBackground(bg);
+        TextView emblem=text("☪",54,Color.rgb(232,207,143),true);emblem.setGravity(Gravity.CENTER);splash.addView(emblem);
+        TextView name=text("نورالقرآن",30,Color.WHITE,true);name.setGravity(Gravity.CENTER);name.setPadding(0,dp(10),0,dp(26));splash.addView(name);
+        TextView dedication=text("تقدیم به پیشگاه نورانی\\nحضرت علی‌بن‌موسی‌الرضا (علیه‌السلام)",21,Color.rgb(255,244,218),true);dedication.setGravity(Gravity.CENTER);dedication.setLineSpacing(dp(9),1f);splash.addView(dedication);
+        TextView prayer=text("به شوق خدمت به کلام وحی و در سایه مهر اهل‌بیت (ع)",13,Color.rgb(236,225,196),false);prayer.setGravity(Gravity.CENTER);prayer.setPadding(0,dp(20),0,dp(34));splash.addView(prayer);
+        TextView enter=text("ورود به نورالقرآن",15,GREEN,true);enter.setGravity(Gravity.CENTER);enter.setPadding(dp(30),dp(13),dp(30),dp(13));enter.setBackground(shape(Color.rgb(241,222,174),24));splash.addView(enter);
+        setContentView(splash);
+        final boolean[] entered={false};
+        Runnable go=()->{if(!entered[0]){entered[0]=true;loadQuranAssets();showHome();}};
+        enter.setOnClickListener(v->go.run());splash.setOnClickListener(v->go.run());splash.postDelayed(go,4500);
+    }
     private void loadQuranAssets(){try{surahs=new JSONArray(readAsset("quran/surah.json"));for(int i=1;i<=114;i++)chapters[i]=new JSONObject(readAsset("quran/surah_"+i+".json"));asbabBank=new JSONObject(readAsset("research/asbab.json"));hadithBank=new JSONObject(readAsset("research/hadith.json"));loadPersianTranslations();}catch(Exception e){Toast.makeText(this,"برخی داده‌های آفلاین در بسته برنامه موجود نیست: "+e.getMessage(),Toast.LENGTH_LONG).show();}}
     private String readAsset(String path)throws Exception{InputStream in=getAssets().open(path);ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);in.close();return out.toString("UTF-8");}
     private void loadPersianTranslations(){loadTranslation("translation/fa.fooladvand.txt",fooladvandTranslations,"فولادوند");loadTranslation("translation/fa.makarem.txt",makaremTranslations,"مکارم شیرازی");selectedTranslation=getPreferences(0).getString("translation_edition","fa.fooladvand");if(!selectedTranslation.equals("fa.makarem"))selectedTranslation="fa.fooladvand";}
