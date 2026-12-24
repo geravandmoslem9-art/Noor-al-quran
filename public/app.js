@@ -129,16 +129,22 @@ async function searchQuran() {
       ? normalizeArabicSearchText(searchTerm)
       : String(searchTerm).normalize("NFC").replace(/[ًٌٍَُِّْٰـ]/g, "").replace(/[\u064A]/g, "ی").replace(/\s+/g, " ").trim();
     matches = matches.filter(verse => {
-      const haystack = mode === "arabic"
-        ? normalizeArabicSearchText(verse.text)
-        : String(verse.text || "").normalize("NFC").replace(/[ًٌٍَُِّْٰـ]/g, "").replace(/[\u064A]/g, "ی").replace(/\s+/g, " ").trim();
+      if (mode === "arabic") {
+        return hasExactArabicWordOrPhrase(verse.text, normalizedQuery);
+      }
+      const haystack = String(verse.text || "").normalize("NFC")
+        .replace(/[ًٌٍَُِّْٰـ]/g, "").replace(/[\u064A]/g, "ی")
+        .replace(/\s+/g, " ").trim();
       return haystack.includes(normalizedQuery);
     });
+    const totalMatches = matches.length;
+    matches = matches.slice(0, 100);
 
     result.replaceChildren();
 
     const summary = document.createElement("p");
-    summary.textContent = "تعداد نتایج یافت‌شده: " + matches.length;
+    summary.textContent = "تعداد نتایج یافت‌شده: " + totalMatches +
+      (totalMatches > 100 ? " — نمایش ۱۰۰ نتیجه نخست" : "");
     result.appendChild(summary);
 
     if (matches.length === 0) {
