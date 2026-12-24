@@ -26,8 +26,13 @@ function parseReferences(value) {
 }
 function countRefs(items, getReference) {
   const counts = new Map();
-  for (const item of items) for (const ref of parseReferences(getReference(item))) {
-    counts.set(ref, (counts.get(ref) || 0) + 1);
+  for (const item of items) {
+    const value = getReference(item);
+    // Thematic narrations may legitimately have no direct Quran-verse link.
+    if (!String(value || "").trim()) continue;
+    for (const ref of parseReferences(value)) {
+      counts.set(ref, (counts.get(ref) || 0) + 1);
+    }
   }
   return counts;
 }
@@ -63,7 +68,9 @@ test("Hadith records retain source locator and verification status", () => {
   assert.ok((hadith.records || []).length > 0);
   const ids = new Set();
   for (const item of hadith.records) {
-    parseReferences(item.verse);
+    // A blank verse means this narration is not explicitly linked to a Quran verse.
+    // Do not invent a verse reference merely to include it in the research index.
+    if (String(item.verse || "").trim()) parseReferences(item.verse);
     assert.ok(item.id && !ids.has(item.id), "missing or duplicate hadith id: " + item.id);
     ids.add(item.id);
     for (const field of ["summary", "sourceBook", "sourceLocator", "chainStatus", "verificationStatus", "narratorChain", "researchNote", "sourceUrl"]) {
