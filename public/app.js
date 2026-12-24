@@ -1205,6 +1205,7 @@ function applyHadithFilters(records) {
     "al-kafi": ["الکافی", "الكافي"],
     "man-la-yahduruhu-al-faqih": ["من لا یحضره الفقیه", "من لا يحضره الفقيه"],
     "tahdhib-al-ahkam": ["تهذیب الأحکام", "تهذيب الأحكام"],
+    "al-istibsar": ["الاستبصار", "الاستبصار"],
     "prophets-imams": []
   };
   return (records || []).filter(item => Object.entries(hadithFilterFields).every(([kind, field]) => {
