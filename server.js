@@ -1148,6 +1148,43 @@ app.get("/api/tafsir/verse", async (req, res) => {
   if (!reference) return res.status(400).json({ error: "ارجاع آیه معتبر نیست؛ نمونه: 2:255" });
   const sources = getAvailableTafsirTexts(reference.surah, reference.ayah);
 
+  // When Mizan has no independently anchored paragraph for the requested
+  // ayah, always show the complete five-ayah Quran window (target +/- 2).
+  // Quran text is clearly separated from tafsir excerpts so no text is
+  // misrepresented as commentary.
+  if (sources["المیزان"] && sources["المیزان"].includes(
+    "برای آیه " + reference.ayah + " بند مستقلِ دارای نقل مستقیم"
+  )) {
+    try {
+      const first = Math.max(1, reference.ayah - 2);
+      const last = Math.min(QURAN_SURAH_AYAH_COUNTS[reference.surah - 1], reference.ayah + 2);
+      const [arabicResult, persianResult] = await Promise.all([
+        getCachedQuranApiResponse(QURAN_API_BASE + "/surah/" + reference.surah + "/quran-uthmani"),
+        getCachedQuranApiResponse(QURAN_API_BASE + "/surah/" + reference.surah + "/fa.makarem")
+      ]);
+      const arabicAyahs = arabicResult.data?.data?.ayahs || [];
+      const persianAyahs = persianResult.data?.data?.ayahs || [];
+      const persianByNumber = new Map(persianAyahs.map(item => [Number(item.numberInSurah), item.text]));
+      const windowText = arabicAyahs
+        .filter(item => Number(item.numberInSurah) >= first && Number(item.numberInSurah) <= last)
+        .map(item => {
+          const number = Number(item.numberInSurah);
+          const isTarget = number === reference.ayah;
+          return "#### آیه " + number + (isTarget ? " — آیه اصلی درخواست‌شده" : "") +
+            "\n\n**متن عربی:** " + String(item.text || "") +
+            (persianByNumber.has(number) ? "\n\n**ترجمه فارسی:** " + persianByNumber.get(number) : "");
+        }).join("\n\n");
+      if (windowText) {
+        sources["المیزان"] +=
+          "\n\n### متن کامل آیات پیرامونی در بازه " + reference.surah + ":" + first + " تا " + reference.surah + ":" + last +
+          "\n\nاین بخش متن قرآن و ترجمه آن است، نه متن تفسیر. آیه درخواست‌شده در مرکز بازه مشخص شده و بندهای تفسیری موجود برای آیات دیگر جداگانه آمده‌اند.\n\n" +
+          windowText;
+      }
+    } catch (error) {
+      console.error("Mizan Quran neighborhood enrichment failed:", error.message);
+    }
+  }
+
   // Mizan sometimes stores an explicit discussion of an ayah under another
   // database mapping. Surface only strong, same-surah cross-references and
   // label them as cross-references, never as independent tafsir of the target.
