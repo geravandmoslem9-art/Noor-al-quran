@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v16";
+const SHELL_CACHE = "noor-shell-v17";
 const DATA_CACHE = "noor-data-v3";
-const SHELL_FILES = ["/", "/app.js?v=46", "/manifest.webmanifest", "/icon.svg"];
+const SHELL_FILES = ["/", "/app.js?v=47", "/manifest.webmanifest", "/icon.svg"];
 
 
 const OFFLINE_ASSETS = [
