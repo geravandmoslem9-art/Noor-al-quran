@@ -287,6 +287,19 @@
     @keyframes noorSplashRise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
     @media(prefers-reduced-motion:reduce) { #noorWelcomeSplash,#noorWelcomeSplash .splash-content { animation:none; transition:none; } }
 
+  
+    /* درگاه دانشنامه جامع */
+    .encyclopedia-portal{margin:20px 0 24px;padding:22px;border:1px solid #dfe8dc;border-radius:20px;background:linear-gradient(145deg,#fff,#f1f6ed);box-shadow:0 9px 26px #173d2609}
+    .portal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .portal-heading h2{margin:0;color:#174b37}
+    .portal-heading p{margin:4px 0;color:#68766d;font-size:13px}
+    .portal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+    .portal-tile{display:flex;flex-direction:column;gap:4px;min-height:112px;padding:13px;border:1px solid #e1e9dd;border-radius:14px;background:#fff;color:#24513e;text-decoration:none;transition:transform .18s,border-color .18s}
+    .portal-tile:hover{transform:translateY(-2px);border-color:#b9cdb7}
+    .portal-tile strong{font-size:14px}.portal-tile span{font-size:12px;color:#68766d;line-height:1.8}.portal-icon{font-size:22px}
+    .portal-all{display:inline-flex;margin-top:14px;padding:9px 15px;border-radius:10px;background:#174b37;color:#fff;text-decoration:none;font-size:13px;font-weight:bold}
+    @media(max-width:700px){.portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.encyclopedia-portal{padding:15px}}
+
   </style>
 </head>
 <body>
@@ -331,6 +344,22 @@
     <a href="#ai"><button>گفت‌وگو با دستیار قرآنی</button></a>
   </section>
 
+
+
+  <section class="encyclopedia-portal" aria-labelledby="portal-title">
+    <div class="portal-heading"><div><div class="section-kicker">درگاه جامع معارف اسلامی</div><h2 id="portal-title">از قرآن تا میراث اهل‌بیت (ع)</h2><p>مسیر پژوهش خود را از میان دانش‌های قرآنی، حدیثی و اسلامی انتخاب کنید.</p></div></div>
+    <div class="portal-grid">
+      <a class="portal-tile" href="/encyclopedia.html#quran"><span class="portal-icon">📖</span><strong>قرآن و علوم قرآنی</strong><span>آیات، ترجمه‌ها، تفسیر و علوم قرآن</span></a>
+      <a class="portal-tile" href="/encyclopedia.html#ahl-bayt"><span class="portal-icon">🌿</span><strong>اهل‌بیت (ع)</strong><span>پیامبر، حضرت زهرا، امامان و اصحاب</span></a>
+      <a class="portal-tile" href="/encyclopedia.html#hadith"><span class="portal-icon">📜</span><strong>حدیث و راویان</strong><span>کتب حدیث، اسناد و دانش رجال</span></a>
+      <a class="portal-tile" href="/encyclopedia.html#beliefs"><span class="portal-icon">🧠</span><strong>اعتقادات و کلام</strong><span>توحید، عدل، نبوت، امامت و معاد</span></a>
+      <a class="portal-tile" href="/encyclopedia.html#ethics"><span class="portal-icon">🤲</span><strong>اخلاق، دعا و زیارت</strong><span>اخلاق فردی، اجتماعی و خانواده</span></a>
+      <a class="portal-tile" href="/encyclopedia.html#fiqh"><span class="portal-icon">⚖️</span><strong>فقه و حقوق</strong><span>احکام، اصول فقه و آیات‌الاحکام</span></a>
+      <a class="portal-tile" href="/encyclopedia.html#history"><span class="portal-icon">🏛</span><strong>تاریخ و تمدن</strong><span>تاریخ اسلام، تشیع و جغرافیا</span></a>
+      <a class="portal-tile" href="/encyclopedia.html#sources"><span class="portal-icon">📚</span><strong>منابع و مراکز</strong><span>کتابخانه‌ها، مؤسسات و منابع پژوهش</span></a>
+    </div>
+    <a class="portal-all" href="/encyclopedia.html">ورود به فهرست کامل دانشنامه ←</a>
+  </section>
 
   <section class="card" id="offline-center" style="border:1px solid #d8e5d7;background:linear-gradient(145deg,#fff,#f2f7ef);">
     <div class="section-kicker">مطالعه بدون اینترنت</div>

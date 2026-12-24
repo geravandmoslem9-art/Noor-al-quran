@@ -30,7 +30,7 @@ a{color:inherit;text-decoration:none}.hero{background:radial-gradient(circle at 
   <input id="catalogSearch" type="search" placeholder="جست‌وجو در بخش‌های دانشنامه؛ مثلاً امامت، تفسیر، دعا..." aria-label="جست‌وجو در بخش‌های دانشنامه">
   <select id="statusFilter" aria-label="فیلتر وضعیت"><option value="all">همه بخش‌ها</option><option value="ready">آماده یا فعال</option><option value="build">در حال تکمیل</option><option value="planned">در نقشه توسعه</option></select>
  </div>
- <h2 class="section-title">قرآن و علوم قرآنی</h2>
+ <h2 class="section-title" id="quran">قرآن و علوم قرآنی</h2>
  <div class="grid">
   <article class="item" data-status="ready"><div class="icon">📖</div><h3>قرآن کریم و ترجمه‌ها</h3><p>مطالعه سوره‌ها، متن عربی، ترجمه‌های فعال و جست‌وجوی واژه و عبارت در قرآن.</p><div class="bottom"><span class="status ready">فعال</span><a class="go" href="/#quran">ورود به قرآن ←</a></div></article>
   <article class="item" data-status="ready"><div class="icon">📚</div><h3>کتابخانه تفاسیر</h3><p>بانک‌های تفسیری موجود شامل المیزان، نمونه و نور؛ همراه با پژوهش و مقایسه در امکانات فعلی.</p><div class="bottom"><span class="status ready">فعال؛ پوشش در حال توسعه</span><a class="go" href="/#tafsir">مشاهده تفاسیر ←</a></div></article>
@@ -39,14 +39,49 @@ a{color:inherit;text-decoration:none}.hero{background:radial-gradient(circle at 
   <article class="item" data-status="planned"><div class="icon">🔗</div><h3>آیات مرتبط و موضوعات قرآنی</h3><p>پیوند موضوعی و لفظی آیات، آیات‌الاحکام و پرونده‌های موضوعی قابل استناد.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
   <article class="item" data-status="planned"><div class="icon">🎧</div><h3>صوت و تلاوت قرآن</h3><p>پخش قاریان، تلاوت آیه‌به‌آیه، انتخاب قاری و دریافت آفلاین فایل‌های مجاز.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
  </div>
- <h2 class="section-title">حدیث و میراث اهل‌بیت (ع)</h2>
+ <h2 class="section-title" id="hadith">حدیث و میراث اهل‌بیت (ع)</h2>
  <div class="grid">
   <article class="item" data-status="build"><div class="icon">📜</div><h3>کتب اربعه شیعه</h3><p>الکافی، من لا یحضره الفقیه، تهذیب الأحکام و الاستبصار؛ متن دیجیتال ۳۹٬۱۸۱ رکورد و جست‌وجوی تمام‌متن صفحه‌بندی‌شده. اعتبارسنجی سند و مقابله چاپی مستقل باقی است.</p><div class="bottom"><span class="status build">بانک آماده • نیازمند اعتبارسنجی</span><a class="go" href="/hadith-library.html">ورود به کتابخانه حدیثی ←</a></div></article>
   <article class="item" data-status="planned"><div class="icon">🧾</div><h3>دانشنامه راویان و اسناد</h3><p>معرفی راویان، طبقات، استاد و شاگرد، اختلاف نسخه و گزارش ارزیابی رجالی با ذکر مأخذ.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
   <article class="item" data-status="planned"><div class="icon">🕌</div><h3>نهج‌البلاغه و صحیفه سجادیه</h3><p>متن عربی، ترجمه، شرح، موضوع‌بندی و جست‌وجو در منابع با رعایت مجوز انتشار.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
   <article class="item" data-status="planned"><div class="icon">🌿</div><h3>سیره و دانشنامه اهل‌بیت</h3><p>زندگی‌نامه، سخنان، فضائل، رویدادها، اصحاب و پیوندهای تاریخی خاندان پیامبر (ص).</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
  </div>
- <h2 class="section-title">دانشنامه جامع اسلامی</h2>
+
+ <h2 class="section-title" id="ahl-bayt">اهل‌بیت (ع)، سیره و شخصیت‌ها</h2>
+ <div class="grid">
+  <article class="item" data-status="planned"><div class="icon">ﷺ</div><h3>پیامبر اکرم (ص)</h3><p>زندگی، سیره، رسالت، خانواده، سخنان و رخدادهای عصر نبوی با ارجاع تاریخی.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">🌸</div><h3>حضرت فاطمه زهرا (س)</h3><p>زندگی‌نامه، جایگاه، خطبه‌ها، روایات و گزارش‌های تاریخی با بررسی منابع.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">🕌</div><h3>ائمه دوازده‌گانه (ع)</h3><p>زندگی و سیره هر امام، آموزه‌ها، اصحاب، شاگردان و زمینه تاریخی هر دوره.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">👥</div><h3>اصحاب و شخصیت‌های شیعه</h3><p>زندگی‌نامه عالمان، راویان، یاران اهل‌بیت و شخصیت‌های اثرگذار تاریخ تشیع.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+ </div>
+ <h2 class="section-title" id="ethics">اخلاق، آداب، دعا و زیارت</h2>
+ <div class="grid">
+  <article class="item" data-status="planned"><div class="icon">💠</div><h3>اخلاق الهی و فردی</h3><p>معرفت، اخلاص، صبر، توکل، توبه، تهذیب نفس و فضائل اخلاقی در منابع اسلامی.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">🏡</div><h3>اخلاق خانواده و جامعه</h3><p>حقوق خانواده، تربیت، همسایگی، روابط اجتماعی، عدالت و مسئولیت‌های اجتماعی.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">🤲</div><h3>دعاها و شرح ادعیه</h3><p>متن دعا، ترجمه، شرح فرازها، منبع نقل و بررسی اعتبار انتساب.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">🕋</div><h3>زیارت و آداب</h3><p>متون زیارت، آداب و مناسبت‌ها با معرفی منابع و نسخه‌های معتبر.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+ </div>
+ <h2 class="section-title" id="fiqh">فقه، حقوق و علوم وابسته</h2>
+ <div class="grid">
+  <article class="item" data-status="planned"><div class="icon">⚖️</div><h3>احکام و مسائل فقهی</h3><p>موضوعات عبادات و معاملات با ارجاع به منابع و تفکیک دیدگاه مراجع تقلید.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">📐</div><h3>اصول فقه و قواعد فقهی</h3><p>اصطلاحات، مبانی استنباط، قواعد فقهی و نمونه‌های کاربردی از متون علمی.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">📜</div><h3>حقوق اسلامی</h3><p>حقوق خانواده، قراردادها، مسئولیت‌ها و مباحث حقوقی با معرفی دیدگاه‌ها و منابع.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+ </div>
+ <h2 class="section-title" id="history">تاریخ، تمدن و جغرافیای اسلامی</h2>
+ <div class="grid">
+  <article class="item" data-status="planned"><div class="icon">🗓</div><h3>گاه‌شمار تاریخ اسلام</h3><p>رخدادها و مناسبت‌ها با تاریخ‌گذاری، اختلاف نقل‌ها و ارجاع به منابع تاریخی.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">🧭</div><h3>جغرافیای تاریخی</h3><p>شهرها، مسیرها، اماکن و مراکز علمی جهان اسلام در بستر تاریخی.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">🏺</div><h3>تمدن، علم و هنر اسلامی</h3><p>مدارس، دانشمندان، کتاب‌ها، هنرها و دستاوردهای تمدنی مسلمانان.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+ </div>
+ <h2 class="section-title" id="sources">منابع، کتابخانه‌ها و مراکز</h2>
+ <div class="grid">
+  <article class="item" data-status="planned"><div class="icon">📚</div><h3>کتاب‌شناسی و منابع اسلامی</h3><p>معرفی آثار، مؤلفان، نسخه‌ها، چاپ‌ها و اطلاعات کتاب‌شناختی برای ارجاع پژوهشی.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">🏛</div><h3>مراکز و مؤسسات علمی</h3><p>معرفی کتابخانه‌ها، حوزه‌های علمیه، مراکز پژوهشی و نشریات اسلامی.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">🔤</div><h3>نمایه الفبایی موضوعات</h3><p>دسترسی الفبایی به مدخل‌ها، اصطلاحات، اشخاص، کتاب‌ها و موضوعات دانشنامه.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+  <article class="item" data-status="planned"><div class="icon">🌙</div><h3>تقویم اسلامی و مناسبت‌ها</h3><p>مناسبت‌های قمری و تاریخی، همراه با مدخل‌های مرتبط و منابع قابل پیگیری.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
+ </div>
+
+ <h2 class="section-title" id="beliefs">اعتقادات و دانش‌های اسلامی</h2>
  <div class="grid">
   <article class="item" data-status="planned"><div class="icon">🧠</div><h3>اعتقادات و کلام</h3><p>توحید، عدل، نبوت، امامت، معاد، مهدویت و پاسخ مستند به شبهات.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
   <article class="item" data-status="planned"><div class="icon">⚖️</div><h3>فقه و احکام</h3><p>موضوعات فقهی، اصطلاحات و ارجاع به منابع و نظر مرجع؛ با تفکیک فتوا از پژوهش تاریخی.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
@@ -55,7 +90,7 @@ a{color:inherit;text-decoration:none}.hero{background:radial-gradient(circle at 
   <article class="item" data-status="planned"><div class="icon">📖</div><h3>کتابخانه و مقالات</h3><p>کتاب‌ها، مقاله‌ها، اصطلاح‌نامه و منابع پژوهشی با جست‌وجوی یکپارچه و اطلاعات کتاب‌شناختی.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
   <article class="item" data-status="ready"><div class="icon">✨</div><h3>دستیار پژوهش قرآنی</h3><p>دسترسی به دستیار و امکانات پژوهشی هوشمند موجود؛ توسعه پاسخ‌های مستند چندمنبعی در برنامه است.</p><div class="bottom"><span class="status ready">بخش پایه فعال</span><a class="go" href="/#ai">ورود به دستیار ←</a></div></article>
  </div>
- <h2 class="section-title">ابزارهای پژوهش و مطالعه</h2>
+ <h2 class="section-title" id="research">ابزارهای پژوهش و مطالعه</h2>
  <div class="grid">
   <article class="item" data-status="planned"><div class="icon">🔎</div><h3>جست‌وجوی یکپارچه</h3><p>جست‌وجو هم‌زمان در قرآن، ترجمه‌ها، تفاسیر، احادیث، مقالات و کتابخانه.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
   <article class="item" data-status="planned"><div class="icon">🧩</div><h3>نقشه ارتباطات دانش</h3><p>نمایش شبکه ارتباط آیات، روایات، اشخاص، کتاب‌ها و موضوعات.</p><div class="bottom"><span class="status">در نقشه توسعه</span><span class="go">به‌زودی</span></div></article>
