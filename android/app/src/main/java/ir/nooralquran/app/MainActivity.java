@@ -16,6 +16,8 @@ import java.io.*;
 import java.net.*;
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.LinkedHashSet;
+import java.util.ArrayList;
 import java.util.concurrent.*;
 
 public class MainActivity extends Activity {
@@ -24,7 +26,7 @@ public class MainActivity extends Activity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private JSONArray surahs=new JSONArray(); private JSONObject[] chapters=new JSONObject[115]; private JSONObject asbabBank=new JSONObject(), hadithBank=new JSONObject(); private String[] fooladvandTranslations=new String[6237], makaremTranslations=new String[6237]; private String selectedTranslation="fa.fooladvand";
     private LinearLayout root,body; private ScrollView scroller; private String currentTab="home",researchKind="hadith"; private boolean chapterOpen=false;
-    private EditText researchInput,questionInput,verseInput; private TextView resultView;
+    private EditText researchInput,questionInput,verseInput; private TextView resultView; private final LinkedHashSet<String> hadithSourceFilters=new LinkedHashSet<>(), hadithCategoryFilters=new LinkedHashSet<>(), hadithImamFilters=new LinkedHashSet<>();
 
     @Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(GREEN);getWindow().setNavigationBarColor(GREEN);showDedicationSplash();}
     private void showDedicationSplash(){
@@ -164,15 +166,14 @@ public class MainActivity extends Activity {
         resultView=text("یک گزینه از کتابخانه را انتخاب کن یا نام سوره/آیه را وارد کن.",14,INK,false);
         resultView.setPadding(dp(12),dp(12),dp(12),dp(12));resultView.setBackground(shape(Color.WHITE,12));body.addView(resultView);
         if(researchKind.equals("hadith")){
-            heading("دسته‌بندی نقل‌ها");
-            LinearLayout categories=new LinearLayout(this);categories.setOrientation(1);body.addView(categories);
-            String[][] kinds={{"📚 همه نقل‌ها",""},{"🌿 روایات تفسیری","tafsir_narration"},{"📜 گزارش‌های شأن نزول","asbab_al_nuzul"}};
-            for(String[] item:kinds){TextView b=action(item[0],()->showOfflineHadithLibrary("",item[1]));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(6);categories.addView(b,p);}
-            heading("کتاب‌های منبع موجود در بانک آفلاین");
-            String[][] books={{"همه منابع (۴۷ نقل)",""},{"الکافی","الکافی"},{"تفسیر قمی","قمی"},{"تفسیر عیاشی","عیاشی"},{"تأویل الآیات","تأویل"},{"مجمع‌البیان","مجمع"},{"امالی شیخ مفید","مفید"},{"امالی شیخ طوسی","طوسی"},{"التوحید شیخ صدوق","توحید"},{"الاحتجاج طبرسی","احتجاج"},{"معانی الأخبار","معانی"}};
-            LinearLayout bookList=new LinearLayout(this);bookList.setOrientation(1);body.addView(bookList);
-            for(String[] item:books){TextView b=action("کتاب: "+item[0],()->showOfflineHadithLibrary(item[1],""));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(6);bookList.addView(b,p);}
-            body.addView(action("نمایش همه روایات و گزارش‌ها",()->showOfflineHadithLibrary("","")));
+            heading("فیلترهای انتخابی کتابخانه آفلاین");
+            paragraph("می‌توانی چند گزینه را هم‌زمان انتخاب کنی. فهرست‌ها فقط از رکوردهای واقعاً موجود در بسته آفلاین ساخته می‌شوند.");
+            body.addView(action("۱) انتخاب دسته‌بندی روایت‌ها",()->chooseHadithFilters("category")));
+            body.addView(action("۲) انتخاب کتاب یا مأخذ",()->chooseHadithFilters("source")));
+            body.addView(action("۳) انتخاب امام یا انتساب",()->chooseHadithFilters("imam")));
+            body.addView(action("پاک‌کردن همه فیلترها",()->{hadithSourceFilters.clear();hadithCategoryFilters.clear();hadithImamFilters.clear();showOfflineHadithLibrary();}));
+            body.addView(action("نمایش نتایج مطابق انتخاب‌ها",()->showOfflineHadithLibrary()));
+            paragraph("توجه: کتاب‌هایی که متن یا رکوردشان در بسته فعلی نیست، به‌عنوان منبع آفلاین قابل انتخاب نمایش داده نمی‌شوند؛ بانک فعلی گزیده پژوهشی است و جامع نیست.");
         }
         body.addView(action("جست‌وجو و بازیابی",()->runResearch()));
     }
@@ -191,31 +192,51 @@ public class MainActivity extends Activity {
         if(filter.equals("الکافی"))return s.contains("الکافی")||s.contains("الكافي");
         return s.contains(filter);
     }
+    private void chooseHadithFilters(String type){
+        JSONArray records=hadithBank.optJSONArray("records");
+        LinkedHashSet<String> available=new LinkedHashSet<>();
+        if(records!=null)for(int i=0;i<records.length();i++){
+            JSONObject r=records.optJSONObject(i);if(r==null)continue;
+            String value=type.equals("source")?r.optString("sourceBook",""):type.equals("imam")?r.optString("imam",""):r.optString("category","");
+            if(!value.trim().isEmpty())available.add(value.trim());
+        }
+        ArrayList<String> values=new ArrayList<>(available);
+        String[] labels=new String[values.size()];boolean[] checked=new boolean[values.size()];
+        LinkedHashSet<String> selected=type.equals("source")?hadithSourceFilters:type.equals("imam")?hadithImamFilters:hadithCategoryFilters;
+        for(int i=0;i<values.size();i++){String v=values.get(i);labels[i]=type.equals("category")?(v.equals("tafsir_narration")?"روایات تفسیری":v.equals("asbab_al_nuzul")?"گزارش‌های شأن نزول":v):v;checked[i]=selected.contains(v);}
+        String title=type.equals("source")?"انتخاب کتاب‌ها و مأخذهای موجود":type.equals("imam")?"انتخاب امام یا انتساب‌های ثبت‌شده":"انتخاب دسته‌بندی‌ها";
+        new AlertDialog.Builder(this).setTitle(title).setMultiChoiceItems(labels,checked,(d,which,isChecked)->{String value=values.get(which);if(isChecked)selected.add(value);else selected.remove(value);})
+            .setPositiveButton("اعمال انتخاب‌ها",(d,w)->showOfflineHadithLibrary())
+            .setNeutralButton("پاک‌کردن این فیلتر",(d,w)->{selected.clear();showOfflineHadithLibrary();})
+            .setNegativeButton("انصراف",null).show();
+    }
     private void showOfflineHadithLibrary(String sourceFilter,String categoryFilter){
+        hadithSourceFilters.clear();hadithCategoryFilters.clear();hadithImamFilters.clear();
+        if(sourceFilter!=null&&!sourceFilter.isEmpty())hadithSourceFilters.add(sourceFilter);
+        if(categoryFilter!=null&&!categoryFilter.isEmpty())hadithCategoryFilters.add(categoryFilter);
+        showOfflineHadithLibrary();
+    }
+    private void showOfflineHadithLibrary(){
         JSONArray records=hadithBank.optJSONArray("records");
         StringBuilder out=new StringBuilder("کتابخانه روایات و گزارش‌های ثبت‌شده در بسته آفلاین نورالقرآن\\n");
         int count=0;
         if(records!=null)for(int i=0;i<records.length();i++){
             JSONObject r=records.optJSONObject(i);if(r==null)continue;
-            String source=r.optString("sourceBook","");
-            String category=r.optString("category","");
-            boolean sourceMatch=matchesHadithSource(source,sourceFilter);
-            boolean categoryMatch=categoryFilter==null||categoryFilter.isEmpty()||category.equals(categoryFilter);
-            if(!sourceMatch||!categoryMatch)continue;
+            String source=r.optString("sourceBook",""),category=r.optString("category",""),imam=r.optString("imam","");
+            boolean sourceMatch=hadithSourceFilters.isEmpty(),categoryMatch=hadithCategoryFilters.isEmpty(),imamMatch=hadithImamFilters.isEmpty();
+            for(String filter:hadithSourceFilters)if(matchesHadithSource(source,filter)){sourceMatch=true;break;}
+            for(String filter:hadithCategoryFilters)if(category.equals(filter)){categoryMatch=true;break;}
+            for(String filter:hadithImamFilters)if(imam.equals(filter)){imamMatch=true;break;}
+            if(!sourceMatch||!categoryMatch||!imamMatch)continue;
             count++;
-            out.append("\\n════════════════════════════════\\n");
-            out.append(count).append(") ").append(r.optString("verse","نشانی آیه ثبت نشده")).append(" • ").append(r.optString("category","دسته‌بندی ثبت نشده")).append("\\n\\n");
-            out.append(r.optString("summary","خلاصه‌ای ثبت نشده است.")).append("\\n");
-            out.append("انتساب: ").append(r.optString("imam","ثبت نشده")).append("\\n");
-            out.append("منبع: ").append(source.isEmpty()?"نامشخص":source).append("؛ ").append(r.optString("sourceLocator","نشانی ثبت نشده")).append("\\n");
-            out.append("راویان: ").append(r.optString("narratorChain","در بانک ثبت نشده")).append("\\n");
-            out.append("وضعیت سند: ").append(r.optString("chainStatus","بررسی نشده")).append("\\n");
-            out.append("وضعیت بررسی: ").append(r.optString("verificationStatus","ثبت نشده")).append("\\n");
+            out.append("\\n════════════════════════════════\\n").append(count).append(") ").append(r.optString("verse","نشانی آیه ثبت نشده")).append(" • ").append(category).append("\\n\\n");
+            out.append(r.optString("summary","خلاصه‌ای ثبت نشده است.")).append("\\nانتساب: ").append(imam).append("\\nمنبع: ").append(source).append("؛ ").append(r.optString("sourceLocator","نشانی ثبت نشده")).append("\\nراویان: ").append(r.optString("narratorChain","در بانک ثبت نشده")).append("\\nوضعیت سند: ").append(r.optString("chainStatus","بررسی نشده")).append("\\nوضعیت بررسی: ").append(r.optString("verificationStatus","ثبت نشده")).append("\\n");
             if(!r.optString("researchNote","").isEmpty())out.append("یادداشت پژوهشی: ").append(r.optString("researchNote")).append("\\n");
             if(!r.optString("sourceUrl","").isEmpty())out.append("پیوند منبع: ").append(r.optString("sourceUrl")).append("\\n");
         }
-        if(count==0)out.append("\\nدر بانک آفلاین برای این فیلتر موردی ثبت نشده است.");
-        else out.append("\\n\\nتعداد موارد نمایش‌داده‌شده: ").append(count).append("\\n\\nیادآوری: وجود نقل در یک منبع به‌تنهایی به معنی صحت سند نیست. وضعیت‌های «نیازمند بررسی» و توضیحات سندی همان‌طور که در بانک ثبت شده‌اند حفظ شده‌اند. بانک فعلی گزیده پژوهشی است، نه ادعای جامع‌بودن همه روایات شیعه.");
+        out.insert(0,"فیلترها: "+(hadithCategoryFilters.isEmpty()?"همه دسته‌ها":hadithCategoryFilters.size()+" دسته")+" • "+(hadithSourceFilters.isEmpty()?"همه منابع":hadithSourceFilters.size()+" منبع")+" • "+(hadithImamFilters.isEmpty()?"همه انتساب‌ها":hadithImamFilters.size()+" انتساب")+"\\n");
+        if(count==0)out.append("\\nدر بانک آفلاین برای ترکیب انتخاب‌شده موردی ثبت نشده است؛ این به معنی نبود روایت در منابع نیست.");
+        else out.append("\\n\\nتعداد موارد نمایش‌داده‌شده: ").append(count).append("\\nیادآوری: وجود نقل در یک منبع به‌تنهایی به معنی صحت سند نیست. بانک فعلی گزیده پژوهشی است، نه ادعای جامع‌بودن همه روایات شیعه.");
         resultView.setText(out.toString());
         android.text.util.Linkify.addLinks(resultView,android.text.util.Linkify.WEB_URLS);
         resultView.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
