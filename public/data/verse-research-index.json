@@ -1,11 +1,11 @@
 {
   "title": "دفتر پوشش پژوهش آیه‌به‌آیه نور القرآن",
-  "version": 2,
+  "version": 3,
   "qiraat": "حفص از عاصم، شمارش کوفی رایج",
   "totalSurahs": 114,
   "totalVerses": 6236,
   "verseCountSource": "IslamBook Quran Stats (Madinah Mushaf, Hafs 1421 AH) و Quran package documentation",
-  "methodology": "این فایل دفتر پیگیری پوشش است، نه ادعای تکمیل پژوهش. وضعیت not_reviewed یعنی پرونده آیه هنوز بررسی منبع‌محور نشده؛ نبود گزارش ثبت‌شده به معنی نبود شأن نزول یا روایت نیست. reported_needs_verification یعنی یک یا چند نقل مرتبط ثبت شده اما ارزیابی نهایی نشده است. نسخه ۲: وضعیت روایات نیز با بانک داخلی hadith.json همگام شده است. شمارش، فقط رکوردهای فعلی بانک را نشان می‌دهد و به معنی پوشش کامل منابع حدیثی نیست.",
+  "methodology": "دفتر آیه‌محور نسخه ۳؛ شمارنده‌های شأن نزول و روایات از رکوردهای ثبت‌شده و ارجاع‌های چندبخشیِ جداشده با «؛» محاسبه شده‌اند. وضعیت reported_needs_verification فقط وجود گزارش در بانک را نشان می‌دهد و به معنی صحت سند یا تکمیل بررسی نیست.",
   "statusDefinitions": {
     "not_reviewed": "بررسی نشده",
     "reported_needs_verification": "گزارش ثبت شده؛ نیازمند بررسی",
@@ -2541,7 +2541,7 @@
       "surah": 2,
       "ayah": 189,
       "asbabStatus": "reported_needs_verification",
-      "asbabReportCount": 1,
+      "asbabReportCount": 3,
       "hadithStatus": "not_reviewed",
       "tafsirReviewStatus": "not_reviewed",
       "hadithReportCount": 0
@@ -62632,9 +62632,9 @@
       "ayah": 1,
       "asbabStatus": "reported_needs_verification",
       "asbabReportCount": 1,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 7
     },
     {
       "reference": "108:2",
@@ -62642,9 +62642,9 @@
       "ayah": 2,
       "asbabStatus": "reported_needs_verification",
       "asbabReportCount": 1,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 4
     },
     {
       "reference": "108:3",
@@ -62802,9 +62802,9 @@
       "ayah": 1,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 6
     },
     {
       "reference": "112:2",
@@ -62812,9 +62812,9 @@
       "ayah": 2,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 11
     },
     {
       "reference": "112:3",
@@ -62822,9 +62822,9 @@
       "ayah": 3,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 5
     },
     {
       "reference": "112:4",
@@ -62832,9 +62832,9 @@
       "ayah": 4,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 5
     },
     {
       "reference": "113:1",
@@ -62842,9 +62842,9 @@
       "ayah": 1,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 4
     },
     {
       "reference": "113:2",
@@ -62852,9 +62852,9 @@
       "ayah": 2,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 3
     },
     {
       "reference": "113:3",
@@ -62862,9 +62862,9 @@
       "ayah": 3,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 3
     },
     {
       "reference": "113:4",
@@ -62872,9 +62872,9 @@
       "ayah": 4,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 3
     },
     {
       "reference": "113:5",
@@ -62882,9 +62882,9 @@
       "ayah": 5,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 8
     },
     {
       "reference": "114:1",
@@ -62892,9 +62892,9 @@
       "ayah": 1,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 6
     },
     {
       "reference": "114:2",
@@ -62902,9 +62902,9 @@
       "ayah": 2,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 6
     },
     {
       "reference": "114:3",
@@ -62912,9 +62912,9 @@
       "ayah": 3,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 6
     },
     {
       "reference": "114:4",
@@ -62922,9 +62922,9 @@
       "ayah": 4,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 8
     },
     {
       "reference": "114:5",
@@ -62932,9 +62932,9 @@
       "ayah": 5,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 8
     },
     {
       "reference": "114:6",
@@ -62942,9 +62942,9 @@
       "ayah": 6,
       "asbabStatus": "not_reviewed",
       "asbabReportCount": 0,
-      "hadithStatus": "not_reviewed",
+      "hadithStatus": "reported_needs_verification",
       "tafsirReviewStatus": "not_reviewed",
-      "hadithReportCount": 0
+      "hadithReportCount": 8
     }
   ]
 }
