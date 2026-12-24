@@ -76,10 +76,15 @@ async function fetchTafsirJsonWithWait(url, options = {}) {
 
 function selectedTranslationEdition() {
   const selector = document.getElementById("translationEdition");
-  return selector && selector.value === "fa.makarem" ? "fa.makarem" : "fa.fooladvand";
+  const edition = selector ? selector.value : "fa.makarem";
+  return ["fa.makarem", "fa.fooladvand", "fa.ghomshei"].includes(edition) ? edition : "fa.makarem";
 }
-function selectedTranslationLabel() {
-  return selectedTranslationEdition() === "fa.makarem" ? "مکارم شیرازی" : "فولادوند";
+function selectedTranslationLabel(edition = selectedTranslationEdition()) {
+  return ({
+    "fa.makarem": "مکارم شیرازی",
+    "fa.fooladvand": "فولادوند",
+    "fa.ghomshei": "الهی قمشه‌ای"
+  })[edition] || "ترجمه فارسی";
 }
 
 async function fetchAyah(globalNumber, edition) {
@@ -415,17 +420,30 @@ async function loadSurahReader() {
 
   button.disabled = true;
   button.textContent = "در حال دریافت سوره...";
-  output.textContent = "در حال دریافت متن عربی و ترجمه از مخزن داخلی نورالقرآن...";
+  output.textContent = "در حال دریافت متن عربی و سه ترجمه فارسی...";
   try {
-    const [arabic, persian] = await Promise.all([
+    const editions = ["fa.makarem", "fa.fooladvand", "fa.ghomshei"];
+    const [arabicResult, ...translationResults] = await Promise.allSettled([
       fetchSurahWithOfflineFallback(number, "quran-uthmani"),
-      fetchSurahWithOfflineFallback(number, selectedTranslationEdition())
+      ...editions.map(edition => fetchSurahWithOfflineFallback(number, edition))
     ]);
+    if (arabicResult.status !== "fulfilled") throw arabicResult.reason;
+    const arabic = arabicResult.value;
     const arabicAyat = arabic.ayahs || [];
-    const persianAyat = persian.ayahs || [];
-    if (!arabicAyat.length || arabicAyat.length !== persianAyat.length) {
-      throw new Error("متن عربی و ترجمه این سوره کامل دریافت نشد.");
-    }
+    if (!arabicAyat.length) throw new Error("متن عربی این سوره خالی است.");
+
+    const translations = editions.map((edition, index) => ({
+      edition,
+      label: selectedTranslationLabel(edition),
+      surah: translationResults[index].status === "fulfilled" ? translationResults[index].value : null,
+      error: translationResults[index].status === "rejected" ? translationResults[index].reason?.message : null
+    }));
+    translations.forEach(item => {
+      if (item.surah && (item.surah.ayahs || []).length !== arabicAyat.length) {
+        item.error = "تعداد آیات ترجمه با متن عربی برابر نیست.";
+        item.surah = null;
+      }
+    });
 
     output.replaceChildren();
     const heading = document.createElement("div");
@@ -437,14 +455,21 @@ async function loadSurahReader() {
     const meta = document.createElement("p");
     meta.className = "muted";
     meta.textContent = (arabic.revelationType === "Meccan" ? "مکی" : "مدنی") +
-      " • شماره سوره " + number.toLocaleString("fa-IR") +
-      " • متن عربی و ترجمه فارسی " + selectedTranslationLabel();
+      " • ترجمه‌های مکارم شیرازی، فولادوند و الهی قمشه‌ای";
     heading.appendChild(meta);
     output.appendChild(heading);
 
+    const unavailable = translations.filter(item => !item.surah);
+    if (unavailable.length) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = "برخی ترجمه‌ها فعلاً از سرویس دریافت نشدند: " +
+        unavailable.map(item => item.label).join("، ") + ". متن‌های دریافت‌شده نمایش داده می‌شوند.";
+      output.appendChild(note);
+    }
+
     const fragment = document.createDocumentFragment();
     arabicAyat.forEach(function(ayah, index) {
-      const translation = persianAyat[index];
       const reference = number + ":" + ayah.numberInSurah;
       const card = document.createElement("article");
       card.className = "reader-verse";
@@ -463,11 +488,19 @@ async function loadSurahReader() {
       arabicText.dir = "rtl";
       arabicText.textContent = ayah.text;
 
-      const translationText = document.createElement("p");
-      translationText.className = "reader-verse-translation";
-      translationText.lang = "fa";
-      translationText.dir = "rtl";
-      translationText.textContent = translation.text;
+      const translationList = document.createElement("div");
+      translationList.className = "reader-translations";
+      translations.forEach(function(item) {
+        const line = document.createElement("div");
+        line.className = "reader-translation-item";
+        const name = document.createElement("strong");
+        name.textContent = item.label;
+        const text = document.createElement("span");
+        const translatedAyah = item.surah && (item.surah.ayahs || [])[index];
+        text.textContent = translatedAyah?.text || ("ترجمه این آیه فعلاً در دسترس نیست" + (item.error ? "؛ " + item.error : ""));
+        line.append(name, text);
+        translationList.appendChild(line);
+      });
 
       const actions = document.createElement("div");
       actions.className = "reader-verse-actions";
@@ -482,18 +515,78 @@ async function loadSurahReader() {
       asbabButton.type = "button";
       asbabButton.className = "secondary";
       asbabButton.textContent = "شأن نزول";
-      asbabButton.addEventListener("click", function() {
-        openResearch("asbab", reference);
-      });
+      asbabButton.addEventListener("click", function() { openResearch("asbab", reference); });
       const hadithButton = document.createElement("button");
       hadithButton.type = "button";
       hadithButton.className = "secondary";
       hadithButton.textContent = "روایات";
-      hadithButton.addEventListener("click", function() {
-        openResearch("hadith", reference);
-      });
+      hadithButton.addEventListener("click", function() { openResearch("hadith", reference); });
       actions.append(tafsirButton, asbabButton, hadithButton);
-      card.append(top, arabicText, translationText, actions);
+
+      const audioActions = document.createElement("div");
+      audioActions.className = "reader-audio-actions";
+      const audioSources = [
+        { title: "صوت عبدالباسط", edition: "ar.abdulbasitmujawwad", bitrate: 192 },
+        { title: "ترتیل پرهیزکار", edition: "ar.parhizgar", bitrate: 48 }
+      ];
+      audioSources.forEach(function(source) {
+        const url = "https://cdn.islamic.network/quran/audio/" + source.bitrate +
+          "/" + source.edition + "/" + Number(ayah.number) + ".mp3";
+        const playButton = document.createElement("button");
+        playButton.type = "button";
+        playButton.className = "secondary";
+        playButton.textContent = "▶ " + source.title;
+        const player = document.createElement("audio");
+        player.preload = "none";
+        player.src = url;
+        player.setAttribute("aria-label", source.title + "، آیه " + ayah.numberInSurah);
+        player.addEventListener("ended", function() {
+          playButton.textContent = "▶ " + source.title;
+          playButton.classList.remove("audio-playing");
+          if (window.noorCurrentAudio === player) window.noorCurrentAudio = null;
+        });
+        player.addEventListener("error", function() {
+          playButton.textContent = "خطا در دریافت صوت";
+          playButton.disabled = true;
+          playButton.classList.remove("audio-playing");
+        });
+        playButton.addEventListener("click", async function() {
+          if (window.noorCurrentAudio && window.noorCurrentAudio !== player) {
+            window.noorCurrentAudio.pause();
+            window.noorCurrentAudio.currentTime = 0;
+            const oldButton = window.noorCurrentAudio.noorButton;
+            if (oldButton) {
+              oldButton.classList.remove("audio-playing");
+              oldButton.textContent = oldButton.dataset.idleLabel || oldButton.textContent;
+            }
+          }
+          if (player.paused) {
+            try {
+              await player.play();
+              window.noorCurrentAudio = player;
+              player.noorButton = playButton;
+              playButton.dataset.idleLabel = "▶ " + source.title;
+              playButton.textContent = "Ⅱ توقف " + source.title;
+              playButton.classList.add("audio-playing");
+            } catch (_) {
+              playButton.textContent = "پخش در دسترس نیست";
+            }
+          } else {
+            player.pause();
+            playButton.textContent = "▶ " + source.title;
+            playButton.classList.remove("audio-playing");
+          }
+        });
+        const download = document.createElement("a");
+        download.href = url;
+        download.target = "_blank";
+        download.rel = "noopener";
+        download.textContent = "دریافت فایل";
+        download.setAttribute("aria-label", "بازکردن فایل صوتی " + source.title);
+        audioActions.append(playButton, download, player);
+      });
+
+      card.append(top, arabicText, translationList, actions, audioActions);
       fragment.appendChild(card);
     });
     output.appendChild(fragment);
