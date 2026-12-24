@@ -947,41 +947,38 @@ function closeTafsir() {
 }
 
 async function openTafsirComparison(surah, ayah, surahName) {
-  document.getElementById("comparisonTitle").textContent =
-    "مقایسه متن تفاسیر سوره " + surahName + " (آیه " + ayah + ")";
-  document.getElementById("comparisonNote").textContent =
-    "متن مستقل آیه در صورت وجود بخش‌بندی روشن نمایش داده می‌شود؛ اگر منبع چندآیه‌ای و غیرقابل‌تفکیک باشد، محدوده اصلی منبع حفظ می‌شود.";
+  const title = document.getElementById("comparisonTitle");
+  const note = document.getElementById("comparisonNote");
   const panels = document.getElementById("comparisonPanels");
-  if (!panels) throw new Error("بخش نمایش تفاسیر در صفحه پیدا نشد؛ صفحه را به‌روزرسانی کنید.");
-  let verseBox = document.getElementById("comparisonVerse");
-  if (!verseBox) {
-    verseBox = document.createElement("div");
-    verseBox.id = "comparisonVerse";
-    verseBox.dir = "rtl";
-    verseBox.style.cssText = "overflow:auto;max-height:42%;border:1px solid #dce8dc;border-radius:12px;padding:10px;background:#fbfdf9;";
-    panels.parentNode.insertBefore(verseBox, panels);
-  }
+  const verseBox = document.getElementById("comparisonVerse");
+  if (!panels || !verseBox) throw new Error("بخش نمایش تفاسیر در صفحه پیدا نشد؛ صفحه را به‌روزرسانی کنید.");
+
+  const reference = surah + ":" + ayah;
+  title.textContent = "تحلیل تطبیقی تفاسیر — " + surahName + "، آیه " + ayah;
+  note.textContent = "در حال بازیابی متن منابع و آماده‌سازی تحلیل شباهت‌ها، تفاوت‌ها و جمع‌بندی...";
   panels.replaceChildren();
   verseBox.replaceChildren();
   document.getElementById("comparisonModal").style.display = "block";
   document.body.style.overflow = "hidden";
+
   const loading = document.createElement("p");
   loading.className = "muted";
-  loading.textContent = "در حال دریافت متن دقیق آیه، ترجمه و تفاسیر...";
+  loading.textContent = "۱) دریافت متن آیه و ترجمه؛ ۲) بازیابی تفاسیر؛ ۳) تحلیل تطبیقی مستند...";
   verseBox.appendChild(loading);
-  panels.textContent = "در حال بازیابی متن تفاسیر...";
+  panels.textContent = "در حال دریافت داده‌ها...";
+
   try {
-    const reference = surah + ":" + ayah;
     const [arabicResult, translationResult, tafsirResponse] = await Promise.allSettled([
       fetchAyah(reference, "quran-uthmani"),
       fetchAyah(reference, selectedTranslationEdition()),
       fetchTafsirJsonWithWait("/api/tafsir/verse?reference=" + encodeURIComponent(reference))
     ]);
+
     verseBox.replaceChildren();
     const verseCard = document.createElement("section");
     verseCard.className = "comparison-panel";
     const verseHeading = document.createElement("h4");
-    verseHeading.textContent = "متن دقیق آیه " + ayah + " سوره " + surahName;
+    verseHeading.textContent = "متن آیه " + ayah + " سوره " + surahName;
     verseCard.appendChild(verseHeading);
     const arabicLabel = document.createElement("strong");
     arabicLabel.textContent = "متن عربی قرآن";
@@ -990,7 +987,9 @@ async function openTafsirComparison(surah, ayah, surahName) {
     arabicText.className = "verse-arabic";
     arabicText.dir = "rtl";
     arabicText.lang = "ar";
-    arabicText.textContent = arabicResult.status === "fulfilled" ? arabicResult.value.text : "متن عربی این آیه دریافت نشد: " + (arabicResult.reason?.message || "");
+    arabicText.textContent = arabicResult.status === "fulfilled"
+      ? arabicResult.value.text
+      : "متن عربی دریافت نشد: " + (arabicResult.reason?.message || "");
     verseCard.appendChild(arabicText);
     const translationLabel = document.createElement("strong");
     translationLabel.textContent = "ترجمه فارسی — " + selectedTranslationLabel();
@@ -998,47 +997,109 @@ async function openTafsirComparison(surah, ayah, surahName) {
     const translationText = document.createElement("p");
     translationText.dir = "rtl";
     translationText.lang = "fa";
-    translationText.textContent = translationResult.status === "fulfilled" ? translationResult.value.text : "ترجمه این آیه دریافت نشد: " + (translationResult.reason?.message || "");
+    translationText.textContent = translationResult.status === "fulfilled"
+      ? translationResult.value.text
+      : "ترجمه دریافت نشد: " + (translationResult.reason?.message || "");
     verseCard.appendChild(translationText);
     const referenceLabel = document.createElement("p");
     referenceLabel.className = "muted";
-    referenceLabel.textContent = "ارجاع دقیق: سوره " + surahName + "، آیه " + ayah + " (" + reference + ")";
+    referenceLabel.textContent = "ارجاع دقیق: " + reference;
     verseCard.appendChild(referenceLabel);
     verseBox.appendChild(verseCard);
+
     if (tafsirResponse.status !== "fulfilled") throw tafsirResponse.reason;
-    // fetchTafsirJsonWithWait قبلاً JSON را parse کرده است؛ پاسخ را دوباره مثل Response نخوان.
     const data = tafsirResponse.value;
     if (!data || typeof data !== "object") throw new Error("پاسخ بانک تفاسیر معتبر نیست.");
-    panels.replaceChildren();
-    const books = [
-      { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" },
+
+    const sourceNames = [
+      { name: "المیزان — علامه طباطبایی", key: "المیزان" },
       { name: "تفسیر نمونه — آیت‌الله مکارم شیرازی و همکاران", key: "تفسیر نمونه" },
-      { name: "المیزان — علامه طباطبایی", key: "المیزان" }
+      { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" },
+      { name: "مجمع‌البیان — فضل بن حسن طبرسی", key: "مجمع‌البیان" }
     ];
-    books.forEach(function(book) {
+    const availableSources = {};
+    sourceNames.forEach(item => {
+      const value = data.sources && data.sources[item.key];
+      if (typeof value === "string" && value.trim()) availableSources[item.key] = value.trim();
+    });
+
+    panels.replaceChildren();
+    const analysisPanel = document.createElement("section");
+    analysisPanel.className = "comparison-panel";
+    analysisPanel.style.gridColumn = "1 / -1";
+    const analysisHeading = document.createElement("h4");
+    analysisHeading.textContent = "✦ شباهت‌ها، تفاوت‌ها و جمع‌بندی پژوهشی";
+    analysisPanel.appendChild(analysisHeading);
+    const analysisStatus = document.createElement("p");
+    analysisStatus.className = "muted";
+    analysisStatus.textContent = "متن منابع بازیابی شد: " +
+      (Object.keys(availableSources).join("، ") || "متنی در بانک موجود نیست") +
+      "؛ در حال اجرای تحلیل خودکار...";
+    analysisPanel.appendChild(analysisStatus);
+    const analysisOutput = document.createElement("div");
+    analysisOutput.dir = "rtl";
+    analysisOutput.className = "tafsir-readable-text";
+    analysisOutput.textContent = "در حال تحلیل تطبیقی...";
+    analysisPanel.appendChild(analysisOutput);
+    panels.appendChild(analysisPanel);
+
+    const sourceHeading = document.createElement("h4");
+    sourceHeading.textContent = "متن منابع اصلیِ بازیابی‌شده";
+    sourceHeading.style.gridColumn = "1 / -1";
+    panels.appendChild(sourceHeading);
+    sourceNames.forEach(item => {
       const panel = document.createElement("section");
       panel.className = "comparison-panel";
       const heading = document.createElement("h4");
-      heading.textContent = book.name;
+      heading.textContent = item.name;
       panel.appendChild(heading);
-      const text = data.sources && data.sources[book.key];
-      if (text) appendReadableTafsirText(panel, text);
-      else {
+      if (availableSources[item.key]) {
+        appendReadableTafsirText(panel, availableSources[item.key]);
+      } else {
         const missing = document.createElement("p");
         missing.className = "muted";
-        missing.textContent = "برای این آیه متنی از این تفسیر در بانک آماده‌شده پیدا نشد.";
+        missing.textContent = "برای این آیه متن قابل‌استنادی از این منبع در بانک داخلی فعلی بازیابی نشد؛ این به معنی نبود تفسیر در کتاب نیست.";
         panel.appendChild(missing);
       }
       panels.appendChild(panel);
     });
-    document.getElementById("comparisonNote").textContent =
-      "متن‌های موجود: " + ((data.available || []).join("، ") || "هیچ‌کدام") +
-      ". این نمایش، متن منابع است و به‌تنهایی به معنای تحلیل تطبیقی نیست.";
+
+    if (Object.keys(availableSources).length < 2) {
+      analysisOutput.textContent =
+        "برای مقایسه مستند، متن دست‌کم دو تفسیر لازم است. در حال حاضر فقط " +
+        (Object.keys(availableSources).join("، ") || "هیچ متن تفسیری") +
+        " بازیابی شد؛ بنابراین برای جلوگیری از ساختن شباهت یا تفاوت، جمع‌بندی تطبیقی ارائه نمی‌شود.";
+      analysisStatus.textContent = "تحلیل متوقف شد: شواهد منبعی کافی نیست.";
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ verse: reference, sources: availableSources })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "سرویس تحلیل پاسخ نداد.");
+      analysisOutput.textContent = result.answer || "پاسخ تحلیلی خالی دریافت شد.";
+      analysisStatus.textContent =
+        "تحلیل بر پایه " + Object.keys(availableSources).length +
+        " متن بازیابی‌شده انجام شد. بخش‌های فاقد متن از مقایسه کنار گذاشته شدند.";
+    } catch (error) {
+      analysisOutput.textContent =
+        "متن منابع در دسترس است، اما سرویس تحلیل هوشمند فعلاً اجرا نشد: " +
+        error.message +
+        "\n\nبرای حفظ امانت علمی، شباهت‌ها و تفاوت‌ها به‌صورت خودکار حدس زده نمی‌شوند. متن هر منبع در ادامه برای مطالعه موجود است.";
+      analysisStatus.textContent = "بازیابی منابع موفق بود؛ تحلیل هوشمند موقتاً در دسترس نیست.";
+    }
+    note.textContent =
+      "ابتدا متن آیه و منابع بازیابی‌شده نمایش داده می‌شوند؛ سپس تحلیل هوشمند، دیدگاه هر منبع، نقاط اشتراک، اختلاف‌ها و جمع‌بندی را فقط بر پایه شواهد موجود ارائه می‌کند.";
   } catch (error) {
     panels.replaceChildren();
     const message = document.createElement("p");
-    message.textContent = "خطا در بازیابی متن تفاسیر: " + error.message;
+    message.textContent = "خطا در بازیابی و مقایسه تفاسیر: " + error.message;
     panels.appendChild(message);
+    note.textContent = "بازیابی منابع کامل نشد.";
   }
 }
 
