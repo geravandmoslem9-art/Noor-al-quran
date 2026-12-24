@@ -186,7 +186,10 @@ async function searchQuran() {
   result.textContent = "در حال بررسی متن قرآن کریم...";
 
   try {
-    const edition = mode === "persian" ? selectedTranslationEdition() : "quran-simple";
+    const chosenEdition = selectedTranslationEdition();
+    const edition = mode === "persian"
+      ? (chosenEdition === "all" ? "fa.fooladvand" : chosenEdition)
+      : "quran-simple";
     const searchTerm = mode === "arabic" ? normalizeArabicSearchText(value) : value;
     // جست‌وجوی عبارت روی کل متن قرآن انجام می‌شود؛ به رفتار جست‌وجوی واژه‌ای سرویس بیرونی وابسته نیست.
     const fullData = await fetchJson("/api/quran/full?edition=" + encodeURIComponent(edition));
