@@ -142,7 +142,69 @@ public class MainActivity extends Activity {
     }
     private void showSearch(){currentTab="search";shell("جست‌وجوی آیات و پرونده تفسیری آفلاین");heading("جست‌وجوی آیه یا واژه در قرآن");addTranslationChooser(0,0);EditText q=field("مثلاً: آیه ۵ سوره بقره، ۱۰ سوره عادیات، 2:5 یا واژه‌ای از آیه");TextView count=text("می‌توانید نشانی آیه را طبیعی بنویسید یا واژه‌ای عربی و فارسی جست‌وجو کنید.",13,INK,false);body.addView(count);LinearLayout results=new LinearLayout(this);results.setOrientation(1);body.addView(results);body.addView(action("جست‌وجو",()->{String raw=q.getText().toString().trim();int[] ref=parseVerseReference(raw);if(ref[0]>=1&&ref[0]<=114&&ref[1]>=1&&chapters[ref[0]]!=null&&ref[1]<=chapters[ref[0]].optInt("count")){researchKind="tafsir";showResearchWithReference(raw);runResearch();return;}String term=normalize(raw);results.removeAllViews();if(term.length()<2){count.setText("نام سوره و شماره آیه یا حداقل دو حرف از متن آیه را وارد کنید.");return;}int found=0;outer:for(int s=1;s<=114;s++){JSONObject ch=chapters[s];if(ch==null)continue;JSONObject vv=ch.optJSONObject("verse");if(vv==null)continue;for(int a=1;a<=ch.optInt("count");a++){String v=vv.optString("verse_"+a,"");String fa=selectedTranslation(globalAyahIndex(s,a));if(normalize(v).contains(term)||(fa!=null&&normalize(fa).contains(term))){final int sn=s,sa=a;TextView item=text(surahName(s)+" • آیه "+a+"\n"+v+"\n\n"+(fa==null?"":fa)+"\n\nبازکردن پرونده کامل آیه ←",16,INK,false);item.setPadding(dp(12),dp(12),dp(12),dp(12));item.setBackground(shape(Color.WHITE,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(7);results.addView(item,p);item.setOnClickListener(x->{researchKind="tafsir";showResearchWithReference(sn+":"+sa);runResearch();});found++;if(found>=100)break outer;}}}count.setText(found==0?"نتیجه‌ای در متن قرآن پیدا نشد.":found+" نتیجه؛ برای دیدن تفسیر و پرونده پژوهشی هر آیه روی آن بزنید.");}));}
     private void showResearch(){showResearchWithReference("");}
-    private void showResearchWithReference(String ref){currentTab=researchKind;shell("روایات • شأن نزول • مفسران • تفاسیر");heading("نوع پژوهش را انتخاب کنید");LinearLayout choices=new LinearLayout(this);body.addView(choices);String[][] opts={{"روایات","hadith"},{"شأن نزول","asbab"},{"مفسران","scholars"},{"تفسیر آیه","tafsir"}};for(String[] o:opts){TextView b=text(o[0],12,GREEN,true);b.setGravity(Gravity.CENTER);b.setPadding(dp(7),dp(10),dp(7),dp(10));b.setBackground(shape(Color.WHITE,10));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(2),0,dp(2),dp(8));choices.addView(b,p);b.setOnClickListener(v->{researchKind=o[1];showResearchWithReference(researchInput==null?ref:researchInput.getText().toString());});}if(researchKind.equals("tafsir"))paragraph("برای تفسیر، عبارت طبیعی وارد کن؛ مثل «تفسیر آیه ۵ سوره عادیات»، «بقره آیه ۵» یا «2:5». متن تفاسیر آفلاین بازیابی می‌شود.");else if(researchKind.equals("hadith"))paragraph("نام سوره را برای همه نقل‌های ثبت‌شده آن سوره یا نشانی آیه را برای جست‌وجوی دقیق وارد کن.");else if(researchKind.equals("asbab"))paragraph("نام سوره را برای دیدن همه گزارش‌های شأن نزول ثبت‌شده همان سوره وارد کن؛ برای یک آیه مشخص، شماره آیه را هم بنویس؛ مثل «بقره» یا «بقره آیه ۱۸۹».");else paragraph("نام مفسر یا عنوان کتاب را برای جست‌وجو در فهرست وارد کن.");String hint=researchKind.equals("tafsir")?"تفسیر آیه ۵ سوره عادیات یا بقره آیه ۵":researchKind.equals("scholars")?"نام مفسر یا کتاب": "نام سوره یا نشانی آیه؛ مانند کوثر یا 4:159";researchInput=field(hint);if(ref!=null&&!ref.isEmpty())researchInput.setText(ref);resultView=text("نتایج پژوهش پس از بازیابی اینجا نمایش داده می‌شود.",14,INK,false);resultView.setPadding(dp(12),dp(12),dp(12),dp(12));resultView.setBackground(shape(Color.WHITE,12));body.addView(resultView);body.addView(action("بازیابی اطلاعات",()->runResearch()));}
+    private void showResearchWithReference(String ref){
+        currentTab=researchKind;
+        shell("کتابخانه پژوهشی آفلاین • روایات • شأن نزول • تفاسیر");
+        heading("نوع پژوهش را انتخاب کنید");
+        LinearLayout choices=new LinearLayout(this);
+        body.addView(choices);
+        String[][] opts={{"روایات","hadith"},{"شأن نزول","asbab"},{"مفسران","scholars"},{"تفسیر آیه","tafsir"}};
+        for(String[] o:opts){
+            TextView b=text(o[0],12,GREEN,true);b.setGravity(Gravity.CENTER);b.setPadding(dp(7),dp(10),dp(7),dp(10));b.setBackground(shape(Color.WHITE,10));
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(2),0,dp(2),dp(8));choices.addView(b,p);
+            b.setOnClickListener(v->{researchKind=o[1];showResearchWithReference(researchInput==null?ref:researchInput.getText().toString());});
+        }
+        if(researchKind.equals("tafsir"))paragraph("برای تفسیر، عبارت طبیعی وارد کن؛ مثل «بقره آیه ۵» یا «2:5». متن تفاسیر آفلاین بازیابی می‌شود.");
+        else if(researchKind.equals("hadith"))paragraph("کتابخانه روایات به‌صورت آفلاین در دسترس است. می‌توانی همه نقل‌ها را ببینی، بر اساس کتاب منبع محدود کنی یا نام سوره و نشانی آیه را جست‌وجو کنی.");
+        else if(researchKind.equals("asbab"))paragraph("نام سوره را برای دیدن گزارش‌های شأن نزول ثبت‌شده همان سوره وارد کن؛ شماره آیه هم اختیاری است.");
+        else paragraph("نام مفسر یا عنوان کتاب را برای جست‌وجو در فهرست وارد کن.");
+        String hint=researchKind.equals("tafsir")?"تفسیر آیه ۵ سوره عادیات یا بقره آیه ۵":researchKind.equals("scholars")?"نام مفسر یا کتاب":"نام سوره یا نشانی آیه؛ مانند کوثر یا 4:159";
+        researchInput=field(hint);
+        if(ref!=null&&!ref.isEmpty())researchInput.setText(ref);
+        resultView=text("یک گزینه از کتابخانه را انتخاب کن یا نام سوره/آیه را وارد کن.",14,INK,false);
+        resultView.setPadding(dp(12),dp(12),dp(12),dp(12));resultView.setBackground(shape(Color.WHITE,12));body.addView(resultView);
+        if(researchKind.equals("hadith")){
+            heading("دسته‌بندی نقل‌ها");
+            LinearLayout categories=new LinearLayout(this);categories.setOrientation(1);body.addView(categories);
+            String[][] kinds={{"📚 همه نقل‌ها",""},{"🌿 روایات تفسیری","tafsir_narration"},{"📜 گزارش‌های شأن نزول","asbab_al_nuzul"}};
+            for(String[] item:kinds){TextView b=action(item[0],()->showOfflineHadithLibrary("",item[1]));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(6);categories.addView(b,p);}
+            heading("کتاب‌های منبع موجود در بانک آفلاین");
+            String[][] books={{"همه منابع (۴۷ نقل)",""},{"الکافی","الکافی"},{"تفسیر قمی","قمی"},{"تفسیر عیاشی","العياشي"},{"تأویل الآیات","تأويل الآيات"},{"مجمع‌البیان","مجمع البيان"},{"امالی شیخ مفید","أمالي المفيد"},{"امالی شیخ طوسی","أمالي الطوسي"},{"التوحید شیخ صدوق","التوحيد"},{"الاحتجاج طبرسی","الاحتجاج"},{"معانی الأخبار","معاني الأخبار"}};
+            LinearLayout bookList=new LinearLayout(this);bookList.setOrientation(1);body.addView(bookList);
+            for(String[] item:books){TextView b=action("کتاب: "+item[0],()->showOfflineHadithLibrary(item[1],""));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(6);bookList.addView(b,p);}
+            body.addView(action("نمایش همه روایات و گزارش‌ها",()->showOfflineHadithLibrary("","")));
+        }
+        body.addView(action("جست‌وجو و بازیابی",()->runResearch()));
+    }
+    private void showOfflineHadithLibrary(String sourceFilter,String categoryFilter){
+        JSONArray records=hadithBank.optJSONArray("records");
+        StringBuilder out=new StringBuilder("کتابخانه روایات و گزارش‌های ثبت‌شده در بسته آفلاین نورالقرآن\\n");
+        int count=0;
+        if(records!=null)for(int i=0;i<records.length();i++){
+            JSONObject r=records.optJSONObject(i);if(r==null)continue;
+            String source=r.optString("sourceBook","");
+            String category=r.optString("category","");
+            boolean sourceMatch=sourceFilter==null||sourceFilter.isEmpty()||source.contains(sourceFilter);
+            boolean categoryMatch=categoryFilter==null||categoryFilter.isEmpty()||category.equals(categoryFilter);
+            if(!sourceMatch||!categoryMatch)continue;
+            count++;
+            out.append("\\n════════════════════════════════\\n");
+            out.append(count).append(") ").append(r.optString("verse","نشانی آیه ثبت نشده")).append(" • ").append(r.optString("category","دسته‌بندی ثبت نشده")).append("\\n\\n");
+            out.append(r.optString("summary","خلاصه‌ای ثبت نشده است.")).append("\\n");
+            out.append("انتساب: ").append(r.optString("imam","ثبت نشده")).append("\\n");
+            out.append("منبع: ").append(source.isEmpty()?"نامشخص":source).append("؛ ").append(r.optString("sourceLocator","نشانی ثبت نشده")).append("\\n");
+            out.append("راویان: ").append(r.optString("narratorChain","در بانک ثبت نشده")).append("\\n");
+            out.append("وضعیت سند: ").append(r.optString("chainStatus","بررسی نشده")).append("\\n");
+            out.append("وضعیت بررسی: ").append(r.optString("verificationStatus","ثبت نشده")).append("\\n");
+            if(!r.optString("researchNote","").isEmpty())out.append("یادداشت پژوهشی: ").append(r.optString("researchNote")).append("\\n");
+            if(!r.optString("sourceUrl","").isEmpty())out.append("پیوند منبع: ").append(r.optString("sourceUrl")).append("\\n");
+        }
+        if(count==0)out.append("\\nدر بانک آفلاین برای این فیلتر موردی ثبت نشده است.");
+        else out.append("\\n\\nتعداد موارد نمایش‌داده‌شده: ").append(count).append("\\n\\nیادآوری: وجود نقل در یک منبع به‌تنهایی به معنی صحت سند نیست. وضعیت‌های «نیازمند بررسی» و توضیحات سندی همان‌طور که در بانک ثبت شده‌اند حفظ شده‌اند. بانک فعلی گزیده پژوهشی است، نه ادعای جامع‌بودن همه روایات شیعه.");
+        resultView.setText(out.toString());
+        android.text.util.Linkify.addLinks(resultView,android.text.util.Linkify.WEB_URLS);
+        resultView.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+    }
     private void runResearch(){String ref=researchInput.getText().toString().trim();if(ref.isEmpty()){resultView.setText("نام سوره یا نشانی آیه را وارد کنید.");return;}if(researchKind.equals("hadith")||researchKind.equals("asbab")){showLocalResearch(ref);return;}if(researchKind.equals("tafsir")){showOfflineTafsir(ref);return;}if(researchKind.equals("scholars")){showOfflineScholars(ref);return;}JSONObject p=new JSONObject();try{p.put("type",researchKind);p.put("reference",ref);p.put("question","گزارش‌های مستند و منابع ثبت‌شده را نمایش بده.");}catch(Exception ignored){}request("POST","/api/research",p.toString(),"research|"+researchKind+"|"+ref);}
     private void showLocalResearch(String ref){
         StringBuilder out=new StringBuilder();int[] parsed=parseVerseReference(ref);int sn=parsed[0],ayah=parsed[1];
