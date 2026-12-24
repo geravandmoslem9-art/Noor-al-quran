@@ -55,6 +55,27 @@
     .main-nav a { display:inline-flex; align-items:center; gap:6px; border:1px solid #e7ece3; background:#fbfcf8; padding:9px 14px; font-weight:600; }
     .main-nav a:hover,.main-nav a:focus { background:#174b37; color:#fff; }
     .main-nav .nav-brand { background:#174b37; color:#fff; border-color:#174b37; font-weight:bold; }
+    .main-nav{position:sticky;top:0;z-index:50;align-items:center}
+    .menu-toggle{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;border:1px solid #dce5d9;background:#f8fbf6;color:#174b37;border-radius:12px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+    .menu-toggle span{display:block;width:17px;height:2px;background:#174b37;border-radius:2px;position:absolute;opacity:0}
+    .menu-toggle{position:relative;padding-inline-start:42px}
+    .menu-toggle span:nth-child(1){opacity:1;right:13px;top:13px}
+    .menu-toggle span:nth-child(2){opacity:1;right:13px;top:19px}
+    .menu-toggle span:nth-child(3){opacity:1;right:13px;top:25px}
+    .main-menu-panel{position:absolute;top:calc(100% + 6px);right:max(12px,calc((100% - 1120px)/2));left:max(12px,calc((100% - 1120px)/2));max-height:min(78vh,720px);overflow:auto;background:#fff;border:1px solid #dfe8dc;border-radius:18px;padding:18px;box-shadow:0 18px 50px #102b2530}
+    .main-menu-panel[hidden]{display:none}
+    .menu-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 3px 14px;border-bottom:1px solid #edf1e9;color:#174b37}
+    .menu-panel-heading span,.menu-panel-note{font-size:12px;color:#718075}
+    .menu-panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;padding-top:14px}
+    .menu-category{background:#f8faf6;border:1px solid #e8eee4;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:5px}
+    .menu-category h3{margin:0 0 5px;color:#174b37;font-size:15px}
+    .menu-category a{display:block;padding:7px 8px;border-radius:8px;color:#344b3d;font-size:13px;white-space:normal}
+    .menu-category a:hover,.menu-category a:focus{background:#e8f1e8;color:#123d2c}
+    .menu-category-featured{background:#f5f2e8;border-color:#e8dfc7}
+    .menu-panel-note{margin:12px 3px 0}
+    @media(max-width:600px){.main-nav{padding:9px 12px}.main-menu-panel{right:8px;left:8px;padding:12px}.menu-panel-heading{align-items:flex-start;flex-direction:column}.menu-panel-grid{grid-template-columns:1fr 1fr;gap:8px}.menu-category{padding:9px}.menu-category a{font-size:12px;padding:6px 4px}}
+    @media(max-width:380px){.menu-panel-grid{grid-template-columns:1fr}}
+
     header { position:relative; overflow:hidden; background:radial-gradient(circle at 15% 15%,#b49a5a55,transparent 28%),linear-gradient(135deg,#0b241e,#174b37 58%,#28664c); padding:42px 18px 48px; }
     header:after { content:"۞"; position:absolute; left:5%; top:-45px; font-size:190px; color:#ffffff0b; pointer-events:none; }
     .brand { letter-spacing:.3px; text-shadow:0 3px 18px #0004; }
@@ -337,16 +358,45 @@
 
 <nav class="main-nav" aria-label="منوی اصلی نورالقرآن">
   <a class="nav-brand" href="#home"><span class="nav-brand-mark">۞</span> نورالقرآن</a>
-  <span class="nav-group-title">مطالعه</span>
-  <a href="#home"><span>⌂</span> خانه</a>
-  <a href="#quran"><span>📖</span> قرآن کریم</a>
-  <a href="#tafsir"><span>📚</span> کتابخانه تفاسیر</a>
-  <span class="nav-group-title">پژوهش</span>
-  <a href="#history"><span>🕊</span> شأن نزول و پژوهش آیات</a>
-  <a href="/hadith-library.html"><span>📜</span> روایات و احادیث</a>
-  <a href="/encyclopedia.html"><span>🎓</span> دانشنامه و مفسران</a>
-  <span class="nav-group-title">هوشمند</span>
-  <a class="nav-ai" href="#ai"><span>✦</span> پرسشگر هوشمند</a>
+  <button class="menu-toggle" id="mainMenuToggle" type="button" aria-expanded="false" aria-controls="mainMenuPanel" aria-label="باز کردن فهرست بخش‌ها">
+    <span></span><span></span><span></span><b>فهرست بخش‌ها</b>
+  </button>
+  <div class="main-menu-panel" id="mainMenuPanel" hidden>
+    <div class="menu-panel-heading"><strong>فهرست جامع نورالقرآن</strong><span>بخش موردنظر را انتخاب کنید</span></div>
+    <div class="menu-panel-grid">
+      <section class="menu-category"><h3>قرآن و تفسیر</h3>
+        <a href="/#quran">📖 قرآن کریم و فهرست ۱۱۴ سوره</a>
+        <a href="/#tafsir">📚 کتابخانه تفاسیر</a>
+        <a href="/encyclopedia.html#quran">🔤 علوم قرآنی و واژگان</a>
+        <a href="/#history">🕊 شأن نزول و پژوهش آیات</a>
+      </section>
+      <section class="menu-category"><h3>حدیث و اهل‌بیت(ع)</h3>
+        <a href="/hadith-library.html">📜 روایات و احادیث</a>
+        <a href="/encyclopedia.html#ahl-bayt">🌹 اهل‌بیت(ع) و زندگی امامان</a>
+        <a href="/encyclopedia.html#hadith">📚 کتب اربعه و کتابخانه حدیث</a>
+        <a href="/encyclopedia.html#nahj">📝 نهج‌البلاغه و صحیفه سجادیه</a>
+        <a href="/encyclopedia.html#rijal">👥 راویان و علم رجال</a>
+      </section>
+      <section class="menu-category"><h3>معارف و علوم اسلامی</h3>
+        <a href="/encyclopedia.html#beliefs">🧠 اعتقادات، کلام و پاسخ شبهات</a>
+        <a href="/encyclopedia.html#ethics">🌱 اخلاق، تربیت و خانواده</a>
+        <a href="/encyclopedia.html#fiqh">⚖️ فقه، احکام و حقوق</a>
+        <a href="/encyclopedia.html#history">🏛 تاریخ و تمدن اسلامی</a>
+      </section>
+      <section class="menu-category"><h3>کتابخانه و پژوهش</h3>
+        <a href="/encyclopedia.html#sources">📖 علما، کتاب‌ها و منابع</a>
+        <a href="/encyclopedia.html#alphabetical">🔠 نمایه الفبایی دانشنامه</a>
+        <a href="/encyclopedia.html#calendar">🌙 تقویم و مناسبت‌های اسلامی</a>
+        <a href="/encyclopedia.html#prayers">🤲 دعاها، زیارات و اعمال</a>
+        <a href="/encyclopedia.html#research">🔎 ابزارهای پژوهش و جست‌وجو</a>
+      </section>
+      <section class="menu-category menu-category-featured"><h3>دستیار هوشمند</h3>
+        <a href="/#ai">✦ پرسشگر جامع معارف اسلامی</a>
+        <a href="/encyclopedia.html">🎓 ورود به دانشنامه جامع</a>
+      </section>
+    </div>
+    <p class="menu-panel-note">هر بخش به صفحه و زیرموضوعات مستقل خودش هدایت می‌شود؛ فهرست اصلی صفحه خلوت می‌ماند.</p>
+  </div>
 </nav>
 
 <main>
@@ -641,6 +691,22 @@
     if (enter) enter.addEventListener("click", closeSplash);
     window.setTimeout(closeSplash, 3200);
   })();
+</script>
+<script>
+(function(){
+ const toggle=document.getElementById('mainMenuToggle');
+ const panel=document.getElementById('mainMenuPanel');
+ if(!toggle||!panel)return;
+ function closeMenu(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','باز کردن فهرست بخش‌ها');}
+ toggle.addEventListener('click',function(){
+   const opening=panel.hidden;panel.hidden=!opening;
+   toggle.setAttribute('aria-expanded',String(opening));
+   toggle.setAttribute('aria-label',opening?'بستن فهرست بخش‌ها':'باز کردن فهرست بخش‌ها');
+ });
+ panel.addEventListener('click',function(event){if(event.target.closest('a'))closeMenu();});
+ document.addEventListener('keydown',function(event){if(event.key==='Escape')closeMenu();});
+ document.addEventListener('click',function(event){if(!panel.hidden&&!panel.contains(event.target)&&!toggle.contains(event.target))closeMenu();});
+})();
 </script>
 </body>
 </html>
