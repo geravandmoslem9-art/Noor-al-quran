@@ -548,11 +548,17 @@ async function loadSurahReader() {
       if (!audioUrl || typeof audioUrl !== "string") throw new Error("Audio URL missing from API response");
       return audioUrl;
     }
-    function updateAudioDownload() {
-      const url = audioUrlFor(activeAudioIndex);
-      audioDownload.href = url;
-      audioDownload.download = "";
-      audioDownload.style.display = url ? "inline-block" : "none";
+    async function updateAudioDownload() {
+      audioDownload.removeAttribute("href");
+      audioDownload.style.display = "none";
+      try {
+        const url = await resolveAudioFileUrl(activeAudioIndex);
+        audioDownload.href = url;
+        audioDownload.download = "";
+        audioDownload.style.display = "inline-block";
+      } catch (_) {
+        audioStatus.textContent = "نشانی فایل برای دریافت فعلاً در دسترس نیست؛ دکمه پخش را برای تلاش دوباره بزنید.";
+      }
     }
     async function playAudioAt(index) {
       if (index < 0 || index >= arabicAyat.length) {
