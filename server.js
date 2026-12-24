@@ -915,7 +915,7 @@ app.post("/api/chat", async (req, res) => {
     let contextText = "برای این پرسش، متن منبع داخلیِ آیه‌محور بازیابی نشده است.";
     const contextMeta = { reference: null, tafsirSources: [], asbabCount: 0, hadithCount: 0 };
     const sourceTexts = {};
-    const reference = parseVerseReference(verse);
+    const reference = parseVerseReference(verse) || parseVerseReference(question);
     if (reference) {
       contextMeta.reference = reference.surah + ":" + reference.ayah;
       const tafsir = getAvailableTafsirTexts(reference.surah, reference.ayah);
