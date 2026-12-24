@@ -720,9 +720,9 @@ async function openTafsirComparison(surah, ayah, surahName) {
     if (!response.ok) throw new Error(data.error || "بازیابی متن آیه ناموفق بود.");
     panels.replaceChildren();
     const books = [
-      { name: "المیزان — علامه طباطبایی", key: "المیزان" },
+      { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" },
       { name: "تفسیر نمونه — آیت‌الله مکارم شیرازی و همکاران", key: "تفسیر نمونه" },
-      { name: "تفسیر نور — محسن قرائتی", key: "تفسیر نور" }
+      { name: "المیزان — علامه طباطبایی", key: "المیزان" }
     ];
     books.forEach(function(book) {
       const panel = document.createElement("section");
@@ -895,7 +895,7 @@ async function runSmartComparison() {
           encodeURIComponent(match[1] + ":" + match[2]), { cache: "no-store" });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "بازیابی متن منابع ناموفق بود.");
-        const names = ["المیزان", "تفسیر نمونه", "تفسیر نور"];
+        const names = ["تفسیر نور", "تفسیر نمونه", "المیزان"];
         names.forEach(function(name) {
           const text = data.sources && data.sources[name];
           if (!text) return;
