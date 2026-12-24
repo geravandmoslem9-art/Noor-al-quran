@@ -625,6 +625,7 @@ function scopeTafsirTextToAyah(rawText, ayah) {
   const normalizedCommentary = toAscii(commentary);
   const notesHeading = normalizedCommentary.search(/(?:^|\n)\s*#{1,4}\s*(?:نکته(?:‌| )?ها|نكته(?:‌| )?ها|پیام(?:‌| )?ها|پيام(?:‌| )?ها)(?=\s|$)/i);
   if (notesHeading >= 0) commentary = commentary.slice(0, notesHeading).trim();
+  commentary = commentary.replace(/\n\s*[-*_]{3,}\s*$/, "").trim();
 
   // Split only if the commentary contains one explicit separator-delimited
   // section for every verse listed in the source's Arabic blocks.
