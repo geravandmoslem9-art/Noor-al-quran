@@ -1,6 +1,6 @@
 "use strict";
 const SHELL_CACHE = "noor-shell-v16";
-const DATA_CACHE = "noor-data-v2";
+const DATA_CACHE = "noor-data-v3";
 const SHELL_FILES = ["/", "/app.js?v=46", "/manifest.webmanifest", "/icon.svg"];
 
 
@@ -13,6 +13,10 @@ const OFFLINE_ASSETS = [
   { url: "/api/banks/asbab", label: "بانک شأن نزول" },
   { url: "/data/asbab.json", label: "نسخه محلی شأن نزول" },
   { url: "/data/hadith.json", label: "بانک روایات" },
+  { url: "/api/hadith-library/book/al-kafi", label: "کتاب الکافی" },
+  { url: "/api/hadith-library/book/man-la-yahduruhu-al-faqih", label: "من لا یحضره الفقیه" },
+  { url: "/api/hadith-library/book/tahdhib-al-ahkam", label: "تهذیب الأحکام" },
+  { url: "/api/hadith-library/book/al-istibsar", label: "الاستبصار" },
   { url: "/data/verse-research-index.json", label: "نمایه پژوهش آیه‌به‌آیه" }
 ];
 for (let surah = 1; surah <= 114; surah++) {
@@ -90,7 +94,8 @@ self.addEventListener("fetch", event => {
     url.pathname.startsWith("/api/tafsir/") ||
     url.pathname.startsWith("/api/research/") ||
     url.pathname.startsWith("/data/") ||
-    url.pathname === "/api/banks/asbab";
+    url.pathname === "/api/banks/asbab" ||
+    url.pathname.startsWith("/api/hadith-library/");
   if (isResearchData) {
     event.respondWith((async () => {
       const cache = await caches.open(DATA_CACHE);
