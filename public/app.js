@@ -1423,7 +1423,8 @@ async function runResearch() {
         const normalize = value => String(value || "").replace(/[\u064B-\u065F\u0670ـ]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک").toLocaleLowerCase("fa");
         const q = normalize(query);
         matched = allRecords.filter(item => normalize([
-          item.summary, item.sourceBook, item.imam, item.narratorChain, item.researchNote, item.verse
+          item.summary, item.sourceBook, item.imam, item.narratorChain, item.researchNote, item.verse,
+          item.arabicText, item.persianTranslation, item.chapter, item.sourceLocator
         ].join(" ")).includes(q));
       }
       const records = applyHadithFilters(matched);
@@ -1447,6 +1448,31 @@ async function runResearch() {
         const summary = document.createElement("p");
         summary.textContent = item.summary || "خلاصه‌ای ثبت نشده است.";
         card.appendChild(summary);
+        if (item.arabicText) {
+          const arabicLabel = document.createElement("h5");
+          arabicLabel.textContent = "متن عربی روایت";
+          card.appendChild(arabicLabel);
+          const arabic = document.createElement("p");
+          arabic.dir = "rtl";
+          arabic.lang = "ar";
+          arabic.style.cssText = "font-family:serif;line-height:2.1;text-align:justify";
+          arabic.textContent = item.arabicText;
+          card.appendChild(arabic);
+        }
+        if (item.persianTranslation) {
+          const translationLabel = document.createElement("h5");
+          translationLabel.textContent = "ترجمه فارسی";
+          card.appendChild(translationLabel);
+          const translation = document.createElement("p");
+          translation.textContent = item.persianTranslation;
+          card.appendChild(translation);
+          if (item.translationNote) {
+            const translationNote = document.createElement("small");
+            translationNote.className = "muted";
+            translationNote.textContent = item.translationNote;
+            card.appendChild(translationNote);
+          }
+        }
         const meta = document.createElement("p");
         meta.textContent = "مأخذ ثبت‌شده: " + (item.sourceBook || "نامشخص") + "؛ " +
           (item.sourceLocator || ("جلد " + (item.volume || "؟") + "، فصل " + (item.chapter || "؟") + "، روایت " + (item.hadithNumber || "؟"))) +
