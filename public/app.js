@@ -536,7 +536,7 @@ async function loadSurahReader() {
         return "https://huggingface.co/datasets/maqra-project/parhizgar-48kbps/resolve/main/" + fileName;
       }
       // فایل آیه‌ای عبدالباسط؛ شناسه و کیفیت مطابق فهرست رسمی AlQuran Cloud
-      return "https://cdn.islamic.network/quran/audio/192/ar.abdulbasit/" + Number(item.number) + ".mp3";
+      return "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/" + Number(item.number) + ".mp3";
     }
     async function resolveAudioFileUrl(index) {
       const rawUrl = audioUrlFor(index);
