@@ -42,6 +42,18 @@ async function fetchAyah(globalNumber, edition) {
   return await fetchJson(query);
 }
 
+
+async function fetchSurahWithOfflineFallback(number, edition) {
+  const directUrl = "/api/quran/surah?number=" + encodeURIComponent(number) + "&edition=" + encodeURIComponent(edition);
+  try { return await fetchJson(directUrl); }
+  catch (directError) {
+    const full = await fetchJson("/api/quran/full?edition=" + encodeURIComponent(edition));
+    const surah = (full.surahs || []).find(item => Number(item.number) === Number(number));
+    if (!surah) throw directError;
+    return surah;
+  }
+}
+
 async function runWithLimit(items, limit, task) {
   const results = new Array(items.length);
   let nextIndex = 0;
@@ -349,10 +361,9 @@ async function loadSurahReader() {
   button.textContent = "در حال دریافت سوره...";
   output.textContent = "در حال دریافت متن عربی و ترجمه از مخزن داخلی نورالقرآن...";
   try {
-    const query = "/api/quran/surah?number=" + number;
     const [arabic, persian] = await Promise.all([
-      fetchJson(query + "&edition=quran-uthmani"),
-      fetchJson(query + "&edition=fa.fooladvand")
+      fetchSurahWithOfflineFallback(number, "quran-uthmani"),
+      fetchSurahWithOfflineFallback(number, "fa.fooladvand")
     ]);
     const arabicAyat = arabic.ayahs || [];
     const persianAyat = persian.ayahs || [];
