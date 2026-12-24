@@ -597,7 +597,7 @@ function quoteIdentifier(value) {
   return '"' + String(value).replace(/"/g, '""') + '"';
 }
 
-function scopeTafsirTextToAyah(rawText, ayah) {
+function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
   const text = String(rawText || "").trim();
   const target = Number(ayah);
   if (!text || !Number.isInteger(target) || target < 1) return text;
@@ -606,16 +606,16 @@ function scopeTafsirTextToAyah(rawText, ayah) {
     .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
     .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
   const normalized = toAscii(text);
-
-  // Read verse numbers from the source's own Arabic verse blocks.
-  const verseNumbers = [...normalized.matchAll(/\`\`\`arabic\s*([\s\S]*?)\`\`\`/gi)]
+  const verseBlocks = [...normalized.matchAll(/\x60\x60\x60arabic\s*([\s\S]*?)\x60\x60\x60/gi)]
     .map(match => {
       const numbers = [...match[1].matchAll(/\((\d{1,3})\)/g)];
-      return numbers.length ? Number(numbers[numbers.length - 1][1]) : null;
+      return {
+        number: numbers.length ? Number(numbers[numbers.length - 1][1]) : null,
+        arabic: match[1].replace(/\(\d{1,3}\)\s*$/, "").trim()
+      };
     })
-    .filter(number => Number.isInteger(number) && number > 0);
-
-  const uniqueVerseNumbers = [...new Set(verseNumbers)];
+    .filter(item => Number.isInteger(item.number) && item.number > 0 && item.arabic);
+  const uniqueVerseNumbers = [...new Set(verseBlocks.map(item => item.number))];
   if (!uniqueVerseNumbers.includes(target)) return text;
 
   const heading = normalized.match(/(?:^|\n)\s*#{1,4}\s*(?:تفسير|تفسیر|شرح|بيان|بیان)(?=\s|[*_]|$)/i);
@@ -627,16 +627,67 @@ function scopeTafsirTextToAyah(rawText, ayah) {
   if (notesHeading >= 0) commentary = commentary.slice(0, notesHeading).trim();
   commentary = commentary.replace(/\n\s*[-*_]{3,}\s*$/, "").trim();
 
-  // Split only if the commentary contains one explicit separator-delimited
-  // section for every verse listed in the source's Arabic blocks.
   const sections = commentary
     .split(/\n\s*[-*_]{3,}\s*\n/g)
     .map(part => part.trim())
     .filter(Boolean);
+  if (sections.length === uniqueVerseNumbers.length) {
+    const index = uniqueVerseNumbers.indexOf(target);
+    if (index >= 0 && sections[index]) return sections[index];
+  }
 
-  if (sections.length !== uniqueVerseNumbers.length) return text;
-  const index = uniqueVerseNumbers.indexOf(target);
-  return index >= 0 && sections[index] ? sections[index] : text;
+  if (sourceKey === "mizan") {
+    const normalizeArabic = value => {
+      let result = "";
+      const offsets = [];
+      let sourceOffset = 0;
+      for (const char of String(value || "")) {
+        const folded = char.normalize("NFD")
+          .replace(/\p{M}/gu, "")
+          .replace(/[أإآٱ]/g, "ا")
+          .replace(/ى/g, "ي")
+          .replace(/ک/g, "ك");
+        for (const part of folded) {
+          if (/[\p{L}\p{N}]/u.test(part)) {
+            result += part;
+            offsets.push(sourceOffset);
+          }
+        }
+        sourceOffset += char.length;
+      }
+      return { value: result, offsets };
+    };
+
+    const targetIndex = uniqueVerseNumbers.indexOf(target);
+    const targetBlock = verseBlocks.find(item => item.number === target);
+    if (targetBlock && targetIndex >= 0) {
+      const haystack = normalizeArabic(commentary);
+      const needle = normalizeArabic(targetBlock.arabic).value;
+      const foundAt = needle.length >= 30 ? haystack.value.indexOf(needle) : -1;
+      if (foundAt >= 0) {
+        const originalStart = haystack.offsets[foundAt];
+        let originalEnd = commentary.length;
+        const nextNumber = uniqueVerseNumbers[targetIndex + 1];
+        if (nextNumber) {
+          const nextBlock = verseBlocks.find(item => item.number === nextNumber);
+          const nextNeedle = normalizeArabic(nextBlock?.arabic || "").value;
+          const nextAt = nextNeedle.length >= 30
+            ? haystack.value.indexOf(nextNeedle, foundAt + needle.length)
+            : -1;
+          if (nextAt < 0) return text;
+          originalEnd = haystack.offsets[nextAt];
+        }
+        const lineStart = commentary.lastIndexOf("\n", Math.max(0, originalStart - 1)) + 1;
+        const nextLineStart = originalEnd >= commentary.length
+          ? commentary.length
+          : commentary.lastIndexOf("\n", Math.max(0, originalEnd - 1)) + 1;
+        const scoped = commentary.slice(lineStart, nextLineStart).trim();
+        if (scoped.length >= 80) return scoped;
+      }
+    }
+  }
+
+  return text;
 }
 
 function getTafsirVerseText(key, surah, ayah) {
@@ -675,7 +726,7 @@ function getTafsirVerseText(key, surah, ayah) {
           .map(row => row.tafsir_text)
           .filter(value => typeof value === "string" && value.trim())
           .join("\n\n").trim();
-        if (text) return scopeTafsirTextToAyah(text, ayah).slice(0, 6000);
+        if (text) return scopeTafsirTextToAyah(text, ayah, key).slice(0, 24000);
       }
 
       const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
@@ -818,7 +869,7 @@ function getTafsirSurahTexts(key, surah, exactAyah = null) {
       const verses = rows.map(row => ({
         ayah: Number(row.ayah),
         text: typeof row.tafsir_text === "string"
-          ? (exactAyah ? scopeTafsirTextToAyah(row.tafsir_text, exactAyah) : row.tafsir_text.trim())
+          ? (exactAyah ? scopeTafsirTextToAyah(row.tafsir_text, exactAyah, key) : row.tafsir_text.trim())
           : ""
       })).filter(row => row.ayah > 0 && row.text);
       if (verses.length) return verses;
