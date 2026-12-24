@@ -496,13 +496,18 @@ async function loadSurahReader() {
     const ayahLabel = document.createElement("label");
     ayahLabel.textContent = "شروع از آیه";
     const ayahSelect = document.createElement("select");
-    ayahSelect.setAttribute("aria-label", "انتخاب آیه برای شروع پخش");
+    ayahSelect.setAttribute("aria-label", "انتخاب آیه یا پخش کل سوره");
+    const wholeSurahOption = document.createElement("option");
+    wholeSurahOption.value = "full";
+    wholeSurahOption.textContent = "▶ پخش کل سوره";
+    ayahSelect.appendChild(wholeSurahOption);
     arabicAyat.forEach((item, index) => {
       const option = document.createElement("option");
       option.value = String(index);
       option.textContent = "آیه " + Number(item.numberInSurah).toLocaleString("fa-IR");
       ayahSelect.appendChild(option);
     });
+    ayahSelect.value = "0";
     const audioControls = document.createElement("div");
     audioControls.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
     const audioPlayButton = document.createElement("button");
@@ -527,6 +532,7 @@ async function loadSurahReader() {
     audioElement.style.width = "100%";
     let activeAudioIndex = 0;
     let audioSequenceActive = false;
+    let playWholeSurah = false;
     function audioUrlFor(index) {
       const item = arabicAyat[index];
       if (!item) return "";
@@ -563,7 +569,7 @@ async function loadSurahReader() {
         return;
       }
       activeAudioIndex = index;
-      ayahSelect.value = String(index);
+      ayahSelect.value = playWholeSurah ? "full" : String(index);
       const ayahNumber = Number(arabicAyat[index].numberInSurah);
       const reciterName = reciterSelect.value === "parhizgar" ? "شهریار پرهیزگار" : "عبدالباسط عبدالصمد";
       audioStatus.textContent = "در حال دریافت نشانی معتبر فایل آیه " + ayahNumber + " با صدای " + reciterName + "…";
@@ -606,11 +612,14 @@ async function loadSurahReader() {
       audioStatus.textContent = "پخش متوقف شد.";
     });
     ayahSelect.addEventListener("change", function() {
-      activeAudioIndex = Number(ayahSelect.value) || 0;
+      playWholeSurah = ayahSelect.value === "full";
+      activeAudioIndex = playWholeSurah ? 0 : (Number(ayahSelect.value) || 0);
       audioSequenceActive = false;
       audioElement.pause();
-      audioPlayButton.textContent = "▶ پخش از این آیه";
-      audioStatus.textContent = "آیه شروع به‌روزرسانی شد.";
+      audioPlayButton.textContent = playWholeSurah ? "▶ پخش کل سوره" : "▶ پخش از این آیه";
+      audioStatus.textContent = playWholeSurah
+        ? "پخش کل سوره از آیه اول انتخاب شد."
+        : "آیه شروع به‌روزرسانی شد.";
       updateAudioDownload();
     });
     reciterSelect.addEventListener("change", function() {
