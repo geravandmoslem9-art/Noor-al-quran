@@ -1397,3 +1397,83 @@ document.addEventListener("click", function(event) {
 /* استقرار مجدد برای اطمینان از انتشار فایل اسکریپت نورالقرآن */
 
 /* آزمون اتصال خودکار گیت‌هاب به ساکوکلاد - ۲۲ دسامبر ۲۰۲۶ */
+
+
+/* مدیریت بسته آفلاین نورالقرآن */
+(function setupOfflineCenter() {
+  const prepareButton = document.getElementById("prepareOfflineButton");
+  const checkButton = document.getElementById("checkOfflineButton");
+  const statusBox = document.getElementById("offlineProgress");
+  if (!prepareButton || !checkButton || !statusBox) return;
+
+  function setStatus(message) { statusBox.textContent = message; }
+  function getWorker() {
+    return navigator.serviceWorker && navigator.serviceWorker.controller
+      ? navigator.serviceWorker.controller
+      : null;
+  }
+
+  let preparing = false;
+  navigator.serviceWorker?.addEventListener("message", function(event) {
+    const data = event.data || {};
+    if (data.type === "OFFLINE_PROGRESS") {
+      setStatus("ذخیره‌سازی: " + data.completed + " از " + data.total +
+        " بخش — " + (data.label || ""));
+    } else if (data.type === "OFFLINE_DONE") {
+      preparing = false;
+      prepareButton.disabled = false;
+      setStatus(data.failed && data.failed.length
+        ? "ذخیره‌سازی با چند مورد ناموفق پایان یافت. " + data.completed +
+          " بخش ذخیره شد؛ موارد ناموفق: " + data.failed.join("، ") +
+          ". اتصال را بررسی و دوباره تلاش کن."
+        : "بسته آفلاین با موفقیت ذخیره شد. قرآن عربی، ترجمه و بانک‌های پایه روی این دستگاه آماده‌اند.");
+    } else if (data.type === "OFFLINE_STATUS") {
+      setStatus("وضعیت ذخیره‌سازی: " + data.saved + " از " + data.total +
+        " بخش اصلی موجود است. " + (data.saved === data.total
+          ? "بسته پایه کامل است."
+          : "برای تکمیل، دکمه دانلود محتوای آفلاین را بزن."));
+    }
+  });
+
+  function askWorker(type) {
+    const worker = getWorker();
+    if (worker) { worker.postMessage({ type }); return true; }
+    navigator.serviceWorker?.ready.then(registration => {
+      const active = registration.active || registration.waiting;
+      if (active) active.postMessage({ type });
+      else setStatus("ذخیره‌سازی آفلاین هنوز فعال نشده؛ صفحه را یک‌بار تازه‌سازی کن.");
+    }).catch(() => setStatus("مرورگر امکان فعال‌سازی ذخیره‌سازی آفلاین را نداد."));
+    return false;
+  }
+
+  prepareButton.addEventListener("click", async function() {
+    if (preparing) return;
+    if (!("serviceWorker" in navigator)) {
+      setStatus("این مرورگر از ذخیره‌سازی آفلاین برنامه پشتیبانی نمی‌کند.");
+      return;
+    }
+    preparing = true;
+    prepareButton.disabled = true;
+    setStatus("در حال آماده‌سازی ذخیره‌سازی آفلاین؛ لطفاً صفحه را باز نگه دار...");
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const worker = navigator.serviceWorker.controller || registration.active;
+      if (!worker) throw new Error("سرویس آفلاین هنوز فعال نشده است؛ صفحه را تازه‌سازی کن.");
+      worker.postMessage({ type: "PREPARE_OFFLINE" });
+    } catch (error) {
+      preparing = false;
+      prepareButton.disabled = false;
+      setStatus("آماده‌سازی انجام نشد: " + error.message);
+    }
+  });
+
+  checkButton.addEventListener("click", function() {
+    askWorker("CHECK_OFFLINE");
+  });
+
+  if (navigator.serviceWorker?.controller) {
+    askWorker("CHECK_OFFLINE");
+  } else {
+    navigator.serviceWorker?.ready.then(() => askWorker("CHECK_OFFLINE")).catch(() => {});
+  }
+})();
