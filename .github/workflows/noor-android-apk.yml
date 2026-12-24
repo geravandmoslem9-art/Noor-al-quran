@@ -1,4 +1,5 @@
 name: Build Noor Al-Quran Android APK
+# Research banks are copied from public/data at checkout.
 on:
   workflow_dispatch:
   push:
