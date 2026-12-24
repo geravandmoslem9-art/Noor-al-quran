@@ -53,6 +53,9 @@ test("Asbab reports have source, scope, and explicit reliability notes", () => {
       assert.equal(typeof item[field], "string", item.verse + " missing " + field);
       assert.ok(item[field].trim(), item.verse + " empty " + field);
     }
+    if (item.sourceUrl) {
+      assert.match(item.sourceUrl, /^https:\/\//, item.verse + " has an invalid source URL");
+    }
   }
 });
 
@@ -63,10 +66,11 @@ test("Hadith records retain source locator and verification status", () => {
     parseReferences(item.verse);
     assert.ok(item.id && !ids.has(item.id), "missing or duplicate hadith id: " + item.id);
     ids.add(item.id);
-    for (const field of ["summary", "sourceBook", "sourceLocator", "chainStatus", "verificationStatus"]) {
+    for (const field of ["summary", "sourceBook", "sourceLocator", "chainStatus", "verificationStatus", "narratorChain", "researchNote", "sourceUrl"]) {
       assert.equal(typeof item[field], "string", item.id + " missing " + field);
       assert.ok(item[field].trim(), item.id + " empty " + field);
     }
+    assert.match(item.sourceUrl, /^https:\/\//, item.id + " has an invalid source URL");
   }
 });
 
