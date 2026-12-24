@@ -74,7 +74,7 @@ function normalizeArabicSearchText(value) {
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
     .replace(/ـ/g, "")
     .replace(/[أإآٱ]/g, "ا")
-    .replace(/ى/g, "ي")
+    .replace(/[يى]/g, "ی")
     .replace(/ك/g, "ک")
     .replace(/[،؛؟.!؟,:;()\[\]{}«»“”"']/g, " ")
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
