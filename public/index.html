@@ -324,7 +324,7 @@
 
 <header>
   <div class="brand">☪ نورالقرآن</div>
-  <p>دانشنامه هوشمند قرآن کریم</p>
+  <p>دانشنامه جامع قرآن و معارف اهل‌بیت (ع)</p>
   <p>پژوهش، تدبر و شناخت عمیق‌تر آیات وحی</p>
 </header>
 
@@ -713,7 +713,23 @@
   });
 })();
 </script>
-<script src="/app.js?v=58" defer></script>
+<script src="/app.js?v=59" defer></script>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var topic = params.get("topic");
+  if (!topic) return;
+  window.addEventListener("load", function () {
+    var question = document.getElementById("question");
+    var verse = document.getElementById("verse");
+    if (!question) return;
+    question.value = "لطفاً درباره «" + topic + "» یک پرونده پژوهشی مستند تهیه کن. فقط به منابعی استناد کن که واقعاً در دسترس و بازیابی شده‌اند؛ نام کتاب، مؤلف، جلد، صفحه یا شناسه روایت را هرجا موجود است ذکر کن. دیدگاه عالمان را از تحلیل خودت جدا کن و اگر منبع یا داده کافی در نورالقرآن موجود نیست، صریحاً اعلام کن و هیچ نقل‌قول یا مأخذی را حدس نزن.";
+    if (verse) verse.value = topic;
+    document.getElementById("ai").scrollIntoView({ behavior: "smooth", block: "start" });
+    question.focus({ preventScroll: true });
+  }, { once: true });
+})();
+</script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
