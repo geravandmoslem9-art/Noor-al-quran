@@ -535,18 +535,13 @@ async function loadSurahReader() {
           String(Number(item.numberInSurah)).padStart(3, "0") + ".mp3";
         return "https://huggingface.co/datasets/maqra-project/parhizgar-48kbps/resolve/main/" + fileName;
       }
-      // شناسه رسمی عبدالباسط در AlQuran Cloud: ar.abdulbasit (Murattal)
-      return "https://api.alquran.cloud/v1/ayah/" + Number(item.number) + "/ar.abdulbasit";
+      // فایل آیه‌ای عبدالباسط؛ شناسه و کیفیت مطابق فهرست رسمی AlQuran Cloud
+      return "https://cdn.islamic.network/quran/audio/192/ar.abdulbasit/" + Number(item.number) + ".mp3";
     }
     async function resolveAudioFileUrl(index) {
       const rawUrl = audioUrlFor(index);
-      if (reciterSelect.value === "parhizgar") return rawUrl;
-      const response = await fetch(rawUrl, { cache: "no-store" });
-      if (!response.ok) throw new Error("Audio API HTTP " + response.status);
-      const payload = await response.json();
-      const audioUrl = payload && payload.data && payload.data.audio;
-      if (!audioUrl || typeof audioUrl !== "string") throw new Error("Audio URL missing from API response");
-      return audioUrl;
+      if (!rawUrl) throw new Error("Audio URL unavailable");
+      return rawUrl;
     }
     async function updateAudioDownload() {
       audioDownload.removeAttribute("href");
