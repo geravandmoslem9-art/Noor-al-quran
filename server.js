@@ -7,6 +7,7 @@ const { Readable } = require("stream");
 const { pipeline } = require("stream/promises");
 const tar = require("tar");
 const crypto = require("crypto");
+const { runPrimaryHadithImport, getPrimaryHadithStatus, getPrimaryHadithForVerse } = require("./lib/primary-hadith-importer");
 const DATA_ROOT = process.env.DATA_DIR || "/data";
 const QURAN_CACHE_ROOT = path.join(DATA_ROOT, "cache", "quran");
 const quranResponseCache = new Map();
@@ -172,6 +173,11 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/api/hadith-library/status", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(getPrimaryHadithStatus());
+});
 
 async function getCachedQuranApiResponse(url) {
   const key = crypto.createHash("sha256").update(url).digest("hex");
@@ -441,7 +447,12 @@ app.get("/api/research/verse", async (req, res) => {
     const surah = (asbab.surahs || []).find(item => Number(item.number) === reference.surah);
     const verseRow = (index.verses || []).find(item => item.reference === reference.surah + ":" + reference.ayah);
     const asbabReports = (surah?.reports || []).filter(item => reportCoversVerse(item, reference.surah, reference.ayah));
-    const hadithRecords = (hadith.records || []).filter(item => reportCoversVerse({ verse: item.verse }, reference.surah, reference.ayah));
+    const existingHadithRecords = (hadith.records || []).filter(item => reportCoversVerse({ verse: item.verse }, reference.surah, reference.ayah));
+    const primaryHadithRecords = await getPrimaryHadithForVerse(
+      DATA_ROOT,
+      reference.surah + ":" + reference.ayah
+    );
+    const hadithRecords = existingHadithRecords.concat(primaryHadithRecords);
     const tafsir = getAvailableTafsirTexts(reference.surah, reference.ayah);
     res.json({
       reference: reference.surah + ":" + reference.ayah,
@@ -1720,6 +1731,13 @@ function startServer() {
   app.listen(PORT, () => {
     console.log("Noor Al-Quran server running on port " + PORT + "; persistent storage: " + DATA_ROOT);
     initializeTafsirBanks().catch(error => console.error("Tafsir initialization error:", error));
+    if (process.env.ENABLE_PRIMARY_HADITH_IMPORT !== "false") {
+      runPrimaryHadithImport(DATA_ROOT).then(status => {
+        console.log("Primary hadith library import status: " + JSON.stringify(status));
+      }).catch(error => {
+        console.error("Primary hadith library import failed:", error.message);
+      });
+    }
   });
 }
 initializePersistentStorage().then(startServer).catch(error => {
