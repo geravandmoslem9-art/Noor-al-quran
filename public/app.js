@@ -781,9 +781,9 @@ async function openTafsirComparison(surah, ayah, surahName) {
     verseCard.appendChild(referenceLabel);
     verseBox.appendChild(verseCard);
     if (tafsirResponse.status !== "fulfilled") throw tafsirResponse.reason;
-    const response = tafsirResponse.value;
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "بازیابی متن آیه ناموفق بود.");
+    // fetchTafsirJsonWithWait قبلاً JSON را parse کرده است؛ پاسخ را دوباره مثل Response نخوان.
+    const data = tafsirResponse.value;
+    if (!data || typeof data !== "object") throw new Error("پاسخ بانک تفاسیر معتبر نیست.");
     panels.replaceChildren();
     const books = [
       { name: "المیزان — علامه طباطبایی", key: "المیزان" },
@@ -1108,6 +1108,91 @@ async function checkAIStatus() {
   }
 }
 
+let hadithFilterOptionsLoaded = false;
+const hadithFilterSelections = { category: new Set(), source: new Set(), imam: new Set() };
+const hadithFilterFields = { category: "category", source: "sourceBook", imam: "imam" };
+const hadithCategoryLabels = {
+  tafsir_narration: "روایت تفسیری",
+  asbab_al_nuzul: "شأن نزول",
+  fiqh_narration: "روایت فقهی",
+  theological_narration: "روایت اعتقادی"
+};
+
+async function loadHadithFilterOptions() {
+  const box = document.getElementById("hadithFilters");
+  if (!box || hadithFilterOptionsLoaded) return;
+  const status = document.getElementById("hadithFilterStatus");
+  if (status) status.textContent = "در حال خواندن گزینه‌های موجود در بانک روایات...";
+  try {
+    const response = await fetch("/data/hadith.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("بانک آفلاین روایات دریافت نشد.");
+    const bank = await response.json();
+    const records = Array.isArray(bank.records) ? bank.records : [];
+    const groups = [
+      ["category", "category", "hadithCategoryChoices"],
+      ["source", "sourceBook", "hadithSourceChoices"],
+      ["imam", "imam", "hadithImamChoices"]
+    ];
+    groups.forEach(([kind, field, targetId]) => {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      target.replaceChildren();
+      const values = [...new Set(records.map(item => String(item[field] || "").trim()).filter(Boolean))]
+        .sort((a,b) => a.localeCompare(b, "fa"));
+      values.forEach(value => {
+        const label = document.createElement("label");
+        label.style.cssText = "display:flex;align-items:flex-start;gap:8px;padding:5px 2px;line-height:1.9;cursor:pointer";
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.value = value;
+        input.checked = hadithFilterSelections[kind].has(value);
+        input.style.cssText = "margin-top:7px;flex:0 0 auto";
+        input.addEventListener("change", () => {
+          if (input.checked) hadithFilterSelections[kind].add(value);
+          else hadithFilterSelections[kind].delete(value);
+          updateHadithFilterSummary();
+        });
+        const text = document.createElement("span");
+        text.textContent = kind === "category" ? (hadithCategoryLabels[value] || value) : value;
+        label.append(input, text);
+        target.appendChild(label);
+      });
+      const details = target.closest("details");
+      if (details) details.querySelector("summary").textContent =
+        (kind === "category" ? "دسته‌بندی روایت‌ها" : kind === "source" ? "کتاب و مأخذ" : "امام یا انتساب") +
+        " (" + values.length.toLocaleString("fa-IR") + " گزینه)";
+    });
+    hadithFilterOptionsLoaded = true;
+    if (status) status.textContent = "گزینه‌ها از " + records.length.toLocaleString("fa-IR") +
+      " رکورد واقعی بانک فعلی استخراج شد. با انتخاب چند مورد، نتایج محدود می‌شوند.";
+    updateHadithFilterSummary();
+  } catch (error) {
+    if (status) status.textContent = "بارگذاری فیلترها ناموفق بود: " + error.message;
+  }
+}
+
+function updateHadithFilterSummary() {
+  const summary = document.getElementById("hadithFilterSelectionSummary");
+  if (!summary) return;
+  const count = Object.values(hadithFilterSelections).reduce((total, set) => total + set.size, 0);
+  summary.textContent = count
+    ? count.toLocaleString("fa-IR") + " انتخاب فعال است."
+    : "همه روایاتِ مرتبط نمایش داده می‌شوند؛ هیچ فیلتری اعمال نشده است.";
+}
+
+function clearHadithFilters() {
+  Object.values(hadithFilterSelections).forEach(set => set.clear());
+  document.querySelectorAll("#hadithFilters input[type=checkbox]").forEach(input => { input.checked = false; });
+  updateHadithFilterSummary();
+}
+
+function applyHadithFilters(records) {
+  return (records || []).filter(item => Object.entries(hadithFilterFields).every(([kind, field]) => {
+    const selected = hadithFilterSelections[kind];
+    return selected.size === 0 || selected.has(String(item[field] || "").trim());
+  }));
+}
+
 let activeResearchType = "asbab";
 
 function openResearch(type, reference) {
@@ -1300,8 +1385,9 @@ async function runResearch() {
       }
 
       result.replaceChildren();
-      const records = surahNumber ? ((data.hadith && data.hadith.records) || []) : ((data.hadith && data.hadith.records) || []);
+      let records = (data.hadith && data.hadith.records) || [];
       if (activeResearchType === "hadith") {
+        records = applyHadithFilters(records);
         const intro = document.createElement("p");
         intro.textContent = surahNumber
           ? "روایات ثبت‌شده برای سوره " + (data.name || surahNames[surahNumber - 1]) + " — " + records.length + " نقل در بانک داخلی."
