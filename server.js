@@ -317,7 +317,7 @@ async function readResearchJson(filename) {
 function parseVerseReferenceParts(value) {
   const refs = [];
   for (const part of String(value || "").split(";")) {
-    const match = part.trim().match(/^(\\d{1,3}):(\\d{1,3})(?:-(\\d{1,3}))?$/);
+    const match = part.trim().match(/^(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?$/);
     if (!match) continue;
     const surah = Number(match[1]), first = Number(match[2]), last = Number(match[3] || match[2]);
     if (surah >= 1 && surah <= 114 && first >= 1 && last >= first &&
