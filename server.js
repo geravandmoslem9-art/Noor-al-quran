@@ -658,6 +658,60 @@ function scopeTafsirTextToAyah(rawText, ayah, sourceKey = "") {
       return { value: result, offsets };
     };
 
+    // Prefer explicitly verse-anchored Mizan paragraphs. When a verse has no
+    // standalone anchor, return only the nearest source passage spanning it.
+    const markerPattern = /^\\s*\\*\\s*﴿([^﴿]*?)﴾/gm;
+    const markers = [];
+    for (const match of commentary.matchAll(markerPattern)) {
+      const quote = normalizeArabic(match[1]).value;
+      if (quote.length < 18) continue;
+      const candidates = verseBlocks.filter(item => {
+        const verse = normalizeArabic(item.arabic).value;
+        return verse.includes(quote) || quote.includes(verse.slice(0, Math.min(verse.length, 36)));
+      });
+      if (candidates.length !== 1) continue;
+      const lineStart = commentary.lastIndexOf("\\n", match.index) + 1;
+      markers.push({ number: candidates[0].number, start: lineStart });
+    }
+    markers.sort((a, b) => a.start - b.start);
+    const uniqueMarkers = markers.filter((item, index) =>
+      index === 0 || item.number !== markers[index - 1].number
+    );
+    if (uniqueMarkers.length) {
+      const exactIndex = uniqueMarkers.findIndex(item => item.number === target);
+      let selectedIndex = exactIndex;
+      let rangeStart = target;
+      let rangeEnd = target;
+      if (selectedIndex < 0) {
+        selectedIndex = -1;
+        for (let i = 0; i < uniqueMarkers.length; i++) {
+          if (uniqueMarkers[i].number < target) selectedIndex = i;
+        }
+        if (selectedIndex >= 0) {
+          rangeStart = uniqueMarkers[selectedIndex].number;
+          const nextMarker = uniqueMarkers[selectedIndex + 1];
+          rangeEnd = nextMarker ? Math.min(target, nextMarker.number - 1) : target;
+        }
+      }
+      if (selectedIndex >= 0) {
+        const start = uniqueMarkers[selectedIndex].start;
+        const next = uniqueMarkers[selectedIndex + 1];
+        const end = next ? next.start : commentary.length;
+        const excerpt = commentary.slice(start, end).trim();
+        if (excerpt.length >= 100 && rangeEnd >= rangeStart) {
+          const rangeLabel = rangeStart === rangeEnd
+            ? "آیه " + rangeStart
+            : "آیات " + rangeStart + " تا " + rangeEnd;
+          const exactLabel = exactIndex >= 0
+            ? "بخش دارای ارجاع مستقیم به آیه"
+            : "نزدیک‌ترین بخش منبع که آیه در محدوده آن قرار می‌گیرد";
+          return "### بخش مرتبط با آیه " + target + "\\n\\n" +
+            "این گزیده از بخش " + rangeLabel + " انتخاب شده است؛ " + exactLabel +
+            " است و نباید تمام آن را تفسیر مستقل آیه دانست.\\n\\n" + excerpt;
+        }
+      }
+    }
+
     const targetIndex = uniqueVerseNumbers.indexOf(target);
     const targetBlock = verseBlocks.find(item => item.number === target);
     if (targetBlock && targetIndex >= 0) {
