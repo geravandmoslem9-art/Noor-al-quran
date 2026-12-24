@@ -1505,10 +1505,11 @@ async function runResearch() {
       note.className = "muted"; note.textContent = data.note || "";
       result.appendChild(note);
       if (Number(data.totalPages) > Number(data.page)) {
+        let currentPage = Number(data.page);
         const next = document.createElement("button");
         next.type = "button"; next.className = "secondary"; next.textContent = "نمایش صفحه بعد";
         next.addEventListener("click", async function() {
-          params.set("page", String(Number(data.page) + 1));
+          params.set("page", String(currentPage + 1));
           next.disabled = true; next.textContent = "در حال دریافت...";
           try {
             const nextResponse = await fetch("/api/hadith-library/search?" + params.toString(), { cache: "no-store" });
@@ -1518,7 +1519,7 @@ async function runResearch() {
             nextData.records.forEach(function(item, index) {
               const card = document.createElement("section"); card.className = "comparison-panel";
               const title = document.createElement("h4");
-              title.textContent = (Number(data.page) * 30 + index + 1) + ". " + item.sourceBook +
+              title.textContent = (currentPage * 30 + index + 1) + ". " + item.sourceBook +
                 (item.volume ? " | جلد " + item.volume : "") + (item.localNumber ? " | شماره " + item.localNumber : "");
               const body = document.createElement("p"); body.dir = "rtl"; body.lang = "ar";
               body.style.cssText = "font-family:serif;line-height:2.2;text-align:justify"; body.textContent = item.arabicText;
@@ -1528,8 +1529,9 @@ async function runResearch() {
                 " | وضعیت سند: نیازمند بررسی مستقل";
               card.append(title, chapter, body); result.insertBefore(card, note);
             });
-            params.set("page", String(nextData.page));
-            if (Number(nextData.totalPages) > Number(nextData.page)) {
+            currentPage = Number(nextData.page);
+            params.set("page", String(currentPage + 1));
+            if (Number(nextData.totalPages) > currentPage) {
               next.disabled = false; next.textContent = "نمایش صفحه بعد"; result.insertBefore(next, note);
             }
           } catch (error) { next.disabled = false; next.textContent = "تلاش دوباره برای صفحه بعد"; }
