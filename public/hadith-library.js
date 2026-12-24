@@ -26,9 +26,18 @@ function renderRecord(item,index){
  }else if(aiTranslation.trim()){
   const aiBox=el("div","translation machine-translation");
   aiBox.appendChild(el("strong","","متن فارسی روایت — ترجمه کمکی هوش مصنوعی، بازبینی‌نشده"));
-  aiBox.appendChild(el("p","",aiTranslation));
+  const aiText=el("p","",aiTranslation);aiBox.appendChild(aiText);
   aiBox.appendChild(el("small","muted",text(item.machineTranslation?.notice||"این ترجمه ماشینی است و باید با متن عربی بازبینی شود.")));
-  card.appendChild(aiBox);
+  const refresh=el("button","secondary","بازترجمه روان فارسی");refresh.type="button";
+  refresh.addEventListener("click",async()=>{
+   refresh.disabled=true;refresh.textContent="در حال بازترجمه...";
+   try{
+    const response=await fetch("/api/hadith-library/translate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bookId:item.sourceId,recordId:item.id})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||"بازترجمه انجام نشد.");
+    aiText.textContent=text(data.translation?.text);refresh.remove();
+   }catch(error){refresh.disabled=false;refresh.textContent="تلاش دوباره برای بازترجمه";$("status").textContent="بازترجمه انجام نشد: "+error.message}
+  });
+  aiBox.appendChild(refresh);card.appendChild(aiBox);
  }else{
   card.appendChild(el("p","muted","ترجمه فارسی این روایت هنوز در بانک ثبت نشده است."));
   const translateButton=el("button","secondary","تهیه ترجمه فارسی این روایت");
