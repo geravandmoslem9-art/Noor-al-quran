@@ -840,13 +840,27 @@ async function loadSurahReader() {
 
 function initializeSurahReader() {
   const selector = document.getElementById("readerSurah");
-  if (!selector || selector.options.length) return;
+  if (!selector) return;
+
+  // هرگز به فهرست ناقصِ باقی‌مانده از نسخه قدیمی یا اسکریپت دیگر اعتماد نکن.
+  // فهرست اصلی باید دقیقاً ۱۱۴ گزینه با شماره‌های ۱ تا ۱۱۴ داشته باشد.
+  const hasCompleteList =
+    selector.options.length === surahNames.length &&
+    surahNames.every(function(_, index) {
+      return selector.options[index] &&
+        selector.options[index].value === String(index + 1);
+    });
+
+  if (hasCompleteList) return;
+  selector.replaceChildren();
+
   surahNames.forEach(function(name, index) {
     const option = document.createElement("option");
     option.value = String(index + 1);
     option.textContent = (index + 1).toLocaleString("fa-IR") + " — " + name;
     selector.appendChild(option);
   });
+
   selector.value = "1";
 }
 
