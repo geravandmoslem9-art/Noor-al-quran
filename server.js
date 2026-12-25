@@ -1607,8 +1607,8 @@ app.post("/api/chat", async (req, res) => {
     const contextMeta = { reference: null, tafsirSources: [], asbabCount: 0, hadithCount: 0 };
     const sourceTexts = {};
     const requestedSources = Array.isArray(req.body.sources)
-      ? req.body.sources.filter(value => ["quran", "tafsir", "hadith", "asbab"].includes(value))
-      : ["quran", "tafsir", "hadith", "asbab"];
+      ? req.body.sources.filter(value => ["quran", "tafsir", "hadith", "asbab", "knowledge"].includes(value))
+      : ["quran", "tafsir", "hadith", "asbab", "knowledge"];
     const reference = parseVerseReference(verse) || parseVerseReference(question);
     if (reference) {
       contextMeta.reference = reference.surah + ":" + reference.ayah;
@@ -1774,6 +1774,39 @@ app.post("/api/chat", async (req, res) => {
         contextMeta.asbabCount = Math.max(contextMeta.asbabCount, ranked.length);
       } catch (error) {
         console.error("General asbab retrieval failed:", error.message);
+      }
+    }
+    if (requestedSources.includes("knowledge") && terms.length) {
+      try {
+        const bank = await readResearchJson("islamic-knowledge.json");
+        const entries = (bank.entries || []).map(entry => {
+          const deep = entry.deepStudy || {};
+          const searchable = normalizeHadithSearchText([
+            entry.title, entry.summary, entry.keywords, entry.questions,
+            (deep.studyOutline || []).map(part => [part.heading, part.body]),
+            deep.hadithResearch, deep.comparisonNotes, deep.method,
+            (deep.quranReferences || []).map(ref => [ref.ref, ref.note])
+          ]);
+          const score = terms.reduce((sum, term) => sum + (searchable.includes(term) ? 1 : 0), 0);
+          return { entry, score };
+        }).filter(item => item.score > 0).sort((a,b) => b.score-a.score);
+        for (const item of entries.slice(0, 5)) {
+          const e = item.entry, deep = e.deepStudy || {};
+          const outline = (deep.studyOutline || []).slice(0, 4)
+            .map(part => (part.heading || "") + ": " + (part.body || "")).join("\\n");
+          const verses = (deep.quranReferences || []).slice(0, 5)
+            .map(ref => (ref.ref || "") + " — " + (ref.note || "")).join("\\n");
+          sourceCards.push({
+            type: "knowledge",
+            title: "دانشنامه نورالقرآن — " + (e.title || "مدخل موضوعی"),
+            text: [e.summary || "", outline, verses ? "آیات مرتبط ثبت‌شده:\\n" + verses : "",
+              deep.hadithResearch || "", deep.comparisonNotes || ""].filter(Boolean).join("\\n\\n").slice(0, 4200),
+            reference: "مدخل: " + (e.title || "نامشخص") + "؛ حوزه: " + (e.category || "ثبت نشده"),
+            notice: "این محتوا از بانک داخلی دانشنامه بازیابی شده است؛ معرفی آموزشی است و جایگزین مراجعه به منابع اصلی نیست."
+          });
+        }
+      } catch (error) {
+        console.error("Islamic knowledge retrieval failed:", error.message);
       }
     }
     if (sourceCards.length) {
