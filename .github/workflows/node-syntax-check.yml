@@ -26,3 +26,9 @@ jobs:
         run: node --check public/dua-ziyarat.js
       - name: Check service worker syntax
         run: node --check public/sw.js
+      - name: Check hadith library browser scripts
+        run: |
+          node --check public/hadith-library.js
+          node --check public/hadith-record.js
+      - name: Check hadith importer syntax
+        run: node --check lib/primary-hadith-importer.js
