@@ -174,6 +174,103 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+// Mafatih al-Janan corpus: Arabic text with the published Persian translation blocks.
+// Source project is Apache-2.0 licensed; the upstream corpus credits Ustad Hossein Ansarian.
+const MAFATIH_SOURCE_URL = "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/mafatih-server/chapters.json";
+const MAFATIH_CACHE_FILE = path.join(BANK_ROOT, "mafatih-chapters.json");
+let mafatihCorpusCache = null;
+async function getMafatihCorpus() {
+  if (mafatihCorpusCache) return mafatihCorpusCache;
+  try {
+    const cached = JSON.parse(await fs.readFile(MAFATIH_CACHE_FILE, "utf8"));
+    if (Array.isArray(cached)) {
+      mafatihCorpusCache = cached;
+      return cached;
+    }
+  } catch (error) {
+    if (error.code !== "ENOENT") console.warn("Mafatih cache could not be read:", error.message);
+  }
+  const response = await fetch(MAFATIH_SOURCE_URL, {
+    headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
+    signal: AbortSignal.timeout(45000)
+  });
+  if (!response.ok) throw new Error("دریافت متن مفاتیح ناموفق بود؛ HTTP " + response.status);
+  const raw = await response.text();
+  if (Buffer.byteLength(raw, "utf8") > 10 * 1024 * 1024) throw new Error("حجم بانک مفاتیح از حد مجاز بیشتر است.");
+  const parsed = JSON.parse(raw);
+  if (!Array.isArray(parsed) || !parsed.length) throw new Error("ساختار بانک مفاتیح معتبر نیست.");
+  await fs.mkdir(BANK_ROOT, { recursive: true });
+  const temp = MAFATIH_CACHE_FILE + ".tmp";
+  await fs.writeFile(temp, raw, "utf8");
+  await fs.rename(temp, MAFATIH_CACHE_FILE);
+  mafatihCorpusCache = parsed;
+  return parsed;
+}
+function flattenMafatihArticles(chapters) {
+  const result = [];
+  for (const chapter of chapters || []) {
+    for (const section of chapter.sections || []) {
+      for (const article of section.articles || []) {
+        result.push({
+          chapter: String(chapter.title || "").trim(),
+          section: String(section.title || "").trim(),
+          href: String(article.href || ""),
+          title: String(article.title || "").replace(/\\s+/g, " ").trim(),
+          items: Array.isArray(article.items) ? article.items : []
+        });
+      }
+    }
+  }
+  return result;
+}
+app.get("/api/duas/catalog", async (req, res) => {
+  try {
+    const q = String(req.query.q || "").trim().toLocaleLowerCase("fa");
+    if (q.length > 100) return res.status(400).json({ error: "عبارت جست‌وجو بیش از حد طولانی است." });
+    const chapters = await getMafatihCorpus();
+    let articles = flattenMafatihArticles(chapters);
+    if (q) {
+      const normalized = value => String(value || "").toLocaleLowerCase("fa")
+        .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/\\s+/g, " ").trim();
+      const needle = normalized(q);
+      articles = articles.filter(item => normalized(item.title).includes(needle) ||
+        normalized(item.section).includes(needle) || normalized(item.chapter).includes(needle));
+    }
+    res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+    return res.json({
+      source: "aminpaydar/Mafatih — Apache-2.0",
+      translator: "ترجمه فارسی مندرج در منبع: استاد حسین انصاریان",
+      total: articles.length,
+      articles: articles.slice(0, 100).map(({ items, ...item }) => item)
+    });
+  } catch (error) {
+    console.error("Mafatih catalog failed:", error.message);
+    return res.status(503).json({ error: "بانک متن مفاتیح فعلاً دریافت نشد. با اتصال دوباره تلاش کنید." });
+  }
+});
+app.get("/api/duas/article", async (req, res) => {
+  const href = String(req.query.href || "");
+  if (!href.startsWith("/mafatih") || href.length > 500) {
+    return res.status(400).json({ error: "شناسه متن مفاتیح معتبر نیست." });
+  }
+  try {
+    const chapters = await getMafatihCorpus();
+    const article = flattenMafatihArticles(chapters).find(item => item.href === href);
+    if (!article) return res.status(404).json({ error: "متن کامل این مدخل در بانک پیدا نشد." });
+    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+    return res.json({
+      ...article,
+      source: "مفاتیح‌الجنان؛ نسخه دیجیتال پروژه aminpaydar/Mafatih (مجوز Apache-2.0)",
+      translator: "ترجمه فارسی مندرج در منبع: استاد حسین انصاریان",
+      notice: "متن عربی و ترجمه مطابق بلوک‌های منبع نمایش داده می‌شوند؛ برای بررسی نسخه چاپی و اختلاف نسخه‌ها به مأخذ مراجعه کنید."
+    });
+  } catch (error) {
+    console.error("Mafatih article failed:", error.message);
+    return res.status(503).json({ error: "دریافت متن کامل مفاتیح فعلاً ممکن نشد." });
+  }
+});
+
+
 app.get("/api/hadith-library/status", (req, res) => {
   res.set("Cache-Control", "no-store");
   const status = getPrimaryHadithStatus();
