@@ -867,7 +867,7 @@ app.post("/api/translate/text", async (req, res) => {
       return res.json({ translation: cached.text, cached: true, notice: cached.notice });
     }
     const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
-    const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
+    const model = process.env.GROQ_MODEL || (process.env.GROQ_API_KEY ? "llama-3.3-70b-versatile" : (process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b"));
     if (!apiKey) return res.status(503).json({
       error: "کلید هوش مصنوعی روی سرور تنظیم نشده است؛ ترجمه هوشمند فعلاً فعال نیست.",
       aiConfigured: false
