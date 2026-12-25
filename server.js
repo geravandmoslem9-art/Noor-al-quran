@@ -236,12 +236,13 @@ app.get("/api/duas/catalog", async (req, res) => {
       articles = articles.filter(item => normalized(item.title).includes(needle) ||
         normalized(item.section).includes(needle) || normalized(item.chapter).includes(needle));
     }
+    const limit = Math.max(1, Math.min(1500, Number.parseInt(req.query.limit, 10) || 100));
     res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
     return res.json({
       source: "aminpaydar/Mafatih — Apache-2.0",
       translator: "ترجمه فارسی مندرج در منبع: استاد حسین انصاریان",
       total: articles.length,
-      articles: articles.slice(0, 100).map(({ items, ...item }) => item)
+      articles: articles.slice(0, limit).map(({ items, ...item }) => item)
     });
   } catch (error) {
     console.error("Mafatih catalog failed:", error.message);
