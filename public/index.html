@@ -692,7 +692,7 @@
   });
 })();
 </script>
-<script src="/quran-audio.js?v=1" defer></script>
+<script src="/quran-audio.js?v=2" defer></script>
 <script src="/app.js?v=74" defer></script>
 <script>
 (function () {
@@ -713,7 +713,7 @@
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=78", { updateViaCache: "none" }).catch(function (error) {
+      navigator.serviceWorker.register("/sw.js?v=79", { updateViaCache: "none" }).catch(function (error) {
         console.warn("نورالقرآن: ثبت حالت آفلاین انجام نشد.", error);
       });
     });
