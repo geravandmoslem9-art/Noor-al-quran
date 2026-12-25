@@ -552,8 +552,10 @@ async function loadSurahReader() {
           "https://everyayah.com/data/Parhizgar_48kbps/" + fileName
         ];
       }
-      // AlQuran Cloud ayah CDN uses the global Quran ayah number.
+      // Maqra mirror has a checksum-verified file for every Quran ayah;
+      // the original EveryAyah directory and AlQuran Cloud remain fallbacks.
       return [
+        "https://huggingface.co/datasets/maqra-project/abdul-basit-murattal-192kbps/resolve/main/" + fileName,
         "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/" + Number(item.number) + ".mp3",
         "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/" + fileName
       ];
@@ -706,7 +708,13 @@ async function loadSurahReader() {
       audioStatus.textContent = "فایل صوتی از هیچ‌یک از دو منبع دریافت نشد؛ اتصال اینترنت یا دسترسی به میزبان صوت را بررسی کنید.";
     });
     audioControls.append(audioPlayButton, audioStopButton, audioNextButton, audioDownload);
-    audioPanel.append(audioTitle, reciterLabel, reciterSelect, ayahLabel, ayahSelect, audioControls, audioStatus, audioElement);
+    const audioAttribution = document.createElement("a");
+    audioAttribution.href = "https://everyayah.com/";
+    audioAttribution.target = "_blank";
+    audioAttribution.rel = "noopener noreferrer";
+    audioAttribution.textContent = "منبع فایل‌های آیه‌به‌آیه و آرشیو صوت: EveryAyah / Maqra";
+    audioAttribution.style.cssText = "font-size:12px;color:#52705e";
+    audioPanel.append(audioTitle, reciterLabel, reciterSelect, ayahLabel, ayahSelect, audioControls, audioStatus, audioElement, audioAttribution);
     output.appendChild(audioPanel);
     updateAudioDownload();
 
