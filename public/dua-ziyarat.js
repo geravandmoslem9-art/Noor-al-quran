@@ -153,8 +153,8 @@ async function loadMafatihCatalog(){
    const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.textContent="مفاتیح‌الجنان (متن کامل)";chip.setAttribute("aria-pressed","false");
    chip.addEventListener("click",()=>{active=chip.textContent;filters.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.textContent===active)));draw()});
    filters.appendChild(chip);
-   $("status").textContent="بانک مفاتیح‌الجنان بارگذاری شد؛ "+data.total.toLocaleString("fa-IR")+" مدخل کامل در دسترس است، "+added.toLocaleString("fa-IR")+" مدخل تازه و "+linked.toLocaleString("fa-IR")+" مدخل قبلی به متن کامل متصل شد.";
    draw();
+   $("status").textContent="بانک مفاتیح‌الجنان بارگذاری شد؛ "+data.total.toLocaleString("fa-IR")+" مدخل کامل در دسترس است، "+added.toLocaleString("fa-IR")+" مدخل تازه و "+linked.toLocaleString("fa-IR")+" مدخل قبلی به متن کامل متصل شد.";
   }else if(linked){$("status").textContent="بانک مفاتیح‌الجنان بارگذاری شد؛ "+data.total.toLocaleString("fa-IR")+" مدخل کامل در دسترس است و "+linked.toLocaleString("fa-IR")+" مدخل به متن اصلی متصل شد.";}
  }catch(error){console.warn("Mafatih catalog unavailable:",error.message)}
 }
