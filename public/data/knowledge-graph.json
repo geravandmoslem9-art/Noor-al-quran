@@ -2535,7 +2535,8 @@
       "description": "فیلسوف و دانشمند برجسته جهان اسلام؛ آثار او در منطق، فلسفه و پزشکی در سنت علمی اسلامی و فراتر از آن اثرگذار بوده‌اند.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=ibn-sina",
-      "details": "الشفاء؛ النجاة؛ القانون فی الطب؛ دانشنامه علایی"
+      "details": "الشفاء؛ النجاة؛ القانون فی الطب؛ دانشنامه علایی",
+      "atlasEntryId": "ibn-sina"
     },
     {
       "id": "ijtihad",
@@ -2544,7 +2545,8 @@
       "description": "استنباط روشمند حکم شرعی از ادله معتبر؛ تعریف منابع و روش اجتهاد میان مکاتب فقهی تفاوت‌هایی دارد.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=ijtihad",
-      "details": "معالم الأصول؛ فرائد الأصول؛ کفایة الأصول؛ آثار اصول فقه اهل‌سنت"
+      "details": "معالم الأصول؛ فرائد الأصول؛ کفایة الأصول؛ آثار اصول فقه اهل‌سنت",
+      "atlasEntryId": "ijtihad"
     },
     {
       "id": "ethics-family",
@@ -2553,7 +2555,8 @@
       "description": "مجموعه‌ای از آموزه‌های قرآنی و روایی درباره کرامت انسان، عدالت، محبت، مسئولیت خانوادگی، حقوق همسران و تربیت فرزند؛ احکام حقوقی باید از توصیه‌های اخلاقی تفکیک شوند.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=ethics-family",
-      "details": "قرآن؛ روم ۲۱، نساء ۱۹، اسراء ۲۳ تا ۲۴ و تحریم ۶؛ الکافی؛ کتاب العشرة؛ نهج‌البلاغه؛ نامه ۳۱"
+      "details": "قرآن؛ روم ۲۱، نساء ۱۹، اسراء ۲۳ تا ۲۴ و تحریم ۶؛ الکافی؛ کتاب العشرة؛ نهج‌البلاغه؛ نامه ۳۱",
+      "atlasEntryId": "ethics-family"
     },
     {
       "id": "imam-sadiq",
@@ -2562,7 +2565,8 @@
       "description": "امام ششم امامیه؛ شبکه شاگردان، مناظرات، فقه و حدیث از محورهای پرونده علمی ایشان است.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=imam-sadiq",
-      "details": "الکافی؛ رجال الکشی؛ رجال النجاشی؛ الإرشاد شیخ مفید"
+      "details": "الکافی؛ رجال الکشی؛ رجال النجاشی؛ الإرشاد شیخ مفید",
+      "atlasEntryId": "imam-sadiq"
     },
     {
       "id": "imam-hasan",
@@ -2571,7 +2575,8 @@
       "description": "امام دوم امامیه؛ صلح با معاویه و شرایط سیاسی آن از محورهای اصلی مطالعه تاریخی است.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=imam-hasan",
-      "details": "الإرشاد شیخ مفید؛ مقاتل الطالبیین ابوالفرج اصفهانی"
+      "details": "الإرشاد شیخ مفید؛ مقاتل الطالبیین ابوالفرج اصفهانی",
+      "atlasEntryId": "imam-hasan"
     },
     {
       "id": "imam-husayn",
@@ -2580,7 +2585,8 @@
       "description": "امام سوم امامیه؛ پرونده عاشورا باید زمینه‌های قیام، نامه‌ها، مسیر حرکت، گزارش‌های مقتل و اختلاف نقل‌ها را جداگانه بررسی کند.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=imam-husayn",
-      "details": "الإرشاد شیخ مفید؛ تاریخ طبری؛ أنساب الأشراف بلاذری"
+      "details": "الإرشاد شیخ مفید؛ تاریخ طبری؛ أنساب الأشراف بلاذری",
+      "atlasEntryId": "imam-husayn"
     },
     {
       "id": "imam-sajjad",
@@ -2589,7 +2595,8 @@
       "description": "امام چهارم امامیه؛ صحیفه سجادیه و دعاهای منسوب به ایشان از محورهای میراث معنوی و حدیثی است.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=imam-sajjad",
-      "details": "الصحیفة السجادیة؛ الإرشاد شیخ مفید"
+      "details": "الصحیفة السجادیة؛ الإرشاد شیخ مفید",
+      "atlasEntryId": "imam-sajjad"
     },
     {
       "id": "imam-rida",
@@ -2598,7 +2605,8 @@
       "description": "امام هشتم امامیه؛ زندگی در مدینه و خراسان، ولایتعهدی، مناظرات و آثار منسوب به ایشان باید با بررسی منابع گزارش شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=imam-rida",
-      "details": "عیون أخبار الرضا؛ الکافی؛ الإرشاد شیخ مفید"
+      "details": "عیون أخبار الرضا؛ الکافی؛ الإرشاد شیخ مفید",
+      "atlasEntryId": "imam-rida"
     },
     {
       "id": "imam-baqir",
@@ -2607,7 +2615,8 @@
       "description": "امام پنجم امامیه؛ گسترش آموزش معارف و نقل حدیث در دوره ایشان از موضوعات اصلی پژوهش است.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=imam-baqir",
-      "details": "الکافی؛ رجال الکشی؛ الإرشاد شیخ مفید"
+      "details": "الکافی؛ رجال الکشی؛ الإرشاد شیخ مفید",
+      "atlasEntryId": "imam-baqir"
     },
     {
       "id": "imam-kazim",
@@ -2616,7 +2625,8 @@
       "description": "امام هفتم امامیه؛ زندگی علمی، ارتباط با اصحاب و شرایط سیاسی عصر عباسی از محورهای مطالعه است.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=imam-kazim",
-      "details": "الکافی؛ الإرشاد شیخ مفید"
+      "details": "الکافی؛ الإرشاد شیخ مفید",
+      "atlasEntryId": "imam-kazim"
     },
     {
       "id": "imam-mahdi",
@@ -2625,7 +2635,8 @@
       "description": "امام دوازدهم در اعتقاد امامیه؛ مباحث ولادت، غیبت صغری و کبری، نیابت و مهدویت نیازمند تفکیک گزارش‌های تاریخی و باورهای کلامی است.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=imam-mahdi",
-      "details": "الکافی، کتاب الحجة؛ کمال الدین و تمام النعمة؛ الغیبة شیخ طوسی"
+      "details": "الکافی، کتاب الحجة؛ کمال الدین و تمام النعمة؛ الغیبة شیخ طوسی",
+      "atlasEntryId": "imam-mahdi"
     },
     {
       "id": "imam-ali",
@@ -2634,7 +2645,8 @@
       "description": "امام نخست در مذهب امامیه؛ پرونده موضوعی شامل زندگی، خلافت، قضاوت، نهج‌البلاغه و گزارش‌های تاریخی.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=imam-ali",
-      "details": "نهج‌البلاغه؛ الإرشاد شیخ مفید؛ أنساب الأشراف بلاذری"
+      "details": "نهج‌البلاغه؛ الإرشاد شیخ مفید؛ أنساب الأشراف بلاذری",
+      "atlasEntryId": "imam-ali"
     },
     {
       "id": "bihar",
@@ -2643,7 +2655,8 @@
       "description": "مجموعه بزرگ روایی علامه محمدباقر مجلسی؛ کتابی گردآورنده با روایات و نقل‌های متنوع که اعتبار هر روایت باید مستقل بررسی شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=bihar",
-      "details": "بحار الأنوار؛ مقدمه و موضع روایت؛ منابع اولیه‌ای که مجلسی از آن‌ها نقل کرده است"
+      "details": "بحار الأنوار؛ مقدمه و موضع روایت؛ منابع اولیه‌ای که مجلسی از آن‌ها نقل کرده است",
+      "atlasEntryId": "bihar"
     },
     {
       "id": "fiqh-taqlid",
@@ -2652,7 +2665,8 @@
       "description": "در فقه امامیه، رجوع غیرمجتهد به مجتهد واجد شرایط برای عمل به احکام؛ شرایط مرجع تقلید و احکام رجوع تابع رساله و نظر مرجع است.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=fiqh-taqlid",
-      "details": "رساله‌های توضیح‌المسائل مراجع؛ نسخه و تاریخ هر فتوا باید ثبت شود؛ منابع اصول فقه"
+      "details": "رساله‌های توضیح‌المسائل مراجع؛ نسخه و تاریخ هر فتوا باید ثبت شود؛ منابع اصول فقه",
+      "atlasEntryId": "fiqh-taqlid"
     },
     {
       "id": "siffin",
@@ -2661,7 +2675,8 @@
       "description": "درگیری میان سپاه امام علی (ع) و سپاه معاویه در سال ۳۷ هجری؛ گزارش‌های آن در منابع تاریخی و کلامی با تفاوت و جهت‌گیری‌های روایی همراه‌اند.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=siffin",
-      "details": "وقعة صفین نصر بن مزاحم؛ تاریخ طبری؛ حوادث سال ۳۷؛ شرح نهج‌البلاغه ابن ابی‌الحدید"
+      "details": "وقعة صفین نصر بن مزاحم؛ تاریخ طبری؛ حوادث سال ۳۷؛ شرح نهج‌البلاغه ابن ابی‌الحدید",
+      "atlasEntryId": "siffin"
     },
     {
       "id": "fiqh-khums",
@@ -2670,7 +2685,8 @@
       "description": "یکی از واجبات مالی در فقه اسلامی؛ دامنه موارد تعلق خمس و محاسبه آن در فقه امامیه و فتاوای مراجع باید با ذکر مرجع و تاریخ بررسی شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=fiqh-khums",
-      "details": "قرآن؛ انفال ۴۱؛ تحریر الوسیله و رساله‌های عملیه مراجع؛ جواهر الکلام"
+      "details": "قرآن؛ انفال ۴۱؛ تحریر الوسیله و رساله‌های عملیه مراجع؛ جواهر الکلام",
+      "atlasEntryId": "fiqh-khums"
     },
     {
       "id": "dua-abu-hamza",
@@ -2679,7 +2695,8 @@
       "description": "دعای منسوب به امام سجاد (ع) و نقل‌شده از ابوحمزه ثمالی؛ از دعاهای مشهور سحرهای ماه رمضان در سنت شیعی.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=dua-abu-hamza",
-      "details": "مصباح المتهجد شیخ طوسی؛ إقبال الأعمال؛ مفاتیح الجنان"
+      "details": "مصباح المتهجد شیخ طوسی؛ إقبال الأعمال؛ مفاتیح الجنان",
+      "atlasEntryId": "dua-abu-hamza"
     },
     {
       "id": "dua-nudba",
@@ -2688,7 +2705,8 @@
       "description": "دعایی درباره حمد الهی، تاریخ هدایت و انتظار؛ در سنت شیعی به‌ویژه در صبح جمعه و برخی مناسبت‌ها خوانده می‌شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=dua-nudba",
-      "details": "مصباح الزائر سید ابن‌طاووس؛ مفاتیح الجنان"
+      "details": "مصباح الزائر سید ابن‌طاووس؛ مفاتیح الجنان",
+      "atlasEntryId": "dua-nudba"
     },
     {
       "id": "fiqh-zakat",
@@ -2697,7 +2715,8 @@
       "description": "واجب مالی با موارد و شرایط مشخص در فقه؛ دامنه موارد زکات و شرایط وجوب میان تقریرهای فقهی تفاوت دارد.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=fiqh-zakat",
-      "details": "قرآن؛ توبه ۶۰ و ۱۰۳؛ شرایع الاسلام محقق حلی؛ رساله‌های عملیه مراجع"
+      "details": "قرآن؛ توبه ۶۰ و ۱۰۳؛ شرایع الاسلام محقق حلی؛ رساله‌های عملیه مراجع",
+      "atlasEntryId": "fiqh-zakat"
     },
     {
       "id": "ziyarat-amin-allah",
@@ -2706,7 +2725,8 @@
       "description": "زیارتی منسوب به امام سجاد (ع) و نقل‌شده در منابع زیارتی؛ متن عربی و ترجمه باید با نسخه معتبر تطبیق داده شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=ziyarat-amin-allah",
-      "details": "کامل الزیارات ابن قولویه؛ تهذیب الأحکام شیخ طوسی؛ مفاتیح الجنان"
+      "details": "کامل الزیارات ابن قولویه؛ تهذیب الأحکام شیخ طوسی؛ مفاتیح الجنان",
+      "atlasEntryId": "ziyarat-amin-allah"
     },
     {
       "id": "ziyarat-jamia",
@@ -2715,7 +2735,8 @@
       "description": "زیارتی جامع در توصیف جایگاه اهل‌بیت (ع)، نقل‌شده از امام هادی (ع)؛ شرح مفاهیم و بررسی سند باید به منابع حدیثی و شرح‌های معتبر ارجاع دهد.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=ziyarat-jamia",
-      "details": "من لا یحضره الفقیه؛ نقل زیارت؛ مفاتیح الجنان؛ شرح‌های معتبر زیارت جامعه"
+      "details": "من لا یحضره الفقیه؛ نقل زیارت؛ مفاتیح الجنان؛ شرح‌های معتبر زیارت جامعه",
+      "atlasEntryId": "ziyarat-jamia"
     },
     {
       "id": "khui",
@@ -2724,7 +2745,8 @@
       "description": "از مراجع و اصولیان برجسته شیعه در سده چهاردهم هجری؛ معرفی فتاوا باید به رساله و استفتائات رسمی با تاریخ ارجاع دهد.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=khui",
-      "details": "معجم رجال الحدیث؛ مصباح الفقاهة؛ محاضرات فی أصول الفقه"
+      "details": "معجم رجال الحدیث؛ مصباح الفقاهة؛ محاضرات فی أصول الفقه",
+      "atlasEntryId": "khui"
     },
     {
       "id": "sadr",
@@ -2733,7 +2755,8 @@
       "description": "فقیه و متفکر شیعه با آثار اثرگذار در اصول فقه، اقتصاد و فلسفه؛ هر نظریه باید در بستر اثر اصلی او بررسی شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=sadr",
-      "details": "دروس فی علم الأصول؛ اقتصادنا؛ فلسفتنا"
+      "details": "دروس فی علم الأصول؛ اقتصادنا؛ فلسفتنا",
+      "atlasEntryId": "sadr"
     },
     {
       "id": "shafaat",
@@ -2742,7 +2765,8 @@
       "description": "شفاعت در قرآن مقید به اذن الهی است؛ تفسیر حدود و مصادیق آن در مکاتب اسلامی نیازمند بررسی آیات و روایات است.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=shafaat",
-      "details": "قرآن؛ بقره ۲۵۵، طه ۱۰۹، انبیاء ۲۸ و زمر ۴۴؛ تفاسیر المیزان و مجمع‌البیان"
+      "details": "قرآن؛ بقره ۲۵۵، طه ۱۰۹، انبیاء ۲۸ و زمر ۴۴؛ تفاسیر المیزان و مجمع‌البیان",
+      "atlasEntryId": "shafaat"
     },
     {
       "id": "suhrawardi",
@@ -2751,7 +2775,8 @@
       "description": "فیلسوف ایرانی و بنیان‌گذار مکتب اشراق؛ آثار او پیوندی میان برهان فلسفی و معرفت نوری برقرار می‌کنند.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=suhrawardi",
-      "details": "حکمة الإشراق؛ التلویحات؛ شرح‌های قطب‌الدین شیرازی"
+      "details": "حکمة الإشراق؛ التلویحات؛ شرح‌های قطب‌الدین شیرازی",
+      "atlasEntryId": "suhrawardi"
     },
     {
       "id": "mulla-sadra",
@@ -2760,7 +2785,8 @@
       "description": "فیلسوف ایرانی و بنیان‌گذار حکمت متعالیه؛ معرفی اندیشه او باید بر متن اسفار و دیگر آثارش استوار باشد.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=mulla-sadra",
-      "details": "الأسفار الأربعة؛ الشواهد الربوبیة؛ شرح حال‌ها و کتاب‌شناسی تخصصی"
+      "details": "الأسفار الأربعة؛ الشواهد الربوبیة؛ شرح حال‌ها و کتاب‌شناسی تخصصی",
+      "atlasEntryId": "mulla-sadra"
     },
     {
       "id": "hasan-treaty",
@@ -2769,7 +2795,8 @@
       "description": "پیمان صلح امام حسن (ع) با معاویه پس از تحولات سیاسی و نظامی؛ بندها و شرایط پیمان در گزارش‌های تاریخی با اختلاف نقل شده و باید مأخذ هر بند مشخص باشد.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=hasan-treaty",
-      "details": "الإرشاد شیخ مفید؛ مقاتل الطالبیین ابوالفرج اصفهانی؛ تاریخ طبری؛ حوادث سال ۴۱؛ أنساب الأشراف بلاذری"
+      "details": "الإرشاد شیخ مفید؛ مقاتل الطالبیین ابوالفرج اصفهانی؛ تاریخ طبری؛ حوادث سال ۴۱؛ أنساب الأشراف بلاذری",
+      "atlasEntryId": "hasan-treaty"
     },
     {
       "id": "adl",
@@ -2778,7 +2805,8 @@
       "description": "بحث از حکمت و عدالت خداوند و نسبت آن با اختیار، تکلیف، رنج و پاداش؛ در کلام امامیه از اصول اعتقادی شمرده می‌شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=adl",
-      "details": "قرآن؛ نساء ۴۰، کهف ۴۹ و فصلت ۴۶؛ شرح تجرید الاعتقاد؛ أوائل المقالات شیخ مفید"
+      "details": "قرآن؛ نساء ۴۰، کهف ۴۹ و فصلت ۴۶؛ شرح تجرید الاعتقاد؛ أوائل المقالات شیخ مفید",
+      "atlasEntryId": "adl"
     },
     {
       "id": "islamic-irfan",
@@ -2787,7 +2815,8 @@
       "description": "سنت‌های نظری و عملی معرفت و سلوک در جهان اسلام؛ عرفان شیعی، عرفان نظری و تصوف تاریخی یکسان نیستند و باید با زمینه و منابع هر جریان بررسی شوند.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=islamic-irfan",
-      "details": "مصباح الهدایة امام خمینی؛ فصوص الحکم ابن عربی؛ با معرفی جایگاه و اختلاف‌نظرها؛ منازل السائرین خواجه عبدالله انصاری"
+      "details": "مصباح الهدایة امام خمینی؛ فصوص الحکم ابن عربی؛ با معرفی جایگاه و اختلاف‌نظرها؛ منازل السائرین خواجه عبدالله انصاری",
+      "atlasEntryId": "islamic-irfan"
     },
     {
       "id": "ghadir-place",
@@ -2796,7 +2825,8 @@
       "description": "مکانی میان مکه و مدینه که در گزارش واقعه غدیر جایگاه دارد؛ تعیین موقعیت دقیق تاریخی آن در نقشه‌ها نیازمند احتیاط جغرافیایی است.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=ghadir-place",
-      "details": "معجم البلدان؛ منابع حدیث غدیر در دو سنت"
+      "details": "معجم البلدان؛ منابع حدیث غدیر در دو سنت",
+      "atlasEntryId": "ghadir-place"
     },
     {
       "id": "uhud",
@@ -2805,7 +2835,8 @@
       "description": "نبرد احد در سال سوم هجری؛ آیات سوره آل‌عمران درباره پیامدهای آن، انضباط جمعی و آزمون مؤمنان بحث می‌کند.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=uhud",
-      "details": "قرآن؛ سوره آل‌عمران، آیات ۱۲۱ تا ۱۷۹؛ سیره ابن‌هشام؛ تاریخ طبری؛ حوادث سال ۳ هجری"
+      "details": "قرآن؛ سوره آل‌عمران، آیات ۱۲۱ تا ۱۷۹؛ سیره ابن‌هشام؛ تاریخ طبری؛ حوادث سال ۳ هجری",
+      "atlasEntryId": "uhud"
     },
     {
       "id": "badr",
@@ -2814,7 +2845,8 @@
       "description": "از نخستین رویارویی‌های بزرگ مسلمانان با قریش در سال دوم هجری؛ قرآن در سوره انفال به زمینه‌ها و پیامدهای آن اشاره می‌کند.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=badr",
-      "details": "قرآن؛ سوره انفال؛ سیره ابن‌هشام؛ تاریخ طبری؛ حوادث سال ۲ هجری"
+      "details": "قرآن؛ سوره انفال؛ سیره ابن‌هشام؛ تاریخ طبری؛ حوادث سال ۲ هجری",
+      "atlasEntryId": "badr"
     },
     {
       "id": "makkah-conquest",
@@ -2823,7 +2855,8 @@
       "description": "ورود سپاه مسلمانان به مکه در سال هشتم هجری پس از نقض پیمان حدیبیه؛ جزئیات سیره باید از گزارش‌های تاریخی و سیره‌ای بررسی شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=makkah-conquest",
-      "details": "سیره ابن‌هشام؛ تاریخ طبری؛ حوادث سال ۸ هجری؛ المغازی واقدی؛ با ارزیابی سند و روش مؤلف"
+      "details": "سیره ابن‌هشام؛ تاریخ طبری؛ حوادث سال ۸ هجری؛ المغازی واقدی؛ با ارزیابی سند و روش مؤلف",
+      "atlasEntryId": "makkah-conquest"
     },
     {
       "id": "islamic-philosophy",
@@ -2832,7 +2865,8 @@
       "description": "سنت فلسفی شکل‌گرفته در جهان اسلام با جریان‌هایی چون مشاء، اشراق و حکمت متعالیه؛ نسبت هر فیلسوف با سنت‌های کلامی و عرفانی باید دقیق معرفی شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=islamic-philosophy",
-      "details": "الشفاء ابن‌سینا؛ حکمة الإشراق سهروردی؛ الأسفار الأربعة ملاصدرا؛ بدایة الحکمة و نهایة الحکمة"
+      "details": "الشفاء ابن‌سینا؛ حکمة الإشراق سهروردی؛ الأسفار الأربعة ملاصدرا؛ بدایة الحکمة و نهایة الحکمة",
+      "atlasEntryId": "islamic-philosophy"
     },
     {
       "id": "qum",
@@ -2841,7 +2875,8 @@
       "description": "از مراکز مهم حدیثی و حوزوی شیعه؛ تاریخ شکل‌گیری حوزه قم و نقش خاندان‌های حدیثی در آن موضوع پژوهش تاریخی است.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=qum",
-      "details": "تاریخ قم حسن بن محمد قمی؛ معجم البلدان؛ منابع تاریخ حوزه‌های شیعه"
+      "details": "تاریخ قم حسن بن محمد قمی؛ معجم البلدان؛ منابع تاریخ حوزه‌های شیعه",
+      "atlasEntryId": "qum"
     },
     {
       "id": "karbala-place",
@@ -2850,7 +2885,8 @@
       "description": "شهر عراق و محل رخداد عاشورا؛ تاریخ شهر و توسعه حرم باید از تاریخ‌نگاری محلی و منابع زیارت جداگانه بررسی شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=karbala-place",
-      "details": "تاریخ کربلا؛ منابع محلی معتبر؛ معجم البلدان؛ الإرشاد شیخ مفید"
+      "details": "تاریخ کربلا؛ منابع محلی معتبر؛ معجم البلدان؛ الإرشاد شیخ مفید",
+      "atlasEntryId": "karbala-place"
     },
     {
       "id": "kufa",
@@ -2859,7 +2895,8 @@
       "description": "شهر مهم عراق که در دوره اسلامی مرکز سیاسی و علمی شد و در رخدادهای خلافت امام علی (ع) و واقعه کربلا نقش دارد.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=kufa",
-      "details": "معجم البلدان یاقوت حموی؛ تاریخ طبری؛ وقعة صفین نصر بن مزاحم"
+      "details": "معجم البلدان یاقوت حموی؛ تاریخ طبری؛ وقعة صفین نصر بن مزاحم",
+      "atlasEntryId": "kufa"
     },
     {
       "id": "majma-bayan",
@@ -2868,7 +2905,8 @@
       "description": "تفسیر قرآن اثر فضل بن حسن طبرسی؛ از تفاسیر مهم امامیه با توجه به قرائت‌ها، لغت، اعراب، شأن نزول و مباحث تفسیری.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=majma-bayan",
-      "details": "مجمع‌البیان؛ مقدمه و ذیل آیات"
+      "details": "مجمع‌البیان؛ مقدمه و ذیل آیات",
+      "atlasEntryId": "majma-bayan"
     },
     {
       "id": "mutahhari",
@@ -2877,7 +2915,8 @@
       "description": "نویسنده و متفکر معاصر شیعه در حوزه فلسفه، کلام، اخلاق و جامعه؛ آثار و سخنرانی‌ها باید با مشخصات چاپ و تاریخ انتشار معرفی شوند.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=mutahhari",
-      "details": "مجموعه آثار شهید مطهری؛ مشخصات چاپ هر مجلد؛ عدل الهی؛ امامت و رهبری"
+      "details": "مجموعه آثار شهید مطهری؛ مشخصات چاپ هر مجلد؛ عدل الهی؛ امامت و رهبری",
+      "atlasEntryId": "mutahhari"
     },
     {
       "id": "mashhad",
@@ -2886,7 +2925,8 @@
       "description": "شهر خراسان و محل حرم امام علی بن موسی الرضا (ع)؛ تاریخ توس، سناباد و شکل‌گیری شهر مشهد باید از منابع تاریخی و جغرافیایی بررسی شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=mashhad",
-      "details": "عیون أخبار الرضا؛ معجم البلدان؛ تاریخ محلی خراسان"
+      "details": "عیون أخبار الرضا؛ معجم البلدان؛ تاریخ محلی خراسان",
+      "atlasEntryId": "mashhad"
     },
     {
       "id": "mafatih",
@@ -2895,7 +2935,8 @@
       "description": "مجموعه ادعیه، زیارات و اعمال عبادی گردآوری‌شده به دست شیخ عباس قمی؛ این کتاب گردآورنده متون است و مأخذ نخستین هر دعا باید جداگانه ذکر شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=mafatih",
-      "details": "مفاتیح الجنان؛ مقدمه و ارجاعات مؤلف؛ مصباح المتهجد؛ إقبال الأعمال؛ کامل الزیارات"
+      "details": "مفاتیح الجنان؛ مقدمه و ارجاعات مؤلف؛ مصباح المتهجد؛ إقبال الأعمال؛ کامل الزیارات",
+      "atlasEntryId": "mafatih"
     },
     {
       "id": "makkah",
@@ -2904,7 +2945,8 @@
       "description": "شهر مقدس و محل کعبه؛ زادگاه پیامبر اسلام در گزارش مشهور سیره‌ای و مقصد اصلی مناسک حج و عمره.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=makkah",
-      "details": "قرآن کریم؛ سوره‌های بقره، آل‌عمران و فتح؛ معجم البلدان یاقوت حموی؛ اخبار مکه ازرقی"
+      "details": "قرآن کریم؛ سوره‌های بقره، آل‌عمران و فتح؛ معجم البلدان یاقوت حموی؛ اخبار مکه ازرقی",
+      "atlasEntryId": "makkah"
     },
     {
       "id": "mahdi",
@@ -2913,7 +2955,89 @@
       "description": "باور به امام مهدی (عج) و ظهور عدالت‌گستر او؛ بررسی تاریخی غیبت، روایات و دیدگاه‌های مذاهب باید از هم تفکیک شود.",
       "status": "catalogued",
       "url": "/islamic-encyclopedia.html?entry=mahdi",
-      "details": "کمال الدین صدوق؛ الغیبة نعمانی؛ الغیبة شیخ طوسی؛ الکافی؛ کتاب الحجة"
+      "details": "کمال الدین صدوق؛ الغیبة نعمانی؛ الغیبة شیخ طوسی؛ الکافی؛ کتاب الحجة",
+      "atlasEntryId": "mahdi"
+    },
+    {
+      "id": "asbab-nuzul",
+      "type": "concept",
+      "title": "اسباب نزول",
+      "description": "گزارش‌هایی درباره زمینه یا رخداد مرتبط با نزول آیات؛ اعتبار هر گزارش و گستره دلالت آن باید جداگانه سنجیده شود.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?entry=asbab-nuzul",
+      "details": "أسباب النزول الواحدی؛ لباب النقول سیوطی؛ تفاسیر روایی و تاریخی"
+    },
+    {
+      "id": "prophet-ali",
+      "type": "person",
+      "title": "امیرالمؤمنین علی بن ابی‌طالب (ع)",
+      "description": "امام نخست در اعتقاد امامیه و از شخصیت‌های محوری تاریخ آغاز اسلام؛ پرونده او باید نصوص فضائل، گزارش‌های خلافت، جنگ‌ها و میراث خطبه‌ها را جداگانه بررسی کند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?entry=prophet-ali",
+      "details": "قرآن؛ آیات مرتبط با شأن نزول با بررسی اختلاف تفاسیر؛ نهج‌البلاغه؛ الإرشاد شیخ مفید؛ الغارات ثقفی؛ تاریخ طبری"
+    },
+    {
+      "id": "tafsir-mizan",
+      "type": "book",
+      "title": "تفسیر المیزان",
+      "description": "تفسیر قرآن اثر علامه سید محمدحسین طباطبایی؛ روش تفسیر قرآن به قرآن از ویژگی‌های شناخته‌شده آن است.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?entry=tafsir-mizan",
+      "details": "المیزان فی تفسیر القرآن؛ مقدمه و ذیل آیات"
+    },
+    {
+      "id": "jamal",
+      "type": "event",
+      "title": "جنگ جمل",
+      "description": "درگیری سال ۳۶ هجری میان سپاه امام علی (ع) و گروهی از مخالفان سیاسی او؛ گزارش‌ها باید با مقایسه منابع تاریخی بررسی شوند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?entry=jamal",
+      "details": "تاریخ طبری؛ حوادث سال ۳۶ هجری؛ أنساب الأشراف بلاذری؛ الجمل شیخ مفید"
+    },
+    {
+      "id": "fatima-masuma",
+      "type": "person",
+      "title": "حضرت فاطمه معصومه (س)",
+      "description": "از بانوان خاندان امام موسی کاظم (ع) و خواهر امام رضا (ع) در گزارش‌های مشهور شیعی؛ جزئیات زندگی و سفر به قم باید به منابع تاریخی ارجاع داده شود.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?entry=fatima-masuma",
+      "details": "تاریخ قم حسن بن محمد قمی؛ بحار الأنوار؛ ابواب مربوط؛ منابع تاریخ محلی قم"
+    },
+    {
+      "id": "tus",
+      "type": "place",
+      "title": "طوس و سناباد",
+      "description": "ناحیه‌ای تاریخی در خراسان که سناباد و مشهد کنونی با تاریخ آن پیوند دارند؛ جغرافیای تاریخی و تحول نام‌ها باید بررسی شود.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?entry=tus",
+      "details": "معجم البلدان یاقوت حموی؛ عیون أخبار الرضا؛ تاریخ محلی خراسان"
+    },
+    {
+      "id": "quran-sciences",
+      "type": "concept",
+      "title": "علوم قرآن",
+      "description": "دانش‌های مرتبط با متن و فهم قرآن، از جمله تاریخ نزول، جمع و تدوین، قرائات، محکم و متشابه، ناسخ و منسوخ، اسباب نزول و اعجاز.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?entry=quran-sciences",
+      "details": "البرهان فی علوم القرآن زرکشی؛ الإتقان فی علوم القرآن سیوطی؛ مباحث قرآنی در مقدمه تفاسیر"
+    },
+    {
+      "id": "resurrection",
+      "type": "concept",
+      "title": "معاد و رستاخیز",
+      "description": "باور به زندگی پس از مرگ، حساب، پاداش و کیفر؛ آیات قرآن ابعاد جسمانی و اخلاقی معاد را بیان می‌کنند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?entry=resurrection",
+      "details": "قرآن؛ سوره قیامت، واقعه، حاقه و زلزال؛ الاعتقادات شیخ صدوق؛ شرح تجرید الاعتقاد"
+    },
+    {
+      "id": "fiqh-sources",
+      "type": "concept",
+      "title": "منابع استنباط احکام در فقه امامیه",
+      "description": "قرآن، سنت، اجماع و عقل از ادله‌ای هستند که در اصول فقه امامیه برای استنباط احکام بررسی می‌شوند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?entry=fiqh-sources",
+      "details": "معالم الأصول؛ فرائد الأصول؛ کفایة الأصول؛ جواهر الکلام"
     }
   ],
   "edges": [
@@ -9367,6 +9491,94 @@
       "evidenceType": "catalogue",
       "confidence": "catalogued",
       "note": "این ارتباط صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی، حدیثی، رجالی یا استاد و شاگرد را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-asbab-nuzul",
+      "from": "asbab-nuzul",
+      "to": "atlas-category-concepts",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا سندی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-tafsir-mizan",
+      "from": "tafsir-mizan",
+      "to": "atlas-category-books",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا سندی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-jamal",
+      "from": "jamal",
+      "to": "atlas-category-history",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا سندی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-fatima-masuma",
+      "from": "fatima-masuma",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا سندی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-tus",
+      "from": "tus",
+      "to": "atlas-category-places",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا سندی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-quran-sciences",
+      "from": "quran-sciences",
+      "to": "atlas-category-concepts",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا سندی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-resurrection",
+      "from": "resurrection",
+      "to": "atlas-category-concepts",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا سندی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-fiqh-sources",
+      "from": "fiqh-sources",
+      "to": "atlas-category-concepts",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا سندی را اثبات نمی‌کند."
     }
   ]
 }
