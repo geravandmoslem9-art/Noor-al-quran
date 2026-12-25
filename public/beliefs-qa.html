@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b37"><meta name="description" content="پرسشگر اعتقادی و پاسخ به شبهات در نورالقرآن؛ پاسخ پژوهشی با تفکیک آیات، روایات، تحلیل و منابع.">
+<title>پرسشگر اعتقادی و پاسخ به شبهات | نورالقرآن</title>
+<style>
+:root{--g:#174b37;--deep:#0b241e;--gold:#b49a5a;--bg:#f4f6f0;--ink:#20342c;--muted:#68766d;--line:#e1e8dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/2 Tahoma,Arial,sans-serif}.wrap{width:min(920px,calc(100% - 24px));margin:auto}.hero{background:linear-gradient(130deg,var(--deep),var(--g));color:#fff;padding:22px 14px 35px}.nav{display:flex;gap:10px;flex-wrap:wrap}.nav a{border:1px solid #ffffff55;border-radius:99px;padding:4px 12px;color:#fff;text-decoration:none;font-size:12px}.hero h1{font-size:clamp(23px,5vw,34px);margin:18px 0 4px}.hero p{margin:0;color:#e3ecdf}.intro,.panel,.answer,.source{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;margin:14px 0}.intro{margin-top:-15px;position:relative}.muted,.meta{color:var(--muted);font-size:12px}.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0}.topics button{background:#edf3eb;color:#24513e;border:1px solid #d9e4d8;border-radius:10px;padding:9px;font:inherit;font-size:13px}.scope{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 0}.scope label{font-size:13px}.scope input{width:auto}.field{width:100%;border:1px solid #d5dfd3;border-radius:10px;padding:12px;font:inherit;margin:7px 0;background:#fff}.primary{background:var(--g);color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;cursor:pointer}.primary:disabled{opacity:.55}.answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2.1}.source{background:#fbfcfa}.source h3{margin:0;color:var(--g);font-size:15px}.source a{color:var(--g);word-break:break-all}.notice{background:#fff8e9;border:1px solid #eadfbe;border-radius:12px;padding:12px;color:#66552e;font-size:12px}.status{font-size:13px;color:var(--muted)}footer{text-align:center;background:var(--deep);color:#dce8df;padding:15px;border-radius:14px;margin:25px 0;font-size:12px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><nav class="nav"><a href="/">صفحه اصلی</a><a href="/knowledge-hub.html">معارف اسلامی</a><a href="/encyclopedia.html">دانشنامه</a></nav><h1>پرسشگر اعتقادی و پاسخ به شبهات</h1><p>پرسش درباره توحید، عدل، نبوت، امامت، معاد، مهدویت و دیگر معارف اسلامی</p></div></header>
+<main class="wrap">
+<section class="intro"><strong>پژوهش چندلایه با امانت علمی</strong><p class="muted">سامانه ابتدا منابع داخلیِ در دسترس را جست‌وجو می‌کند و سپس در صورت فعال بودن سرویس هوش مصنوعی، پاسخ تحلیلی می‌سازد. پاسخ مدل، نقل مستقیم منبع محسوب نمی‌شود.</p></section>
+<section class="panel">
+<strong>شروع سریع از موضوعات رایج</strong>
+<div class="topics" id="topics">
+<button type="button" data-q="برهان‌های عقلی خداشناسی و توحید چیست؟">خداشناسی و توحید</button>
+<button type="button" data-q="مسئله شر و رنج انسان چگونه با عدل الهی بررسی می‌شود؟">عدل الهی و مسئله شر</button>
+<button type="button" data-q="مهم‌ترین استدلال‌های قرآنی و کلامی درباره امامت چیست؟">امامت</button>
+<button type="button" data-q="آیات و دیدگاه‌های کلامی درباره مهدویت چیست؟">مهدویت</button>
+<button type="button" data-q="دلایل نبوت و ضرورت بعثت پیامبران چیست؟">نبوت</button>
+<button type="button" data-q="معاد جسمانی و روحانی در کلام اسلامی چگونه تبیین می‌شود؟">معاد</button>
+<button type="button" data-q="اختیار انسان و جبر و تفویض در کلام امامیه چگونه بررسی می‌شود؟">جبر و اختیار</button>
+<button type="button" data-q="چگونه می‌توان یک شبهه اعتقادی را منصفانه و مستند ارزیابی کرد؟">روش پاسخ به شبهه</button>
+</div>
+<label for="question"><strong>پرسش شما</strong></label>
+<textarea class="field" id="question" rows="5" maxlength="4000" placeholder="سؤال خود را دقیق بنویسید؛ می‌توانید متن شبهه یا استدلال موردنظر را هم وارد کنید."></textarea>
+<label for="verse"><strong>نشانی آیه (اختیاری)</strong></label>
+<input class="field" id="verse" placeholder="مثلاً 2:255 یا نام موضوع/آیه">
+<strong>منابعی که بررسی شوند</strong>
+<div class="scope">
+<label><input type="checkbox" name="src" value="quran" checked> قرآن و ترجمه‌ها</label>
+<label><input type="checkbox" name="src" value="tafsir" checked> تفاسیر موجود</label>
+<label><input type="checkbox" name="src" value="hadith" checked> روایات کتب اربعه</label>
+<label><input type="checkbox" name="src" value="asbab" checked> شأن نزول</label>
+</div>
+<button class="primary" id="ask">بررسی پرسش و ارائه پاسخ</button>
+<p class="status" id="status" role="status" aria-live="polite">برای آغاز، پرسش را بنویسید یا یکی از موضوعات پیشنهادی را انتخاب کنید.</p>
+</section>
+<section class="answer" id="answer" aria-live="polite">پاسخ پژوهشی در این قسمت نمایش داده می‌شود.</section>
+<section class="panel"><strong>منابع و شواهد بازیابی‌شده</strong><p class="muted">هر مورد با نوع منبع و وضعیت داده نمایش داده می‌شود. نبود نتیجه در بانک داخلی به معنی نبود منبع در همه کتاب‌ها نیست.</p><div id="sources"><p class="muted">پس از ارسال پرسش، منابع بازیابی‌شده اینجا نمایش داده می‌شوند.</p></div></section>
+<div class="notice"><strong>حدود پاسخ:</strong> این ابزار جایگزین فتوا، داوری تخصصی کلامی یا تحقیق کتابخانه‌ای نیست. هیچ حدیث، شماره صفحه یا ارزیابی سندی نباید حدس زده شود. ترجمه ماشینی حدیث، اگر ارائه شود، باید صریحاً بازبینی‌نشده معرفی شود. در موضوعات اختلافی، دیدگاه‌ها و حدود اطمینان باید جداگانه بیان شوند.</div>
+<footer>نورالقرآن — پژوهش در پرتو قرآن و معارف اهل‌بیت (ع)</footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const escText=value=>String(value??"");
+$("topics").addEventListener("click",event=>{const b=event.target.closest("button[data-q]");if(!b)return;$("question").value=b.dataset.q;$("question").focus();});
+function addSource(item){
+ const card=document.createElement("article");card.className="source";
+ const title=document.createElement("h3");title.textContent=item.title||"منبع بازیابی‌شده";card.appendChild(title);
+ const ref=document.createElement("p");ref.className="meta";ref.textContent=item.reference||"ارجاع دقیق در رکورد ثبت نشده";card.appendChild(ref);
+ const body=document.createElement("p");body.textContent=item.text||"متن در رکورد موجود نیست.";card.appendChild(body);
+ const note=document.createElement("p");note.className="notice";note.textContent=item.notice||"وضعیت منبع نیازمند بررسی است.";card.appendChild(note);
+ if(item.sourceUrl){try{const u=new URL(item.sourceUrl);if(u.protocol==="https:"){const a=document.createElement("a");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="مشاهده منبع";card.appendChild(a);}}catch(_){}}
+ $("sources").appendChild(card);
+}
+$("ask").addEventListener("click",async()=>{
+ const question=$("question").value.trim(),verse=$("verse").value.trim();
+ if(!question){$("status").textContent="ابتدا پرسش خود را بنویسید.";return;}
+ const sources=[...document.querySelectorAll('input[name="src"]:checked')].map(x=>x.value);
+ $("ask").disabled=true;$("status").textContent="در حال جست‌وجوی بانک‌های داخلی و آماده‌سازی پاسخ…";
+ $("answer").textContent="در حال بررسی…";$("sources").replaceChildren();
+ try{
+  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,verse,sources})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"درخواست ناموفق بود.");
+  $("answer").textContent=data.answer||"پاسخی دریافت نشد.";
+  const state=data.analysisStatus==="completed"?"تحلیل هوش مصنوعی انجام شد.": "تحلیل هوش مصنوعی در دسترس نبود؛ متن زیر فقط داده‌های بازیابی‌شده را نشان می‌دهد.";
+  $("status").textContent=state+" تعداد منابع بازیابی‌شده: "+(Array.isArray(data.sources)?data.sources.length:0);
+  if(Array.isArray(data.sources)&&data.sources.length)data.sources.forEach(addSource);
+  else $("sources").textContent="برای این پرسش منبعی در بانک‌های انتخاب‌شده بازیابی نشد؛ این موضوع به معنی نبود منبع در همه آثار نیست.";
+ }catch(error){$("status").textContent="خطا: "+error.message;$("answer").textContent="درخواست انجام نشد. اتصال اینترنت یا وضعیت سرویس را بررسی کنید.";}
+ finally{$("ask").disabled=false;}
+});
+})();
+</script>
+</body></html>
