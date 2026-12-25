@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b37">
+<meta name="description" content="فهرست جست‌وجوی دعاها و زیارت‌های مشهور شیعه در نورالقرآن">
+<title>گنجینه دعا و زیارت | نورالقرآن</title>
+<style>
+:root{--g:#174b37;--deep:#0b241e;--gold:#b49a5a;--paper:#f4f6f0;--ink:#20342c;--muted:#68766d;--line:#e1e8dc}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/2 Tahoma,Arial,sans-serif}a{color:inherit;text-decoration:none}.hero{background:linear-gradient(130deg,var(--deep),var(--g));color:#fff;padding:22px 15px 34px}.wrap{width:min(1050px,calc(100% - 26px));margin:auto}.nav{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}.nav a{border:1px solid #ffffff55;border-radius:99px;padding:4px 12px;font-size:12px}.hero h1{font-size:clamp(25px,5vw,36px);margin:18px 0 2px}.hero p{margin:0;color:#e3ecdf}.intro,.panel,.item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:14px 0}.intro{margin-top:-15px;position:relative}.muted{color:var(--muted);font-size:12px}.search{display:flex;gap:8px;flex-wrap:wrap}.search input,.search select{flex:1;min-width:190px;border:1px solid #d5dfd3;border-radius:11px;padding:11px;font:inherit;background:#fff}.search button,.chip{border:0;border-radius:11px;background:var(--g);color:#fff;padding:9px 15px;font:inherit;cursor:pointer}.filters{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.chip{background:#edf3eb;color:#345a42;border:1px solid #dce8d9;font-size:12px}.chip[aria-pressed=true]{background:var(--g);color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:11px}.item{margin:0;padding:14px}.item h3{margin:0;color:var(--g);font-size:16px}.item p{margin:5px 0;font-size:13px}.tag{display:inline-block;background:#f3f1e8;color:#68582c;border-radius:99px;padding:1px 8px;font-size:11px;margin:2px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.actions a{font-size:12px;color:var(--g);font-weight:bold;border:1px solid #dce8d9;border-radius:9px;padding:5px 9px}.empty{padding:18px;text-align:center;color:var(--muted)}footer{margin:25px 0;background:var(--deep);color:#dce8df;padding:15px;text-align:center;border-radius:14px;font-size:12px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><div class="nav"><a href="/">← صفحه اصلی نورالقرآن</a><a href="/heritage-library.html#sahifa">صحیفه سجادیه و میراث دعا</a></div><h1>🤲 گنجینه دعا و زیارت</h1><p>فهرست موضوعی و جست‌وجوی دعاها و زیارت‌های اهل‌بیت (ع)</p></div></header>
+<main class="wrap">
+<section class="intro"><strong>جست‌وجوی دعا و زیارت</strong><p class="muted">نام دعا، زیارت یا موضوعی مانند «رزق»، «باران»، «آمرزش»، «سلامتی» و «امام رضا» را بنویس. می‌توانی فهرست را بر اساس دسته نیز محدود کنی.</p>
+<div class="search"><input id="q" type="search" placeholder="مثلاً دعای رزق، باران، زیارت عاشورا..." autocomplete="off"><select id="kind"><option value="all">همه دعاها و زیارت‌ها</option><option value="دعا">فقط دعاها</option><option value="زیارت">فقط زیارت‌ها</option></select><button id="clear" type="button">پاک‌کردن</button></div>
+<div class="filters" id="filters"></div><p id="status" class="muted" role="status" aria-live="polite"></p></section>
+<div class="grid" id="results"></div>
+<section class="panel"><strong>منابع برای مطالعه متن کامل</strong><p class="muted">این نسخه، فهرست جست‌وجوپذیر مدخل‌ها و کلیدواژه‌هاست. برای متن کامل و ترجمه، پیوند منابع تخصصی باز می‌شود. در مراحل بعد می‌توان متن‌های دارای منبع و مجوز روشن را داخل خود نورالقرآن نیز افزود.</p><div class="actions"><a href="https://www.duas.org/" target="_blank" rel="noopener noreferrer">کتابخانه دعا و زیارت Duas.org</a><a href="https://www.al-islam.org/" target="_blank" rel="noopener noreferrer">کتابخانه معارف اسلامی Al-Islam</a></div></section>
+<footer>نورالقرآن — متن دعا و زیارت باید با ذکر مأخذ، نسخه و ترجمه ارائه شود.</footer>
+</main>
+<script>
+(()=>{
+const entries=[
+{n:"دعای طلب رزق و گشایش روزی",k:"دعا",c:"رزق و گشایش",t:"رزق روزی برکت کسب درآمد فقر بدهی گشایش",d:"مدخل موضوعی برای دعاهای درخواست روزی حلال، برکت در معاش و گشایش اقتصادی.",s:"صحیفه سجادیه، دعاهای مربوط به طلب حاجت و منابع ادعیه معتبر"},
+{n:"دعای طلب باران (نماز استسقاء و دعای باران)",k:"دعا",c:"طبیعت و نیازهای عمومی",t:"باران خشکسالی کم آبی استسقاء آب رحمت",d:"دعا و آداب درخواست باران و نماز استسقاء؛ احکام و کیفیت نماز باید از رساله مرجع تقلید نیز بررسی شود.",s:"کتب دعا و منابع فقهی باب نماز استسقاء"},
+{n:"دعای سلامتی و عافیت",k:"دعا",c:"سلامتی و آرامش",t:"سلامتی عافیت بیماری شفا تندرستی",d:"دعاهای درخواست عافیت، سلامت و پناه‌بردن به خداوند.",s:"صحیفه سجادیه و منابع ادعیه"},
+{n:"دعای فرج",k:"دعا",c:"امام زمان (عج)",t:"فرج ظهور امام زمان تعجیل گشایش",d:"دعا برای فرج و تعجیل در ظهور حضرت ولی‌عصر (عج).",s:"مفاتیح الجنان و منابع معتبر ادعیه"},
+{n:"دعای عهد",k:"دعا",c:"امام زمان (عج)",t:"عهد صبح امام زمان بیعت ظهور",d:"دعای تجدید عهد و پیمان با امام زمان (عج).",s:"مفاتیح الجنان"},
+{n:"دعای توسل",k:"دعا",c:"توسل و حاجت",t:"توسل چهارده معصوم حاجت شفاعت",d:"دعای توسل و درخواست توجه و شفاعت از پیامبر و اهل‌بیت (ع).",s:"مفاتیح الجنان؛ درباره سند و نقل‌های دعا باید به پژوهش‌های مربوط مراجعه کرد."},
+{n:"دعای کمیل",k:"دعا",c:"مناجات و آمرزش",t:"کمیل آمرزش توبه شب جمعه مناجات",d:"مناجات مشهور منسوب به تعلیم امیرالمؤمنین علی (ع)، مشهور به دعای کمیل.",s:"مفاتیح الجنان و منابع دعایی"},
+{n:"دعای ندبه",k:"دعا",c:"امام زمان (عج)",t:"ندبه جمعه انتظار اهل بیت",d:"مناجات و اظهار شوق و اندوه در فراق امام عصر (عج).",s:"مفاتیح الجنان"},
+{n:"دعای جوشن کبیر",k:"دعا",c:"مناجات و آمرزش",t:"جوشن کبیر اسماء الهی شب قدر",d:"دعای بلند مشتمل بر نام‌ها و صفات الهی که در اعمال شب‌های قدر خوانده می‌شود.",s:"مفاتیح الجنان"},
+{n:"دعای مجیر",k:"دعا",c:"مناجات و آمرزش",t:"مجیر آمرزش گناهان ایام البیض",d:"دعایی برای طلب پناه و آمرزش؛ در منابع اعمال ماه رمضان آمده است.",s:"مفاتیح الجنان"},
+{n:"دعای ابوحمزه ثمالی",k:"دعا",c:"مناجات و آمرزش",t:"ابوحمزه سحر رمضان توبه",d:"مناجات سحرهای ماه رمضان منقول از امام سجاد (ع).",s:"مصباح المتهجد و مفاتیح الجنان"},
+{n:"دعای مکارم الاخلاق",k:"دعا",c:"اخلاق و خودسازی",t:"مکارم الاخلاق اخلاق تربیت فضیلت صحیفه",d:"دعای بیستم صحیفه سجادیه درباره تعالی اخلاق و اصلاح رفتار.",s:"صحیفه سجادیه، دعای ۲۰"},
+{n:"دعای والدین",k:"دعا",c:"خانواده و والدین",t:"پدر مادر والدین آمرزش رحمت خانواده",d:"دعا برای پدر و مادر؛ از جمله دعای ۲۴ صحیفه سجادیه.",s:"صحیفه سجادیه، دعای ۲۴"},
+{n:"دعای دفع بلا و حوادث",k:"دعا",c:"حفاظت و امنیت",t:"دفع بلا حادثه خطر امنیت پناه",d:"مدخل گردآورنده دعاهای پناه‌جویی و درخواست حفظ و امنیت؛ متن هر دعا باید با مأخذ مستقل ثبت شود.",s:"صحیفه سجادیه و کتب ادعیه"},
+{n:"دعای هنگام گرفتاری و اندوه",k:"دعا",c:"آرامش و گشایش",t:"غم اندوه گرفتاری اضطراب سختی فرج",d:"دعاهای رفع اندوه، صبر و درخواست گشایش در دشواری‌ها.",s:"صحیفه سجادیه و منابع ادعیه"},
+{n:"زیارت عاشورا",k:"زیارت",c:"زیارت امام حسین (ع)",t:"عاشورا کربلا امام حسین محرم",d:"زیارت مشهور امام حسین (ع) با مضامین سلام، تولی و تبری.",s:"مفاتیح الجنان و کامل الزیارات"},
+{n:"زیارت وارث",k:"زیارت",c:"زیارت امام حسین (ع)",t:"وارث امام حسین کربلا",d:"زیارت امام حسین (ع) با اشاره به میراث پیامبران الهی.",s:"مفاتیح الجنان"},
+{n:"زیارت امین‌الله",k:"زیارت",c:"زیارت اهل‌بیت (ع)",t:"امین الله امام علی امام رضا امام سجاد",d:"زیارت امین‌الله؛ از زیارت‌های مشهور و قابل قرائت در زیارت قبور امامان.",s:"مفاتیح الجنان؛ نقل آن در منابع زیارتی"},
+{n:"زیارت جامعه کبیره",k:"زیارت",c:"شناخت جایگاه اهل‌بیت (ع)",t:"جامعه کبیره امام هادی معرفت اهل بیت",d:"زیارت جامع برای بیان معارف و جایگاه اهل‌بیت (ع)، منقول از امام هادی (ع).",s:"منابع حدیثی و زیارتی؛ از جمله من لا یحضره الفقیه"},
+{n:"زیارت آل‌یاسین",k:"زیارت",c:"زیارت امام زمان (عج)",t:"آل یاسین امام زمان سلام ظهور",d:"زیارت و سلام به حضرت ولی‌عصر (عج).",s:"مفاتیح الجنان"},
+{n:"زیارت ناحیه مقدسه",k:"زیارت",c:"زیارت امام حسین (ع)",t:"ناحیه مقدسه امام حسین کربلا عاشورا",d:"زیارت منسوب به ناحیه مقدسه درباره مصائب و شهادت امام حسین (ع).",s:"منابع زیارتی؛ درباره انتساب و نسخه‌ها باید بررسی سندی جداگانه انجام شود."},
+{n:"زیارت امام رضا (ع)",k:"زیارت",c:"زیارت امام رضا (ع)",t:"امام رضا مشهد حرم ثامن الحجج",d:"زیارت مخصوص امام علی بن موسی الرضا (ع) و آداب زیارت حرم رضوی.",s:"عیون اخبار الرضا و مفاتیح الجنان"},
+{n:"زیارت حضرت فاطمه زهرا (س)",k:"زیارت",c:"زیارت اهل‌بیت (ع)",t:"فاطمه زهرا حضرت زهرا بانوی دو عالم",d:"زیارت‌نامه‌ها و سلام‌های نقل‌شده برای حضرت فاطمه زهرا (س).",s:"مفاتیح الجنان و منابع زیارتی"},
+{n:"زیارت امام حسین در روز اربعین",k:"زیارت",c:"زیارت امام حسین (ع)",t:"اربعین جابر کربلا بیستم صفر",d:"زیارت اربعین و جایگاه آن در سنت زیارت امام حسین (ع).",s:"مفاتیح الجنان"}
+];
+const cats=["همه","رزق و گشایش","طبیعت و نیازهای عمومی","سلامتی و آرامش","امام زمان (عج)","توسل و حاجت","مناجات و آمرزش","اخلاق و خودسازی","خانواده و والدین","حفاظت و امنیت","زیارت امام حسین (ع)","زیارت اهل‌بیت (ع)","شناخت جایگاه اهل‌بیت (ع)","زیارت امام رضا (ع)"];
+let active="همه";
+const $=id=>document.getElementById(id);
+function draw(){
+ const q=$("q").value.trim().toLocaleLowerCase("fa"),kind=$("kind").value;
+ const found=entries.filter(x=>(kind==="all"||x.k===kind)&&(active==="همه"||x.c===active)&&(!q||[x.n,x.k,x.c,x.t,x.d,x.s].join(" ").toLocaleLowerCase("fa").includes(q)));
+ $("results").replaceChildren();
+ found.forEach(x=>{
+  const card=document.createElement("article");card.className="item";
+  const h=document.createElement("h3");h.textContent=(x.k==="دعا"?"🤲 ":"🌹 ")+x.n;card.appendChild(h);
+  const tag=document.createElement("span");tag.className="tag";tag.textContent=x.k+" • "+x.c;card.appendChild(tag);
+  const d=document.createElement("p");d.textContent=x.d;card.appendChild(d);
+  const src=document.createElement("p");src.className="muted";src.textContent="مأخذ پیشنهادی برای پیگیری: "+x.s;card.appendChild(src);
+  const actions=document.createElement("div");actions.className="actions";
+  const a=document.createElement("a");a.href="https://www.duas.org/";a.target="_blank";a.rel="noopener noreferrer";a.textContent="جست‌وجو در کتابخانه دعا";actions.appendChild(a);
+  const b=document.createElement("a");b.href="https://www.al-islam.org/";b.target="_blank";b.rel="noopener noreferrer";b.textContent="منابع اسلامی";actions.appendChild(b);
+  card.appendChild(actions);$("results").appendChild(card);
+ });
+ $("status").textContent=found.length.toLocaleString("fa-IR")+" مدخل از "+entries.length.toLocaleString("fa-IR")+" مدخل";
+ if(!found.length){const e=document.createElement("div");e.className="empty";e.textContent="موردی پیدا نشد؛ عبارت دیگری را جست‌وجو کن."; $("results").appendChild(e)}
+}
+const filters=$("filters");
+["همه",...new Set(entries.map(x=>x.c))].forEach(c=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=c;b.setAttribute("aria-pressed",String(c===active));b.addEventListener("click",()=>{active=c;filters.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.textContent===active)));draw()});filters.appendChild(b)});
+$("q").addEventListener("input",draw);$("kind").addEventListener("change",draw);$("clear").addEventListener("click",()=>{$("q").value="";$("kind").value="all";active="همه";filters.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.textContent===active)));draw();$("q").focus()});
+draw();
+})();
+</script>
+</body></html>
