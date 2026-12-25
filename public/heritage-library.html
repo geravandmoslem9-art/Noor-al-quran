@@ -63,27 +63,28 @@
 (function(){
 "use strict";
 const people=[
-["پیامبر اکرم حضرت محمد (ص)","رسول خدا و پیامبر اسلام","پیامبر اکرم حضرت محمد"],
-["حضرت فاطمه زهرا (س)","دختر پیامبر و از شخصیت‌های محوری اهل‌بیت","حضرت فاطمه زهرا"],
-["امیرالمؤمنین امام علی (ع)","امام نخست شیعیان دوازده‌امامی","امام علی"],
-["امام حسن مجتبی (ع)","امام دوم شیعیان دوازده‌امامی","امام حسن مجتبی"],
-["امام حسین (ع)","امام سوم شیعیان دوازده‌امامی","امام حسین"],
-["امام زین‌العابدین (ع)","امام چهارم؛ مشهور به سجاد","امام زین العابدین"],
-["امام محمد باقر (ع)","امام پنجم شیعیان دوازده‌امامی","امام محمد باقر"],
-["امام جعفر صادق (ع)","امام ششم شیعیان دوازده‌امامی","امام جعفر صادق"],
-["امام موسی کاظم (ع)","امام هفتم؛ مشهور به کاظم","امام موسی کاظم"],
-["امام علی بن موسی الرضا (ع)","امام هشتم؛ مشهور به امام رضا","امام رضا"],
-["امام محمد جواد (ع)","امام نهم؛ مشهور به جواد و تقی","امام محمد جواد"],
-["امام علی هادی (ع)","امام دهم؛ مشهور به هادی و نقی","امام علی هادی"],
-["امام حسن عسکری (ع)","امام یازدهم شیعیان دوازده‌امامی","امام حسن عسکری"],
-["امام مهدی (عج)","امام دوازدهم؛ مشهور به مهدی و قائم","امام مهدی"]
+["پیامبر اکرم حضرت محمد (ص)","رسول خدا و پیامبر اسلام","پیامبر اکرم حضرت محمد","prophet-muhammad"],
+["حضرت فاطمه زهرا (س)","دختر پیامبر و از شخصیت‌های محوری اهل‌بیت","حضرت فاطمه زهرا","fatima-zahra"],
+["امیرالمؤمنین امام علی (ع)","امام نخست شیعیان دوازده‌امامی","امام علی","imam-ali"],
+["امام حسن مجتبی (ع)","امام دوم شیعیان دوازده‌امامی","امام حسن مجتبی","imam-hasan"],
+["امام حسین (ع)","امام سوم شیعیان دوازده‌امامی","امام حسین","imam-husayn"],
+["امام زین‌العابدین (ع)","امام چهارم؛ مشهور به سجاد","امام زین العابدین","imam-sajjad"],
+["امام محمد باقر (ع)","امام پنجم شیعیان دوازده‌امامی","امام محمد باقر","imam-baqir"],
+["امام جعفر صادق (ع)","امام ششم شیعیان دوازده‌امامی","امام جعفر صادق","imam-sadiq"],
+["امام موسی کاظم (ع)","امام هفتم؛ مشهور به کاظم","امام موسی کاظم","imam-kazim"],
+["امام علی بن موسی الرضا (ع)","امام هشتم؛ مشهور به امام رضا","امام رضا","imam-rida"],
+["امام محمد جواد (ع)","امام نهم؛ مشهور به جواد و تقی","امام محمد جواد","imam-jawad"],
+["امام علی هادی (ع)","امام دهم؛ مشهور به هادی و نقی","امام علی هادی","imam-hadi"],
+["امام حسن عسکری (ع)","امام یازدهم شیعیان دوازده‌امامی","امام حسن عسکری","imam-askari"],
+["امام مهدی (عج)","امام دوازدهم؛ مشهور به مهدی و قائم","امام مهدی","imam-mahdi"]
 ];
 const grid=document.getElementById("personGrid");
 people.forEach((p,i)=>{
  const card=document.createElement("article");card.className="card";
  const h=document.createElement("h3");h.textContent=p[0];card.appendChild(h);
  const d=document.createElement("p");d.textContent=p[1];card.appendChild(d);
- const link=document.createElement("a");link.className="link";link.href="/?topic="+encodeURIComponent(p[2])+"#ai";link.textContent="پژوهش با دستیار نورالقرآن ←";card.appendChild(link);
+ const profile=document.createElement("a");profile.className="link";profile.href="/islamic-encyclopedia.html?entry="+encodeURIComponent(p[3]);profile.textContent="مطالعه پرونده اختصاصی و منابع ←";card.appendChild(profile);
+ const link=document.createElement("a");link.className="link";link.href="/?topic="+encodeURIComponent(p[2])+"#ai";link.textContent="پرسش پژوهشی با دستیار نورالقرآن ←";card.appendChild(link);
  const hadith=document.createElement("a");hadith.className="link";hadith.href="/hadith-library.html?q="+encodeURIComponent(p[2]);hadith.textContent="جست‌وجوی روایات مرتبط ←";card.appendChild(hadith);
  if(i===9){const badge=document.createElement("span");badge.className="tag";badge.textContent="پرونده معرفی در همین صفحه";card.appendChild(badge)}
  grid.appendChild(card);
