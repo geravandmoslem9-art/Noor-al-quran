@@ -33,7 +33,7 @@ const dateFmt={persian:new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn",{tim
 function digits(s){return String(s||"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[^0-9]/g,"").trim()}
 function formatTypedDate(input){const raw=digits(input.value).slice(0,8);input.value=raw.slice(0,4)+(raw.length>4?"/"+raw.slice(4,6):"")+(raw.length>6?"/"+raw.slice(6,8):"")}
 ["solarDate","gregDate","hijriDate"].forEach(id=>$(id).addEventListener("input",function(){formatTypedDate(this)}));
-function readDate(s){const p=digits(s).split("/").map(x=>x.trim());if(p.length!==3||p.some(x=>!/^\d+$/.test(x)))throw Error("تاریخ را به شکل سال/ماه/روز وارد کن.");const [y,m,d]=p.map(Number);if(y<1||m<1||m>12||d<1||d>31)throw Error("اجزای تاریخ معتبر نیست.");return {y,m,d}}
+function readDate(s){const raw=digits(s);if(raw.length!==8)throw Error("هر سه بخش تاریخ را کامل وارد کن؛ نمونه: 1405/10/04.");const y=Number(raw.slice(0,4)),m=Number(raw.slice(4,6)),d=Number(raw.slice(6,8));if(y<1||m<1||m>12||d<1||d>31)throw Error("اجزای تاریخ معتبر نیست.");return {y,m,d}}
 function parts(date,kind){const out={};dateFmt[kind].formatToParts(date).forEach(p=>{if(p.type==="year"||p.type==="month"||p.type==="day")out[p.type]=Number(p.value)});return {y:out.year,m:out.month,d:out.day}}
 function cmp(a,b){return a.y-b.y||a.m-b.m||a.d-b.d}
 function toGregorian(v,kind){if(kind==="gregorian"){const d=new Date(Date.UTC(v.y,v.m-1,v.d));if(d.getUTCFullYear()!==v.y||d.getUTCMonth()!==v.m-1||d.getUTCDate()!==v.d)throw Error("تاریخ میلادی معتبر نیست.");return d}
