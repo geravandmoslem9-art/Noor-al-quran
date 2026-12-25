@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v55";
+const SHELL_CACHE = "noor-shell-v56";
 const DATA_CACHE = "noor-data-v3";
-const SHELL_FILES = ["/", "/app.js?v=67", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html"];
+const SHELL_FILES = ["/", "/app.js?v=67", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html"];
 
 
 const OFFLINE_ASSETS = [
@@ -15,6 +15,7 @@ const OFFLINE_ASSETS = [
   { url: "/data/hadith.json", label: "بانک روایات" },
   { url: "/data/hadith-sources.json", label: "فهرست منابع روایی" },
   { url: "/data/rijal-sources.json", label: "کتابخانه منابع رجال" },
+  { url: "/data/islamic-calendar.json", label: "تقویم اسلامی و مناسبت‌ها" },
   { url: "/data/islamic-knowledge.json", label: "دانشنامه معارف اسلامی" },
   { url: "/api/hadith-library/book/al-kafi", label: "کتاب الکافی" },
   { url: "/api/hadith-library/book/man-la-yahduruhu-al-faqih", label: "من لا یحضره الفقیه" },
