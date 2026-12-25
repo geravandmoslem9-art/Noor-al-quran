@@ -71,6 +71,7 @@ function renderRecord(item,index){
  card.appendChild(el("p","chain muted","سلسله راویان: "+(text(item.narratorChain).trim()||"در داده منبع ثبت نشده است.")));
  const topics=el("div");addTags(topics,item.topics);addTags(topics,item.tags);if(topics.childNodes.length){card.appendChild(el("strong","","موضوعات و برچسب‌ها:"));card.appendChild(topics)}
  if(Array.isArray(item.relatedQuran)&&item.relatedQuran.length){card.appendChild(el("p","muted","آیات مرتبط ثبت‌شده: "+item.relatedQuran.map(x=>text(x.ref||x)).join("، ")))}
+ const detailLink=el("a","","بازکردن پرونده اختصاصی این حدیث ←");detailLink.href="/hadith-record.html?"+new URLSearchParams({book:item.sourceId||"",id:item.id||""}).toString();detailLink.style.display="inline-block";detailLink.style.margin="8px 0";card.appendChild(detailLink);
  card.appendChild(el("p","muted","وضعیت پژوهشی: نیازمند مقابله با چاپ معتبر و ارزیابی مستقل سند."));
  if(item.sourceUrl){try{const url=new URL(item.sourceUrl);if(url.protocol==="https:"){const a=el("a","", "مشاهده منبع دیجیتال");a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";card.appendChild(a)}}catch(_){}}
  return card;
