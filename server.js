@@ -278,6 +278,33 @@ app.get("/api/duas/article", async (req, res) => {
 });
 
 
+// One compact full-text bundle for offline reading of the complete Mafatih corpus.
+app.get("/api/duas/offline-corpus", async (req, res) => {
+  try {
+    const chapters = await getMafatihCorpus();
+    const articles = flattenMafatihArticles(chapters).map(({ items, ...meta }) => ({
+      ...meta,
+      items: (items || []).map(item => ({
+        type: String(item.type || ""),
+        content: String(item.content || "")
+      }))
+    }));
+    res.set("Cache-Control", "public, max-age=604800, stale-while-revalidate=2592000");
+    res.set("X-Content-Type-Options", "nosniff");
+    return res.json({
+      version: 1,
+      source: "aminpaydar/Mafatih — Apache-2.0",
+      translator: "ترجمه فارسی مندرج در منبع: استاد حسین انصاریان",
+      total: articles.length,
+      downloadedAt: new Date().toISOString(),
+      articles
+    });
+  } catch (error) {
+    console.error("Mafatih offline corpus failed:", error.message);
+    return res.status(503).json({ error: "آماده‌سازی نسخه آفلاین مفاتیح فعلاً ممکن نشد." });
+  }
+});
+
 app.get("/api/hadith-library/status", (req, res) => {
   res.set("Cache-Control", "no-store");
   const status = getPrimaryHadithStatus();
