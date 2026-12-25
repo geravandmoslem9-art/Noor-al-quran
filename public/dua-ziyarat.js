@@ -78,15 +78,18 @@ function draw(){
   fullTextButton.addEventListener("click",async()=>{
     fullTextButton.disabled=true;fullTextButton.textContent="در حال دریافت متن کامل…";
     try{
-      const catalogResponse=await fetch("/api/duas/catalog?q="+encodeURIComponent(x.n),{cache:"no-store"});
-      const catalog=await catalogResponse.json();
-      if(!catalogResponse.ok)throw new Error(catalog.error||"بانک مفاتیح در دسترس نیست.");
-      const normalize=v=>String(v||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670]/g,"").replace(/\s+/g," ").trim();
-      const wanted=normalize(x.n);
-      const article=(catalog.articles||[]).sort((a,b)=>{
-        const aa=normalize(a.title),bb=normalize(b.title);
-        return (aa===wanted?-100:aa.includes(wanted)?-50:0)-(bb===wanted?-100:bb.includes(wanted)?-50:0);
-      })[0];
+      let article=x.href?{href:x.href,title:x.n}:null;
+      if(!article){
+        const catalogResponse=await fetch("/api/duas/catalog?q="+encodeURIComponent(x.n),{cache:"no-store"});
+        const catalog=await catalogResponse.json();
+        if(!catalogResponse.ok)throw new Error(catalog.error||"بانک مفاتیح در دسترس نیست.");
+        const normalize=v=>String(v||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670]/g,"").replace(/\s+/g," ").trim();
+        const wanted=normalize(x.n);
+        article=(catalog.articles||[]).sort((a,b)=>{
+          const aa=normalize(a.title),bb=normalize(b.title);
+          return (aa===wanted?-100:aa.includes(wanted)?-50:0)-(bb===wanted?-100:bb.includes(wanted)?-50:0);
+        })[0];
+      }
       if(!article)throw new Error("این عنوان در نسخه دیجیتال مفاتیح پیدا نشد؛ نام دیگری را جست‌وجو کن.");
       const detailResponse=await fetch("/api/duas/article?href="+encodeURIComponent(article.href),{cache:"no-store"});
       const detail=await detailResponse.json();
@@ -136,21 +139,23 @@ async function loadMafatihCatalog(){
   const response=await fetch("/api/duas/catalog?limit=1500",{cache:"no-store"});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"بانک مفاتیح دریافت نشد");
   const normalize=v=>String(v||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").trim();
-  const known=new Set(entries.map(item=>normalize(item.n)));
-  let added=0;
+  const known=new Map(entries.map(item=>[normalize(item.n),item]));
+  let added=0,linked=0;
   (data.articles||[]).forEach(article=>{
-   const name=String(article.title||"").trim();if(!name||known.has(normalize(name)))return;
+   const name=String(article.title||"").trim();if(!name)return;
+   const key=normalize(name),existing=known.get(key);
+   if(existing){if(!existing.href){existing.href=article.href;linked++;}return;}
    const isZiyarat=/زیارت|زيارة/i.test(name+" "+article.section);
-   entries.push({n:name,k:isZiyarat?"زیارت":"دعا",c:"مفاتیح‌الجنان (متن کامل)",t:name+" "+article.section+" "+article.chapter,d:"متن کامل عربی و ترجمه فارسی از بانک دیجیتال مفاتیح‌الجنان؛ برای مشاهده روی دکمه متن کامل بزن.",s:"مفاتیح‌الجنان؛ ترجمه فارسی مندرج در منبع: استاد حسین انصاریان"});
-   known.add(normalize(name));added++;
+   const item={n:name,k:isZiyarat?"زیارت":"دعا",c:"مفاتیح‌الجنان (متن کامل)",t:name+" "+article.section+" "+article.chapter,d:"متن کامل عربی و ترجمه فارسی از بانک دیجیتال مفاتیح‌الجنان؛ برای مشاهده روی دکمه متن کامل بزن.",s:"مفاتیح‌الجنان؛ ترجمه فارسی مندرج در منبع: استاد حسین انصاریان",href:article.href};
+   entries.push(item);known.set(key,item);added++;
   });
   if(added){
    const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.textContent="مفاتیح‌الجنان (متن کامل)";chip.setAttribute("aria-pressed","false");
    chip.addEventListener("click",()=>{active=chip.textContent;filters.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.textContent===active)));draw()});
    filters.appendChild(chip);
-   $("status").textContent="بانک مفاتیح‌الجنان بارگذاری شد؛ "+added.toLocaleString("fa-IR")+" مدخل تازه به فهرست اضافه شد.";
+   $("status").textContent="بانک مفاتیح‌الجنان بارگذاری شد؛ "+data.total.toLocaleString("fa-IR")+" مدخل کامل در دسترس است، "+added.toLocaleString("fa-IR")+" مدخل تازه و "+linked.toLocaleString("fa-IR")+" مدخل قبلی به متن کامل متصل شد.";
    draw();
-  }
+  }else if(linked){$("status").textContent="بانک مفاتیح‌الجنان بارگذاری شد؛ "+data.total.toLocaleString("fa-IR")+" مدخل کامل در دسترس است و "+linked.toLocaleString("fa-IR")+" مدخل به متن اصلی متصل شد.";}
  }catch(error){console.warn("Mafatih catalog unavailable:",error.message)}
 }
 $("q").addEventListener("input",draw);$("kind").addEventListener("change",draw);$("clear").addEventListener("click",()=>{$("q").value="";$("kind").value="all";active="همه";filters.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.textContent===active)));draw();$("q").focus()});
