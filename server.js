@@ -363,6 +363,55 @@ app.get("/api/hadith-library/search", async (req, res) => {
   }
 });
 
+app.get("/api/hadith-library/record", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const bookId = String(req.query.book || "");
+  const recordId = String(req.query.id || "");
+  const book = BOOKS.find(item => item.id === bookId);
+  if (!book || !recordId || recordId.length > 180) {
+    return res.status(400).json({ error: "شناسه کتاب یا روایت معتبر نیست." });
+  }
+  try {
+    const records = await getPrimaryBookForSearch(book);
+    const record = records.find(item => String(item.id) === recordId);
+    if (!record) return res.status(404).json({ error: "این روایت در بانک فعلی پیدا نشد." });
+    const translationBank = await readHadithTranslationBank();
+    const savedTranslation = translationBank.records[bookId + ":" + recordId] || null;
+    const translations = {
+      ...(record.translations && typeof record.translations === "object" ? record.translations : {}),
+      ...(savedTranslation?.text ? { fa_ai: savedTranslation.text } : {})
+    };
+    const chain = record.narratorChain;
+    const narratorChain = typeof chain === "string" ? chain :
+      Array.isArray(chain?.parts) ? chain.parts.map(part => part.text || "").filter(Boolean).join("، ") :
+      Array.isArray(chain) ? chain.map(part => typeof part === "string" ? part : part.text || "").filter(Boolean).join("، ") : "";
+    return res.json({
+      record: {
+        id: record.id, sourceId: book.id, sourceBook: record.sourceBook || book.name,
+        author: record.author || book.author, volume: record.volume || null,
+        chapterTitle: record.chapterTitle || null, chapterPath: record.chapterPath || null,
+        localNumber: record.localNumber || null, globalIndex: record.globalIndex || null,
+        path: record.path || null, arabicText: record.arabicText || "",
+        translations, narratorChain,
+        relatedQuran: record.relatedQuran || [], topics: record.topics || [],
+        tags: record.tags || [], gradings: record.gradings || [],
+        sourceUrl: record.sourceUrl || "", attribution: record.attribution ||
+          "متن دیجیتال؛ نیازمند مقابله با چاپ و بررسی مستقل سند",
+        machineTranslation: savedTranslation ? {
+          provider: savedTranslation.provider, model: savedTranslation.model,
+          createdAt: savedTranslation.createdAt, status: savedTranslation.status,
+          notice: savedTranslation.notice
+        } : null,
+        verificationStatus: "needs_verification"
+      },
+      note: "این صفحه متن ثبت‌شده در منبع دیجیتال را نشان می‌دهد؛ نمایش روایت به‌تنهایی به معنی تصحیح سند یا اثبات انتساب نیست."
+    });
+  } catch (error) {
+    console.error("Primary hadith record read failed:", error);
+    return res.status(503).json({ error: "خواندن روایت از بانک پایدار فعلاً ممکن نشد." });
+  }
+});
+
 app.get("/api/hadith-library/book/:bookId", async (req, res) => {
   const book = BOOKS.find(item => item.id === req.params.bookId);
   if (!book) return res.status(404).json({ error: "شناسه کتاب معتبر نیست." });
