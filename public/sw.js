@@ -129,9 +129,9 @@ self.addEventListener("fetch", event => {
               const corpus = await corpusResponse.json();
               const normalize = value => String(value || "").normalize("NFC").toLocaleLowerCase("fa")
                 .replace(/[يى]/g, "ی").replace(/ك/g, "ک")
-                .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06EDـ]/g, "")
-                .replace(/[ۀة]/g, "ه").replace(/[\\u200c\\u200f\\u200e]/g, " ")
-                .replace(/\\s+/g, " ").trim();
+                .replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g, "")
+                .replace(/[ۀة]/g, "ه").replace(/[\u200c\u200f\u200e]/g, " ")
+                .replace(/\s+/g, " ").trim();
               let payload;
               if (url.pathname === "/api/duas/article") {
                 const href = url.searchParams.get("href") || "";
