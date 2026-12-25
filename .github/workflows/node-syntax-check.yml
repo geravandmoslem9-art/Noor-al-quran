@@ -31,7 +31,6 @@ jobs:
           node --check public/hadith-library.js
           node --check public/hadith-record.js
       - name: Validate atlas profiles and embedded page scripts
-        run: |
-          node -e 'const fs=require("fs"); const vm=require("vm"); const files=["public/islamic-encyclopedia.html","public/encyclopedia.html","public/knowledge-hub.html","public/heritage-library.html"]; for (const file of files) { const html=fs.readFileSync(file,"utf8"); const scripts=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!(/\\bsrc\\s*=/.test(m[1]))); scripts.forEach((m,i)=>new vm.Script(m[2],{filename:file+"#inline-"+i})); } const bank=JSON.parse(fs.readFileSync("public/data/encyclopedia-atlas.json","utf8")); const ids=["imam-ali","imam-hasan","imam-husayn","imam-sajjad","imam-baqir","imam-sadiq","imam-kazim","imam-rida","imam-jawad","imam-hadi","imam-askari","imam-mahdi"]; for (const id of ids) { const e=bank.entries.find(x=>x.id===id); if(!e || !Array.isArray(e.sections) || !e.sections.length) throw new Error("Missing Imam profile/sections: "+id); } console.log("Inline page scripts and 12 Imam profiles validated.");'
+        run: node scripts/check-encyclopedia.js
       - name: Check hadith importer syntax
         run: node --check lib/primary-hadith-importer.js
