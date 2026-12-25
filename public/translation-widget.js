@@ -11,8 +11,27 @@ function hasForeignScript(value){
  if(arabic>=12 && persian<=Math.max(1,Math.floor(arabic*0.06)))return true;
  return /[\u0400-\u04FF\u0370-\u03FF\u0590-\u05FF\u0900-\u097F\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/.test(t);
 }
+function hasNearbyPersianTranslation(el){
+ const candidates=[];
+ if(el.parentElement)candidates.push(...Array.from(el.parentElement.children));
+ if(el.parentElement?.parentElement)candidates.push(...Array.from(el.parentElement.parentElement.children));
+ for(const candidate of candidates){
+  if(candidate===el||candidate.contains(el)||candidate.closest("[data-translation-widget]"))continue;
+  const text=String(candidate.innerText||candidate.textContent||"").trim();
+  const persianLetters=(text.match(/[پچژگکی]/g)||[]).length;
+  if(text.length>=24 && persianLetters>=2)return true;
+  if(candidate.matches(".persian-primary,.verse-translation,[lang='fa'],[lang^='fa-']"))return true;
+ }
+ const scope=el.closest(".verse-result,.record,.verse-card,.tafsir-verse-card");
+ if(scope){
+  const text=String(scope.innerText||"");
+  if(/ترجمه فارسی|ترجمه آیه|متن فارسی روایت/.test(text))return true;
+ }
+ return false;
+}
 function addWidget(el){
  if(!el||processed.has(el)||el.closest("[data-translation-widget]"))return;
+ if(hasNearbyPersianTranslation(el))return;
  const original=(el.innerText||el.textContent||"").trim();
  if(!hasForeignScript.call(el,original)||original.length>12000)return;
  processed.add(el);
