@@ -230,11 +230,17 @@ app.get("/api/duas/catalog", async (req, res) => {
     const chapters = await getMafatihCorpus();
     let articles = flattenMafatihArticles(chapters);
     if (q) {
-      const normalized = value => String(value || "").toLocaleLowerCase("fa")
-        .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/\s+/g, " ").trim();
+      const normalized = value => String(value || "").normalize("NFC").toLocaleLowerCase("fa")
+        .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g, "")
+        .replace(/[ۀة]/g, "ه").replace(/[\u200c\u200f\u200e]/g, " ")
+        .replace(/\s+/g, " ").trim();
       const needle = normalized(q);
-      articles = articles.filter(item => normalized(item.title).includes(needle) ||
-        normalized(item.section).includes(needle) || normalized(item.chapter).includes(needle));
+      articles = articles.map(item => {
+        const headingText = [item.title, item.section, item.chapter].join(" ");
+        if (normalized(headingText).includes(needle)) return { ...item, searchSnippet: "" };
+        const match = item.items.find(part => normalized(part.content).includes(needle));
+        return match ? { ...item, searchSnippet: String(match.content || "").replace(/\s+/g, " ").trim().slice(0, 220) } : null;
+      }).filter(Boolean);
     }
     const limit = Math.max(1, Math.min(1500, Number.parseInt(req.query.limit, 10) || 100));
     res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
