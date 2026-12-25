@@ -646,6 +646,14 @@ async function loadSurahReader() {
         audioSequenceActive = false;
         audioPlayButton.textContent = "▶ ادامه پخش";
         audioStatus.textContent = "پخش مکث شد.";
+      } else if (audioElement.src && audioElement.currentTime > 0 && !audioElement.ended) {
+        audioElement.play().then(function() {
+          audioSequenceActive = true;
+          audioPlayButton.textContent = "Ⅱ مکث";
+          audioStatus.textContent = "پخش از همان لحظه ادامه یافت.";
+        }).catch(function(error) {
+          audioStatus.textContent = "ادامه پخش ممکن نشد: " + (error.message || "خطای صوت");
+        });
       } else {
         playAudioAt(activeAudioIndex);
       }
