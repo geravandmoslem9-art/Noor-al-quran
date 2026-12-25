@@ -517,6 +517,10 @@ async function loadSurahReader() {
     audioStopButton.type = "button";
     audioStopButton.className = "secondary";
     audioStopButton.textContent = "■ توقف";
+    const audioNextButton = document.createElement("button");
+    audioNextButton.type = "button";
+    audioNextButton.className = "secondary";
+    audioNextButton.textContent = "⏭ آیه بعد";
     const audioDownload = document.createElement("a");
     audioDownload.textContent = "دریافت فایل همین آیه";
     audioDownload.target = "_blank";
@@ -565,6 +569,8 @@ async function loadSurahReader() {
       if (!url) throw new Error("فایل صوتی این آیه در منابع موجود نیست.");
       audioElement.src = url;
       audioElement.load();
+      audioDownload.href = url;
+      audioDownload.style.display = "inline-block";
       await audioElement.play();
       audioSequenceActive = true;
       const ayahNumber = Number(arabicAyat[activeAudioIndex].numberInSurah);
@@ -650,6 +656,16 @@ async function loadSurahReader() {
       audioPlayButton.textContent = "▶ پخش";
       audioStatus.textContent = "پخش متوقف شد.";
     });
+    audioNextButton.addEventListener("click", function() {
+      if (activeAudioIndex + 1 >= arabicAyat.length) {
+        audioStatus.textContent = "این آخرین آیه سوره است.";
+        return;
+      }
+      playWholeSurah = false;
+      activeAudioIndex += 1;
+      ayahSelect.value = String(activeAudioIndex);
+      playAudioAt(activeAudioIndex);
+    });
     ayahSelect.addEventListener("change", function() {
       playWholeSurah = ayahSelect.value === "full";
       activeAudioIndex = playWholeSurah ? 0 : (Number(ayahSelect.value) || 0);
@@ -683,7 +699,7 @@ async function loadSurahReader() {
       audioPlayButton.textContent = "▶ تلاش دوباره";
       audioStatus.textContent = "فایل صوتی از هیچ‌یک از دو منبع دریافت نشد؛ اتصال اینترنت یا دسترسی به میزبان صوت را بررسی کنید.";
     });
-    audioControls.append(audioPlayButton, audioStopButton, audioDownload);
+    audioControls.append(audioPlayButton, audioStopButton, audioNextButton, audioDownload);
     audioPanel.append(audioTitle, reciterLabel, reciterSelect, ayahLabel, ayahSelect, audioControls, audioStatus, audioElement);
     output.appendChild(audioPanel);
     updateAudioDownload();
