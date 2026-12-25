@@ -60,14 +60,17 @@ const cats=["همه","رزق و گشایش","طبیعت و نیازهای عمو
 let active="همه";
 const $=id=>document.getElementById(id);
 function draw(){
- const q=$("q").value.trim().toLocaleLowerCase("fa"),kind=$("kind").value;
- const found=entries.filter(x=>(kind==="all"||x.k===kind)&&(active==="همه"||x.c===active)&&(!q||[x.n,x.k,x.c,x.t,x.d,x.s].join(" ").toLocaleLowerCase("fa").includes(q)));
+ const q=$("q").value.trim(),kind=$("kind").value;
+ const normalizeSearch=v=>String(v||"").normalize("NFC").toLocaleLowerCase("fa").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g,"").replace(/[ۀة]/g,"ه").replace(/[\u200c\u200f\u200e]/g," ").replace(/\s+/g," ").trim();
+ const needle=normalizeSearch(q);
+ const found=entries.filter(x=>(kind==="all"||x.k===kind)&&(active==="همه"||x.c===active)&&(!needle||normalizeSearch([x.n,x.k,x.c,x.t,x.d,x.s,x.searchText].join(" ")).includes(needle)));
  $("results").replaceChildren();
  found.forEach(x=>{
   const card=document.createElement("article");card.className="item";
   const h=document.createElement("h3");h.textContent=(x.k==="دعا"?"🤲 ":"🌹 ")+x.n;card.appendChild(h);
   const tag=document.createElement("span");tag.className="tag";tag.textContent=x.k+" • "+x.c;card.appendChild(tag);
   const d=document.createElement("p");d.textContent=x.d;card.appendChild(d);
+  if(x.searchSnippet){const match=document.createElement("p");match.className="muted";match.textContent="بخش متن منطبق با جست‌وجو: "+x.searchSnippet;card.appendChild(match);}
   const src=document.createElement("p");src.className="muted";src.textContent="مأخذ پیشنهادی برای پیگیری: "+x.s;card.appendChild(src);
   const actions=document.createElement("div");actions.className="actions";
   const slug=({"دعای کمیل":"kumayl","دعای توسل":"tawassul","دعای ندبه":"nudba","دعای سمات":"simat","دعای عهد":"ahd","دعای صباح":"sabah","دعای فرج":"faraj","زیارت عاشورا":"ashura","زیارت وارث":"warith","زیارت امین‌الله":"aminallah","زیارت جامعه کبیره":"jamia","زیارت آل‌یاسین":"alyasin","زیارت رجبیه":"rajabiyya","زیارت حضرت فاطمه زهرا (س)":"fatima","زیارت حضرت ابوالفضل العباس (ع)":"abbas","مناجات شعبانیه":"shabaniyya","دعای افتتاح":"iftitah","دعای ابوحمزه ثمالی":"abuhamza","دعای جوشن کبیر":"jawshan","دعای مشلول":"mashlul","دعای جوشن صغیر":"jawshansaghir","دعای مجیر":"mujir","دعای سحر (اللهم انی اسئلک من بهائک)":"sahar","مناجات التائبین":"taibin","مناجات الشاکین":"shakin","مناجات الخائفین":"khaifin","مناجات الراجین":"rajin","مناجات الراغبین":"raghibin","مناجات الشاکرین":"shakirin","مناجات المطیعین لله":"mutiin","مناجات المریدین":"muridin","مناجات المحبین":"muhibbin","مناجات المتوسلین":"mutawassilin","مناجات المفتقرین":"muftaqirin","مناجات العارفین":"arifin","مناجات الذاکرین":"dhakirin","مناجات المعتصمین":"mutasimin","مناجات الزاهدین":"zahidin"})[x.n];
@@ -158,7 +161,36 @@ async function loadMafatihCatalog(){
   }else if(linked){$("status").textContent="بانک مفاتیح‌الجنان بارگذاری شد؛ "+data.total.toLocaleString("fa-IR")+" مدخل کامل در دسترس است و "+linked.toLocaleString("fa-IR")+" مدخل به متن اصلی متصل شد.";}
  }catch(error){console.warn("Mafatih catalog unavailable:",error.message)}
 }
-$("q").addEventListener("input",draw);$("kind").addEventListener("change",draw);$("clear").addEventListener("click",()=>{$("q").value="";$("kind").value="all";active="همه";filters.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.textContent===active)));draw();$("q").focus()});
+let mafatihSearchTimer=null,mafatihSearchSequence=0;
+function searchMafatihText(){
+ clearTimeout(mafatihSearchTimer);
+ const query=$("q").value.trim(),sequence=++mafatihSearchSequence;
+ if(query.length<2){entries.forEach(item=>{item.searchText="";item.searchSnippet="";});draw();return;}
+ mafatihSearchTimer=setTimeout(async()=>{
+  try{
+   const response=await fetch("/api/duas/catalog?q="+encodeURIComponent(query)+"&limit=1500",{cache:"no-store"});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||"جست‌وجوی متن مفاتیح انجام نشد.");
+   if(sequence!==mafatihSearchSequence)return;
+   entries.forEach(item=>{item.searchText="";item.searchSnippet="";});
+   const normalize=v=>String(v||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g,"").replace(/\s+/g," ").trim();
+   const known=new Map(entries.map(item=>[normalize(item.n),item]));
+   (data.articles||[]).forEach(article=>{
+    const name=String(article.title||"").trim();if(!name)return;
+    const key=normalize(name);let item=known.get(key);
+    if(!item){
+     item={n:name,k:/زیارت|زيارة/i.test(name+" "+article.section)?"زیارت":"دعا",c:"مفاتیح‌الجنان (متن کامل)",t:name+" "+article.section+" "+article.chapter,d:"این مدخل در متن کامل مفاتیح‌الجنان با عبارت جست‌وجوشده تطبیق دارد.",s:"مفاتیح‌الجنان؛ ترجمه فارسی مندرج در منبع: استاد حسین انصاریان"};
+     entries.push(item);known.set(key,item);
+    }
+    item.href=article.href;item.searchText=query;item.searchSnippet=article.searchSnippet||"";
+   });
+   draw();
+   $("status").textContent=(data.total||0).toLocaleString("fa-IR")+" نتیجه در متن عربی، ترجمه فارسی و عنوان‌های مفاتیح‌الجنان پیدا شد.";
+  }catch(error){if(sequence===mafatihSearchSequence){$("status").textContent=error.message;draw();}}
+ },320);
+}
+$("q").addEventListener("input",()=>{draw();searchMafatihText();});
+$("kind").addEventListener("change",draw);
+$("clear").addEventListener("click",()=>{$("q").value="";$("kind").value="all";active="همه";filters.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.textContent===active)));searchMafatihText();draw();$("q").focus()});
 $("closeDuaReader").addEventListener("click",()=>{$("duaReader").hidden=true});
 draw();
 loadMafatihCatalog();
