@@ -161,7 +161,7 @@ async function loadMafatihCatalog(){
    if(knownCatalog.has(key))return;
    let existing=!usedNames.has(nameKey)?plainByName.get(nameKey):null;
    if(existing&&!existing.href){
-    existing.href=article.href;existing.catalogKey=key;existing.catalogTitle=name;existing.searchText="";existing.searchSnippet="";
+    existing.href=article.href;existing.catalogKey=key;existing.catalogTitle=name;existing.c="مفاتیح‌الجنان (متن کامل)";existing.t=name+" "+article.section+" "+article.chapter;existing.d="متن کامل عربی و ترجمه فارسی از بانک دیجیتال مفاتیح‌الجنان؛ برای مشاهده روی دکمه متن کامل بزن.";existing.s="مفاتیح‌الجنان؛ ترجمه فارسی مندرج در منبع: استاد حسین انصاریان";existing.searchText="";existing.searchSnippet="";
     knownCatalog.set(key,existing);usedNames.add(nameKey);linked++;return;
    }
    const displayName=(titleCounts.get(nameKey)||0)>1?name+" — "+String(article.section||"").trim():name;
@@ -200,7 +200,7 @@ function searchMafatihText(){
     const nameKey=normalize(name),key=catalogKey(article);let item=knownCatalog.get(key);
     if(!item&&!usedNames.has(nameKey)){
      item=plainByName.get(nameKey);
-     if(item&&!item.href){item.href=article.href;item.catalogKey=key;item.catalogTitle=name;}
+     if(item&&!item.href){item.href=article.href;item.catalogKey=key;item.catalogTitle=name;item.c="مفاتیح‌الجنان (متن کامل)";item.t=name+" "+article.section+" "+article.chapter;item.d="متن کامل عربی و ترجمه فارسی از بانک دیجیتال مفاتیح‌الجنان؛ برای مشاهده روی دکمه متن کامل بزن.";item.s="مفاتیح‌الجنان؛ ترجمه فارسی مندرج در منبع: استاد حسین انصاریان";}
     }
     if(!item){
      const displayName=(titleCounts.get(nameKey)||0)>1?name+" — "+String(article.section||"").trim():name;
