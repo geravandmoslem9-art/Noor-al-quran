@@ -179,32 +179,46 @@ app.use(express.static(path.join(__dirname, "public")));
 const MAFATIH_SOURCE_URL = "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/mafatih-server/chapters.json";
 const MAFATIH_CACHE_FILE = path.join(BANK_ROOT, "mafatih-chapters.json");
 let mafatihCorpusCache = null;
+let mafatihCorpusLoadPromise = null;
 async function getMafatihCorpus() {
   if (mafatihCorpusCache) return mafatihCorpusCache;
-  try {
-    const cached = JSON.parse(await fs.readFile(MAFATIH_CACHE_FILE, "utf8"));
-    if (Array.isArray(cached)) {
-      mafatihCorpusCache = cached;
-      return cached;
+  if (mafatihCorpusLoadPromise) return mafatihCorpusLoadPromise;
+  mafatihCorpusLoadPromise = (async () => {
+    try {
+      const cached = JSON.parse(await fs.readFile(MAFATIH_CACHE_FILE, "utf8"));
+      if (Array.isArray(cached) && cached.length) {
+        mafatihCorpusCache = cached;
+        return cached;
+      }
+    } catch (error) {
+      if (error.code !== "ENOENT") console.warn("Mafatih cache could not be read:", error.message);
     }
-  } catch (error) {
-    if (error.code !== "ENOENT") console.warn("Mafatih cache could not be read:", error.message);
+    const response = await fetch(MAFATIH_SOURCE_URL, {
+      headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
+      signal: AbortSignal.timeout(45000)
+    });
+    if (!response.ok) throw new Error("دریافت متن مفاتیح ناموفق بود؛ HTTP " + response.status);
+    const raw = await response.text();
+    if (Buffer.byteLength(raw, "utf8") > 10 * 1024 * 1024) throw new Error("حجم بانک مفاتیح از حد مجاز بیشتر است.");
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || !parsed.length) throw new Error("ساختار بانک مفاتیح معتبر نیست.");
+    // Keep the corpus usable even on hosts where the persistent data directory is read-only.
+    mafatihCorpusCache = parsed;
+    try {
+      await fs.mkdir(BANK_ROOT, { recursive: true });
+      const temp = MAFATIH_CACHE_FILE + ".tmp";
+      await fs.writeFile(temp, raw, "utf8");
+      await fs.rename(temp, MAFATIH_CACHE_FILE);
+    } catch (cacheError) {
+      console.warn("Mafatih corpus is cached in memory only:", cacheError.message);
+    }
+    return parsed;
+  })();
+  try {
+    return await mafatihCorpusLoadPromise;
+  } finally {
+    mafatihCorpusLoadPromise = null;
   }
-  const response = await fetch(MAFATIH_SOURCE_URL, {
-    headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
-    signal: AbortSignal.timeout(45000)
-  });
-  if (!response.ok) throw new Error("دریافت متن مفاتیح ناموفق بود؛ HTTP " + response.status);
-  const raw = await response.text();
-  if (Buffer.byteLength(raw, "utf8") > 10 * 1024 * 1024) throw new Error("حجم بانک مفاتیح از حد مجاز بیشتر است.");
-  const parsed = JSON.parse(raw);
-  if (!Array.isArray(parsed) || !parsed.length) throw new Error("ساختار بانک مفاتیح معتبر نیست.");
-  await fs.mkdir(BANK_ROOT, { recursive: true });
-  const temp = MAFATIH_CACHE_FILE + ".tmp";
-  await fs.writeFile(temp, raw, "utf8");
-  await fs.rename(temp, MAFATIH_CACHE_FILE);
-  mafatihCorpusCache = parsed;
-  return parsed;
 }
 function flattenMafatihArticles(chapters) {
   const result = [];
