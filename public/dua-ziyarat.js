@@ -148,15 +148,26 @@ async function loadMafatihCatalog(){
    $("status").textContent+=" • نسخه آفلاین "+Number(offlineBundle.total||0).toLocaleString("fa-IR")+" متن کامل نیز ذخیره شد.";
   }).catch(error=>console.warn("Mafatih offline cache could not be prepared:",error.message));
   const normalize=v=>String(v||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").trim();
-  const known=new Map(entries.map(item=>[normalize(item.n),item]));
+  const catalogKey=article=>[article.title,article.section,article.chapter].map(normalize).join("|");
+  const titleCounts=new Map();
+  (data.articles||[]).forEach(article=>{const key=normalize(article.title);titleCounts.set(key,(titleCounts.get(key)||0)+1);});
+  const knownCatalog=new Map(entries.filter(item=>item.catalogKey).map(item=>[item.catalogKey,item]));
+  const plainByName=new Map(entries.filter(item=>!item.catalogKey).map(item=>[normalize(item.n),item]));
+  const usedNames=new Set();
   let added=0,linked=0;
   (data.articles||[]).forEach(article=>{
    const name=String(article.title||"").trim();if(!name)return;
-   const key=normalize(name),existing=known.get(key);
-   if(existing){if(!existing.href){existing.href=article.href;linked++;}return;}
+   const nameKey=normalize(name),key=catalogKey(article);
+   if(knownCatalog.has(key))return;
+   let existing=!usedNames.has(nameKey)?plainByName.get(nameKey):null;
+   if(existing&&!existing.href){
+    existing.href=article.href;existing.catalogKey=key;existing.catalogTitle=name;existing.searchText="";existing.searchSnippet="";
+    knownCatalog.set(key,existing);usedNames.add(nameKey);linked++;return;
+   }
+   const displayName=(titleCounts.get(nameKey)||0)>1?name+" — "+String(article.section||"").trim():name;
    const isZiyarat=/زیارت|زيارة/i.test(name+" "+article.section);
-   const item={n:name,k:isZiyarat?"زیارت":"دعا",c:"مفاتیح‌الجنان (متن کامل)",t:name+" "+article.section+" "+article.chapter,d:"متن کامل عربی و ترجمه فارسی از بانک دیجیتال مفاتیح‌الجنان؛ برای مشاهده روی دکمه متن کامل بزن.",s:"مفاتیح‌الجنان؛ ترجمه فارسی مندرج در منبع: استاد حسین انصاریان",href:article.href};
-   entries.push(item);known.set(key,item);added++;
+   const item={n:displayName,catalogTitle:name,catalogKey:key,k:isZiyarat?"زیارت":"دعا",c:"مفاتیح‌الجنان (متن کامل)",t:name+" "+article.section+" "+article.chapter,d:"متن کامل عربی و ترجمه فارسی از بانک دیجیتال مفاتیح‌الجنان؛ برای مشاهده روی دکمه متن کامل بزن.",s:"مفاتیح‌الجنان؛ ترجمه فارسی مندرج در منبع: استاد حسین انصاریان",href:article.href};
+   entries.push(item);knownCatalog.set(key,item);usedNames.add(nameKey);added++;
   });
   if(added){
    const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.textContent="مفاتیح‌الجنان (متن کامل)";chip.setAttribute("aria-pressed","false");
@@ -179,15 +190,24 @@ function searchMafatihText(){
    if(sequence!==mafatihSearchSequence)return;
    entries.forEach(item=>{item.searchText="";item.searchSnippet="";});
    const normalize=v=>String(v||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g,"").replace(/\s+/g," ").trim();
-   const known=new Map(entries.map(item=>[normalize(item.n),item]));
+   const catalogKey=article=>[article.title,article.section,article.chapter].map(normalize).join("|");
+   const titleCounts=new Map();(data.articles||[]).forEach(article=>{const key=normalize(article.title);titleCounts.set(key,(titleCounts.get(key)||0)+1);});
+   const knownCatalog=new Map(entries.filter(item=>item.catalogKey).map(item=>[item.catalogKey,item]));
+   const plainByName=new Map(entries.filter(item=>!item.catalogKey).map(item=>[normalize(item.n),item]));
+   const usedNames=new Set();
    (data.articles||[]).forEach(article=>{
     const name=String(article.title||"").trim();if(!name)return;
-    const key=normalize(name);let item=known.get(key);
-    if(!item){
-     item={n:name,k:/زیارت|زيارة/i.test(name+" "+article.section)?"زیارت":"دعا",c:"مفاتیح‌الجنان (متن کامل)",t:name+" "+article.section+" "+article.chapter,d:"این مدخل در متن کامل مفاتیح‌الجنان با عبارت جست‌وجوشده تطبیق دارد.",s:"مفاتیح‌الجنان؛ ترجمه فارسی مندرج در منبع: استاد حسین انصاریان"};
-     entries.push(item);known.set(key,item);
+    const nameKey=normalize(name),key=catalogKey(article);let item=knownCatalog.get(key);
+    if(!item&&!usedNames.has(nameKey)){
+     item=plainByName.get(nameKey);
+     if(item&&!item.href){item.href=article.href;item.catalogKey=key;item.catalogTitle=name;}
     }
-    item.href=article.href;item.searchText=query;item.searchSnippet=article.searchSnippet||"";
+    if(!item){
+     const displayName=(titleCounts.get(nameKey)||0)>1?name+" — "+String(article.section||"").trim():name;
+     item={n:displayName,catalogTitle:name,catalogKey:key,k:/زیارت|زيارة/i.test(name+" "+article.section)?"زیارت":"دعا",c:"مفاتیح‌الجنان (متن کامل)",t:name+" "+article.section+" "+article.chapter,d:"این مدخل در متن کامل مفاتیح‌الجنان با عبارت جست‌وجوشده تطبیق دارد.",s:"مفاتیح‌الجنان؛ ترجمه فارسی مندرج در منبع: استاد حسین انصاریان"};
+     entries.push(item);knownCatalog.set(key,item);
+    }
+    usedNames.add(nameKey);item.href=article.href;item.searchText=query;item.searchSnippet=article.searchSnippet||"";
    });
    draw();
    $("status").textContent=(data.total||0).toLocaleString("fa-IR")+" نتیجه در متن عربی، ترجمه فارسی و عنوان‌های مفاتیح‌الجنان پیدا شد.";
