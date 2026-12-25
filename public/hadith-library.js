@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const initialParams=new URLSearchParams(window.location.search);
 const state={page:1,totalPages:0,total:0,query:"",book:["all","al-kafi","man-la-yahduruhu-al-faqih","tahdhib-al-ahkam","al-istibsar"].includes(initialParams.get("book"))?initialParams.get("book"):"all",category:"",imam:"",busy:false};
 function text(value){return value===null||value===undefined?"":String(value)}
-function flatten(value){if(value===null||value===undefined)return"";if(Array.isArray(value))return value.map(flatten).filter(Boolean).join(" ");if(typeof value==="object")return Object.values(value).map(flatten).filter(Boolean).join(" ");return String(value)}
+function flatten(value){if(value===null||value===undefined)return"";if(Array.isArray(value))return value.map(flatten).filter(Boolean).join(" ");if(typeof value==="object")return Object.values(value).map(flatten).filter(Boolean).join(" ");return String(value)}\nfunction displayValue(value){if(value===null||value===undefined)return"";if(typeof value==="string"||typeof value==="number")return String(value);if(Array.isArray(value))return value.map(displayValue).filter(Boolean).join("، ");if(typeof value==="object"){for(const key of ["fa","fa_ir","persian","farsi","title","name","text","ar","en"])if(value[key]){const result=displayValue(value[key]);if(result)return result}return Object.values(value).map(displayValue).filter(Boolean).join("، ")}return""}
 function el(tag,cls,content){const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=content;return node}
 function addTags(parent,values){const list=Array.isArray(values)?values:[];list.forEach(value=>{const label=typeof value==="string"?value:text(value?.name||value?.title||value?.topic);if(label.trim())parent.appendChild(el("span","tag",label))})}
 function renderRecord(item,index){
@@ -13,7 +13,7 @@ function renderRecord(item,index){
  card.appendChild(title);
  const meta=[item.author,item.volume?"جلد "+item.volume:"",item.localNumber?"شماره "+item.localNumber:"",item.globalIndex?"شناسه کل "+item.globalIndex:""].filter(Boolean).join(" • ");
  if(meta)card.appendChild(el("div","meta",meta));
- if(item.chapterTitle||item.chapterPath)card.appendChild(el("p","muted","باب: "+text(item.chapterTitle||item.chapterPath)));
+ if(item.chapterTitle||item.chapterPath)card.appendChild(el("p","muted","باب: "+displayValue(item.chapterTitle||item.chapterPath)));
  const translationObject=item.translations&&typeof item.translations==="object"?item.translations:{};
  const entries=Object.entries(translationObject).filter(([key,value])=>key!=="fa_ai"&&flatten(value).trim());
  const persianEntries=entries.filter(([key])=>/^(fa|fa[-_](ir|per|persian)|persian|farsi)$/i.test(key));
