@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v68";
+const SHELL_CACHE = "noor-shell-v69";
 const DATA_CACHE = "noor-data-v7";
-const SHELL_FILES = ["/", "/app.js?v=68", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js"];
+const SHELL_FILES = ["/", "/app.js?v=69", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js"];
 
 
 const OFFLINE_ASSETS = [
@@ -11,6 +11,7 @@ const OFFLINE_ASSETS = [
   { url: "/api/quran/full?edition=quran-simple", label: "متن ساده قرآن برای جست‌وجو" },
   { url: "/api/research/coverage", label: "دفتر پوشش پژوهش" },
   { url: "/api/banks/asbab", label: "بانک شأن نزول" },
+  { url: "/api/duas/catalog?limit=1500", label: "فهرست کامل مفاتیح‌الجنان" },
   { url: "/data/asbab.json", label: "نسخه محلی شأن نزول" },
   { url: "/data/hadith.json", label: "بانک روایات" },
   { url: "/data/hadith-sources.json", label: "فهرست منابع روایی" },
@@ -102,6 +103,7 @@ self.addEventListener("fetch", event => {
     url.pathname.startsWith("/api/quran/") ||
     url.pathname.startsWith("/api/tafsir/") ||
     url.pathname.startsWith("/api/research/") ||
+    url.pathname.startsWith("/api/duas/") ||
     url.pathname.startsWith("/data/") ||
     url.pathname === "/api/banks/asbab" ||
     url.pathname.startsWith("/api/hadith-library/");
