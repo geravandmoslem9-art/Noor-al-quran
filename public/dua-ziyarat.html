@@ -129,7 +129,7 @@ function draw(){
         block.lang=type==="Text"?"ar":"fa";block.dir="rtl";block.textContent=value;
         body.appendChild(block);
         if(type==="Text"){
-          const next=(detail.items||[]).slice(index+1).find(part=>String(part.content||"").trim());
+          const next=(detail.items||[]).slice(index+1).find(part=>(part.type==="Text"||part.type==="Translate")&&String(part.content||"").trim());
           if(next?.type!=="Translate"){
             const aiButton=document.createElement("button");aiButton.type="button";aiButton.className="fulltext-button";aiButton.textContent="ترجمه هوشمند فارسی برای این بخش";
             aiButton.addEventListener("click",async()=>{
