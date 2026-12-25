@@ -141,9 +141,32 @@ function draw(){
 }
 const filters=$("filters");
 ["همه",...new Set(entries.map(x=>x.c))].forEach(c=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=c;b.setAttribute("aria-pressed",String(c===active));b.addEventListener("click",()=>{active=c;filters.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.textContent===active)));draw()});filters.appendChild(b)});
+async function loadMafatihCatalog(){
+ try{
+  const response=await fetch("/api/duas/catalog?limit=1500",{cache:"no-store"});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"بانک مفاتیح دریافت نشد");
+  const normalize=v=>String(v||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").trim();
+  const known=new Set(entries.map(item=>normalize(item.n)));
+  let added=0;
+  (data.articles||[]).forEach(article=>{
+   const name=String(article.title||"").trim();if(!name||known.has(normalize(name)))return;
+   const isZiyarat=/زیارت|زيارة/i.test(name+" "+article.section);
+   entries.push({n:name,k:isZiyarat?"زیارت":"دعا",c:"مفاتیح‌الجنان (متن کامل)",t:name+" "+article.section+" "+article.chapter,d:"متن کامل عربی و ترجمه فارسی از بانک دیجیتال مفاتیح‌الجنان؛ برای مشاهده روی دکمه متن کامل بزن.",s:"مفاتیح‌الجنان؛ ترجمه فارسی مندرج در منبع: استاد حسین انصاریان"});
+   known.add(normalize(name));added++;
+  });
+  if(added){
+   const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.textContent="مفاتیح‌الجنان (متن کامل)";chip.setAttribute("aria-pressed","false");
+   chip.addEventListener("click",()=>{active=chip.textContent;filters.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.textContent===active)));draw()});
+   filters.appendChild(chip);
+   $("status").textContent="بانک مفاتیح‌الجنان بارگذاری شد؛ "+added.toLocaleString("fa-IR")+" مدخل تازه به فهرست اضافه شد.";
+   draw();
+  }
+ }catch(error){console.warn("Mafatih catalog unavailable:",error.message)}
+}
 $("q").addEventListener("input",draw);$("kind").addEventListener("change",draw);$("clear").addEventListener("click",()=>{$("q").value="";$("kind").value="all";active="همه";filters.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.textContent===active)));draw();$("q").focus()});
 $("closeDuaReader").addEventListener("click",()=>{$("duaReader").hidden=true});
 draw();
+loadMafatihCatalog();
 })();
 </script>
 <script src="/translation-widget.js" defer></script>
