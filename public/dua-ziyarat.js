@@ -77,7 +77,7 @@ function draw(){
   const a=document.createElement("a");a.href=slug?"https://azzahra.ca/mafatih/"+slug+"?az_site_lang=en":"https://azzahra.ca/mafatih?az_site_lang=en";a.target="_blank";a.rel="noopener noreferrer";a.textContent=slug?"متن کامل عربی و منبع":"فهرست متن‌های کامل عربی";actions.appendChild(a);
   const b=document.createElement("a");b.href="https://commons.wikimedia.org/wiki/File:%DA%A9%D8%AA%D8%A7%D8%A8_%D9%85%D9%81%D8%A7%D8%AA%DB%8C%D8%AD_%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D9%86.pdf";b.target="_blank";b.rel="noopener noreferrer";b.textContent="مفاتیح فارسی (PDF)";actions.appendChild(b);
   card.appendChild(actions);
-  const fullTextButton=document.createElement("button");fullTextButton.type="button";fullTextButton.className="fulltext-button";fullTextButton.textContent="📖 نمایش متن کامل عربی و ترجمه فارسی";
+  const fullTextButton=document.createElement("button");fullTextButton.type="button";fullTextButton.className="fulltext-button";fullTextButton.textContent="📖 نمایش ترجمه فارسی";
   fullTextButton.addEventListener("click",async()=>{
     fullTextButton.disabled=true;fullTextButton.textContent="در حال دریافت متن کامل…";
     try{
@@ -130,10 +130,17 @@ function draw(){
       body.replaceChildren();
       (detail.items||[]).forEach((item,index)=>{
         const value=String(item.content||"").trim();if(!value)return;
-        const block=document.createElement("div"),type=String(item.type||"");
-        block.className="dua-reader-block "+(type==="Text"?"arabic":type==="Translate"?"translation":"instruction");
-        block.lang=type==="Text"?"ar":"fa";block.dir="rtl";block.textContent=value;
-        body.appendChild(block);
+        const type=String(item.type||"");
+        if(type==="Translate"){
+          const block=document.createElement("div");block.className="dua-reader-block translation";block.lang="fa";block.dir="rtl";block.textContent=value;
+          body.appendChild(block);
+          return;
+        }
+        if(type==="AboutText"){
+          const block=document.createElement("div");block.className="dua-reader-block instruction";block.lang="fa";block.dir="rtl";block.textContent=value;
+          body.appendChild(block);
+          return;
+        }
         if(type==="Text"){
           const next=(detail.items||[]).slice(index+1).find(part=>(part.type==="Text"||part.type==="Translate")&&String(part.content||"").trim());
           if(next?.type!=="Translate"){
