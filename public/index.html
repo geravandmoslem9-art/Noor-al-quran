@@ -371,6 +371,7 @@
     <div class="menu-panel-grid">
       <section class="menu-category"><h3>قرآن و تفسیر</h3>
         <a href="/#quran">📖 قرآن کریم و فهرست ۱۱۴ سوره</a>
+        <a href="/#quranAudioLibrary">🎧 صوت و ترتیل همه ۱۱۴ سوره</a>
         <a href="/#tafsir">📚 کتابخانه تفاسیر</a>
         <a href="/encyclopedia.html#quran">🔤 علوم قرآنی و واژگان</a>
         <a href="/#history">🕊 شأن نزول و پژوهش آیات</a>
@@ -692,7 +693,7 @@
 })();
 </script>
 <script src="/quran-audio.js?v=1" defer></script>
-<script src="/app.js?v=73" defer></script>
+<script src="/app.js?v=74" defer></script>
 <script>
 (function () {
   var params = new URLSearchParams(window.location.search);
@@ -712,7 +713,7 @@
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js").catch(function (error) {
+      navigator.serviceWorker.register("/sw.js?v=78", { updateViaCache: "none" }).catch(function (error) {
         console.warn("نورالقرآن: ثبت حالت آفلاین انجام نشد.", error);
       });
     });
