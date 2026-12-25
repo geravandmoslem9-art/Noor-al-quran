@@ -841,6 +841,69 @@ function aiErrorResponse(res, error, label) {
 
 
 
+app.post("/api/translate/text", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const sourceText = String(req.body?.text || "").trim();
+  const sourceLanguage = String(req.body?.sourceLanguage || "auto").slice(0, 40);
+  const targetLanguage = String(req.body?.targetLanguage || "Persian").slice(0, 40);
+  if (!sourceText || sourceText.length > 12000) {
+    return res.status(400).json({ error: "متن برای ترجمه خالی است یا از سقف ۱۲ هزار نویسه بیشتر است." });
+  }
+  if (targetLanguage.toLowerCase() !== "persian" && targetLanguage.toLowerCase() !== "fa") {
+    return res.status(400).json({ error: "در این نسخه زبان مقصد باید فارسی باشد." });
+  }
+  const clientIp = String(req.ip || "unknown");
+  const now = Date.now();
+  const recent = (hadithTranslationRateLimits.get("generic:" + clientIp) || []).filter(time => now - time < 60000);
+  if (recent.length >= 10) return res.status(429).json({ error: "برای جلوگیری از مصرف بی‌رویه، حداکثر ۱۰ ترجمه در هر دقیقه مجاز است." });
+  recent.push(now);
+  hadithTranslationRateLimits.set("generic:" + clientIp, recent);
+  try {
+    const sourceHash = crypto.createHash("sha256").update(sourceText).digest("hex");
+    const cacheKey = "generic:" + sourceLanguage + ":" + targetLanguage + ":" + sourceHash;
+    const bank = await readHadithTranslationBank();
+    const cached = bank.records[cacheKey];
+    if (cached?.text && cached.translationVersion === 1) {
+      return res.json({ translation: cached.text, cached: true, notice: cached.notice });
+    }
+    const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
+    const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
+    if (!apiKey) return res.status(503).json({
+      error: "کلید هوش مصنوعی روی سرور تنظیم نشده است؛ ترجمه هوشمند فعلاً فعال نیست.",
+      aiConfigured: false
+    });
+    const instructions = `
+تو مترجم حرفه‌ای و امانت‌دار به زبان فارسی معیار هستی.
+متن ورودی را از زبان ${sourceLanguage === "auto" ? "تشخیص‌داده‌شده از روی متن" : sourceLanguage} به فارسی روان و دقیق ترجمه کن.
+همه جمله‌ها، عنوان‌ها، پاورقی‌های قابل مشاهده و جزئیات معنادار را کامل ترجمه کن؛ چیزی را حذف، خلاصه یا تفسیر نکن.
+نام اشخاص، کتاب‌ها، آیات، اصطلاحات علمی و دینی را دقیق حفظ کن و در صورت نیاز معادل فارسی را کنار آن بیاور.
+اگر متن شامل قرآن، حدیث یا متن دینی است، ترجمه امانت‌دارانه بده؛ هیچ حکم، شأن نزول، منبع، توضیح یا انتسابی جعل نکن.
+اگر متن بخشی ناخوانا یا مبهم دارد، فقط همان بخش را با [نامشخص] مشخص کن و حدس نزن.
+فقط ترجمه فارسی را برگردان؛ بدون مقدمه و توضیح درباره فرایند ترجمه.
+`;
+    const translated = await askGroq({
+      apiKey, model, instructions,
+      input: "متن برای ترجمه کامل به فارسی:\n" + sourceText
+    });
+    if (!translated) throw new Error("ترجمه خالی از سرویس هوش مصنوعی دریافت شد.");
+    const notice = "ترجمه کمکی هوش مصنوعی است؛ ترجمه انسانی یا نسخه چاپی معتبر نیست و در متون دینی باید بازبینی شود.";
+    bank.records[cacheKey] = {
+      text: translated, translationVersion: 1, language: "fa",
+      status: "machine_translation_unreviewed", provider: process.env.GROQ_API_KEY ? "Groq" : "OpenRouter",
+      model, createdAt: new Date().toISOString(), sourceLanguage, targetLanguage,
+      sourceTextSha256: sourceHash, notice
+    };
+    const temp = HADITH_TRANSLATIONS_FILE + ".tmp";
+    await fs.mkdir(BANK_ROOT, { recursive: true });
+    await fs.writeFile(temp, JSON.stringify(bank, null, 2), "utf8");
+    await fs.rename(temp, HADITH_TRANSLATIONS_FILE);
+    hadithTranslationCache = bank;
+    return res.json({ translation: translated, cached: false, notice });
+  } catch (error) {
+    return aiErrorResponse(res, error, "Universal text translation error");
+  }
+});
+
 app.post("/api/hadith-library/translate", async (req, res) => {
   const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
   const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
