@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b37"><title>نمایه الفبایی | نورالقرآن</title>
+<style>
+:root{--g:#174b37;--deep:#0b241e;--bg:#f4f6f0;--ink:#20342c;--muted:#68766d;--line:#e1e8dc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/2 Tahoma,Arial,sans-serif}.wrap{width:min(980px,calc(100% - 24px));margin:auto}.hero{background:linear-gradient(130deg,var(--deep),var(--g));color:#fff;padding:22px 14px 34px}.hero a{color:white}.hero h1{margin:12px 0 0}.panel,.entry{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin:12px 0}.panel{margin-top:-15px;position:relative}.search{width:100%;padding:12px;border:1px solid #d5dfd3;border-radius:10px;font:inherit}.letters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.letters button{border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:#edf3eb;color:var(--g);font:inherit}.letters button.active{background:var(--g);color:#fff}.entry h3{margin:0;color:var(--g);font-size:15px}.entry p{margin:3px 0;color:var(--muted);font-size:12px}.entry a{color:var(--g)}.meta{color:var(--muted);font-size:12px}footer{margin:25px 0;background:var(--deep);color:#fff;text-align:center;padding:15px;border-radius:12px}
+</style></head><body>
+<header class="hero"><div class="wrap"><a href="/research-library.html">← کتابخانه و پژوهش</a><h1>نمایه الفبایی دانشنامه</h1><p>موضوعات، اشخاص و منابع ثبت‌شده در بانک‌های فعلی نورالقرآن</p></div></header>
+<main class="wrap"><section class="panel"><input id="q" class="search" type="search" placeholder="جست‌وجو در عنوان، نام، کلیدواژه و توضیح…"><div class="letters" id="letters"></div><p id="status" class="meta" aria-live="polite">در حال بارگذاری…</p><div id="list"></div></section><div class="meta">این نمایه فقط رکوردهای موجود در بانک‌های متصل را نشان می‌دهد؛ کامل بودن آن نسبت به همه منابع اسلامی ادعا نمی‌شود.</div><footer>نورالقرآن — نمایه الفبایی</footer></main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);let records=[],letter="";
+const persons=["پیامبر اکرم حضرت محمد (ص)","حضرت فاطمه زهرا (س)","امیرالمؤمنین امام علی (ع)","امام حسن مجتبی (ع)","امام حسین (ع)","امام زین‌العابدین (ع)","امام محمد باقر (ع)","امام جعفر صادق (ع)","امام موسی کاظم (ع)","امام علی بن موسی الرضا (ع)","امام محمد جواد (ع)","امام علی هادی (ع)","امام حسن عسکری (ع)","امام مهدی (عج)"];
+function first(s){return String(s||"").trim().replace(/^[«»"'\s]+/,"").charAt(0).toLocaleUpperCase("fa");}
+function add(title,desc,kind,url,keywords){records.push({title,desc,kind,url,keywords:keywords||""});}
+async function load(){
+ const [a,b]=await Promise.allSettled([fetch("/data/islamic-knowledge.json").then(r=>r.json()),fetch("/data/rijal-sources.json").then(r=>r.json())]);
+ if(a.status==="fulfilled"){const d=a.value;(d.entries||[]).forEach(x=>add(x.title,x.summary,"موضوع دانشنامه","/knowledge-hub.html?category="+encodeURIComponent(x.category),(x.keywords||[]).join(" ")));(d.categories||[]).forEach(x=>add(x.title,x.description,"حوزه علمی","/knowledge-hub.html?category="+encodeURIComponent(x.id)));}
+ if(b.status==="fulfilled"){(b.value.sources||[]).forEach(x=>add(x.title,x.author+"؛ "+x.scope,"کتاب رجالی","/heritage-library.html#rijal-library",x.period));}
+ persons.forEach((p,i)=>add(p,"شخصیت از فهرست چهارده معصوم؛ مدخل معرفی تفصیلی برای همه افراد هنوز تکمیل نشده است.","شخصیت","/heritage-library.html#ahl-bayt",i===0?"رسول پیامبر":i===1?"فاطمه زهرا":"اهل بیت امام"));
+ records.sort((x,y)=>x.title.localeCompare(y.title,"fa"));
+ const chars=[...new Set(records.map(x=>first(x.title)).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"fa"));
+ const all=document.createElement("button");all.textContent="همه";all.addEventListener("click",()=>{letter="";render()});$("letters").appendChild(all);
+ chars.forEach(ch=>{const b=document.createElement("button");b.textContent=ch;b.addEventListener("click",()=>{letter=ch;render()});$("letters").appendChild(b)});
+ render();
+}
+function render(){
+ const q=$("q").value.trim().toLocaleLowerCase("fa");
+ const rows=records.filter(x=>(!letter||first(x.title)===letter)&&(!q||(x.title+" "+x.desc+" "+x.kind+" "+x.keywords).toLocaleLowerCase("fa").includes(q)));
+ $("status").textContent=rows.length.toLocaleString("fa-IR")+" مدخل از "+records.length.toLocaleString("fa-IR")+" رکورد نمایه‌شده";
+ [...$("letters").children].forEach(b=>b.classList.toggle("active",b.textContent===(letter||"همه")));
+ const root=$("list");root.replaceChildren();
+ rows.forEach(x=>{const e=document.createElement("article");e.className="entry";const h=document.createElement("h3");h.textContent=x.title;e.appendChild(h);const m=document.createElement("p");m.textContent=x.kind+" — "+x.desc;e.appendChild(m);const a=document.createElement("a");a.href=x.url;a.textContent="رفتن به منبع یا مدخل ←";e.appendChild(a);root.appendChild(e)});
+ if(!rows.length)root.textContent="مدخلی پیدا نشد.";
+}
+$("q").addEventListener("input",()=>{letter="";render()});load().catch(()=>{$("status").textContent="بارگذاری نمایه ممکن نشد؛ اتصال را بررسی کنید."});
+})();
+</script></body></html>
