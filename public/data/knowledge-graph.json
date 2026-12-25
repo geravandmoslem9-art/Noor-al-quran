@@ -1,0 +1,978 @@
+{
+  "schemaVersion": 1,
+  "title": "شبکه دانش نورالقرآن",
+  "description": "گراف اولیه بر پایه رکوردهای فعلی دانشنامه و کتابخانه. رابطه‌های تاریخی، استاد و شاگرد، روایت و توثیق را تا ثبت مأخذ دقیق نمایش نمی‌دهد.",
+  "editorialPolicy": "یال‌های این نسخه یا دسته‌بندی داخلی‌اند یا انتساب کتاب‌شناختی ثبت‌شده در فهرست فعلی. هیچ رابطه رجالی/تاریخی/سندی بدون منبع دقیق، چاپ یا نسخه و موضع قابل بررسی به‌عنوان واقعیت قطعی ثبت نمی‌شود.",
+  "nodeTypes": [
+    {
+      "id": "person",
+      "label": "شخصیت"
+    },
+    {
+      "id": "author",
+      "label": "پدیدآورنده"
+    },
+    {
+      "id": "book",
+      "label": "کتاب"
+    },
+    {
+      "id": "topic",
+      "label": "موضوع"
+    },
+    {
+      "id": "knowledge",
+      "label": "مدخل دانشنامه"
+    },
+    {
+      "id": "group",
+      "label": "گروه نمایه"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "group-ahlulbayt",
+      "type": "group",
+      "title": "نمایه شخصیت‌های اهل‌بیت (ع)",
+      "description": "گروه‌بندی نمایه‌ای ۱۴ شخصیت؛ این یال صرفاً دسته‌بندی فهرست است و به‌تنهایی نسبت تاریخی یا سندی خاصی را اثبات نمی‌کند.",
+      "status": "catalogued",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "prophet-muhammad",
+      "type": "person",
+      "title": "پیامبر اکرم حضرت محمد (ص)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "fatima-zahra",
+      "type": "person",
+      "title": "حضرت فاطمه زهرا (س)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "ali-ibn-abi-talib",
+      "type": "person",
+      "title": "امیرالمؤمنین امام علی (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "hasan-mujtaba",
+      "type": "person",
+      "title": "امام حسن مجتبی (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "husayn-ibn-ali",
+      "type": "person",
+      "title": "امام حسین (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "ali-zayn-al-abidin",
+      "type": "person",
+      "title": "امام زین‌العابدین (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "muhammad-al-baqir",
+      "type": "person",
+      "title": "امام محمد باقر (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "jafar-al-sadiq",
+      "type": "person",
+      "title": "امام جعفر صادق (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "musa-al-kazim",
+      "type": "person",
+      "title": "امام موسی کاظم (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "ali-al-rida",
+      "type": "person",
+      "title": "امام علی بن موسی الرضا (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "muhammad-al-jawad",
+      "type": "person",
+      "title": "امام محمد جواد (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "ali-al-hadi",
+      "type": "person",
+      "title": "امام علی هادی (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "hasan-al-askari",
+      "type": "person",
+      "title": "امام حسن عسکری (ع)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "muhammad-al-mahdi",
+      "type": "person",
+      "title": "امام مهدی (عج)",
+      "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
+      "status": "directory_only",
+      "url": "/heritage-library.html"
+    },
+    {
+      "id": "book-rijal-burqi",
+      "type": "book",
+      "title": "رجال برقی (طبقات الرجال)",
+      "description": "ثبت نام گروه‌هایی از راویان و طبقات؛ صرف ذکر نام راوی به معنای توثیق او نیست.",
+      "details": "مؤلف/انتساب: احمد بن محمد بن خالد برقی • از منابع کهن، پیش از قرن چهارم • طبقات‌نگاری • محدودیت: برای داوری درباره اعتبار راوی باید قرائن و منابع دیگر نیز بررسی شوند.",
+      "status": "catalogued",
+      "url": "/heritage-library.html#rijal-library",
+      "tier": "primary"
+    },
+    {
+      "id": "author-1",
+      "type": "author",
+      "title": "احمد بن محمد بن خالد برقی",
+      "description": "پدیدآورنده یا صاحب انتساب در رکورد کتاب‌شناختی؛ اطلاعات زندگی‌نامه‌ای در این گراف تکمیل نشده است.",
+      "status": "catalogued"
+    },
+    {
+      "id": "book-ikhtiyar-kashshi",
+      "type": "book",
+      "title": "اختیار معرفة الرجال (رجال کشی)",
+      "description": "گزارش‌هایی درباره راویان، همراه با نقل روایات و اقوال مرتبط با مدح و ذم.",
+      "details": "مؤلف/انتساب: گزینش و تهذیب شیخ طوسی از اثر محمد بن عمر کشی • قرن چهارم و پنجم قمری • گزارش‌های رجالی و روایی • محدودیت: باید متن گزارش، سند روایتِ نقل‌شده و اختلاف نسخه‌ها جداگانه بررسی شوند.",
+      "status": "catalogued",
+      "url": "/heritage-library.html#rijal-library",
+      "tier": "primary"
+    },
+    {
+      "id": "author-2",
+      "type": "author",
+      "title": "شیخ محمد بن حسن طوسی",
+      "description": "پدیدآورنده یا صاحب انتساب در رکورد کتاب‌شناختی؛ اطلاعات زندگی‌نامه‌ای در این گراف تکمیل نشده است.",
+      "status": "catalogued"
+    },
+    {
+      "id": "author-3",
+      "type": "author",
+      "title": "محمد بن عمر کشی",
+      "description": "پدیدآورنده یا صاحب انتساب در رکورد کتاب‌شناختی؛ اطلاعات زندگی‌نامه‌ای در این گراف تکمیل نشده است.",
+      "status": "catalogued"
+    },
+    {
+      "id": "book-rijal-najashi",
+      "type": "book",
+      "title": "رجال نجاشی / فهرست اسماء مصنفی الشیعه",
+      "description": "اطلاعات مؤلفان و آثار شیعه و برخی ارزیابی‌های رجالی.",
+      "details": "مؤلف/انتساب: احمد بن علی نجاشی • درگذشته ۴۵۰ قمری • فهرست‌نگاری و کتاب‌شناسی • محدودیت: ماهیت کتاب‌شناختی آن مهم است؛ نبود نام در آن به‌تنهایی حکم به ضعف راوی نیست.",
+      "status": "catalogued",
+      "url": "/heritage-library.html#rijal-library",
+      "tier": "primary"
+    },
+    {
+      "id": "author-4",
+      "type": "author",
+      "title": "احمد بن علی نجاشی",
+      "description": "پدیدآورنده یا صاحب انتساب در رکورد کتاب‌شناختی؛ اطلاعات زندگی‌نامه‌ای در این گراف تکمیل نشده است.",
+      "status": "catalogued"
+    },
+    {
+      "id": "book-rijal-tusi",
+      "type": "book",
+      "title": "رجال شیخ طوسی",
+      "description": "تنظیم نام راویان در گروه‌های مرتبط با پیامبر و امامان و دیگر طبقات.",
+      "details": "مؤلف/انتساب: محمد بن حسن طوسی • قرن پنجم قمری • طبقات‌نگاری • محدودیت: ذکر نام در یک طبقه لزوماً به معنای توثیق نیست.",
+      "status": "catalogued",
+      "url": "/heritage-library.html#rijal-library",
+      "tier": "primary"
+    },
+    {
+      "id": "book-fihrist-tusi",
+      "type": "book",
+      "title": "الفهرست شیخ طوسی",
+      "description": "معرفی پدیدآورندگان آثار و مسیرهای نقل و دسترسی به کتاب‌ها.",
+      "details": "مؤلف/انتساب: محمد بن حسن طوسی • قرن پنجم قمری • فهرست‌نگاری و کتاب‌شناسی • محدودیت: باید بین اعتبار مؤلف، اعتبار کتاب و اعتبار تک‌تک روایات تفاوت گذاشت.",
+      "status": "catalogued",
+      "url": "/heritage-library.html#rijal-library",
+      "tier": "primary"
+    },
+    {
+      "id": "book-maalim-ulama",
+      "type": "book",
+      "title": "معالم العلماء",
+      "description": "معرفی گروهی از عالمان و صاحبان آثار.",
+      "details": "مؤلف/انتساب: محمد بن علی ابن شهرآشوب • قرن ششم قمری • فهرست‌نگاری • محدودیت: برای ارزیابی سند حدیث به تنهایی کافی نیست.",
+      "status": "catalogued",
+      "url": "/heritage-library.html#rijal-library",
+      "tier": "secondary"
+    },
+    {
+      "id": "author-5",
+      "type": "author",
+      "title": "محمد بن علی ابن شهرآشوب",
+      "description": "پدیدآورنده یا صاحب انتساب در رکورد کتاب‌شناختی؛ اطلاعات زندگی‌نامه‌ای در این گراف تکمیل نشده است.",
+      "status": "catalogued"
+    },
+    {
+      "id": "book-rijal-ibn-dawud",
+      "type": "book",
+      "title": "رجال ابن داود",
+      "description": "گردآوری نام‌ها و گزارش‌های رجالی از منابع پیشین.",
+      "details": "مؤلف/انتساب: حسن بن علی ابن داود حلی • قرن هفتم و هشتم قمری • گردآوری و ارزیابی رجالی • محدودیت: اقوال نقل‌شده باید با منبع اصلی مقابله شوند.",
+      "status": "catalogued",
+      "url": "/heritage-library.html#rijal-library",
+      "tier": "secondary"
+    },
+    {
+      "id": "author-6",
+      "type": "author",
+      "title": "حسن بن علی ابن داود حلی",
+      "description": "پدیدآورنده یا صاحب انتساب در رکورد کتاب‌شناختی؛ اطلاعات زندگی‌نامه‌ای در این گراف تکمیل نشده است.",
+      "status": "catalogued"
+    },
+    {
+      "id": "book-khulasat-aqwal",
+      "type": "book",
+      "title": "خلاصة الأقوال",
+      "description": "دسته‌بندی و ارزیابی گروهی از راویان بر اساس منابع مورد استفاده مؤلف.",
+      "details": "مؤلف/انتساب: حسن بن یوسف علامه حلی • قرن هشتم قمری • جمع‌بندی اقوال رجالی • محدودیت: مبنای هر حکم و اختلاف نسخه‌ها باید بررسی شود.",
+      "status": "catalogued",
+      "url": "/heritage-library.html#rijal-library",
+      "tier": "secondary"
+    },
+    {
+      "id": "author-7",
+      "type": "author",
+      "title": "حسن بن یوسف علامه حلی",
+      "description": "پدیدآورنده یا صاحب انتساب در رکورد کتاب‌شناختی؛ اطلاعات زندگی‌نامه‌ای در این گراف تکمیل نشده است.",
+      "status": "catalogued"
+    },
+    {
+      "id": "book-muajam-khoei",
+      "type": "book",
+      "title": "معجم رجال الحدیث",
+      "description": "بررسی گسترده نام‌ها، اسناد و اقوال رجالی در مجموعه‌ای متأخر.",
+      "details": "مؤلف/انتساب: سید ابوالقاسم خویی • دوره معاصر • تحقیق و تحلیل رجالی • محدودیت: در موارد اختلاف، باید استدلال و ارجاع دقیق هر مدخل مطالعه شود.",
+      "status": "catalogued",
+      "url": "/heritage-library.html#rijal-library",
+      "tier": "later"
+    },
+    {
+      "id": "author-8",
+      "type": "author",
+      "title": "سید ابوالقاسم خویی",
+      "description": "پدیدآورنده یا صاحب انتساب در رکورد کتاب‌شناختی؛ اطلاعات زندگی‌نامه‌ای در این گراف تکمیل نشده است.",
+      "status": "catalogued"
+    },
+    {
+      "id": "category-beliefs",
+      "type": "topic",
+      "title": "اعتقادات و کلام",
+      "description": "مبانی اعتقادی، خداشناسی، عدل، نبوت، امامت و معاد.",
+      "status": "catalogued",
+      "url": "/knowledge-hub.html?category=beliefs"
+    },
+    {
+      "id": "category-ethics",
+      "type": "topic",
+      "title": "اخلاق، تربیت و خانواده",
+      "description": "فضائل و رذائل، خودسازی، حقوق خانواده و مسئولیت اجتماعی.",
+      "status": "catalogued",
+      "url": "/knowledge-hub.html?category=ethics"
+    },
+    {
+      "id": "category-fiqh",
+      "type": "topic",
+      "title": "فقه، احکام و حقوق",
+      "description": "عبادات، معاملات، اصول فقه و دسترسی به منابع رسمی فتاوا.",
+      "status": "catalogued",
+      "url": "/knowledge-hub.html?category=fiqh"
+    },
+    {
+      "id": "category-history",
+      "type": "topic",
+      "title": "تاریخ، تمدن و جغرافیا",
+      "description": "گاه‌شمار، شخصیت‌ها، رخدادها و تاریخ اجتماعی و علمی اسلام.",
+      "status": "catalogued",
+      "url": "/knowledge-hub.html?category=history"
+    },
+    {
+      "id": "knowledge-tawhid",
+      "type": "knowledge",
+      "title": "توحید و خداشناسی",
+      "description": "توحید در اندیشه اسلامی به یگانگی خداوند در ذات و الوهیت و ربوبیت اشاره دارد. در بررسی این موضوع باید میان برهان عقلی، دلالت آیات و تبیین‌های کلامی تفاوت گذاشت.",
+      "status": "catalogued",
+      "details": "خدا، خداشناسی، توحید، صفات الهی",
+      "url": "/knowledge-hub.html?category=beliefs"
+    },
+    {
+      "id": "knowledge-adl",
+      "type": "knowledge",
+      "title": "عدل الهی",
+      "description": "عدل الهی در کلام امامیه از اصول اعتقادی شمرده می‌شود. بحث‌هایی مانند حسن و قبح عقلی، اختیار انسان، حکمت و نسبت عدالت با رنج و شرور در این حوزه بررسی می‌شوند.",
+      "status": "catalogued",
+      "details": "عدل، عدالت خدا، حسن و قبح، شرور",
+      "url": "/knowledge-hub.html?category=beliefs"
+    },
+    {
+      "id": "knowledge-nubuwwah",
+      "type": "knowledge",
+      "title": "نبوت و خاتمیت",
+      "description": "نبوت به هدایت الهی از راه پیامبران می‌پردازد و خاتمیت، پایان یافتن سلسله پیامبری با حضرت محمد (ص) را بیان می‌کند. بررسی این بحث به مفهوم وحی، اعجاز و نیاز انسان به هدایت نیز مربوط است.",
+      "status": "catalogued",
+      "details": "نبوت، پیامبر، خاتمیت، وحی",
+      "url": "/knowledge-hub.html?category=beliefs"
+    },
+    {
+      "id": "knowledge-imamate",
+      "type": "knowledge",
+      "title": "امامت در مکتب امامیه",
+      "description": "در امامیه، امامت استمرار مرجعیت دینی و هدایت امت پس از پیامبر است. برای مطالعه دقیق باید ادله قرآنی و روایی، مفهوم نص، عصمت و تاریخ شکل‌گیری مباحث امامت را جداگانه بررسی کرد.",
+      "status": "catalogued",
+      "details": "امامت، ولایت، نص، عصمت، دوازده امام",
+      "url": "/knowledge-hub.html?category=beliefs"
+    },
+    {
+      "id": "knowledge-maad",
+      "type": "knowledge",
+      "title": "معاد و زندگی پس از مرگ",
+      "description": "معاد شامل بحث درباره مرگ، برزخ، رستاخیز، حساب، پاداش و کیفر است. در این مدخل باید آیات، روایات و استدلال‌های عقلی به‌صورت جداگانه ارجاع داده شوند.",
+      "status": "catalogued",
+      "details": "معاد، قیامت، برزخ، حشر",
+      "url": "/knowledge-hub.html?category=beliefs"
+    },
+    {
+      "id": "knowledge-mahdi",
+      "type": "knowledge",
+      "title": "مهدویت و غیبت",
+      "description": "مهدویت در امامیه به باور به امام دوازدهم و غیبت و ظهور او مربوط است. گزارش‌های تاریخی، روایات و استدلال‌های کلامی باید با ذکر منبع و ارزیابی مستقل عرضه شوند.",
+      "status": "catalogued",
+      "details": "مهدویت، امام زمان، غیبت، ظهور",
+      "url": "/knowledge-hub.html?category=beliefs"
+    },
+    {
+      "id": "knowledge-ikhlas",
+      "type": "knowledge",
+      "title": "اخلاص و نیت",
+      "description": "اخلاص به جهت‌گیری عمل برای خداوند مربوط است. در پژوهش اخلاقی باید میان تعریف مفهومی، آیات مرتبط، روایات و توصیه‌های تربیتی تفکیک کرد.",
+      "status": "catalogued",
+      "details": "اخلاص، نیت، ریا، عبادت",
+      "url": "/knowledge-hub.html?category=ethics"
+    },
+    {
+      "id": "knowledge-sabr",
+      "type": "knowledge",
+      "title": "صبر و بردباری",
+      "description": "صبر در متون اسلامی تنها تحمل منفعلانه نیست و می‌تواند پایداری در انجام وظیفه، دوری از گناه و مواجهه سنجیده با دشواری‌ها را دربرگیرد.",
+      "status": "catalogued",
+      "details": "صبر، بردباری، استقامت، ابتلا",
+      "url": "/knowledge-hub.html?category=ethics"
+    },
+    {
+      "id": "knowledge-tawakkul",
+      "type": "knowledge",
+      "title": "توکل و امید",
+      "description": "توکل در اخلاق اسلامی اعتماد به خداوند همراه با انجام مسئولانه اسباب و وظایف است؛ نباید آن را بهانه ترک تلاش یا نادیده گرفتن مسئولیت دانست.",
+      "status": "catalogued",
+      "details": "توکل، امید، تدبیر، اعتماد",
+      "url": "/knowledge-hub.html?category=ethics"
+    },
+    {
+      "id": "knowledge-family",
+      "type": "knowledge",
+      "title": "اخلاق خانواده و حقوق متقابل",
+      "description": "اخلاق خانواده موضوعاتی مانند مودت، احترام، مسئولیت، گفت‌وگو، رعایت حقوق همسر و فرزند و حل تعارض را دربرمی‌گیرد. حکم فقهی هر مسئله باید جدا از توصیه اخلاقی بیان شود.",
+      "status": "catalogued",
+      "details": "خانواده، ازدواج، همسر، فرزند، حقوق",
+      "url": "/knowledge-hub.html?category=ethics"
+    },
+    {
+      "id": "knowledge-social-ethics",
+      "type": "knowledge",
+      "title": "اخلاق اجتماعی و حقوق مردم",
+      "description": "این حوزه عدالت، امانت‌داری، راستگویی، رعایت حقوق دیگران، همسایگی و مسئولیت اجتماعی را بررسی می‌کند. مصادیق فقهی و حقوقی هر موضوع باید با منبع تخصصی تکمیل شوند.",
+      "status": "catalogued",
+      "details": "اخلاق اجتماعی، عدالت، امانت، حقوق مردم",
+      "url": "/knowledge-hub.html?category=ethics"
+    },
+    {
+      "id": "knowledge-worship",
+      "type": "knowledge",
+      "title": "عبادات و احکام آن",
+      "description": "فقه عبادات موضوعاتی مانند طهارت، نماز، روزه، خمس، زکات و حج را بررسی می‌کند. پاسخ عملی باید با نام مرجع تقلید، متن رسمی فتوا و تاریخ دسترسی ثبت شود.",
+      "status": "catalogued",
+      "details": "عبادات، نماز، روزه، طهارت، خمس، زکات، حج",
+      "url": "/knowledge-hub.html?category=fiqh"
+    },
+    {
+      "id": "knowledge-transactions",
+      "type": "knowledge",
+      "title": "معاملات و احکام اجتماعی",
+      "description": "فقه معاملات به قراردادها و روابط مالی و اجتماعی مانند خریدوفروش، اجاره، ازدواج و طلاق می‌پردازد. اختلاف فتواها باید به‌صورت جداگانه و با تعیین مرجع گزارش شود.",
+      "status": "catalogued",
+      "details": "معاملات، خرید و فروش، اجاره، ازدواج، طلاق",
+      "url": "/knowledge-hub.html?category=fiqh"
+    },
+    {
+      "id": "knowledge-usul-fiqh",
+      "type": "knowledge",
+      "title": "اصول فقه و روش استنباط",
+      "description": "اصول فقه دانشی درباره قواعد و روش‌های فهم و استنباط حکم شرعی است. موضوعاتی مانند حجیت ظهور، خبر، اصول عملی و تعارض ادله در این حوزه بررسی می‌شوند.",
+      "status": "catalogued",
+      "details": "اصول فقه، اجتهاد، استنباط، حجیت، اصول عملی",
+      "url": "/knowledge-hub.html?category=fiqh"
+    },
+    {
+      "id": "knowledge-legal-ethics",
+      "type": "knowledge",
+      "title": "فقه، قانون و حقوق",
+      "description": "برای تحلیل مسائل حقوقی باید میان حکم شرعی، قانون موضوعه کشور، قرارداد و توصیه اخلاقی تمایز گذاشت. این مدخل جایگزین مشاوره حقوقی یا فتوای مرجع نیست.",
+      "status": "catalogued",
+      "details": "حقوق، قانون، مسئولیت، قرارداد",
+      "url": "/knowledge-hub.html?category=fiqh"
+    },
+    {
+      "id": "knowledge-early-history",
+      "type": "knowledge",
+      "title": "تاریخ صدر اسلام",
+      "description": "مطالعه تاریخ صدر اسلام نیازمند مقایسه گزارش‌های روایی و تاریخی، توجه به زمان تدوین منابع و تفکیک داده هم‌عصر از روایت‌های متأخر است.",
+      "status": "catalogued",
+      "details": "صدر اسلام، سیره پیامبر، تاریخ اسلام، منابع تاریخی",
+      "url": "/knowledge-hub.html?category=history"
+    },
+    {
+      "id": "knowledge-shiism-history",
+      "type": "knowledge",
+      "title": "پیدایش و تحول تشیع",
+      "description": "تاریخ تشیع یک روند چندلایه فکری، اجتماعی و سیاسی است. پژوهش علمی باید میان تاریخ شکل‌گیری اجتماعات شیعی و صورت‌بندی متأخر آموزه‌های کلامی تمایز بگذارد.",
+      "status": "catalogued",
+      "details": "تشیع، تاریخ شیعه، امامیه، تاریخ کلام",
+      "url": "/knowledge-hub.html?category=history"
+    },
+    {
+      "id": "knowledge-islamic-civilization",
+      "type": "knowledge",
+      "title": "تمدن و دانش در جهان اسلام",
+      "description": "تاریخ تمدن اسلامی حوزه‌هایی چون نهادهای آموزشی، کتابخانه‌ها، علوم، هنر، معماری و شبکه‌های انتقال دانش را بررسی می‌کند. هر ادعای تاریخی باید به پژوهش تخصصی ارجاع داشته باشد.",
+      "status": "catalogued",
+      "details": "تمدن اسلامی، علم، هنر، کتابخانه، مدرسه",
+      "url": "/knowledge-hub.html?category=history"
+    },
+    {
+      "id": "knowledge-historical-method",
+      "type": "knowledge",
+      "title": "روش تحقیق و نقد گزارش تاریخی",
+      "description": "در بررسی یک رخداد باید قدیمی‌ترین منابع در دسترس، زنجیره نقل، اختلاف نسخه‌ها، فاصله زمانی مؤلف تا واقعه و زمینه نگارش اثر بررسی شود. یک گزارش منفرد لزوماً واقعیت قطعی را اثبات نمی‌کند.",
+      "status": "catalogued",
+      "details": "نقد تاریخی، منبع‌شناسی، تاریخ‌نگاری، اختلاف نقل",
+      "url": "/knowledge-hub.html?category=history"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-prophet-muhammad-ahlulbayt",
+      "from": "prophet-muhammad",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-fatima-zahra-ahlulbayt",
+      "from": "fatima-zahra",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-ali-ibn-abi-talib-ahlulbayt",
+      "from": "ali-ibn-abi-talib",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-hasan-mujtaba-ahlulbayt",
+      "from": "hasan-mujtaba",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-husayn-ibn-ali-ahlulbayt",
+      "from": "husayn-ibn-ali",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-ali-zayn-al-abidin-ahlulbayt",
+      "from": "ali-zayn-al-abidin",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-muhammad-al-baqir-ahlulbayt",
+      "from": "muhammad-al-baqir",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-jafar-al-sadiq-ahlulbayt",
+      "from": "jafar-al-sadiq",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-musa-al-kazim-ahlulbayt",
+      "from": "musa-al-kazim",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-ali-al-rida-ahlulbayt",
+      "from": "ali-al-rida",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-muhammad-al-jawad-ahlulbayt",
+      "from": "muhammad-al-jawad",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-ali-al-hadi-ahlulbayt",
+      "from": "ali-al-hadi",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-hasan-al-askari-ahlulbayt",
+      "from": "hasan-al-askari",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-muhammad-al-mahdi-ahlulbayt",
+      "from": "muhammad-al-mahdi",
+      "to": "group-ahlulbayt",
+      "relation": "عضو گروه نمایه",
+      "relationType": "classification",
+      "evidence": "فهرست اشخاص در نمایه الفبایی نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ نه ادعای نسب‌شناختی یا استناد تاریخی مستقل."
+    },
+    {
+      "id": "edge-book-rijal-burqi-author",
+      "from": "author-1",
+      "to": "book-rijal-burqi",
+      "relation": "انتساب مؤلف در فهرست منابع",
+      "relationType": "bibliography",
+      "evidence": "رکورد کتاب‌شناختی منابع رجال نورالقرآن: رجال برقی (طبقات الرجال)",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این انتساب از فهرست کتاب‌شناختی فعلی آمده و جایگزین مقابله با چاپ/نسخه و ثبت صفحه دقیق نیست."
+    },
+    {
+      "id": "edge-book-ikhtiyar-kashshi-editor",
+      "from": "author-2",
+      "to": "book-ikhtiyar-kashshi",
+      "relation": "گزینش و تهذیب",
+      "relationType": "bibliography",
+      "evidence": "رکورد کتاب‌شناختی اختیار معرفة الرجال",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "نقش شیخ طوسی در گزینش و تهذیب؛ برای جزئیات باید مقدمه و نسخه/چاپ مشخص بررسی شود."
+    },
+    {
+      "id": "edge-book-ikhtiyar-kashshi-original",
+      "from": "author-3",
+      "to": "book-ikhtiyar-kashshi",
+      "relation": "اثرِ مبنا",
+      "relationType": "bibliography",
+      "evidence": "رکورد کتاب‌شناختی اختیار معرفة الرجال",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "انتساب اثر اصلی به محمد بن عمر کشی؛ ارجاع صفحه‌ای در این رکورد ثبت نشده است."
+    },
+    {
+      "id": "edge-book-rijal-najashi-author",
+      "from": "author-4",
+      "to": "book-rijal-najashi",
+      "relation": "انتساب مؤلف در فهرست منابع",
+      "relationType": "bibliography",
+      "evidence": "رکورد کتاب‌شناختی منابع رجال نورالقرآن: رجال نجاشی / فهرست اسماء مصنفی الشیعه",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این انتساب از فهرست کتاب‌شناختی فعلی آمده و جایگزین مقابله با چاپ/نسخه و ثبت صفحه دقیق نیست."
+    },
+    {
+      "id": "edge-book-rijal-tusi-author",
+      "from": "author-2",
+      "to": "book-rijal-tusi",
+      "relation": "انتساب مؤلف در فهرست منابع",
+      "relationType": "bibliography",
+      "evidence": "رکورد کتاب‌شناختی منابع رجال نورالقرآن: رجال شیخ طوسی",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این انتساب از فهرست کتاب‌شناختی فعلی آمده و جایگزین مقابله با چاپ/نسخه و ثبت صفحه دقیق نیست."
+    },
+    {
+      "id": "edge-book-fihrist-tusi-author",
+      "from": "author-2",
+      "to": "book-fihrist-tusi",
+      "relation": "انتساب مؤلف در فهرست منابع",
+      "relationType": "bibliography",
+      "evidence": "رکورد کتاب‌شناختی منابع رجال نورالقرآن: الفهرست شیخ طوسی",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این انتساب از فهرست کتاب‌شناختی فعلی آمده و جایگزین مقابله با چاپ/نسخه و ثبت صفحه دقیق نیست."
+    },
+    {
+      "id": "edge-book-maalim-ulama-author",
+      "from": "author-5",
+      "to": "book-maalim-ulama",
+      "relation": "انتساب مؤلف در فهرست منابع",
+      "relationType": "bibliography",
+      "evidence": "رکورد کتاب‌شناختی منابع رجال نورالقرآن: معالم العلماء",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این انتساب از فهرست کتاب‌شناختی فعلی آمده و جایگزین مقابله با چاپ/نسخه و ثبت صفحه دقیق نیست."
+    },
+    {
+      "id": "edge-book-rijal-ibn-dawud-author",
+      "from": "author-6",
+      "to": "book-rijal-ibn-dawud",
+      "relation": "انتساب مؤلف در فهرست منابع",
+      "relationType": "bibliography",
+      "evidence": "رکورد کتاب‌شناختی منابع رجال نورالقرآن: رجال ابن داود",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این انتساب از فهرست کتاب‌شناختی فعلی آمده و جایگزین مقابله با چاپ/نسخه و ثبت صفحه دقیق نیست."
+    },
+    {
+      "id": "edge-book-khulasat-aqwal-author",
+      "from": "author-7",
+      "to": "book-khulasat-aqwal",
+      "relation": "انتساب مؤلف در فهرست منابع",
+      "relationType": "bibliography",
+      "evidence": "رکورد کتاب‌شناختی منابع رجال نورالقرآن: خلاصة الأقوال",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این انتساب از فهرست کتاب‌شناختی فعلی آمده و جایگزین مقابله با چاپ/نسخه و ثبت صفحه دقیق نیست."
+    },
+    {
+      "id": "edge-book-muajam-khoei-author",
+      "from": "author-8",
+      "to": "book-muajam-khoei",
+      "relation": "انتساب مؤلف در فهرست منابع",
+      "relationType": "bibliography",
+      "evidence": "رکورد کتاب‌شناختی منابع رجال نورالقرآن: معجم رجال الحدیث",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این انتساب از فهرست کتاب‌شناختی فعلی آمده و جایگزین مقابله با چاپ/نسخه و ثبت صفحه دقیق نیست."
+    },
+    {
+      "id": "edge-entry-tawhid",
+      "from": "knowledge-tawhid",
+      "to": "category-beliefs",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-adl",
+      "from": "knowledge-adl",
+      "to": "category-beliefs",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-nubuwwah",
+      "from": "knowledge-nubuwwah",
+      "to": "category-beliefs",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-imamate",
+      "from": "knowledge-imamate",
+      "to": "category-beliefs",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-maad",
+      "from": "knowledge-maad",
+      "to": "category-beliefs",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-mahdi",
+      "from": "knowledge-mahdi",
+      "to": "category-beliefs",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-ikhlas",
+      "from": "knowledge-ikhlas",
+      "to": "category-ethics",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-sabr",
+      "from": "knowledge-sabr",
+      "to": "category-ethics",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-tawakkul",
+      "from": "knowledge-tawakkul",
+      "to": "category-ethics",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-family",
+      "from": "knowledge-family",
+      "to": "category-ethics",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-social-ethics",
+      "from": "knowledge-social-ethics",
+      "to": "category-ethics",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-worship",
+      "from": "knowledge-worship",
+      "to": "category-fiqh",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-transactions",
+      "from": "knowledge-transactions",
+      "to": "category-fiqh",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-usul-fiqh",
+      "from": "knowledge-usul-fiqh",
+      "to": "category-fiqh",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-legal-ethics",
+      "from": "knowledge-legal-ethics",
+      "to": "category-fiqh",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-early-history",
+      "from": "knowledge-early-history",
+      "to": "category-history",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-shiism-history",
+      "from": "knowledge-shiism-history",
+      "to": "category-history",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-islamic-civilization",
+      "from": "knowledge-islamic-civilization",
+      "to": "category-history",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    },
+    {
+      "id": "edge-entry-historical-method",
+      "from": "knowledge-historical-method",
+      "to": "category-history",
+      "relation": "دسته‌بندی دانشنامه‌ای",
+      "relationType": "classification",
+      "evidence": "فیلد category در public/data/islamic-knowledge.json",
+      "evidenceType": "internal_data",
+      "confidence": "catalogued",
+      "note": "این ارتباط طبقه‌بندی محتوایی است، نه رابطه تاریخی یا استدلالی."
+    }
+  ]
+}
