@@ -866,6 +866,12 @@ function initializeSurahReader() {
 
 initializeSurahReader();
 
+// با تغییر سوره، متن و پخش‌کننده یکپارچه را بی‌نیاز از کلیک دوم بارگذاری کن.
+(function () {
+  const selector = document.getElementById("readerSurah");
+  if (selector) selector.addEventListener("change", loadSurahReader);
+})();
+
 function normalizeSurahName(value) {
   return String(value || "")
     .trim()
