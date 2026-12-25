@@ -10,6 +10,7 @@
 <section class="detail" id="detail" hidden></section>
 <section class="panel"><h2>پرسشگر پژوهشی هوشمند</h2><p class="muted">سؤال را بنویس تا سامانه از بانک‌های داخلی انتخاب‌شده برای پاسخ و بازیابی منابع استفاده کند. اگر داده‌ای در بانک‌ها نباشد، نباید منبع یا شماره صفحه ساخته شود.</p><textarea id="question" rows="3" maxlength="4000" placeholder="مثلاً مهم‌ترین گزارش‌های منابع اولیه درباره صلح امام حسن (ع) چیست؟"></textarea><div class="searchrow"><select id="scope"><option value="all">قرآن، تفسیر، حدیث، شأن نزول و دانشنامه</option><option value="hadith">روایات و منابع حدیثی</option><option value="knowledge">دانشنامه و معارف</option><option value="atlas">اطلس دانشنامه جامع</option><option value="sunni">کتاب‌شناسی مستقل اهل‌سنت</option><option value="quran">قرآن و تفاسیر</option></select><button class="primary" id="ask">بررسی و پاسخ مستند</button></div><p class="meta" id="askStatus" role="status" aria-live="polite">پاسخ به داده‌های بازیابی‌شده محدود است.</p><div id="answer" class="entry">پاسخ پژوهشی اینجا نمایش داده می‌شود.</div><div id="sources"></div></section>
 <section class="panel" id="compare"><h2>مقایسه دیدگاه‌ها؛ شیعه و اهل‌سنت</h2><p class="muted">موضوعی مانند امامت، خلافت، عصمت یا یک مسئله تاریخی را وارد کن. دو پرسش جداگانه با زاویه دید مشخص ارسال می‌شوند؛ نتیجه فقط تا حد منابع بازیابی‌شده اعتبار دارد و اگر بانک منابع یک طرف کافی نباشد، این محدودیت اعلام می‌شود.</p><input id="compareTopic" placeholder="موضوع مقایسه؛ مثلاً دلالت حدیث غدیر"><button class="primary" id="compareBtn">تهیه دو گزارش مستقل</button><p class="meta" id="compareStatus" role="status" aria-live="polite">دیدگاه‌ها با هم ادغام نمی‌شوند.</p><div class="comparegrid"><article class="comparebox"><h3>تقریر امامیه</h3><p id="shiaResult">پس از ارسال موضوع نمایش داده می‌شود.</p></article><article class="comparebox"><h3>تقریر اهل‌سنت</h3><p id="sunniResult">پس از ارسال موضوع نمایش داده می‌شود.</p></article></div><div class="notice">این مقایسه‌گر از مسیر پرسشگر فعلی سرور استفاده می‌کند و تضمین نمی‌کند همه منابع کلاسیک هر دو سنت در بانک داخلی حاضر باشند. برای پژوهش نهایی باید منابع اولیه هر دو طرف جداگانه مقابله شوند.</div></section>
+<section class="panel" id="sunniSources"><h2>کتاب‌شناسی مستقل منابع اهل‌سنت</h2><p class="muted">این فهرست برای پژوهش تطبیقی است؛ متن کامل کتاب‌ها در این بانک موجود نیست و صرف ثبت عنوان، اثبات دیدگاه یا صحت همه روایات نیست.</p><input id="sunniSearch" placeholder="جست‌وجو در عنوان، مؤلف یا حوزه منبع" style="width:100%;padding:11px;border:1px solid #d5dfd3;border-radius:10px;font:inherit"><p id="sunniCount" class="meta">در حال بارگذاری فهرست…</p><div id="sunniList" class="results"></div></section>
 <section class="panel"><h2>حوزه‌های در نقشه توسعه</h2><div id="planned" class="categories"></div><p class="muted">موارد این فهرست به‌عنوان حوزه‌های برنامه‌ریزی‌شده معرفی می‌شوند، نه بخش‌های تکمیل‌شده.</p></section>
 <div class="notice" id="notice"></div>
 <footer>نورالقرآن — دانشنامه پژوهشی با امانت علمی و احترام به میراث اسلامی</footer>
@@ -62,7 +63,26 @@ $("compareBtn").addEventListener("click", async () => {
  } catch(e) {$("compareStatus").textContent="خطا در مقایسه: "+e.message;}
  finally {btn.disabled=false;}
 });
-async function init(){const r=await fetch("/data/encyclopedia-atlas.json");if(!r.ok)throw new Error("بانک اطلس بارگذاری نشد");db=await r.json();build();render();$("notice").textContent=db.notice;const params=new URLSearchParams(location.search);const id=params.get("entry");if(id&&db.entries.some(x=>x.id===id))showDetail(id);else if(params.get("category")){active=params.get("category");build();render()}}
+let sunniCatalog=[];
+function renderSunniCatalog(){
+ const q=norm($("sunniSearch").value);
+ const rows=sunniCatalog.filter(x=>!q||norm([x.title,x.author,x.genre,(x.areas||[]).join(" "),x.note].join(" ")).includes(q));
+ $("sunniCount").textContent=rows.length.toLocaleString("fa-IR")+" منبع از "+sunniCatalog.length.toLocaleString("fa-IR")+" عنوان کتاب‌شناختی";
+ const root=$("sunniList");root.replaceChildren();
+ rows.forEach(x=>{
+  const card=el("article","entry");card.append(el("h3","",x.title));card.append(el("p","muted","پدیدآورنده: "+x.author+" · "+x.genre));
+  card.append(el("p","",x.note));card.append(el("p","muted","حوزه‌ها: "+(x.areas||[]).join("، ")));
+  if(x.url){const a=el("a","secondary","مشاهده فهرست/نسخه دیجیتال");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";card.append(a)}
+  root.append(card)
+ });
+ if(!rows.length)root.textContent="منبعی با این عبارت پیدا نشد.";
+}
+async function loadSunniCatalog(){
+ try{const r=await fetch("/data/comparative-bibliography.json");if(!r.ok)throw new Error("فهرست در دسترس نیست");const d=await r.json();sunniCatalog=d.sources||[];renderSunniCatalog();}
+ catch(e){$("sunniCount").textContent="فهرست کتاب‌شناختی فعلاً بارگذاری نشد."}
+}
+$("sunniSearch").addEventListener("input",renderSunniCatalog);
+async function init(){const r=await fetch("/data/encyclopedia-atlas.json");if(!r.ok)throw new Error("بانک اطلس بارگذاری نشد");db=await r.json();build();render();loadSunniCatalog();$("notice").textContent=db.notice;const params=new URLSearchParams(location.search);const id=params.get("entry");if(id&&db.entries.some(x=>x.id===id))showDetail(id);else if(params.get("category")){active=params.get("category");build();render()}}
 init().catch(e=>{$("status").textContent="خطا در بارگذاری: "+e.message});
 })();
 </script></body></html>
