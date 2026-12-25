@@ -7575,6 +7575,18 @@
       "confidence": "source_located",
       "url": "https://babelmadina.com/livre/kashshi/66",
       "note": "صفحه‌های دیجیتال و شماره گزارش در پیوندها آمده‌اند؛ مقابله نهایی با چاپ مورد استفاده پژوهشگر همچنان لازم است."
+    },
+    {
+      "id": "edge-zurara-najashi-profile",
+      "from": "narrator-mention-75",
+      "to": "book-rijal-najashi",
+      "relation": "دارای مدخل در رجال النجاشی",
+      "relationType": "rijal_biography",
+      "evidence": "رجال النجاشی، مدخل ۴۶۳: «زرارة بن أعين بن سنسن»؛ جلد/صفحه در نمایه دیجیتال: صفحه ۹۱.",
+      "evidenceType": "primary_rijal_text",
+      "confidence": "source_located",
+      "url": "https://www.masaha.org/book/view/2198/page/91",
+      "note": "نجاشی در همین مدخل جایگاه و وصف علمی زراره را ثبت می‌کند. این ارزیابی ناظر به مدخل رجالی است و جایگزین بررسی سند هر حدیث نیست."
     }
   ]
 }
