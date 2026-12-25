@@ -93,4 +93,5 @@ $("sunniSearch").addEventListener("input",renderSunniCatalog);
 async function init(){const r=await fetch("/data/encyclopedia-atlas.json");if(!r.ok)throw new Error("بانک اطلس بارگذاری نشد");db=await r.json();build();render();loadSunniCatalog();$("notice").textContent=db.notice;const params=new URLSearchParams(location.search);const id=params.get("entry");if(id&&db.entries.some(x=>x.id===id))showDetail(id);else if(params.get("category")){active=params.get("category");build();render()}}
 init().catch(e=>{$("status").textContent="خطا در بارگذاری: "+e.message});
 })();
-</script></body></html>
+</script><script src="/translation-widget.js" defer></script>
+</body></html>
