@@ -1607,7 +1607,7 @@ app.post("/api/chat", async (req, res) => {
     const contextMeta = { reference: null, tafsirSources: [], asbabCount: 0, hadithCount: 0 };
     const sourceTexts = {};
     const requestedSources = Array.isArray(req.body.sources)
-      ? req.body.sources.filter(value => ["quran", "tafsir", "hadith", "asbab", "knowledge"].includes(value))
+      ? req.body.sources.filter(value => ["quran", "tafsir", "hadith", "asbab", "knowledge", "atlas", "sunni"].includes(value))
       : ["quran", "tafsir", "hadith", "asbab", "knowledge"];
     const reference = parseVerseReference(verse) || parseVerseReference(question);
     if (reference) {
@@ -1809,21 +1809,68 @@ app.post("/api/chat", async (req, res) => {
         console.error("Islamic knowledge retrieval failed:", error.message);
       }
     }
+    if (requestedSources.includes("atlas") && terms.length) {
+      try {
+        const bank = await readResearchJson("encyclopedia-atlas.json");
+        const matches = (bank.entries || []).map(entry => {
+          const searchable = normalizeHadithSearchText([
+            entry.title, entry.summary, entry.keywords,
+            (entry.sections || []).map(part => [part.title, part.text]),
+            entry.sources
+          ]);
+          const score = terms.reduce((sum, term) => sum + (searchable.includes(term) ? 1 : 0), 0);
+          return { entry, score };
+        }).filter(item => item.score > 0).sort((a,b) => b.score-a.score);
+        for (const item of matches.slice(0, 5)) {
+          const e = item.entry;
+          sourceCards.push({
+            type: "atlas", title: "اطلس دانشنامه — " + e.title,
+            text: [e.summary || "", ...(e.sections || []).slice(0, 4).map(part => (part.title || "") + ": " + (part.text || ""))].join("\n\n").slice(0, 4200),
+            reference: "مدخل: " + e.title + "؛ حوزه: " + (e.category || "ثبت نشده"),
+            notice: "منابع پیشنهادی: " + (e.sources || []).join("؛ ") + ". این مدخل خلاصه پژوهشی است؛ منابع پیشنهادی به معنی بررسی مستقیم صفحه یا تصحیح سند نیستند."
+          });
+        }
+      } catch (error) {
+        console.error("Encyclopedia atlas retrieval failed:", error.message);
+      }
+    }
+    if (requestedSources.includes("sunni") && terms.length) {
+      try {
+        const bank = await readResearchJson("comparative-bibliography.json");
+        const matches = (bank.sources || []).map(source => {
+          const searchable = normalizeHadithSearchText([source.title, source.author, source.genre, source.areas, source.note]);
+          const score = terms.reduce((sum, term) => sum + (searchable.includes(term) ? 1 : 0), 0);
+          return { source, score };
+        }).filter(item => item.score > 0).sort((a,b) => b.score-a.score);
+        for (const item of matches.slice(0, 8)) {
+          const source = item.source;
+          sourceCards.push({
+            type: "sunni-bibliography", title: "کتاب‌شناسی اهل‌سنت — " + source.title,
+            text: "پدیدآورنده: " + source.author + "\nگونه: " + source.genre + "\nحوزه‌ها: " + (source.areas || []).join("، ") + "\nیادداشت: " + source.note,
+            reference: "شناسه کتاب‌شناختی: " + source.id,
+            url: source.url || null,
+            notice: "فقط اطلاعات کتاب‌شناختی بازیابی شده است؛ متن کتاب در بانک داخلی حاضر نیست. از این رکورد نمی‌توان قول یا دیدگاه مشخصی به مؤلف نسبت داد."
+          });
+        }
+      } catch (error) {
+        console.error("Comparative Sunni bibliography retrieval failed:", error.message);
+      }
+    }
     if (sourceCards.length) {
       contextText += "\n\nمنابع موضوعی بازیابی‌شده:\n" + sourceCards.map(item =>
         item.title + "؛ " + (item.reference || "ارجاع دقیق ثبت نشده") + "\n" + item.text + "\n" + (item.notice || "")
       ).join("\n\n");
     }
     const instructions = `
-تو دستیار پژوهشی دانشنامه هوشمند نورالقرآن با رویکرد منابع شیعه هستی.
-به فارسی دقیق، روشن و بی‌طرف پاسخ بده.
+تو دستیار پژوهشی دانشنامه هوشمند نورالقرآن هستی.
+به فارسی دقیق، روشن و بی‌طرف پاسخ بده. منابع شیعه و اهل‌سنت را جداگانه معرفی کن و هیچ سنتی را یکدست فرض نکن.
 میان متن قرآن، ترجمه، تفسیر، گزارش تاریخی، روایت حدیثی و برداشت خودت تفاوت بگذار.
 اگر متن منبع در ورودی ارائه شده، فقط بر اساس همان متن به مفسر یا کتاب دیدگاه نسبت بده.
 هیچ آیه، حدیث، شأن نزول، نام کتاب، راوی، شماره جلد یا صفحه‌ای را جعل یا از حافظه تکمیل نکن.
 نقل در تفسیر را به‌تنهایی تصحیح سند تلقی نکن. وضعیت سند را مطابق اطلاعات ورودی گزارش کن.
 نبود رکورد در بانک داخلی را به معنی نبود روایت یا شأن نزول در همه منابع معرفی نکن.
 جست‌وجوی موضوعی روایات در این نسخه بر متن عربی، ترجمه‌های ثبت‌شده و اطلاعات دسته‌بندی موجود تکیه دارد؛ همه احادیث هنوز ترجمه فارسی کامل ندارند. نبود نتیجه را نبود روایت تلقی نکن.
-اگر اطلاعات کافی نیست، محدودیت را صریح بیان کن و پاسخ را به‌صورت تحلیل مقدماتی ارائه بده.
+اگر فقط فهرست کتاب‌شناختی بازیابی شده و متن منبع در دسترس نیست، صرفاً نام و حوزه منبع را معرفی کن و هیچ دیدگاه یا نقل‌قولی را به مؤلف نسبت نده. اگر اطلاعات کافی نیست، محدودیت را صریح بیان کن و پاسخ را به‌صورت تحلیل مقدماتی ارائه بده.
 `;
     const input = "آیه یا موضوع مورد بررسی:\n" + (verse || "مشخص نشده") +
       "\n\nپرسش کاربر:\n" + question +
