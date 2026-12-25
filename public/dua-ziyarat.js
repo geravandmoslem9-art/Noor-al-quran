@@ -81,19 +81,46 @@ function draw(){
   fullTextButton.addEventListener("click",async()=>{
     fullTextButton.disabled=true;fullTextButton.textContent="در حال دریافت متن کامل…";
     try{
-      let article=x.href?{href:x.href,title:x.n}:null;
+      let article=x.href?{href:x.href,title:x.catalogTitle||x.n}:null;
       if(!article){
-        const catalogResponse=await fetch("/api/duas/catalog?q="+encodeURIComponent(x.n),{cache:"no-store"});
+        const aliases={
+          "دعای فرج":["دعای فرج"],
+          "دعای عهد":["دعای عهد"],
+          "دعای توسل":["دعای توسل"],
+          "دعای کمیل":["دعای کمیل"],
+          "دعای ندبه":["دعای ندبه"],
+          "دعای جوشن کبیر":["دعای جوشن کبیر"],
+          "دعای مجیر":["دعای مجیر"],
+          "دعای سمات":["دعای سمات"],
+          "دعای صباح":["دعای صباح"],
+          "دعای افتتاح":["دعای افتتاح"],
+          "مناجات شعبانیه":["مناجات ائمه (ع) در ماه شعبان و مناجات شعبانیه","مناجات شعبانیه"],
+          "دعای سحر (اللهم انی اسئلک من بهائک)":["دعای سحر معروف","دعای سحر"],
+          "دعای مشلول":["دعای مشلول"],
+          "دعای جوشن صغیر":["دعای جوشن صغیر"],
+          "دعای عشرات":["دعای عشرات"],
+          "دعای عدیله":["دعای عدیله"],
+          "دعای یستشیر":["دعای یستشیر"],
+          "دعای علقمه":["دعای صفوان معروف به دعای علقمه"],
+          "زیارت عاشورا":["متن زیارت عاشورای معروفه","هفتم:زیارت عاشورا"],
+          "زیارت امین‌الله":["زیارت دوم ( امین الله)","امین الله"],
+          "زیارت جامعه کبیره":["زیارت جامعه کبیره"],
+          "زیارت امام حسین در روز اربعین":["هشتم:زیارت اربعین","زیارت اربعین"],
+          "زیارت امام رضا (ع)":["کیفیت زیارت امام رضا(ع)","فضیلت زیارت امام رضا(ع)"],
+          "زیارت وارث":["زیارت وارث"]
+        };
+        const normalize=v=>String(v||"").normalize("NFC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06EDـ]/g,"").replace(/[ۀة]/g,"ه").replace(/[\\u200c\\u200f\\u200e]/g," ").replace(/\\s+/g," ").trim();
+        const wanted=(aliases[x.n]||[x.catalogTitle||x.n]).map(normalize);
+        const catalogResponse=await fetch("/api/duas/catalog?limit=1500",{cache:"no-store"});
         const catalog=await catalogResponse.json();
         if(!catalogResponse.ok)throw new Error(catalog.error||"بانک مفاتیح در دسترس نیست.");
-        const normalize=v=>String(v||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670]/g,"").replace(/\s+/g," ").trim();
-        const wanted=normalize(x.n);
-        article=(catalog.articles||[]).sort((a,b)=>{
-          const aa=normalize(a.title),bb=normalize(b.title);
-          return (aa===wanted?-100:aa.includes(wanted)?-50:0)-(bb===wanted?-100:bb.includes(wanted)?-50:0);
-        })[0];
+        const candidates=catalog.articles||[];
+        for(const alias of wanted){
+          article=candidates.find(a=>normalize(a.title)===alias)||candidates.find(a=>normalize(a.title).includes(alias));
+          if(article)break;
+        }
       }
-      if(!article)throw new Error("این عنوان در نسخه دیجیتال مفاتیح پیدا نشد؛ نام دیگری را جست‌وجو کن.");
+      if(!article)throw new Error("این مدخل در نسخه دیجیتال فعلی مفاتیح متن کاملِ قابل‌بازیابی ندارد. این پیام به معنی نبود آن در همه چاپ‌ها یا منابع دعا نیست.");
       const detailResponse=await fetch("/api/duas/article?href="+encodeURIComponent(article.href),{cache:"no-store"});
       const detail=await detailResponse.json();
       if(!detailResponse.ok)throw new Error(detail.error||"متن کامل دریافت نشد.");
