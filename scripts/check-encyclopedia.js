@@ -34,7 +34,7 @@ for (const id of imamIds) {
 
 const heritage = fs.readFileSync("public/heritage-library.html", "utf8");
 for (const id of imamIds) {
-  if (!heritage.includes('encodeURIComponent(p[3])') || !atlas.entries.some(item => item.id === id)) {
+  if (!heritage.includes('"' + id + '"') || !heritage.includes('encodeURIComponent(p[3])')) {
     throw new Error("Heritage profile linking check failed: " + id);
   }
 }
