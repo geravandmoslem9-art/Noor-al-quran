@@ -141,6 +141,12 @@ async function loadMafatihCatalog(){
  try{
   const response=await fetch("/api/duas/catalog?limit=1500",{cache:"no-store"});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"بانک مفاتیح دریافت نشد");
+  // Keep the entire Arabic/Persian corpus available for offline reading after the first successful online load.
+  fetch("/api/duas/offline-corpus",{cache:"force-cache"}).then(async offlineResponse=>{
+   if(!offlineResponse.ok)throw new Error("offline corpus unavailable");
+   const offlineBundle=await offlineResponse.json();
+   $("status").textContent+=" • نسخه آفلاین "+Number(offlineBundle.total||0).toLocaleString("fa-IR")+" متن کامل نیز ذخیره شد.";
+  }).catch(error=>console.warn("Mafatih offline cache could not be prepared:",error.message));
   const normalize=v=>String(v||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").trim();
   const known=new Map(entries.map(item=>[normalize(item.n),item]));
   let added=0,linked=0;
