@@ -482,7 +482,24 @@ async function loadSurahReader() {
     audioTitle.textContent = "🎧 پخش صوت و ترتیل قرآن";
     const audioCoverage = document.createElement("p");
     audioCoverage.className = "muted";
-    audioCoverage.textContent = "آرشیو آیه‌به‌آیه برای همه ۶٬۲۳۶ آیه قرآن؛ پخش یک آیه یا کل سوره با دو قاری و منبع جایگزین در صورت خطا.";
+    audioCoverage.textContent = "صوت و ترتیل برای تمام ۱۱۴ سوره و ۶٬۲۳۶ آیه قرآن؛ انتخاب هر سوره، پخش آیه دلخواه یا پخش پیوسته کل سوره با دو قاری.";
+    const audioSurahLabel = document.createElement("label");
+    audioSurahLabel.textContent = "انتخاب سوره برای صوت (همه ۱۱۴ سوره)";
+    const audioSurahSelect = document.createElement("select");
+    audioSurahSelect.setAttribute("aria-label", "انتخاب هر یک از ۱۱۴ سوره برای پخش صوت");
+    surahNames.forEach(function(name, index) {
+      const option = document.createElement("option");
+      option.value = String(index + 1);
+      option.textContent = (index + 1).toLocaleString("fa-IR") + " — " + name;
+      audioSurahSelect.appendChild(option);
+    });
+    audioSurahSelect.value = String(number);
+    audioSurahSelect.addEventListener("change", function() {
+      const readerSelector = document.getElementById("readerSurah");
+      if (!readerSelector) return;
+      readerSelector.value = audioSurahSelect.value;
+      loadSurahReader();
+    });
     const reciterLabel = document.createElement("label");
     reciterLabel.textContent = "انتخاب قاری";
     const reciterSelect = document.createElement("select");
@@ -733,7 +750,7 @@ async function loadSurahReader() {
     audioAttribution.rel = "noopener noreferrer";
     audioAttribution.textContent = "منبع فایل‌های آیه‌به‌آیه و آرشیو صوت: EveryAyah / Maqra";
     audioAttribution.style.cssText = "font-size:12px;color:#52705e";
-    audioPanel.append(audioTitle, audioCoverage, reciterLabel, reciterSelect, ayahLabel, ayahSelect, audioControls, audioStatus, audioElement, audioAttribution);
+    audioPanel.append(audioTitle, audioCoverage, audioSurahLabel, audioSurahSelect, reciterLabel, reciterSelect, ayahLabel, ayahSelect, audioControls, audioStatus, audioElement, audioAttribution);
     output.appendChild(audioPanel);
     updateAudioDownload();
 
