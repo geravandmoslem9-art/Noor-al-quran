@@ -688,9 +688,15 @@ async function loadSurahReader() {
     });
     audioElement.addEventListener("ended", function() {
       if (!audioSequenceActive) return;
-      // Repeat the selected ayah unless whole-surah playback was explicitly selected.
-      if (playWholeSurah) playAudioAt(activeAudioIndex + 1);
-      else playAudioAt(activeAudioIndex);
+      if (playWholeSurah && activeAudioIndex + 1 < arabicAyat.length) {
+        playAudioAt(activeAudioIndex + 1);
+        return;
+      }
+      audioSequenceActive = false;
+      audioPlayButton.textContent = "▶ پخش دوباره";
+      audioStatus.textContent = playWholeSurah
+        ? "پخش کل سوره به پایان رسید."
+        : "پخش این آیه به پایان رسید؛ برای تکرار، دکمه پخش را بزنید.";
     });
     audioElement.addEventListener("error", async function() {
       if (await tryNextAudioSource()) return;
