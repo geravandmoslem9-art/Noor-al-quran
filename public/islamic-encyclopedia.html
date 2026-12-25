@@ -8,7 +8,7 @@
 <section class="intro"><strong>دانشنامه الفبایی و موضوعی</strong><p class="muted">در مدخل‌ها جست‌وجو کن، بر اساس حوزه علمی فیلتر کن یا صفحه اختصاصی هر موضوع را باز کن. این نسخه، هسته اولیه اطلس است و پوشش کامل همه موضوعات اسلامی ادعا نمی‌شود.</p>
 <div class="searchrow"><input id="q" type="search" placeholder="جست‌وجو: امام صادق، غدیر، توحید، صحیفه..." aria-label="جست‌وجوی مدخل‌ها"><select id="sort"><option value="az">مرتب‌سازی الفبایی</option><option value="category">مرتب‌سازی بر اساس حوزه</option></select></div><div class="letters" id="letters"></div><div class="categories" id="categories"></div><p class="meta" id="status" role="status" aria-live="polite">در حال بارگذاری اطلس…</p><div class="results" id="results"></div></section>
 <section class="detail" id="detail" hidden></section>
-<section class="panel"><h2>پرسشگر پژوهشی هوشمند</h2><p class="muted">سؤال را بنویس تا سامانه از بانک‌های داخلی انتخاب‌شده برای پاسخ و بازیابی منابع استفاده کند. اگر داده‌ای در بانک‌ها نباشد، نباید منبع یا شماره صفحه ساخته شود.</p><textarea id="question" rows="3" maxlength="4000" placeholder="مثلاً مهم‌ترین گزارش‌های منابع اولیه درباره صلح امام حسن (ع) چیست؟"></textarea><div class="searchrow"><select id="scope"><option value="all">قرآن، تفسیر، حدیث، شأن نزول و دانشنامه</option><option value="hadith">روایات و منابع حدیثی</option><option value="knowledge">دانشنامه و معارف</option><option value="quran">قرآن و تفاسیر</option></select><button class="primary" id="ask">بررسی و پاسخ مستند</button></div><p class="meta" id="askStatus" role="status" aria-live="polite">پاسخ به داده‌های بازیابی‌شده محدود است.</p><div id="answer" class="entry">پاسخ پژوهشی اینجا نمایش داده می‌شود.</div><div id="sources"></div></section>
+<section class="panel"><h2>پرسشگر پژوهشی هوشمند</h2><p class="muted">سؤال را بنویس تا سامانه از بانک‌های داخلی انتخاب‌شده برای پاسخ و بازیابی منابع استفاده کند. اگر داده‌ای در بانک‌ها نباشد، نباید منبع یا شماره صفحه ساخته شود.</p><textarea id="question" rows="3" maxlength="4000" placeholder="مثلاً مهم‌ترین گزارش‌های منابع اولیه درباره صلح امام حسن (ع) چیست؟"></textarea><div class="searchrow"><select id="scope"><option value="all">قرآن، تفسیر، حدیث، شأن نزول و دانشنامه</option><option value="hadith">روایات و منابع حدیثی</option><option value="knowledge">دانشنامه و معارف</option><option value="atlas">اطلس دانشنامه جامع</option><option value="sunni">کتاب‌شناسی مستقل اهل‌سنت</option><option value="quran">قرآن و تفاسیر</option></select><button class="primary" id="ask">بررسی و پاسخ مستند</button></div><p class="meta" id="askStatus" role="status" aria-live="polite">پاسخ به داده‌های بازیابی‌شده محدود است.</p><div id="answer" class="entry">پاسخ پژوهشی اینجا نمایش داده می‌شود.</div><div id="sources"></div></section>
 <section class="panel" id="compare"><h2>مقایسه دیدگاه‌ها؛ شیعه و اهل‌سنت</h2><p class="muted">موضوعی مانند امامت، خلافت، عصمت یا یک مسئله تاریخی را وارد کن. دو پرسش جداگانه با زاویه دید مشخص ارسال می‌شوند؛ نتیجه فقط تا حد منابع بازیابی‌شده اعتبار دارد و اگر بانک منابع یک طرف کافی نباشد، این محدودیت اعلام می‌شود.</p><input id="compareTopic" placeholder="موضوع مقایسه؛ مثلاً دلالت حدیث غدیر"><button class="primary" id="compareBtn">تهیه دو گزارش مستقل</button><p class="meta" id="compareStatus" role="status" aria-live="polite">دیدگاه‌ها با هم ادغام نمی‌شوند.</p><div class="comparegrid"><article class="comparebox"><h3>تقریر امامیه</h3><p id="shiaResult">پس از ارسال موضوع نمایش داده می‌شود.</p></article><article class="comparebox"><h3>تقریر اهل‌سنت</h3><p id="sunniResult">پس از ارسال موضوع نمایش داده می‌شود.</p></article></div><div class="notice">این مقایسه‌گر از مسیر پرسشگر فعلی سرور استفاده می‌کند و تضمین نمی‌کند همه منابع کلاسیک هر دو سنت در بانک داخلی حاضر باشند. برای پژوهش نهایی باید منابع اولیه هر دو طرف جداگانه مقابله شوند.</div></section>
 <section class="panel"><h2>حوزه‌های در نقشه توسعه</h2><div id="planned" class="categories"></div><p class="muted">موارد این فهرست به‌عنوان حوزه‌های برنامه‌ریزی‌شده معرفی می‌شوند، نه بخش‌های تکمیل‌شده.</p></section>
 <div class="notice" id="notice"></div>
@@ -47,21 +47,20 @@ async function askApi(question,sources){const r=await fetch("/api/chat",{method:
 $("q").addEventListener("input",()=>{letter="";render()});$("sort").addEventListener("change",render);
 $("ask").addEventListener("click",async()=>{const q=$("question").value.trim();if(!q){$("askStatus").textContent="ابتدا پرسش را وارد کن.";return}const scope=$("scope").value;const sources=scope==="all"?["quran","tafsir","hadith","asbab","knowledge"]:[scope];$("ask").disabled=true;$("askStatus").textContent="در حال بازیابی منابع و تهیه پاسخ…";$("answer").textContent="در حال بررسی…";$("sources").replaceChildren();try{const d=await askApi(q,sources);$("answer").textContent=d.answer||"پاسخی دریافت نشد.";const list=Array.isArray(d.sources)?d.sources:[];$("askStatus").textContent=(d.analysisStatus==="completed"?"تحلیل هوش مصنوعی انجام شد. ":"پاسخ محدود به داده‌های بازیابی‌شده است. ")+"منابع بازیابی‌شده: "+list.length;list.forEach(s=>{const c=el("article","entry");c.append(el("strong","",s.title||"منبع"));c.append(el("p","",s.reference||"ارجاع دقیق در رکورد ثبت نشده"));c.append(el("p","",s.text||"متن در رکورد موجود نیست"));if(s.notice)c.append(el("p","notice",s.notice));$("sources").append(c)})}catch(e){$("askStatus").textContent="خطا: "+e.message;$("answer").textContent="سرویس در دسترس نیست یا اتصال برقرار نشد."}finally{$("ask").disabled=false}});
 $("compareBtn").addEventListener("click", async () => {
-  const topic = $("compareTopic").value.trim();
-  if (!topic) { $("compareStatus").textContent = "موضوع مقایسه را وارد کن."; return; }
-  const btn = $("compareBtn"); btn.disabled = true;
-  $("compareStatus").textContent = "در حال تهیه دو گزارش مستقل…";
-  $("shiaResult").textContent = "در حال بررسی…"; $("sunniResult").textContent = "در حال بررسی…";
-  try {
-    const shiaPrompt = "از منظر منابع و کلام امامیه، موضوع زیر را بررسی کن. دیدگاه را به اهل‌سنت نسبت نده و فقط به منابع بازیابی‌شده استناد کن. اگر منبع دقیق در دسترس نیست صریح بگو. موضوع: " + topic;
-    const sunniPrompt = "از منظر منابع و دیدگاه‌های شناخته‌شده اهل‌سنت، موضوع زیر را بررسی کن. دیدگاه را به امامیه نسبت نده و فقط به منابع بازیابی‌شده استناد کن. اگر منابع اهل‌سنت در بانک داخلی کافی نیستند صریح اعلام کن و چیزی جعل نکن. موضوع: " + topic;
-    const a = await askApi(shiaPrompt, ["quran", "tafsir", "hadith", "knowledge"]);
-    const b = await askApi(sunniPrompt, ["quran", "tafsir", "hadith", "knowledge"]);
-    $("shiaResult").textContent = a.answer || "پاسخی در دسترس نیست.";
-    $("sunniResult").textContent = b.answer || "پاسخی در دسترس نیست.";
-    $("compareStatus").textContent = "دو درخواست مستقل ارسال شد؛ تعداد منابع بازیابی‌شده: امامیه " + (a.sources || []).length + "، اهل‌سنت " + (b.sources || []).length + ". کیفیت مقایسه به پوشش واقعی منابع وابسته است.";
-  } catch (e) { $("compareStatus").textContent = "خطا در مقایسه: " + e.message; }
-  finally { btn.disabled = false; }
+ const topic=$("compareTopic").value.trim();
+ if(!topic){$("compareStatus").textContent="موضوع مقایسه را وارد کن.";return}
+ const btn=$("compareBtn");btn.disabled=true;
+ $("compareStatus").textContent="در حال بازیابی جداگانه بانک امامیه و کتاب‌شناسی اهل‌سنت…";
+ $("shiaResult").textContent="در حال بررسی منابع امامیه…";$("sunniResult").textContent="در حال بررسی کتاب‌شناسی اهل‌سنت…";
+ try {
+  const shia=await askApi("از منظر منابع امامیه موضوع زیر را بررسی کن. فقط به متون واقعاً بازیابی‌شده استناد کن؛ اگر متن دقیق در بانک موجود نیست، دیدگاه اختصاصی را به هیچ عالم یا کتابی نسبت نده. موضوع: "+topic,["quran","tafsir","hadith","knowledge","atlas"]);
+  const sunni=await askApi("از منظر پژوهش در سنت اهل‌سنت، فقط منابع کتاب‌شناختی بازیابی‌شده در ورودی را معرفی کن. چون متن کامل کتاب‌ها در بانک داخلی نیست، هیچ قول، حدیث، تفسیر یا دیدگاه مشخصی را به مؤلفان نسبت نده و نتیجه بگیر که برای مقایسه واقعی باید متن منبع و موضع دقیق بازیابی شود. اهل‌سنت را یکدست فرض نکن. موضوع: "+topic,["quran","sunni"]);
+  $("shiaResult").textContent=shia.answer||"پاسخی در دسترس نیست.";
+  $("sunniResult").textContent=sunni.answer||"پاسخی در دسترس نیست.";
+  const countA=(shia.sources||[]).length,countB=(sunni.sources||[]).length;
+  $("compareStatus").textContent="بازیابی انجام شد؛ رکوردهای امامیه: "+countA+"؛ رکوردهای کتاب‌شناختی اهل‌سنت: "+countB+". فهرست کتاب‌شناختی به معنی بازیابی متن یا اثبات دیدگاه نیست.";
+ } catch(e) {$("compareStatus").textContent="خطا در مقایسه: "+e.message;}
+ finally {btn.disabled=false;}
 });
 async function init(){const r=await fetch("/data/encyclopedia-atlas.json");if(!r.ok)throw new Error("بانک اطلس بارگذاری نشد");db=await r.json();build();render();$("notice").textContent=db.notice;const params=new URLSearchParams(location.search);const id=params.get("entry");if(id&&db.entries.some(x=>x.id===id))showDetail(id);else if(params.get("category")){active=params.get("category");build();render()}}
 init().catch(e=>{$("status").textContent="خطا در بارگذاری: "+e.message});
