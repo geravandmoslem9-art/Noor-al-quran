@@ -102,13 +102,14 @@ function draw(){
           "دعای عدیله":["دعای عدیله"],
           "دعای یستشیر":["دعای یستشیر"],
           "دعای علقمه":["دعای صفوان معروف به دعای علقمه"],
+          "دعای ابوحمزه ثمالی":["ابوحمزه ثمالی"],
           "زیارت عاشورا":["متن زیارت عاشورای معروفه","هفتم:زیارت عاشورا"],
           "زیارت امین‌الله":["زیارت دوم ( امین الله)","امین الله"],
           "زیارت جامعه کبیره":["زیارت جامعه کبیره"],
-          "زیارت امام حسین در روز اربعین":["هشتم:زیارت اربعین","زیارت اربعین"],
+          "زیارت امام حسین در روز اربعین":["روز اربعین","هشتم:زیارت اربعین","زیارت اربعین"],
           "زیارت امام رضا (ع)":["کیفیت زیارت امام رضا(ع)","فضیلت زیارت امام رضا(ع)"],
         };
-        const normalize=v=>String(v||"").normalize("NFC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06EDـ]/g,"").replace(/[ۀة]/g,"ه").replace(/[\\u200c\\u200f\\u200e]/g," ").replace(/\\s+/g," ").trim();
+        const normalize=v=>String(v||"").normalize("NFC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g,"").replace(/[ۀة]/g,"ه").replace(/[\u200c\u200f\u200e]/g," ").replace(/\s+/g," ").trim();
         const wanted=(aliases[x.n]||[x.catalogTitle||x.n]).map(normalize);
         const catalogResponse=await fetch("/api/duas/catalog?limit=1500",{cache:"no-store"});
         const catalog=await catalogResponse.json();
