@@ -26,7 +26,23 @@ function build(){const cats=$("categories");cats.replaceChildren();const all=el(
 async function askApi(question,sources){const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,sources})});const d=await r.json();if(!r.ok)throw new Error(d.error||"پاسخ‌گویی ناموفق بود");return d}
 $("q").addEventListener("input",()=>{letter="";render()});$("sort").addEventListener("change",render);
 $("ask").addEventListener("click",async()=>{const q=$("question").value.trim();if(!q){$("askStatus").textContent="ابتدا پرسش را وارد کن.";return}const scope=$("scope").value;const sources=scope==="all"?["quran","tafsir","hadith","asbab","knowledge"]:[scope];$("ask").disabled=true;$("askStatus").textContent="در حال بازیابی منابع و تهیه پاسخ…";$("answer").textContent="در حال بررسی…";$("sources").replaceChildren();try{const d=await askApi(q,sources);$("answer").textContent=d.answer||"پاسخی دریافت نشد.";const list=Array.isArray(d.sources)?d.sources:[];$("askStatus").textContent=(d.analysisStatus==="completed"?"تحلیل هوش مصنوعی انجام شد. ":"پاسخ محدود به داده‌های بازیابی‌شده است. ")+"منابع بازیابی‌شده: "+list.length;list.forEach(s=>{const c=el("article","entry");c.append(el("strong","",s.title||"منبع"));c.append(el("p","",s.reference||"ارجاع دقیق در رکورد ثبت نشده"));c.append(el("p","",s.text||"متن در رکورد موجود نیست"));if(s.notice)c.append(el("p","notice",s.notice));$("sources").append(c)})}catch(e){$("askStatus").textContent="خطا: "+e.message;$("answer").textContent="سرویس در دسترس نیست یا اتصال برقرار نشد."}finally{$("ask").disabled=false}});
-$("compareBtn").addEventListener("click",async()=>{const topic=$("compareTopic").value.trim();if(!topic){$("compareStatus").textContent="موضوع مقایسه را وارد کن.";return}const btn=$("compareBtn");btn.disabled=true;$("compareStatus").textContent="در حال تهیه دو گزارش مستقل…";$("shiaResult").textContent="در حال بررسی…";$("sunniResult").textContent="در حال بررسی…";try{const [a,b]=await Promise.all([askApi("از منظر منابع و کلام امامیه، موضوع زیر را بررسی کن. دیدگاه را به اهل‌سنت نسبت نده و فقط به منابع بازیابی‌شده استناد کن. اگر منبع دقیق در دسترس نیست صریح بگو. موضوع: "+topic,["quran","tafsir","hadith","knowledge"]),askApi("از منظر منابع و دیدگاه‌های شناخته‌شده اهل‌سنت، موضوع زیر را بررسی کن. دیدگاه را به امامیه نسبت نده و فقط به منابع بازیابی‌شده استناد کن. اگر منابع اهل‌سنت در بانک داخلی کافی نیستند صریح اعلام کن و چیزی جعل نکن. موضوع: "+topic,["quran","tafsir","hadith","knowledge"]])]);$("shiaResult").textContent=a.answer||"پاسخی در دسترس نیست.";$("sunniResult").textContent=b.answer||"پاسخی در دسترس نیست.";$("compareStatus").textContent="دو درخواست مستقل ارسال شد؛ تعداد منابع بازیابی‌شده: امامیه "+(a.sources||[]).length+"، اهل‌سنت "+(b.sources||[]).length+". کیفیت مقایسه به پوشش واقعی منابع وابسته است."}catch(e){$("compareStatus").textContent="خطا در مقایسه: "+e.message}finally{btn.disabled=false}});
+$("compareBtn").addEventListener("click", async () => {
+  const topic = $("compareTopic").value.trim();
+  if (!topic) { $("compareStatus").textContent = "موضوع مقایسه را وارد کن."; return; }
+  const btn = $("compareBtn"); btn.disabled = true;
+  $("compareStatus").textContent = "در حال تهیه دو گزارش مستقل…";
+  $("shiaResult").textContent = "در حال بررسی…"; $("sunniResult").textContent = "در حال بررسی…";
+  try {
+    const shiaPrompt = "از منظر منابع و کلام امامیه، موضوع زیر را بررسی کن. دیدگاه را به اهل‌سنت نسبت نده و فقط به منابع بازیابی‌شده استناد کن. اگر منبع دقیق در دسترس نیست صریح بگو. موضوع: " + topic;
+    const sunniPrompt = "از منظر منابع و دیدگاه‌های شناخته‌شده اهل‌سنت، موضوع زیر را بررسی کن. دیدگاه را به امامیه نسبت نده و فقط به منابع بازیابی‌شده استناد کن. اگر منابع اهل‌سنت در بانک داخلی کافی نیستند صریح اعلام کن و چیزی جعل نکن. موضوع: " + topic;
+    const a = await askApi(shiaPrompt, ["quran", "tafsir", "hadith", "knowledge"]);
+    const b = await askApi(sunniPrompt, ["quran", "tafsir", "hadith", "knowledge"]);
+    $("shiaResult").textContent = a.answer || "پاسخی در دسترس نیست.";
+    $("sunniResult").textContent = b.answer || "پاسخی در دسترس نیست.";
+    $("compareStatus").textContent = "دو درخواست مستقل ارسال شد؛ تعداد منابع بازیابی‌شده: امامیه " + (a.sources || []).length + "، اهل‌سنت " + (b.sources || []).length + ". کیفیت مقایسه به پوشش واقعی منابع وابسته است.";
+  } catch (e) { $("compareStatus").textContent = "خطا در مقایسه: " + e.message; }
+  finally { btn.disabled = false; }
+});
 async function init(){const r=await fetch("/data/encyclopedia-atlas.json");if(!r.ok)throw new Error("بانک اطلس بارگذاری نشد");db=await r.json();build();render();$("notice").textContent=db.notice;const params=new URLSearchParams(location.search);const id=params.get("entry");if(id&&db.entries.some(x=>x.id===id))showDetail(id);else if(params.get("category")){active=params.get("category");build();render()}}
 init().catch(e=>{$("status").textContent="خطا در بارگذاری: "+e.message});
 })();
