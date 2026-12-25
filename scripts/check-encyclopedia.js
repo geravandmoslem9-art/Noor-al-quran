@@ -33,10 +33,20 @@ for (const id of imamIds) {
 }
 
 const heritage = fs.readFileSync("public/heritage-library.html", "utf8");
+const encyclopedia = fs.readFileSync("public/encyclopedia.html", "utf8");
 for (const id of imamIds) {
   if (!heritage.includes('"' + id + '"') || !heritage.includes('encodeURIComponent(p[3])')) {
     throw new Error("Heritage profile linking check failed: " + id);
   }
+  if (!encyclopedia.includes('/islamic-encyclopedia.html?entry=' + id)) {
+    throw new Error("Encyclopedia card does not open the profile: " + id);
+  }
 }
 
-console.log("Embedded encyclopedia scripts and all 12 Imam profiles validated.");
+const knowledge = JSON.parse(fs.readFileSync("public/data/islamic-knowledge.json", "utf8"));
+if (!Array.isArray(knowledge.entries) || !knowledge.entries.length ||
+    !Array.isArray(knowledge.categories) || !knowledge.categories.length) {
+  throw new Error("Islamic knowledge bank is empty or malformed.");
+}
+
+console.log("Embedded page scripts, knowledge bank, and all 12 Imam profiles validated.");
