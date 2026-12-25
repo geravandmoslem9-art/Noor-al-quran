@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "title": "شبکه دانش نورالقرآن",
-  "description": "گراف توسعه‌یافته بر پایه فهرست منابع رجال، دانشنامه و ۵۲ رکورد روایی فعلی. پیوندهای سندی فقط بازتاب زنجیره نقل ثبت‌شده‌اند و حکم صحت، اتصال یا توثیق نیستند. یک پرونده نمونه مستند برای زرارة بن أعين به منابع رجالی اولیه افزوده شده است.",
+  "description": "گراف توسعه‌یافته بر پایه فهرست منابع رجال، دانشنامه و ۵۲ رکورد روایی فعلی. پیوندهای سندی فقط بازتاب زنجیره نقل ثبت‌شده‌اند و حکم صحت، اتصال یا توثیق نیستند. یک پرونده نمونه مستند برای زرارة بن أعين به منابع رجالی اولیه افزوده شده است. اطلس دانشنامه نیز از طریق گره‌های دسته‌بندی‌شده به این شبکه متصل شده است؛ یال‌های اطلس صرفاً طبقه‌بندی نمایه‌ای هستند.",
   "editorialPolicy": "یال‌های این نسخه یا دسته‌بندی داخلی‌اند یا انتساب کتاب‌شناختی ثبت‌شده در فهرست فعلی. هیچ رابطه رجالی/تاریخی/سندی بدون منبع دقیق، چاپ یا نسخه و موضع قابل بررسی به‌عنوان واقعیت قطعی ثبت نمی‌شود. روابط زنجیره نقل از فیلدهای narratorChain در بانک فعلی استخراج شده‌اند؛ هم‌نامی، هویت راوی، اتصال سند و وثاقت مستقلاً احراز نشده‌اند. برای رابطه استاد/شاگرد قطعی باید منبع رجالی اولیه با چاپ/نسخه و جلد/صفحه یا شماره مدخل افزوده شود.",
   "nodeTypes": [
     {
@@ -39,6 +39,30 @@
     {
       "id": "source",
       "label": "عنوان منبع روایی"
+    },
+    {
+      "id": "scholar",
+      "label": "عالم"
+    },
+    {
+      "id": "event",
+      "label": "رویداد"
+    },
+    {
+      "id": "place",
+      "label": "مکان"
+    },
+    {
+      "id": "concept",
+      "label": "مفهوم"
+    },
+    {
+      "id": "sect",
+      "label": "مذهب یا جریان"
+    },
+    {
+      "id": "prayer",
+      "label": "دعا و زیارت"
     }
   ],
   "nodes": [
@@ -56,7 +80,8 @@
       "title": "پیامبر اکرم حضرت محمد (ص)",
       "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
       "status": "directory_only",
-      "url": "/heritage-library.html"
+      "url": "/islamic-encyclopedia.html?entry=prophet-muhammad",
+      "atlasEntryId": "prophet-muhammad"
     },
     {
       "id": "fatima-zahra",
@@ -64,7 +89,8 @@
       "title": "حضرت فاطمه زهرا (س)",
       "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
       "status": "directory_only",
-      "url": "/heritage-library.html"
+      "url": "/islamic-encyclopedia.html?entry=fatima-zahra",
+      "atlasEntryId": "fatima-zahra"
     },
     {
       "id": "ali-ibn-abi-talib",
@@ -72,7 +98,8 @@
       "title": "امیرالمؤمنین امام علی (ع)",
       "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
       "status": "directory_only",
-      "url": "/heritage-library.html"
+      "url": "/islamic-encyclopedia.html?entry=imam-ali",
+      "atlasEntryId": "imam-ali"
     },
     {
       "id": "hasan-mujtaba",
@@ -80,7 +107,8 @@
       "title": "امام حسن مجتبی (ع)",
       "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
       "status": "directory_only",
-      "url": "/heritage-library.html"
+      "url": "/islamic-encyclopedia.html?entry=imam-hasan",
+      "atlasEntryId": "imam-hasan"
     },
     {
       "id": "husayn-ibn-ali",
@@ -88,7 +116,8 @@
       "title": "امام حسین (ع)",
       "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
       "status": "directory_only",
-      "url": "/heritage-library.html"
+      "url": "/islamic-encyclopedia.html?entry=imam-husayn",
+      "atlasEntryId": "imam-husayn"
     },
     {
       "id": "ali-zayn-al-abidin",
@@ -128,7 +157,8 @@
       "title": "امام علی بن موسی الرضا (ع)",
       "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
       "status": "directory_only",
-      "url": "/heritage-library.html"
+      "url": "/islamic-encyclopedia.html?entry=imam-rida",
+      "atlasEntryId": "imam-rida"
     },
     {
       "id": "muhammad-al-jawad",
@@ -160,7 +190,8 @@
       "title": "امام مهدی (عج)",
       "description": "مدخل نمایه شخصیت؛ پرونده تفصیلی و روابط مستند این شخصیت در حال توسعه است.",
       "status": "directory_only",
-      "url": "/heritage-library.html"
+      "url": "/islamic-encyclopedia.html?entry=imam-mahdi",
+      "atlasEntryId": "imam-mahdi"
     },
     {
       "id": "book-rijal-burqi",
@@ -2036,6 +2067,430 @@
       "description": "نام/صورت نوشتاریِ استخراج‌شده از فیلد زنجیره نقل در رکوردهای فعلی نورالقرآن. هم‌نامی اشخاص و اتحاد عنوان‌ها هنوز احراز نشده است.",
       "status": "name_mention_only",
       "url": "/heritage-library.html"
+    },
+    {
+      "id": "atlas-category-persons",
+      "type": "group",
+      "title": "شخصیت‌ها و راویان",
+      "description": "گروه‌بندی موضوعی مدخل‌های اطلس دانشنامه؛ این یال صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا علمی را اثبات نمی‌کند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?category=persons"
+    },
+    {
+      "id": "atlas-category-scholars",
+      "type": "group",
+      "title": "عالمان و دانشمندان",
+      "description": "گروه‌بندی موضوعی مدخل‌های اطلس دانشنامه؛ این یال صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا علمی را اثبات نمی‌کند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?category=scholars"
+    },
+    {
+      "id": "atlas-category-history",
+      "type": "group",
+      "title": "رویدادهای تاریخی",
+      "description": "گروه‌بندی موضوعی مدخل‌های اطلس دانشنامه؛ این یال صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا علمی را اثبات نمی‌کند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?category=history"
+    },
+    {
+      "id": "atlas-category-places",
+      "type": "group",
+      "title": "مکان‌ها و جغرافیا",
+      "description": "گروه‌بندی موضوعی مدخل‌های اطلس دانشنامه؛ این یال صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا علمی را اثبات نمی‌کند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?category=places"
+    },
+    {
+      "id": "atlas-category-concepts",
+      "type": "group",
+      "title": "اصطلاحات و معارف",
+      "description": "گروه‌بندی موضوعی مدخل‌های اطلس دانشنامه؛ این یال صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا علمی را اثبات نمی‌کند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?category=concepts"
+    },
+    {
+      "id": "atlas-category-books",
+      "type": "group",
+      "title": "کتاب‌ها و منابع",
+      "description": "گروه‌بندی موضوعی مدخل‌های اطلس دانشنامه؛ این یال صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا علمی را اثبات نمی‌کند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?category=books"
+    },
+    {
+      "id": "atlas-category-sects",
+      "type": "group",
+      "title": "مذاهب و جریان‌های فکری",
+      "description": "گروه‌بندی موضوعی مدخل‌های اطلس دانشنامه؛ این یال صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا علمی را اثبات نمی‌کند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?category=sects"
+    },
+    {
+      "id": "atlas-category-prayers",
+      "type": "group",
+      "title": "دعاها و زیارات",
+      "description": "گروه‌بندی موضوعی مدخل‌های اطلس دانشنامه؛ این یال صرفاً دسته‌بندی نمایه‌ای است و رابطه تاریخی یا علمی را اثبات نمی‌کند.",
+      "status": "catalogued",
+      "url": "/islamic-encyclopedia.html?category=prayers"
+    },
+    {
+      "id": "makarem",
+      "type": "person",
+      "title": "آیت‌الله ناصر مکارم شیرازی",
+      "description": "فقیه و مفسر معاصر شیعه؛ تفسیر نمونه از آثار گروهی با محوریت ایشان است.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=makarem",
+      "details": "منابع پیشنهادی: تفسیر نمونه؛ آثار و معرفی‌نامه رسمی مؤلف"
+    },
+    {
+      "id": "abu-basir",
+      "type": "person",
+      "title": "ابوبصیر؛ بررسی هویت و اشتراک کنیه",
+      "description": "ابوبصیر عنوانی مشترک در رجال امامیه است؛ نباید روایات و داوری‌های مربوط به لیث مرادی و یحیی اسدی بدون دلیل به یک شخص نسبت داده شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=abu-basir",
+      "details": "منابع پیشنهادی: رجال النجاشی؛ رجال الکشی؛ معجم رجال الحدیث؛ برای بررسی تطبیقی"
+    },
+    {
+      "id": "najashi",
+      "type": "person",
+      "title": "احمد بن علی نجاشی",
+      "description": "رجالی و کتاب‌شناس امامی؛ کتاب رجال النجاشی از منابع مهم شناخت پدیدآورندگان و آثار امامیه است.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=najashi",
+      "details": "منابع پیشنهادی: رجال النجاشی؛ مقدمه چاپ مورد استفاده"
+    },
+    {
+      "id": "rijal-kashshi",
+      "type": "book",
+      "title": "اختیار معرفة الرجال (رجال الکشی)",
+      "description": "از منابع مهم گزارش‌های رجالی امامیه؛ نسخه‌ها و تلخیص‌ها باید در ارجاع دقیق مشخص شوند.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=rijal-kashshi",
+      "details": "منابع پیشنهادی: اختیار معرفة الرجال؛ مقدمه و نسخه‌شناسی چاپ مورد استفاده"
+    },
+    {
+      "id": "kafi",
+      "type": "book",
+      "title": "الکافی",
+      "description": "اثر محمد بن یعقوب کلینی و یکی از چهار کتاب حدیثی اصلی امامیه؛ وجود روایت در کتاب به‌تنهایی به معنای صحت سند آن نیست.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=kafi",
+      "details": "منابع پیشنهادی: الکافی؛ رجال النجاشی؛ مدخل کلینی"
+    },
+    {
+      "id": "jafar-sadiq",
+      "type": "person",
+      "title": "امام جعفر صادق (ع)",
+      "description": "امام ششم امامیه؛ شبکه شاگردان، مناظرات، فقه و حدیث از محورهای پرونده علمی ایشان است.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=imam-sadiq",
+      "details": "منابع پیشنهادی: الکافی؛ رجال الکشی؛ رجال النجاشی؛ الإرشاد شیخ مفید"
+    },
+    {
+      "id": "ali-ibn-husayn",
+      "type": "person",
+      "title": "امام زین‌العابدین (ع)",
+      "description": "امام چهارم امامیه؛ صحیفه سجادیه و دعاهای منسوب به ایشان از محورهای میراث معنوی و حدیثی است.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=imam-sajjad",
+      "details": "منابع پیشنهادی: الصحیفة السجادیة؛ الإرشاد شیخ مفید"
+    },
+    {
+      "id": "muhammad-baqir",
+      "type": "person",
+      "title": "امام محمد باقر (ع)",
+      "description": "امام پنجم امامیه؛ گسترش آموزش معارف و نقل حدیث در دوره ایشان از موضوعات اصلی پژوهش است.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=imam-baqir",
+      "details": "منابع پیشنهادی: الکافی؛ رجال الکشی؛ الإرشاد شیخ مفید"
+    },
+    {
+      "id": "musa-kazim",
+      "type": "person",
+      "title": "امام موسی کاظم (ع)",
+      "description": "امام هفتم امامیه؛ زندگی علمی، ارتباط با اصحاب و شرایط سیاسی عصر عباسی از محورهای مطالعه است.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=imam-kazim",
+      "details": "منابع پیشنهادی: الکافی؛ الإرشاد شیخ مفید"
+    },
+    {
+      "id": "imamate",
+      "type": "concept",
+      "title": "امامت",
+      "description": "مفهومی بنیادین در کلام امامیه؛ تعریف امامت، ادله قرآنی و روایی و تفاوت تقریرهای مذاهب باید جداگانه ارائه شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=imamate",
+      "details": "منابع پیشنهادی: قرآن کریم؛ الکافی، کتاب الحجة؛ شرح المواقف؛ برای مقایسه کلامی"
+    },
+    {
+      "id": "twelver-shia",
+      "type": "sect",
+      "title": "امامیه دوازده‌امامی",
+      "description": "معرفی تاریخی و اعتقادی مذهب امامیه؛ اصول اعتقادی، تحول تاریخی و منابع باید با بیان خود پیروان و پژوهش‌های دانشگاهی عرضه شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=twelver-shia",
+      "details": "منابع پیشنهادی: اوائل المقالات شیخ مفید؛ فرق الشیعة نوبختی؛ مطالعات دانشگاهی تاریخ تشیع"
+    },
+    {
+      "id": "taqiyya",
+      "type": "concept",
+      "title": "تقیه",
+      "description": "مفهومی فقهی و کلامی درباره پنهان‌داشتن باور یا رفتار در شرایط خاص؛ تعریف، شرایط و حدود آن در مکاتب فقهی نیازمند مقایسه مستند است.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=taqiyya",
+      "details": "منابع پیشنهادی: قرآن کریم؛ الکافی؛ منابع فقهی امامیه و اهل‌سنت"
+    },
+    {
+      "id": "tawhid",
+      "type": "concept",
+      "title": "توحید",
+      "description": "باور به یگانگی خداوند؛ شاخه‌های توحید ذاتی، صفاتی، افعالی و عبادی در سنت‌های کلامی با تعریف‌ها و اختلاف تقریرها بررسی می‌شوند.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=tawhid",
+      "details": "منابع پیشنهادی: قرآن کریم؛ نهج‌البلاغه؛ التوحید شیخ صدوق"
+    },
+    {
+      "id": "prophet-adam",
+      "type": "person",
+      "title": "حضرت آدم (ع)",
+      "description": "نخستین پیامبر در باور اسلامی و پدر نوع بشر؛ گزارش‌های قرآنی و روایی درباره آفرینش، هبوط و توبه باید از اسرائیلیات و نقل‌های بی‌سند تفکیک شوند.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=prophet-adam",
+      "details": "منابع پیشنهادی: قرآن کریم؛ تفسیر المیزان؛ ذیل آیات مربوط"
+    },
+    {
+      "id": "prophet-ibrahim",
+      "type": "person",
+      "title": "حضرت ابراهیم (ع)",
+      "description": "از پیامبران اولوالعزم و چهره محوری توحید ابراهیمی؛ بنای کعبه، بت‌شکنی و آزمون‌ها از محورهای قرآنی مدخل است.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=prophet-ibrahim",
+      "details": "منابع پیشنهادی: قرآن کریم؛ تفسیر المیزان؛ ذیل آیات ابراهیم"
+    },
+    {
+      "id": "prophet-isa",
+      "type": "person",
+      "title": "حضرت عیسی (ع)",
+      "description": "پیامبر بزرگ الهی و مسیح در قرآن؛ ولادت، معجزات و جایگاه او باید با تفکیک نگاه قرآنی و باورهای مسیحی بررسی شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=prophet-isa",
+      "details": "منابع پیشنهادی: قرآن کریم؛ تفسیر المیزان؛ ذیل سوره مریم و آل عمران"
+    },
+    {
+      "id": "prophet-musa",
+      "type": "person",
+      "title": "حضرت موسی (ع)",
+      "description": "از پیامبران اولوالعزم؛ داستان دعوت فرعون، بنی‌اسرائیل و دریافت تورات در سوره‌های متعدد قرآن آمده است.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=prophet-musa",
+      "details": "منابع پیشنهادی: قرآن کریم؛ تفسیر المیزان؛ ذیل داستان موسی"
+    },
+    {
+      "id": "prophet-nuh",
+      "type": "person",
+      "title": "حضرت نوح (ع)",
+      "description": "از پیامبران اولوالعزم؛ داستان دعوت، کشتی و طوفان در قرآن و تفاسیر با تمرکز بر متن آیات بررسی می‌شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=prophet-nuh",
+      "details": "منابع پیشنهادی: قرآن کریم؛ تفسیر نمونه؛ ذیل سوره نوح و هود"
+    },
+    {
+      "id": "dua-kumayl",
+      "type": "prayer",
+      "title": "دعای کمیل",
+      "description": "دعایی مشهور در سنت شیعی؛ متن، مأخذ نقل، اختلاف نسخه و ترجمه باید با معرفی منبع عرضه شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=dua-kumayl",
+      "details": "منابع پیشنهادی: مصباح المتهجد شیخ طوسی؛ برای مأخذ و متن"
+    },
+    {
+      "id": "sahifa-dua-makarim",
+      "type": "prayer",
+      "title": "دعای مکارم‌الاخلاق",
+      "description": "دعای بیستم صحیفه سجادیه؛ موضوعات اخلاق فردی و اجتماعی، فضایل و آداب زندگی در آن قابل مطالعه است.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=sahifa-dua-makarim",
+      "details": "منابع پیشنهادی: الصحیفة السجادیة، دعای ۲۰"
+    },
+    {
+      "id": "rajah",
+      "type": "concept",
+      "title": "رجعت",
+      "description": "باوری مطرح در کلام امامیه درباره بازگشت گروهی از انسان‌ها پیش از قیامت؛ آیات مورد استناد و ارزیابی روایات باید جداگانه بررسی شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=rajah",
+      "details": "منابع پیشنهادی: قرآن کریم؛ الإیقاظ من الهجعة؛ برای مطالعه دیدگاه امامیه"
+    },
+    {
+      "id": "zarara",
+      "type": "person",
+      "title": "زرارة بن أعین",
+      "description": "از راویان شناخته‌شده امامیه؛ در شناسایی او باید کنیه‌ها و هم‌نام‌ها و نیز تفاوت نقل روایت با اثبات رابطه استاد و شاگرد رعایت شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=zarara",
+      "details": "منابع پیشنهادی: رجال الکشی، گزارش‌های ۲۰۹، ۲۱۱ و ۲۷۰؛ ارجاع‌های ثبت‌شده در شبکه دانش؛ رجال النجاشی، مدخل ۴۶۳"
+    },
+    {
+      "id": "ziyarat-ashura",
+      "type": "prayer",
+      "title": "زیارت عاشورا",
+      "description": "زیارتی مشهور در سنت شیعی؛ بررسی سند و نسخه‌ها و شرح فرازها باید از متن رایج و ترجمه‌های مختلف تفکیک شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=ziyarat-ashura",
+      "details": "منابع پیشنهادی: مصباح المتهجد؛ کامل الزیارات؛ با توجه به اختلاف مباحث سندی"
+    },
+    {
+      "id": "saqifa",
+      "type": "event",
+      "title": "سقیفه بنی‌ساعده",
+      "description": "رخداد سیاسی پس از رحلت پیامبر؛ باید گزارش‌های تاریخی، ترتیب وقایع و تفسیرهای کلامی در بخش‌های جداگانه و با ذکر منبع بررسی شوند.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=saqifa",
+      "details": "منابع پیشنهادی: تاریخ طبری؛ أنساب الأشراف بلاذری؛ الإمامة والسیاسة؛ انتساب و اعتبار آن نیازمند بررسی"
+    },
+    {
+      "id": "shaykh-tusi",
+      "type": "person",
+      "title": "شیخ طوسی",
+      "description": "فقیه، متکلم و محدث امامی؛ تهذیب الأحکام، الاستبصار، التهذیب و آثار فهرستی و رجالی از آثار شناخته‌شده اوست.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=shaykh-tusi",
+      "details": "منابع پیشنهادی: رجال النجاشی؛ الفهرست شیخ طوسی"
+    },
+    {
+      "id": "shaykh-mufid",
+      "type": "person",
+      "title": "شیخ مفید",
+      "description": "متکلم و فقیه برجسته امامی؛ آثار کلامی و تاریخی او از منابع مهم مطالعه سنت امامیه‌اند.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=shaykh-mufid",
+      "details": "منابع پیشنهادی: رجال النجاشی؛ الفهرست شیخ طوسی؛ الإرشاد"
+    },
+    {
+      "id": "sahifa",
+      "type": "book",
+      "title": "صحیفه سجادیه",
+      "description": "مجموعه دعاهای منسوب به امام سجاد (ع)؛ نسخه‌ها، اسناد، اختلاف متن و ترجمه‌ها باید با معرفی نسخه و مترجم عرضه شوند.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=sahifa",
+      "details": "منابع پیشنهادی: الصحیفة السجادیة؛ ریاض السالکین؛ شرح صحیفه"
+    },
+    {
+      "id": "ashura",
+      "type": "event",
+      "title": "عاشورا و واقعه کربلا",
+      "description": "پرونده عاشورا شامل زمینه‌های سیاسی، حرکت امام حسین (ع)، یاران، گزارش مقتل و آیین‌های سوگواری است؛ جزئیات مشهور باید با منابع اولیه سنجیده شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=ashura",
+      "details": "منابع پیشنهادی: تاریخ طبری؛ أنساب الأشراف بلاذری؛ الإرشاد شیخ مفید؛ اللهوف؛ با توجه به اختلاف منابع"
+    },
+    {
+      "id": "ismah",
+      "type": "concept",
+      "title": "عصمت",
+      "description": "بحث کلامی درباره مصونیت پیامبران و امامان از گناه و خطا؛ دامنه، ادله و تقریرهای مکاتب مختلف باید تفکیک شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=ismah",
+      "details": "منابع پیشنهادی: قرآن کریم؛ تجرید الاعتقاد؛ شرح تجرید"
+    },
+    {
+      "id": "tabatabai",
+      "type": "person",
+      "title": "علامه سید محمدحسین طباطبایی",
+      "description": "مفسر و فیلسوف معاصر شیعه؛ تفسیر المیزان از آثار شناخته‌شده اوست.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=tabatabai",
+      "details": "منابع پیشنهادی: تفسیر المیزان؛ زندگی‌نامه‌ها و کتاب‌شناسی آثار علامه طباطبایی"
+    },
+    {
+      "id": "ghadir",
+      "type": "event",
+      "title": "غدیر خم",
+      "description": "واقعه غدیر از موضوعات مهم تاریخ و کلام اسلامی؛ متن روایت، طرق نقل، دلالت واژه مولی و برداشت‌های مذهبی باید جداگانه و با منابع هر سنت عرضه شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=ghadir",
+      "details": "منابع پیشنهادی: مسند احمد؛ الخصائص نسائی؛ الغدیر؛ برای گردآوری و ارجاع‌های تکمیلی"
+    },
+    {
+      "id": "karbala",
+      "type": "place",
+      "title": "کربلا",
+      "description": "شهر و مکان واقعه عاشورا؛ مدخل باید تاریخ شکل‌گیری زیارتگاه و گزارش‌های تاریخی را از اطلاعات معاصر جدا کند.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=karbala",
+      "details": "منابع پیشنهادی: معجم البلدان؛ تاریخ طبری؛ الإرشاد شیخ مفید"
+    },
+    {
+      "id": "kashshi",
+      "type": "person",
+      "title": "محمد بن عمر کشّی",
+      "description": "از عالمان رجالی امامیه؛ اثر موجود با عنوان اختیار معرفة الرجال شناخته می‌شود و در استفاده باید به نسخه و تلخیص توجه کرد.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=kashshi",
+      "details": "منابع پیشنهادی: اختیار معرفة الرجال؛ مقدمه تصحیح‌شده اثر"
+    },
+    {
+      "id": "muhammad-muslim",
+      "type": "person",
+      "title": "محمد بن مسلم ثقفی",
+      "description": "نامی برجسته در منابع حدیثی امامیه؛ برای تکمیل پرونده باید عین مدخل‌های رجالی و گزارش‌های روایی با صفحه و نسخه مقابله شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=muhammad-muslim",
+      "details": "منابع پیشنهادی: رجال النجاشی؛ رجال الکشی؛ الفهرست شیخ طوسی"
+    },
+    {
+      "id": "kulayni",
+      "type": "person",
+      "title": "محمد بن یعقوب کلینی",
+      "description": "محدث امامی و مؤلف الکافی؛ معرفی زندگی و اثر باید به منابع رجالی و کتاب‌شناختی ارجاع دقیق داشته باشد.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=kulayni",
+      "details": "منابع پیشنهادی: رجال النجاشی، مدخل کلینی؛ الفهرست شیخ طوسی"
+    },
+    {
+      "id": "medina",
+      "type": "place",
+      "title": "مدینه",
+      "description": "شهر پیامبر و محل شکل‌گیری جامعه نخستین مسلمانان؛ مدخل جغرافیایی و تاریخی باید مکان‌های مهم و تغییرات تاریخی را پوشش دهد.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=medina",
+      "details": "منابع پیشنهادی: معجم البلدان یاقوت حموی؛ وفاء الوفا سمهودی"
+    },
+    {
+      "id": "sunni-schools",
+      "type": "sect",
+      "title": "مذاهب فقهی اهل‌سنت",
+      "description": "معرفی مذاهب حنفی، مالکی، شافعی و حنبلی؛ اختلاف فقهی نباید با اختلافات اعتقادی یا سیاسی خلط شود.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=sunni-schools",
+      "details": "منابع پیشنهادی: بداية المجتهد ابن رشد؛ المجموع نووی؛ المغنی ابن قدامه"
+    },
+    {
+      "id": "najaf",
+      "type": "place",
+      "title": "نجف",
+      "description": "از شهرهای مهم تاریخ علمی و زیارتی شیعه؛ حوزه علمیه نجف و حرم منسوب به امیرالمؤمنین از موضوعات اصلی‌اند.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=najaf",
+      "details": "منابع پیشنهادی: معجم البلدان؛ تاریخ حوزه‌های علمیه شیعه؛ منابع تخصصی تاریخ نجف"
+    },
+    {
+      "id": "nahj",
+      "type": "book",
+      "title": "نهج‌البلاغه",
+      "description": "مجموعه‌ای از خطبه‌ها، نامه‌ها و حکمت‌های منسوب به امام علی (ع) که سید رضی آن را گردآوری کرده است؛ بررسی اسناد هر قطعه پژوهشی مستقل می‌خواهد.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=nahj",
+      "details": "منابع پیشنهادی: نهج‌البلاغه؛ مصادر نهج‌البلاغه و أسانیده؛ برای بررسی انتساب قطعات"
+    },
+    {
+      "id": "hijra",
+      "type": "event",
+      "title": "هجرت پیامبر (ص)",
+      "description": "هجرت از مکه به مدینه؛ بررسی زمان‌بندی، مسیر، همراهان و پیامدهای اجتماعی و سیاسی با تفکیک گزارش‌های سیره و تاریخ.",
+      "status": "directory_only",
+      "url": "/islamic-encyclopedia.html?entry=hijra",
+      "details": "منابع پیشنهادی: سیره ابن‌هشام؛ تاریخ طبری؛ قرآن کریم"
     }
   ],
   "edges": [
@@ -7587,6 +8042,523 @@
       "confidence": "source_located",
       "url": "https://www.masaha.org/book/view/2198/page/91",
       "note": "نجاشی در همین مدخل جایگاه و وصف علمی زراره را ثبت می‌کند. این ارزیابی ناظر به مدخل رجالی است و جایگزین بررسی سند هر حدیث نیست."
+    },
+    {
+      "id": "edge-atlas-makarem",
+      "from": "makarem",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-abu-basir",
+      "from": "abu-basir",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-najashi",
+      "from": "najashi",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-rijal-kashshi",
+      "from": "rijal-kashshi",
+      "to": "atlas-category-books",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-kafi",
+      "from": "kafi",
+      "to": "atlas-category-books",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-imam-sadiq",
+      "from": "jafar-sadiq",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-imam-hasan",
+      "from": "hasan-mujtaba",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-imam-husayn",
+      "from": "husayn-ibn-ali",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-imam-sajjad",
+      "from": "ali-ibn-husayn",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-imam-rida",
+      "from": "ali-al-rida",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-imam-baqir",
+      "from": "muhammad-baqir",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-imam-kazim",
+      "from": "musa-kazim",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-imam-mahdi",
+      "from": "muhammad-al-mahdi",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-imamate",
+      "from": "imamate",
+      "to": "atlas-category-concepts",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-twelver-shia",
+      "from": "twelver-shia",
+      "to": "atlas-category-sects",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-imam-ali",
+      "from": "ali-ibn-abi-talib",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-taqiyya",
+      "from": "taqiyya",
+      "to": "atlas-category-concepts",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-tawhid",
+      "from": "tawhid",
+      "to": "atlas-category-concepts",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-prophet-adam",
+      "from": "prophet-adam",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-prophet-ibrahim",
+      "from": "prophet-ibrahim",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-prophet-isa",
+      "from": "prophet-isa",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-fatima-zahra",
+      "from": "fatima-zahra",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-prophet-muhammad",
+      "from": "prophet-muhammad",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-prophet-musa",
+      "from": "prophet-musa",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-prophet-nuh",
+      "from": "prophet-nuh",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-dua-kumayl",
+      "from": "dua-kumayl",
+      "to": "atlas-category-prayers",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-sahifa-dua-makarim",
+      "from": "sahifa-dua-makarim",
+      "to": "atlas-category-prayers",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-rajah",
+      "from": "rajah",
+      "to": "atlas-category-concepts",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-zarara",
+      "from": "zarara",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-ziyarat-ashura",
+      "from": "ziyarat-ashura",
+      "to": "atlas-category-prayers",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-saqifa",
+      "from": "saqifa",
+      "to": "atlas-category-history",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-shaykh-tusi",
+      "from": "shaykh-tusi",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-shaykh-mufid",
+      "from": "shaykh-mufid",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-sahifa",
+      "from": "sahifa",
+      "to": "atlas-category-books",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-ashura",
+      "from": "ashura",
+      "to": "atlas-category-history",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-ismah",
+      "from": "ismah",
+      "to": "atlas-category-concepts",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-tabatabai",
+      "from": "tabatabai",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-ghadir",
+      "from": "ghadir",
+      "to": "atlas-category-history",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-karbala",
+      "from": "karbala",
+      "to": "atlas-category-places",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-kashshi",
+      "from": "kashshi",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-muhammad-muslim",
+      "from": "muhammad-muslim",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-kulayni",
+      "from": "kulayni",
+      "to": "atlas-category-persons",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-medina",
+      "from": "medina",
+      "to": "atlas-category-places",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-sunni-schools",
+      "from": "sunni-schools",
+      "to": "atlas-category-sects",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-najaf",
+      "from": "najaf",
+      "to": "atlas-category-places",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-nahj",
+      "from": "nahj",
+      "to": "atlas-category-books",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
+    },
+    {
+      "id": "edge-atlas-hijra",
+      "from": "hijra",
+      "to": "atlas-category-history",
+      "relation": "مدخل در حوزه",
+      "relationType": "classification",
+      "evidence": "نمایه ساختاری اطلس دانشنامه نورالقرآن",
+      "evidenceType": "catalogue",
+      "confidence": "catalogued",
+      "note": "این ارتباط فقط دسته‌بندی نمایه‌ای است؛ رابطه استاد و شاگرد، نقل حدیث، هم‌عصری یا داوری رجالی را اثبات نمی‌کند."
     }
   ]
 }
