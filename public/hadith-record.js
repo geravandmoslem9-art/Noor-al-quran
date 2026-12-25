@@ -5,7 +5,7 @@ const params=new URLSearchParams(location.search);
 const book=params.get("book")||"";
 const id=params.get("id")||"";
 function node(tag,cls,value){const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n}
-function flatten(value){if(value===null||value===undefined)return"";if(Array.isArray(value))return value.map(flatten).filter(Boolean).join(" ");if(typeof value==="object")return Object.values(value).map(flatten).filter(Boolean).join(" ");return String(value)}
+function flatten(value){if(value===null||value===undefined)return"";if(Array.isArray(value))return value.map(flatten).filter(Boolean).join(" ");if(typeof value==="object")return Object.values(value).map(flatten).filter(Boolean).join(" ");return String(value)}\nfunction displayValue(value){if(value===null||value===undefined)return"";if(typeof value==="string"||typeof value==="number")return String(value);if(Array.isArray(value))return value.map(displayValue).filter(Boolean).join("، ");if(typeof value==="object"){for(const key of ["fa","fa_ir","persian","farsi","title","name","text","ar","en"])if(value[key]){const result=displayValue(value[key]);if(result)return result}return Object.values(value).map(displayValue).filter(Boolean).join("، ")}return""}
 function addCopy(parent,label,value){const b=node("button","secondary",label);b.type="button";b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(value);b.textContent="کپی شد ✓";setTimeout(()=>b.textContent=label,1600)}catch(_){b.textContent="کپی در این مرورگر در دسترس نیست"}});parent.appendChild(b)}
 function tags(parent,values){(Array.isArray(values)?values:[]).forEach(v=>{const t=typeof v==="string"?v:flatten(v?.name||v?.title||v?.topic);if(t)parent.appendChild(node("span","tag",t))})}
 async function load(){
@@ -18,7 +18,7 @@ async function load(){
   const root=$("record"),head=node("section","panel");
   head.appendChild(node("h2","",r.sourceBook||"کتاب حدیثی"));
   head.appendChild(node("div","meta",[r.author,r.volume?"جلد "+r.volume:"",r.localNumber?"شماره "+r.localNumber:"",r.globalIndex?"شناسه کل "+r.globalIndex:""].filter(Boolean).join(" • ")));
-  if(r.chapterTitle||r.chapterPath)head.appendChild(node("p","muted","باب: "+(r.chapterTitle||r.chapterPath)));
+  if(r.chapterTitle||r.chapterPath)head.appendChild(node("p","muted","باب: "+displayValue(r.chapterTitle||r.chapterPath)));
   if(r.path)head.appendChild(node("p","muted","نشانی در منبع: "+r.path));
   const actions=node("div","actions");addCopy(actions,"کپی پیوند پرونده",location.href);head.appendChild(actions);root.appendChild(head);
   const fa=flatten(r.translations?.fa);const ai=flatten(r.translations?.fa_ai);
