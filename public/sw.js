@@ -121,6 +121,49 @@ self.addEventListener("fetch", event => {
       } catch (_) {
         const saved = await cache.match(request);
         if (saved) return saved;
+        if (url.pathname === "/api/duas/article" || url.pathname === "/api/duas/catalog") {
+          const corpusRequest = new Request(new URL("/api/duas/offline-corpus", self.location.origin).toString());
+          const corpusResponse = await cache.match(corpusRequest);
+          if (corpusResponse) {
+            try {
+              const corpus = await corpusResponse.json();
+              const normalize = value => String(value || "").normalize("NFC").toLocaleLowerCase("fa")
+                .replace(/[يى]/g, "ی").replace(/ك/g, "ک")
+                .replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06EDـ]/g, "")
+                .replace(/[ۀة]/g, "ه").replace(/[\\u200c\\u200f\\u200e]/g, " ")
+                .replace(/\\s+/g, " ").trim();
+              let payload;
+              if (url.pathname === "/api/duas/article") {
+                const href = url.searchParams.get("href") || "";
+                const article = (corpus.articles || []).find(item => item.href === href);
+                if (article) payload = {
+                  ...article, source: corpus.source, translator: corpus.translator,
+                  notice: "این متن از نسخه آفلاین ذخیره‌شده مفاتیح‌الجنان نمایش داده می‌شود."
+                };
+              } else {
+                const query = normalize(url.searchParams.get("q") || "");
+                let articles = corpus.articles || [];
+                if (query) articles = articles.filter(item => {
+                  const heading = normalize([item.title, item.section, item.chapter].join(" "));
+                  return heading.includes(query) || (item.items || []).some(part => normalize(part.content).includes(query));
+                });
+                const limit = Math.max(1, Math.min(1500, Number.parseInt(url.searchParams.get("limit"), 10) || 100));
+                payload = {
+                  source: corpus.source, translator: corpus.translator,
+                  total: articles.length,
+                  articles: articles.slice(0, limit).map(item => ({
+                    chapter: item.chapter, section: item.section, href: item.href,
+                    title: item.title,
+                    searchSnippet: query ? ((item.items || []).find(part => normalize(part.content).includes(query)) || {}).content || "" : ""
+                  }))
+                };
+              }
+              if (payload) return new Response(JSON.stringify(payload), {
+                status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "X-Noor-Offline": "1" }
+              });
+            } catch (offlineError) { /* fall through to the normal offline error */ }
+          }
+        }
         return new Response(JSON.stringify({
           error: "این داده هنوز در دستگاه ذخیره نشده است و اتصال اینترنت در دسترس نیست."
         }), { status: 503, headers: { "Content-Type": "application/json; charset=utf-8" } });
