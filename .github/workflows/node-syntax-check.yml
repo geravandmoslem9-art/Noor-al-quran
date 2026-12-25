@@ -22,3 +22,5 @@ jobs:
         run: npm test
       - name: Check browser script syntax
         run: node --check public/app.js
+      - name: Check dua library script syntax
+        run: node --check public/dua-ziyarat.js
