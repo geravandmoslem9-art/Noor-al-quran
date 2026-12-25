@@ -533,21 +533,58 @@ async function loadSurahReader() {
     let activeAudioIndex = 0;
     let audioSequenceActive = false;
     let playWholeSurah = false;
-    function audioUrlFor(index) {
+    let activeAudioCandidates = [];
+    let activeAudioCandidateIndex = 0;
+    let audioFallbackInProgress = false;
+    function audioUrlsFor(index) {
       const item = arabicAyat[index];
-      if (!item) return "";
+      if (!item) return [];
+      const fileName = String(number).padStart(3, "0") +
+        String(Number(item.numberInSurah)).padStart(3, "0") + ".mp3";
       if (reciterSelect.value === "parhizgar") {
-        const fileName = String(number).padStart(3, "0") +
-          String(Number(item.numberInSurah)).padStart(3, "0") + ".mp3";
-        return "https://huggingface.co/datasets/maqra-project/parhizgar-48kbps/resolve/main/" + fileName;
+        // Maqra's Parhizgar set contains all 6,236 verified ayah files.
+        return [
+          "https://huggingface.co/datasets/maqra-project/parhizgar-48kbps/resolve/main/" + fileName,
+          "https://everyayah.com/data/Parhizgar_48kbps/" + fileName
+        ];
       }
-      // فایل آیه‌ای عبدالباسط؛ شناسه و کیفیت مطابق فهرست رسمی AlQuran Cloud
-      return "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/" + Number(item.number) + ".mp3";
+      // AlQuran Cloud ayah CDN uses the global Quran ayah number.
+      return [
+        "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/" + Number(item.number) + ".mp3",
+        "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/" + fileName
+      ];
     }
     async function resolveAudioFileUrl(index) {
-      const rawUrl = audioUrlFor(index);
-      if (!rawUrl) throw new Error("Audio URL unavailable");
-      return rawUrl;
+      const candidates = audioUrlsFor(index);
+      if (!candidates.length) throw new Error("Audio URL unavailable");
+      return candidates[0];
+    }
+    async function playFromAudioCandidate(candidateIndex) {
+      activeAudioCandidateIndex = candidateIndex;
+      const url = activeAudioCandidates[candidateIndex];
+      if (!url) throw new Error("فایل صوتی این آیه در منابع موجود نیست.");
+      audioElement.src = url;
+      audioElement.load();
+      await audioElement.play();
+      audioSequenceActive = true;
+      const ayahNumber = Number(arabicAyat[activeAudioIndex].numberInSurah);
+      const reciterName = reciterSelect.value === "parhizgar" ? "شهریار پرهیزگار" : "عبدالباسط عبدالصمد";
+      audioStatus.textContent = "در حال پخش آیه " + ayahNumber + " — " + reciterName +
+        (candidateIndex ? " (منبع جایگزین)" : "");
+      audioPlayButton.textContent = "Ⅱ مکث";
+    }
+    async function tryNextAudioSource() {
+      if (audioFallbackInProgress) return false;
+      audioFallbackInProgress = true;
+      try {
+        for (let candidate = activeAudioCandidateIndex + 1; candidate < activeAudioCandidates.length; candidate++) {
+          try {
+            await playFromAudioCandidate(candidate);
+            return true;
+          } catch (_) { /* try the next verified mirror */ }
+        }
+        return false;
+      } finally { audioFallbackInProgress = false; }
     }
     async function updateAudioDownload() {
       audioDownload.removeAttribute("href");
@@ -576,15 +613,17 @@ async function loadSurahReader() {
       audioPlayButton.disabled = true;
       audioElement.pause();
       try {
-        const url = await resolveAudioFileUrl(index);
-        audioElement.src = url;
-        audioElement.load();
-        audioDownload.href = url;
-        audioDownload.style.display = "inline-block";
-        await audioElement.play();
-        audioSequenceActive = true;
-        audioStatus.textContent = "در حال پخش آیه " + ayahNumber + " — " + reciterName;
-        audioPlayButton.textContent = "Ⅱ مکث";
+        activeAudioCandidates = audioUrlsFor(index);
+        activeAudioCandidateIndex = 0;
+        audioFallbackInProgress = false;
+        audioDownload.href = activeAudioCandidates[0] || "";
+        audioDownload.style.display = activeAudioCandidates.length ? "inline-block" : "none";
+        try {
+          await playFromAudioCandidate(0);
+        } catch (primaryError) {
+          const recovered = await tryNextAudioSource();
+          if (!recovered) throw primaryError;
+        }
       } catch (error) {
         audioSequenceActive = false;
         audioStatus.textContent = "پخش انجام نشد: " + (error && error.message ? error.message : "فایل دریافت نشد یا اتصال به منبع صوت برقرار نیست.");
@@ -637,11 +676,12 @@ async function loadSurahReader() {
       if (playWholeSurah) playAudioAt(activeAudioIndex + 1);
       else playAudioAt(activeAudioIndex);
     });
-    audioElement.addEventListener("error", function() {
+    audioElement.addEventListener("error", async function() {
+      if (await tryNextAudioSource()) return;
       audioSequenceActive = false;
       audioPlayButton.disabled = false;
       audioPlayButton.textContent = "▶ تلاش دوباره";
-      audioStatus.textContent = "خطا در دریافت فایل صوتی این آیه؛ اتصال یا دسترسی به میزبان صوت را بررسی کنید.";
+      audioStatus.textContent = "فایل صوتی از هیچ‌یک از دو منبع دریافت نشد؛ اتصال اینترنت یا دسترسی به میزبان صوت را بررسی کنید.";
     });
     audioControls.append(audioPlayButton, audioStopButton, audioDownload);
     audioPanel.append(audioTitle, reciterLabel, reciterSelect, ayahLabel, ayahSelect, audioControls, audioStatus, audioElement);
