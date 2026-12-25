@@ -371,7 +371,6 @@
     <div class="menu-panel-grid">
       <section class="menu-category"><h3>قرآن و تفسیر</h3>
         <a href="/#quran">📖 قرآن کریم و فهرست ۱۱۴ سوره</a>
-        <a href="/#quranAudioLibrary">🎧 صوت و ترتیل همه ۱۱۴ سوره</a>
         <a href="/#tafsir">📚 کتابخانه تفاسیر</a>
         <a href="/encyclopedia.html#quran">🔤 علوم قرآنی و واژگان</a>
         <a href="/#history">🕊 شأن نزول و پژوهش آیات</a>
@@ -444,27 +443,6 @@
   </section>
 
   <section class="card" id="quran">
-    <section class="card" id="quranAudioLibrary" style="margin:18px 0;border:1px solid #d9e4d7;border-radius:18px;background:linear-gradient(145deg,#fff,#f2f7ef)">
-      <h2>🎧 صوت و ترتیل همه سوره‌های قرآن</h2>
-      <p class="muted">بدون نیاز به باز کردن متن سوره؛ یکی از ۱۱۴ سوره و قاری دلخواهت را انتخاب کن و کل سوره را پیوسته بشنو.</p>
-      <div class="reader-controls">
-        <label for="audioSurahSelect">انتخاب سوره</label>
-        <select id="audioSurahSelect" aria-label="انتخاب سوره برای پخش صوت"></select>
-        <label for="audioReciterSelect">انتخاب قاری</label>
-        <select id="audioReciterSelect" aria-label="انتخاب قاری">
-          <option value="parhizgar">ترتیل استاد شهریار پرهیزگار</option>
-          <option value="abdulbasit">ترتیل استاد عبدالباسط عبدالصمد</option>
-        </select>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="audioLibraryPlay" type="button">▶ پخش سوره</button>
-          <button id="audioLibraryPause" class="secondary" type="button">Ⅱ مکث / ادامه</button>
-          <button id="audioLibraryStop" class="secondary" type="button">■ توقف</button>
-        </div>
-      </div>
-      <p id="audioLibraryStatus" class="muted" aria-live="polite">۱۱۴ سوره در فهرست صوت قرار دارند. برای شروع، سوره و قاری را انتخاب کن.</p>
-      <audio id="audioLibraryPlayer" controls preload="none" style="width:100%"></audio>
-      <p class="muted">منابع آرشیو: Maqra و EveryAyah؛ در صورت در دسترس نبودن میزبان نخست، منبع جایگزین امتحان می‌شود. پخش به اینترنت نیاز دارد.</p>
-    </section>
     <div class="quran-reader">
       <div class="quran-reader-heading">
         <div>
@@ -692,8 +670,8 @@
   });
 })();
 </script>
-<script src="/quran-audio.js?v=2" defer></script>
-<script src="/app.js?v=74" defer></script>
+</script>
+<script src="/app.js?v=75" defer></script>
 <script>
 (function () {
   var params = new URLSearchParams(window.location.search);
@@ -713,7 +691,7 @@
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=79", { updateViaCache: "none" }).catch(function (error) {
+      navigator.serviceWorker.register("/sw.js?v=80", { updateViaCache: "none" }).catch(function (error) {
         console.warn("نورالقرآن: ثبت حالت آفلاین انجام نشد.", error);
       });
     });
