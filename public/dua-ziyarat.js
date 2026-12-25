@@ -77,7 +77,7 @@ function draw(){
   const a=document.createElement("a");a.href=slug?"https://azzahra.ca/mafatih/"+slug+"?az_site_lang=en":"https://azzahra.ca/mafatih?az_site_lang=en";a.target="_blank";a.rel="noopener noreferrer";a.textContent=slug?"متن کامل عربی و منبع":"فهرست متن‌های کامل عربی";actions.appendChild(a);
   const b=document.createElement("a");b.href="https://commons.wikimedia.org/wiki/File:%DA%A9%D8%AA%D8%A7%D8%A8_%D9%85%D9%81%D8%A7%D8%AA%DB%8C%D8%AD_%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D9%86.pdf";b.target="_blank";b.rel="noopener noreferrer";b.textContent="مفاتیح فارسی (PDF)";actions.appendChild(b);
   card.appendChild(actions);
-  const fullTextButton=document.createElement("button");fullTextButton.type="button";fullTextButton.className="fulltext-button";fullTextButton.textContent="📖 نمایش ترجمه فارسی";
+  const fullTextButton=document.createElement("button");fullTextButton.type="button";fullTextButton.className="fulltext-button";fullTextButton.textContent="📖 نمایش متن عربی و ترجمه فارسی";
   fullTextButton.addEventListener("click",async()=>{
     fullTextButton.disabled=true;fullTextButton.textContent="در حال دریافت متن کامل…";
     try{
@@ -132,8 +132,9 @@ function draw(){
         const value=String(item.content||"").trim();if(!value)return;
         const type=String(item.type||"");
         if(type==="Translate"){
+          const label=document.createElement("div");label.className="muted";label.textContent="ترجمه فارسی";
           const block=document.createElement("div");block.className="dua-reader-block translation";block.lang="fa";block.dir="rtl";block.textContent=value;
-          body.appendChild(block);
+          body.append(label,block);
           return;
         }
         if(type==="AboutText"){
@@ -142,6 +143,11 @@ function draw(){
           return;
         }
         if(type==="Text"){
+          // Always render the source-language text. Previously it was silently skipped
+          // whenever a Persian Translate block followed it in the source data.
+          const label=document.createElement("div");label.className="muted";label.textContent="متن عربی";
+          const block=document.createElement("div");block.className="dua-reader-block arabic";block.lang="ar";block.dir="rtl";block.textContent=value;
+          body.append(label,block);
           const next=(detail.items||[]).slice(index+1).find(part=>(part.type==="Text"||part.type==="Translate")&&String(part.content||"").trim());
           if(next?.type!=="Translate"){
             const aiButton=document.createElement("button");aiButton.type="button";aiButton.className="fulltext-button";aiButton.textContent="ترجمه هوشمند فارسی برای این بخش";
