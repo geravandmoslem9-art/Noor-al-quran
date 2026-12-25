@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v83";
+const SHELL_CACHE = "noor-shell-v84";
 const DATA_CACHE = "noor-data-v7";
-const SHELL_FILES = ["/", "/app.js?v=78", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=6", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js"];
+const SHELL_FILES = ["/", "/app.js?v=79", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=6", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js"];
 
 
 const OFFLINE_ASSETS = [
