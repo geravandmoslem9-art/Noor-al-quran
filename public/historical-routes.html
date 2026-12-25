@@ -5,6 +5,7 @@
 :root{--g:#174b37;--deep:#0b241e;--bg:#f4f6f0;--ink:#20342c;--muted:#68766d;--line:#e1e8dc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/2 Tahoma,Arial,sans-serif}.hero{background:linear-gradient(130deg,var(--deep),var(--g));color:#fff;padding:22px 15px 32px}.wrap{width:min(1100px,calc(100% - 24px));margin:auto}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{color:white;border:1px solid #ffffff55;border-radius:99px;padding:4px 12px;text-decoration:none;font-size:12px}.hero h1{font-size:clamp(24px,5vw,36px);margin:18px 0 2px}.hero p{margin:0;color:#e3ecdf}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px;margin:14px 0}.notice{background:#fff7e6;border:1px solid #ead8a8;border-radius:12px;padding:12px;color:#604c20}.routes{display:flex;gap:8px;flex-wrap:wrap}.routes button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;cursor:pointer}.routes button.active{background:var(--g);color:#fff}#map{height:440px;border-radius:12px;border:1px solid var(--line);z-index:1}.point{border-bottom:1px solid var(--line);padding:10px 0}.point:last-child{border:0}.muted{color:var(--muted);font-size:12px}a{color:var(--g)}@media(max-width:600px){#map{height:350px}}
 </style></head><body><header class="hero"><div class="wrap"><nav class="nav"><a href="/">خانه نورالقرآن</a><a href="/islamic-encyclopedia.html">اطلس دانشنامه</a><a href="/knowledge-graph.html">شبکه دانش</a></nav><h1>نقشه مسیر رویدادهای تاریخی</h1><p>جغرافیای رویدادها با تفکیک مکان شناخته‌شده از مسیر تاریخیِ مورد اختلاف</p></div></header>
 <main class="wrap"><section class="panel"><div class="notice" id="notice">نقشه در حال بارگذاری است.</div><div class="routes" id="routes"></div><div id="map" aria-label="نقشه تعاملی مکان‌های تاریخی"></div><p class="muted" id="certainty"></p></section><section class="panel"><h2 id="routeTitle">ایستگاه‌ها و منابع</h2><div id="points"></div></section><section class="panel"><h3>روش استفاده و محدودیت‌ها</h3><p>نشانگرها مکان‌های جغرافیایی امروزی را نمایش می‌دهند. خط نقطه‌چین، اگر نمایش داده شود، فقط اتصال شماتیک نقاط است و نباید به‌عنوان جاده تاریخی یا مسیر دقیق حرکت تفسیر شود. برای پژوهش تاریخی، متن هر منبع و اختلاف گزارش‌ها باید جداگانه بررسی شود.</p><p><a href="/islamic-encyclopedia.html?entry=hijra">پرونده هجرت پیامبر</a> · <a href="/islamic-encyclopedia.html?entry=karbala">پرونده واقعه کربلا</a></p></section></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (function(){
 "use strict";
@@ -17,5 +18,5 @@ async function init(){const r=await fetch("/data/historical-routes.json");if(!r.
 init().catch(e=>{$("notice").textContent=e.message});
 })();
 </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
 </body></html>
