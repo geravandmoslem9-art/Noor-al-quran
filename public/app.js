@@ -480,6 +480,9 @@ async function loadSurahReader() {
     audioPanel.style.cssText = "border:1px solid #d9e4d7;border-radius:14px;padding:14px;margin:16px 0;background:#f8fbf7;display:grid;gap:10px";
     const audioTitle = document.createElement("strong");
     audioTitle.textContent = "🎧 پخش صوت و ترتیل قرآن";
+    const audioCoverage = document.createElement("p");
+    audioCoverage.className = "muted";
+    audioCoverage.textContent = "آرشیو آیه‌به‌آیه برای همه ۶٬۲۳۶ آیه قرآن؛ پخش یک آیه یا کل سوره با دو قاری و منبع جایگزین در صورت خطا.";
     const reciterLabel = document.createElement("label");
     reciterLabel.textContent = "انتخاب قاری";
     const reciterSelect = document.createElement("select");
@@ -539,7 +542,7 @@ async function loadSurahReader() {
     let playWholeSurah = false;
     let activeAudioCandidates = [];
     let activeAudioCandidateIndex = 0;
-    let audioFallbackInProgress = false;
+    let audioFallbackPromise = null;
     function audioUrlsFor(index) {
       const item = arabicAyat[index];
       if (!item) return [];
@@ -581,10 +584,9 @@ async function loadSurahReader() {
         (candidateIndex ? " (منبع جایگزین)" : "");
       audioPlayButton.textContent = "Ⅱ مکث";
     }
-    async function tryNextAudioSource() {
-      if (audioFallbackInProgress) return false;
-      audioFallbackInProgress = true;
-      try {
+    function tryNextAudioSource() {
+      if (audioFallbackPromise) return audioFallbackPromise;
+      audioFallbackPromise = (async function() {
         for (let candidate = activeAudioCandidateIndex + 1; candidate < activeAudioCandidates.length; candidate++) {
           try {
             await playFromAudioCandidate(candidate);
@@ -592,7 +594,8 @@ async function loadSurahReader() {
           } catch (_) { /* try the next verified mirror */ }
         }
         return false;
-      } finally { audioFallbackInProgress = false; }
+      })().finally(function() { audioFallbackPromise = null; });
+      return audioFallbackPromise;
     }
     async function updateAudioDownload() {
       audioDownload.removeAttribute("href");
@@ -623,7 +626,6 @@ async function loadSurahReader() {
       try {
         activeAudioCandidates = audioUrlsFor(index);
         activeAudioCandidateIndex = 0;
-        audioFallbackInProgress = false;
         audioDownload.href = activeAudioCandidates[0] || "";
         audioDownload.style.display = activeAudioCandidates.length ? "inline-block" : "none";
         try {
@@ -660,6 +662,7 @@ async function loadSurahReader() {
     });
     audioStopButton.addEventListener("click", function() {
       audioSequenceActive = false;
+      activeAudioCandidates = [];
       audioElement.pause();
       audioElement.removeAttribute("src");
       audioElement.load();
@@ -690,6 +693,7 @@ async function loadSurahReader() {
     reciterSelect.addEventListener("change", function() {
       const wasPlaying = !audioElement.paused;
       audioSequenceActive = false;
+      activeAudioCandidates = [];
       audioElement.pause();
       audioPlayButton.textContent = "▶ پخش";
       audioStatus.textContent = "قاری تغییر کرد؛ برای پخش دوباره دکمه را بزنید.";
@@ -704,16 +708,23 @@ async function loadSurahReader() {
       }
       audioSequenceActive = false;
       audioPlayButton.textContent = "▶ پخش دوباره";
-      audioStatus.textContent = playWholeSurah
-        ? "پخش کل سوره به پایان رسید."
-        : "پخش این آیه به پایان رسید؛ برای تکرار، دکمه پخش را بزنید.";
+      if (playWholeSurah) {
+        activeAudioIndex = 0;
+        ayahSelect.value = "full";
+        audioPlayButton.textContent = "▶ پخش دوباره کل سوره";
+        audioStatus.textContent = "پخش کامل سوره به پایان رسید؛ برای شنیدن دوباره از ابتدا پخش را بزنید.";
+      } else {
+        audioPlayButton.textContent = "▶ پخش دوباره آیه";
+        audioStatus.textContent = "پخش این آیه به پایان رسید؛ برای تکرار، دکمه پخش را بزنید.";
+      }
     });
     audioElement.addEventListener("error", async function() {
+      if (!audioSequenceActive) return;
       if (await tryNextAudioSource()) return;
       audioSequenceActive = false;
       audioPlayButton.disabled = false;
       audioPlayButton.textContent = "▶ تلاش دوباره";
-      audioStatus.textContent = "فایل صوتی از هیچ‌یک از دو منبع دریافت نشد؛ اتصال اینترنت یا دسترسی به میزبان صوت را بررسی کنید.";
+      audioStatus.textContent = "فایل صوتی از هیچ‌یک از منابع جایگزین دریافت نشد؛ اتصال اینترنت یا دسترسی به میزبان صوت را بررسی کنید.";
     });
     audioControls.append(audioPlayButton, audioStopButton, audioNextButton, audioDownload);
     const audioAttribution = document.createElement("a");
@@ -722,7 +733,7 @@ async function loadSurahReader() {
     audioAttribution.rel = "noopener noreferrer";
     audioAttribution.textContent = "منبع فایل‌های آیه‌به‌آیه و آرشیو صوت: EveryAyah / Maqra";
     audioAttribution.style.cssText = "font-size:12px;color:#52705e";
-    audioPanel.append(audioTitle, reciterLabel, reciterSelect, ayahLabel, ayahSelect, audioControls, audioStatus, audioElement, audioAttribution);
+    audioPanel.append(audioTitle, audioCoverage, reciterLabel, reciterSelect, ayahLabel, ayahSelect, audioControls, audioStatus, audioElement, audioAttribution);
     output.appendChild(audioPanel);
     updateAudioDownload();
 
