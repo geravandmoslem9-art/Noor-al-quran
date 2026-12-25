@@ -835,6 +835,92 @@ function initializeSurahReader() {
 
 initializeSurahReader();
 
+/* پخش‌کننده مستقل صوت و ترتیل برای تمام ۱۱۴ سوره */
+(function setupQuranAudioLibrary(){
+  const surahSelect=document.getElementById("audioSurahSelect");
+  const reciterSelect=document.getElementById("audioReciterSelect");
+  const player=document.getElementById("audioLibraryPlayer");
+  const playButton=document.getElementById("audioLibraryPlay");
+  const pauseButton=document.getElementById("audioLibraryPause");
+  const stopButton=document.getElementById("audioLibraryStop");
+  const status=document.getElementById("audioLibraryStatus");
+  if(!surahSelect||!reciterSelect||!player||!playButton||!status)return;
+  surahNames.forEach((name,index)=>{
+    const option=document.createElement("option");option.value=String(index+1);
+    option.textContent=(index+1).toLocaleString("fa-IR")+" — "+name;
+    surahSelect.appendChild(option);
+  });
+  surahSelect.value="1";
+  let queue=[],position=0,playing=false,requestToken=0;
+  function setStatus(message){status.textContent=message;}
+  function fileName(surah,ayah){return String(surah).padStart(3,"0")+String(ayah).padStart(3,"0")+".mp3";}
+  function candidates(item){
+    const surah=Number(surahSelect.value),ayah=position+1,name=fileName(surah,ayah);
+    if(reciterSelect.value==="parhizgar")return [
+      "https://huggingface.co/datasets/maqra-project/parhizgar-48kbps/resolve/main/"+name,
+      "https://everyayah.com/data/Parhizgar_48kbps/"+name
+    ];
+    return [
+      "https://huggingface.co/datasets/maqra-project/abdul-basit-murattal-192kbps/resolve/main/"+name,
+      "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/"+Number(item.number)+".mp3",
+      "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/"+name
+    ];
+  }
+  async function playCurrent(token){
+    if(token!==requestToken||!playing)return;
+    if(position>=queue.length){playing=false;setStatus("تلاوت سوره به پایان رسید.");return;}
+    const item=queue[position],urls=candidates(item);
+    const reciter=reciterSelect.value==="parhizgar"?"شهریار پرهیزگار":"عبدالباسط عبدالصمد";
+    let lastError=null;
+    for(let i=0;i<urls.length;i++){
+      if(token!==requestToken||!playing)return;
+      try{
+        player.src=urls[i];player.load();
+        await player.play();
+        setStatus("در حال پخش سوره "+surahNames[Number(surahSelect.value)-1]+"، آیه "+(position+1).toLocaleString("fa-IR")+" — "+reciter+(i?" (منبع جایگزین)":""));
+        return;
+      }catch(error){lastError=error;}
+    }
+    playing=false;
+    setStatus("فایل صوتی این آیه دریافت نشد. اتصال اینترنت یا دسترسی به منابع صوت را بررسی کن. "+(lastError?.message||""));
+  }
+  player.addEventListener("ended",()=>{
+    if(!playing)return;
+    position++;
+    playCurrent(requestToken);
+  });
+  player.addEventListener("error",()=>{
+    if(playing)setStatus("ارتباط با فایل صوتی قطع شد؛ برای تلاش دوباره دکمه پخش را بزن.");
+  });
+  playButton.addEventListener("click",async()=>{
+    const number=Number(surahSelect.value),token=++requestToken;
+    if(!Number.isInteger(number)||number<1||number>114)return;
+    playButton.disabled=true;playing=false;player.pause();setStatus("در حال آماده‌سازی سوره "+surahNames[number-1]+"…");
+    try{
+      const data=await fetchSurahWithOfflineFallback(number,"quran-uthmani");
+      if(token!==requestToken)return;
+      queue=data.ayahs||[];
+      if(!queue.length)throw new Error("فهرست آیات این سوره دریافت نشد.");
+      position=0;playing=true;await playCurrent(token);
+    }catch(error){if(token===requestToken)setStatus("آماده‌سازی پخش ممکن نشد: "+error.message);}
+    finally{playButton.disabled=false;}
+  });
+  pauseButton?.addEventListener("click",()=>{
+    if(player.paused){if(queue.length&&position<queue.length){playing=true;player.play().then(()=>setStatus("پخش ادامه یافت.")).catch(e=>setStatus("ادامه پخش ممکن نشد: "+e.message));}}
+    else{playing=false;player.pause();setStatus("پخش مکث شد.");}
+  });
+  stopButton?.addEventListener("click",()=>{
+    requestToken++;playing=false;position=0;player.pause();player.removeAttribute("src");player.load();setStatus("پخش متوقف شد.");
+  });
+  surahSelect.addEventListener("change",()=>{
+    requestToken++;playing=false;position=0;queue=[];player.pause();player.removeAttribute("src");player.load();setStatus("سوره "+surahNames[Number(surahSelect.value)-1]+" انتخاب شد؛ برای شروع پخش را بزن.");
+  });
+  reciterSelect.addEventListener("change",()=>{
+    if(playing){requestToken++;playing=false;player.pause();setStatus("قاری تغییر کرد؛ برای پخش با قاری جدید دکمه پخش را بزن.");}
+  });
+})();
+
+
 function normalizeSurahName(value) {
   return String(value || "")
     .trim()
