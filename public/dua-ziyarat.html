@@ -122,12 +122,29 @@ function draw(){
       $("duaReaderTitle").textContent=detail.title||x.n;
       $("duaReaderMeta").textContent=(detail.chapter||"مفاتیح‌الجنان")+" • "+(detail.section||"")+" • "+(detail.translator||"ترجمه فارسی");
       body.replaceChildren();
-      (detail.items||[]).forEach(item=>{
+      (detail.items||[]).forEach((item,index)=>{
         const value=String(item.content||"").trim();if(!value)return;
         const block=document.createElement("div"),type=String(item.type||"");
         block.className="dua-reader-block "+(type==="Text"?"arabic":type==="Translate"?"translation":"instruction");
         block.lang=type==="Text"?"ar":"fa";block.dir="rtl";block.textContent=value;
         body.appendChild(block);
+        if(type==="Text"){
+          const next=(detail.items||[]).slice(index+1).find(part=>String(part.content||"").trim());
+          if(next?.type!=="Translate"){
+            const aiButton=document.createElement("button");aiButton.type="button";aiButton.className="fulltext-button";aiButton.textContent="ترجمه هوشمند فارسی برای این بخش";
+            aiButton.addEventListener("click",async()=>{
+              aiButton.disabled=true;aiButton.textContent="در حال ترجمه…";
+              try{
+                const response=await fetch("/api/translate/text",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:value,sourceLanguage:"Arabic",targetLanguage:"Persian"})});
+                const result=await response.json();if(!response.ok)throw new Error(result.error||"ترجمه هوشمند در دسترس نیست.");
+                const translated=document.createElement("div");translated.className="dua-reader-block translation";translated.lang="fa";translated.dir="rtl";translated.textContent=result.translation;
+                const note=document.createElement("p");note.className="muted";note.textContent=(result.notice||"ترجمه کمکی هوش مصنوعی؛ بازبینی‌نشده.")+(result.cached?" • از حافظه ترجمه":"");
+                aiButton.after(translated,note);aiButton.remove();
+              }catch(error){alert(error.message);aiButton.disabled=false;aiButton.textContent="تلاش دوباره برای ترجمه هوشمند"}
+            });
+            body.appendChild(aiButton);
+          }
+        }
       });
       $("duaReaderNotice").textContent=detail.notice+" • "+detail.source;
       reader.hidden=false;reader.scrollIntoView({behavior:"smooth",block:"start"});
