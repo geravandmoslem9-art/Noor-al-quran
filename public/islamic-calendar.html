@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b37"><title>تقویم اسلامی و مناسبت‌ها | نورالقرآن</title>
+<style>
+:root{--g:#174b37;--deep:#0b241e;--bg:#f4f6f0;--ink:#20342c;--muted:#68766d;--line:#e1e8dc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/2 Tahoma,Arial,sans-serif}.wrap{width:min(980px,calc(100% - 24px));margin:auto}.hero{background:linear-gradient(130deg,var(--deep),var(--g));color:#fff;padding:22px 14px 34px}.hero a{color:white}.hero h1{margin:12px 0 0}.panel,.event{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin:12px 0}.panel{margin-top:-15px;position:relative}.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:7px}.months button{background:#edf3eb;border:1px solid #dce7da;border-radius:9px;padding:8px;color:var(--g);font:inherit}.months button.active{background:var(--g);color:#fff}.event{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:start}.day{background:#edf3eb;border-radius:10px;text-align:center;padding:5px;color:var(--g);font-weight:bold;font-size:20px}.event h3{margin:0;color:var(--g);font-size:15px}.event p{margin:3px 0;color:var(--muted);font-size:12px}.tag{display:inline-block;background:#f4f1e7;color:#66552e;border-radius:99px;padding:1px 8px;font-size:10px}.notice{background:#fff8e9;border:1px solid #eadfbe;border-radius:12px;padding:12px;color:#66552e;font-size:12px;margin:15px 0}footer{margin:25px 0;background:var(--deep);color:#fff;text-align:center;padding:15px;border-radius:12px}
+</style></head><body>
+<header class="hero"><div class="wrap"><a href="/research-library.html">← کتابخانه و پژوهش</a><h1>تقویم اسلامی و مناسبت‌های شیعی</h1><p>مرور مناسبت‌ها بر اساس ماه قمری</p></div></header>
+<main class="wrap"><section class="panel"><strong>ماه قمری را انتخاب کنید</strong><div class="months" id="months"></div><p id="status" class="meta" aria-live="polite"></p></section><div id="events"></div>
+<div class="notice"><strong>دقت تقویمی:</strong> این صفحه فهرست مناسبت‌های مشهور و روزهای قمری است و فعلاً تبدیل خودکار به تاریخ میلادی یا اعلام تاریخ امروز ندارد. آغاز ماه قمری بر اساس رؤیت هلال و تقویم مرجع هر منطقه تعیین می‌شود. در برخی مناسبت‌ها اختلاف نقل تاریخی وجود دارد؛ اختلاف‌ها در توضیح هر رویداد یادآوری شده‌اند.</div>
+<footer>نورالقرآن — تقویم مناسبت‌ها</footer></main>
+<script>
+(function(){
+"use strict";const $=id=>document.getElementById(id);let data=null,selected=1;
+function render(){
+ const month=data.months.find(x=>x.id===selected);$("status").textContent=month.name+" — "+month.events.length.toLocaleString("fa-IR")+" مناسبت ثبت‌شده";
+ [...$("months").children].forEach((b,i)=>b.classList.toggle("active",i+1===selected));
+ const root=$("events");root.replaceChildren();
+ month.events.slice().sort((a,b)=>a.day-b.day).forEach(e=>{
+  const card=document.createElement("article");card.className="event";
+  const day=document.createElement("div");day.className="day";day.textContent=e.day.toLocaleString("fa-IR");card.appendChild(day);
+  const body=document.createElement("div");const h=document.createElement("h3");h.textContent=e.title;body.appendChild(h);
+  const tag=document.createElement("span");tag.className="tag";tag.textContent=e.status;body.appendChild(tag);
+  const p=document.createElement("p");p.textContent=e.note;body.appendChild(p);card.appendChild(body);root.appendChild(card);
+ });
+}
+async function init(){try{const r=await fetch("/data/islamic-calendar.json");if(!r.ok)throw Error();data=await r.json();data.months.forEach(m=>{const b=document.createElement("button");b.type="button";b.textContent=m.name;b.addEventListener("click",()=>{selected=m.id;render()});$("months").appendChild(b)});render()}catch(_){$("status").textContent="داده تقویم بارگذاری نشد؛ اتصال را بررسی کنید."}}
+init();
+})();
+</script></body></html>
