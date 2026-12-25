@@ -184,6 +184,31 @@ async function getMafatihCorpus() {
   if (mafatihCorpusCache) return mafatihCorpusCache;
   if (mafatihCorpusLoadPromise) return mafatihCorpusLoadPromise;
   mafatihCorpusLoadPromise = (async () => {
+    const localFiles = [
+      path.join(__dirname, "data", "mafatih", "chapter-1-duas.json"),
+      path.join(__dirname, "data", "mafatih", "chapter-2-annual-acts.json"),
+      path.join(__dirname, "data", "mafatih", "chapter-3-ziyarat.json")
+    ];
+    try {
+      const localChapters = await Promise.all(localFiles.map(async file =>
+        JSON.parse(await fs.readFile(file, "utf8"))
+      ));
+      const bundled = localChapters.flat();
+      if (bundled.length === 3 && bundled.every(chapter => Array.isArray(chapter.sections))) {
+        mafatihCorpusCache = bundled;
+        try {
+          await fs.mkdir(BANK_ROOT, { recursive: true });
+          const temp = MAFATIH_CACHE_FILE + ".tmp";
+          await fs.writeFile(temp, JSON.stringify(bundled), "utf8");
+          await fs.rename(temp, MAFATIH_CACHE_FILE);
+        } catch (cacheError) {
+          console.warn("Bundled Mafatih corpus is cached in memory only:", cacheError.message);
+        }
+        return bundled;
+      }
+    } catch (localError) {
+      console.warn("Bundled Mafatih files unavailable; trying cached/remote source:", localError.message);
+    }
     try {
       const cached = JSON.parse(await fs.readFile(MAFATIH_CACHE_FILE, "utf8"));
       if (Array.isArray(cached) && cached.length) {
@@ -202,7 +227,6 @@ async function getMafatihCorpus() {
     if (Buffer.byteLength(raw, "utf8") > 10 * 1024 * 1024) throw new Error("حجم بانک مفاتیح از حد مجاز بیشتر است.");
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed) || !parsed.length) throw new Error("ساختار بانک مفاتیح معتبر نیست.");
-    // Keep the corpus usable even on hosts where the persistent data directory is read-only.
     mafatihCorpusCache = parsed;
     try {
       await fs.mkdir(BANK_ROOT, { recursive: true });
