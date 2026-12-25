@@ -215,7 +215,7 @@ function flattenMafatihArticles(chapters) {
           chapter: String(chapter.title || "").trim(),
           section: String(section.title || "").trim(),
           href: String(article.href || ""),
-          title: String(article.title || "").replace(/\\s+/g, " ").trim(),
+          title: String(article.title || "").replace(/\s+/g, " ").trim(),
           items: Array.isArray(article.items) ? article.items : []
         });
       }
@@ -231,7 +231,7 @@ app.get("/api/duas/catalog", async (req, res) => {
     let articles = flattenMafatihArticles(chapters);
     if (q) {
       const normalized = value => String(value || "").toLocaleLowerCase("fa")
-        .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/\\s+/g, " ").trim();
+        .replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/\s+/g, " ").trim();
       const needle = normalized(q);
       articles = articles.filter(item => normalized(item.title).includes(needle) ||
         normalized(item.section).includes(needle) || normalized(item.chapter).includes(needle));
