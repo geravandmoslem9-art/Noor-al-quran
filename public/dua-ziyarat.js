@@ -147,7 +147,7 @@ async function loadMafatihCatalog(){
    const offlineBundle=await offlineResponse.json();
    $("status").textContent+=" • نسخه آفلاین "+Number(offlineBundle.total||0).toLocaleString("fa-IR")+" متن کامل نیز ذخیره شد.";
   }).catch(error=>console.warn("Mafatih offline cache could not be prepared:",error.message));
-  const normalize=v=>String(v||"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").trim();
+  const normalize=v=>String(v||"").normalize("NFC").toLocaleLowerCase("fa").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\u064B-\u065F\u0670\u06D6-\u06EDـ]/g,"").replace(/[\u200c\u200f\u200e]/g," ").replace(/\s+/g," ").trim();
   const catalogKey=article=>[article.title,article.section,article.chapter].map(normalize).join("|");
   const titleCounts=new Map();
   (data.articles||[]).forEach(article=>{const key=normalize(article.title);titleCounts.set(key,(titleCounts.get(key)||0)+1);});
