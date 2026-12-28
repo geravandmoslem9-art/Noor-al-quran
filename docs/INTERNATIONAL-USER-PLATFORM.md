@@ -4,9 +4,12 @@
 - Sign-in: international phone numbers in E.164 format, selected country calling code, SMS one-time code.
 - A verified phone number is private account data. It is never exposed in public profiles, search results, or message payloads.
 - Public identity: unique username, display name, optional avatar and bio.
+- User discovery: search by exact or prefix username (with an explicit @username field); phone number is never searchable. Add privacy controls for appearing in username search and accepting message requests.
+- Search results show only public profile fields and never reveal phone, email, location, or private activity.
 - One-time personal reminders are private to the owning account.
 - Messaging supports text, image, and voice attachments. New conversations use message requests; users can block and report accounts.
 - Web/PWA and Android use the same authenticated API.
+- App sharing: add a permanent «دریافت و معرفی برنامه» menu entry opening the official download page; offer native share-sheet on supported devices with the canonical web link and official APK release page. Never share an unverified or stale APK URL.
 
 ## Required backend foundations
 1. Durable relational storage (SQLite on a confirmed persistent volume for the first single-instance deployment, or PostgreSQL before horizontal scaling).
@@ -18,7 +21,8 @@
 7. Abuse controls: message requests, block, report, rate limits, account deletion/export and privacy settings.
 
 ## Data model
-- users(id, phone_e164, phone_verified_at, username, display_name, avatar_key, bio, created_at, updated_at)
+- users(id, phone_e164, phone_verified_at, username, username_normalized, discoverable, display_name, avatar_key, bio, created_at, updated_at)
+- Username rules: unique case-insensitive normalized handle, 3–24 characters, letters/numbers/underscore/dot; reserve system and abusive terms; allow username changes with cooldown and prevent impersonation.
 - sessions(id, user_id, token_hash, expires_at, revoked_at, created_at)
 - reminders(id, user_id, title, note, due_at, timezone, repeat_rule, completed_at, created_at)
 - conversations(id, created_at, updated_at)
@@ -33,7 +37,7 @@
 1. Confirm production persistence and select SMS delivery routes for the countries the app must support (including a separate route if Iran delivery is required).
 2. Implement and test international phone verification, sessions, profiles, and private account storage.
 3. Implement personal reminders and ownership-protected APIs.
-4. Implement message requests, text messaging, blocking/reporting, then image and voice uploads.
+4. Implement username search and public profiles, then message requests, text messaging, blocking/reporting, and image/voice uploads.
 5. Add notifications and ship web/PWA + Android builds; run end-to-end tests on real devices.
 
 ## Deployment prerequisites
