@@ -61,6 +61,7 @@
 <section class="panel">
 <h2>حریم خصوصی و امنیت</h2>
 <div class="notice">شماره تلفن در جست‌وجو یا نمایه عمومی نمایش داده نمی‌شود. گفتگو ابتدا با درخواست شروع می‌شود؛ دریافت‌کننده می‌تواند قبول یا رد کند. با مسدودکردن کاربر، استوری‌ها و ارتباط مستقیم بین دو حساب محدود می‌شود. از ارسال اطلاعات حساس خودداری کن.</div>
+<div class="row" style="margin-top:12px"><button id="pushToggle" class="small" type="button">فعال‌سازی اعلان پیام و تماس</button><span id="pushStatus" class="muted" aria-live="polite">وضعیت اعلان‌ها بررسی می‌شود…</span></div><p class="muted">اعلان‌ها فقط پس از اجازه شما فعال می‌شوند؛ متن پیام خصوصی روی صفحه قفل نمایش داده نمی‌شود.</p>
 </section>
 </div>
 </div>
@@ -152,7 +153,37 @@ async function pollActiveCall(){
 }
 function startCallPolling(){if(callPollHandle)clearInterval(callPollHandle);callPollHandle=setInterval(()=>{if(activeCallId)pollActiveCall()},1200)}
 $("audioCall").onclick=()=>startCall("audio");$("videoCall").onclick=()=>startCall("video");$("acceptCall").onclick=acceptIncomingCall;$("rejectCall").onclick=rejectIncomingCall;$("endCall").onclick=()=>finishCall(true);
-async function init(){try{const d=await api("/api/account/me");me=d.user;$("app").hidden=false;await Promise.all([loadStories(),loadRequests(),loadConversations()]);if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(()=>{loadStories();loadRequests();loadConversations();if(activeConversation)loadMessages(activeConversation,true)},15000);setInterval(()=>{if(activeCallId)pollActiveCall();else pollIncomingCalls()},1800)}catch(e){$("loginNotice").hidden=false}}
+function pushKeyBytes(value){const padding="=".repeat((4-value.length%4)%4);const raw=atob((value+padding).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+async function refreshPushStatus(){
+ const button=$("pushToggle");
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){button.disabled=true;status("pushStatus","این مرورگر اعلان وب را پشتیبانی نمی‌کند.",true);return}
+ try{const d=await api("/api/push/status");button.textContent=d.enabled?"خاموش‌کردن اعلان‌ها":"فعال‌سازی اعلان پیام و تماس";status("pushStatus",d.enabled?"اعلان‌ها روی "+d.devices+" دستگاه فعال است.":"اعلان‌ها هنوز فعال نیستند.")}
+ catch(e){status("pushStatus",e.message,true)}
+}
+async function togglePush(){
+ const button=$("pushToggle");button.disabled=true;
+ try{
+  const registration=await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager.getSubscription();
+  if(subscription){
+   await api("/api/push/subscriptions",{endpoint:subscription.endpoint},"DELETE");
+   await subscription.unsubscribe();
+   status("pushStatus","اعلان‌ها خاموش شدند.");button.textContent="فعال‌سازی اعلان پیام و تماس";
+  }else{
+   if(!window.isSecureContext)throw Error("برای فعال‌سازی اعلان‌ها اتصال امن HTTPS لازم است.");
+   const permission=await Notification.requestPermission();
+   if(permission!=="granted")throw Error("اجازه اعلان‌ها داده نشد؛ از تنظیمات مرورگر آن را فعال کن.");
+   const key=await api("/api/push/public-key");
+   const created=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(key.publicKey)});
+   await api("/api/push/subscriptions",{subscription:created.toJSON()});
+   status("pushStatus","اعلان پیام‌ها و تماس‌ها فعال شد.");button.textContent="خاموش‌کردن اعلان‌ها";
+  }
+ }catch(e){status("pushStatus",e.message,true)}
+ finally{button.disabled=false}
+}
+$("pushToggle").onclick=togglePush;
+async function init(){try{const d=await api("/api/account/me");me=d.user;$("app").hidden=false;await Promise.all([loadStories(),loadRequests(),loadConversations(),refreshPushStatus()]);if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(()=>{loadStories();loadRequests();loadConversations();if(activeConversation)loadMessages(activeConversation,true)},15000);setInterval(()=>{if(activeCallId)pollActiveCall();else pollIncomingCalls()},1800)}catch(e){$("loginNotice").hidden=false}}
 function renderStories(){const root=$("storyRow");root.replaceChildren();const own=stories.filter(x=>x.isMine);const add=node("button","story");const ring=node("span","ring"),face=node("span","face","＋");ring.append(face);add.append(ring,node("span","story-name","استوری من +"));add.onclick=()=>$("composer").classList.remove("hidden");root.append(add);if(!stories.length){root.append(node("span","empty","هنوز استوری فعالی نیست."));return}stories.forEach(s=>{const b=node("button","story"),r=node("span","ring"),f=node("span","face");if(s.imageData){const img=node("img");img.src=s.imageData;f.append(img)}else{f.textContent="۞";f.style.background="#174b37";f.style.color="#fff"}r.append(f);b.append(r,node("span","story-name",s.isMine?"استوری من":s.displayName));b.onclick=()=>viewStory(s);root.append(b)})}
 async function loadStories(){try{const d=await api("/api/stories");stories=d.stories||[];renderStories()}catch(e){status("storyStatus",e.message,true)}}
 async function compressImage(file){if(!file.type.startsWith("image/"))throw Error("فایل انتخاب‌شده تصویر نیست.");if(file.size>8*1024*1024)throw Error("تصویر اصلی حداکثر ۸ مگابایت باشد.");const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const scale=Math.min(1,900/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);let q=.78,data=canvas.toDataURL("image/jpeg",q);while(data.length>650000&&q>.35){q-=.08;data=canvas.toDataURL("image/jpeg",q)}if(data.length>700000)throw Error("تصویر پس از فشرده‌سازی هنوز بزرگ است؛ تصویر دیگری انتخاب کن.");return data}finally{URL.revokeObjectURL(url)}}
