@@ -32,3 +32,24 @@ test("account API registers routes and creates persistent SQLite schema",async()
   assert.ok(tables.includes("sessions"));
  }finally{platform.close();await fs.rm(root,{recursive:true,force:true})}
 });
+
+test("OTP endpoint fails closed when no SMS provider is configured",async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),"noor-auth-no-sms-"));
+ const routes=new Map();
+ const app={post:(p,h)=>routes.set("POST "+p,h),get:(p,h)=>routes.set("GET "+p,h),patch:(p,h)=>routes.set("PATCH "+p,h)};
+ const oldUrl=process.env.SMS_GATEWAY_URL,oldToken=process.env.SMS_GATEWAY_TOKEN;
+ delete process.env.SMS_GATEWAY_URL;delete process.env.SMS_GATEWAY_TOKEN;
+ const platform=await initializeUserPlatform(app,{dataRoot:root,secret:"test-secret-".repeat(5)});
+ try{
+  let status=200,body={};
+  const res={status(n){status=n;return this},json(value){body=value;return this}};
+  await routes.get("POST /api/auth/otp/request")({body:{phone:"+358401234567"},headers:{},socket:{remoteAddress:"127.0.0.1"}},res);
+  assert.equal(status,503);
+  assert.match(body.error,/پیکربندی نشده/);
+  assert.equal(Object.hasOwn(body,"code"),false);
+ }finally{
+  platform.close();await fs.rm(root,{recursive:true,force:true});
+  if(oldUrl!==undefined)process.env.SMS_GATEWAY_URL=oldUrl;
+  if(oldToken!==undefined)process.env.SMS_GATEWAY_TOKEN=oldToken;
+ }
+});
