@@ -66,3 +66,16 @@ Do not expose phone numbers, OTPs, session tokens, SMS credentials, or private m
 2. Configure a production-only `AUTH_SECRET` (at least 32 characters) or allow the app to create and persist its own secret file on the mounted volume.
 3. Connect an HTTPS SMS gateway that supports the target country routes and configure `SMS_GATEWAY_URL` and `SMS_GATEWAY_TOKEN` as deployment secrets.
 4. Verify country coverage, sender registration, delivery and pricing before enabling public registration.
+
+
+## Shared stories and private messaging implementation (feature branch)
+
+- Added authenticated SQLite-backed story endpoints. Text stories and compressed PNG/JPEG/WebP images are stored with their owner, created time and 24-hour expiry; expired rows are cleaned during reads and new publishes. Each user may keep up to ten active stories. Image MIME and file signatures are checked and the encoded image is size-limited.
+- Stories are visible only to signed-in users and only when the author allows username discovery (except the author's own stories). Block relationships hide stories in both directions. Story views are counted without exposing phone numbers.
+- Added authenticated message requests by username. New conversations require recipient acceptance; pending requests are limited to ten per sender per day.
+- Added private text conversations, message history (latest 50), unread counts, basic polling from the web messenger, and per-minute send limits.
+- Added block and report endpoints. Reports are persisted for later moderation review; this branch does not yet include a moderator console or automated enforcement.
+- Updated `/messenger.html` to use the account cookie and server APIs for stories, search, message requests, conversations and blocking/reporting. The previous IndexedDB-only social demo is no longer the active path.
+- All story, messaging, block and report endpoints require an authenticated session. Phone numbers remain private.
+- This is text messaging plus text/image stories. Voice messages, video/voice calls, push notifications, follower/friend controls and media object storage are not included in this stage. Images are stored in the SQLite database for the current single-instance phase; move them to private object storage before scale-out.
+- Live use still depends on deployment: configure persistent `DATA_DIR`, an SMS gateway for each target country, backups and production HTTPS before merging. The live main branch has not been changed by this feature work.
