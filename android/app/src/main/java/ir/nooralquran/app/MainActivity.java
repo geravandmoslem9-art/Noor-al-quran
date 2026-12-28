@@ -172,7 +172,18 @@ public class MainActivity extends Activity {
         }
     }
 
-    private final class PrayerBridge {\n        @JavascriptInterface\n        public void chooseAdhanAudio() {\n            runOnUiThread(() -> {\n                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);\n                pick.addCategory(Intent.CATEGORY_OPENABLE);\n                pick.setType("audio/*");\n                pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);\n                try { startActivityForResult(pick, REQUEST_ADHAN_AUDIO); }\n                catch (Exception e) { Toast.makeText(MainActivity.this, "انتخاب فایل صوتی ممکن نشد.", Toast.LENGTH_LONG).show(); }\n            });\n        }
+    private final class PrayerBridge {
+        @JavascriptInterface
+        public void chooseAdhanAudio() {
+            runOnUiThread(() -> {
+                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                pick.addCategory(Intent.CATEGORY_OPENABLE);
+                pick.setType("audio/*");
+                pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try { startActivityForResult(pick, REQUEST_ADHAN_AUDIO); }
+                catch (Exception e) { Toast.makeText(MainActivity.this, "انتخاب فایل صوتی ممکن نشد.", Toast.LENGTH_LONG).show(); }
+            });
+        }
         @JavascriptInterface
         public void setDailyPrayerAlarm(int id, String label, int hour, int minute, boolean enabled) {
             runOnUiThread(() -> {
