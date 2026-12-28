@@ -83,6 +83,10 @@ test("shared stories and message requests work only through authenticated accoun
   await run(0);return{status,body:result};
  }
  try{
+  const vapid=await invoke("GET /api/push/public-key",a);
+  assert.equal(vapid.status,200);assert.match(vapid.body.publicKey,/^[A-Za-z0-9_-]+$/);
+  const savedVapid=JSON.parse(await fs.readFile(path.join(root,"noor-vapid-keys.json"),"utf8"));
+  assert.equal(savedVapid.publicKey,vapid.body.publicKey);assert.ok(savedVapid.privateKey);
   const emptyPush=await invoke("GET /api/push/status",a);
   assert.equal(emptyPush.status,200);assert.equal(emptyPush.body.enabled,false);
   const badPush=await invoke("POST /api/push/subscriptions",a,{subscription:{endpoint:"http://example.test/push",keys:{p256dh:"abc123",auth:"def456"}}});
