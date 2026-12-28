@@ -251,7 +251,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
        const row=document.createElement("div");row.style.padding="8px 0";row.style.borderBottom="1px solid #ddd";
        const direction=call.direction==="outgoing"?"تماس خروجی":"تماس ورودی";
        const kind=call.kind==="video"?"تصویری":"صوتی";
-       const status=call.status==="active"?"فعال":call.status==="ringing"?"بی‌پاسخ/در حال زنگ":call.my_status==="rejected"?"ردشده":call.my_status==="left"?"پایان‌یافته":"پایان‌یافته";
+       const status=call.direction==="incoming"&&call.my_status==="ringing"?"تماس ازدست‌رفته":call.my_status==="rejected"?"ردشده":call.status==="active"?"فعال":call.status==="ringing"?"در حال زنگ":"پایان‌یافته";
        const date=new Date(call.created_at).toLocaleString("fa-IR");
        row.textContent=direction+" · "+kind+" · "+(call.peer_phone||"مخاطب")+" · "+status+" · "+date;
        box.appendChild(row);
