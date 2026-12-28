@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#174b37"><title>پیام‌رسان نورالقرآن</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7f2;color:#20382c;font-family:Tahoma,Arial,sans-serif;line-height:1.9}
-header{background:#174b37;color:#fff;padding:22px max(18px,calc((100% - 900px)/2));}
+header{background:#174b37;color:#fff;padding:22px max(18px,calc((100% - 900px)/2))}
 header a{color:#fff;text-decoration:none}.wrap{max-width:900px;margin:28px auto;padding:0 16px}
 .card{background:#fff;border:1px solid #e1e9de;border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 8px 26px #173b2510}
 h1{font-size:23px;margin:0}h2{font-size:18px;color:#174b37;margin-top:0}
@@ -13,23 +13,107 @@ h1{font-size:23px;margin:0}h2{font-size:18px;color:#174b37;margin-top:0}
 .feature{background:#f8faf6;border:1px solid #e8eee4;border-radius:13px;padding:14px}
 small,.muted{color:#718075}.status{display:inline-block;background:#fff2d9;color:#79571c;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:bold}
 .back{display:inline-block;margin-top:12px;background:#174b37;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none}
+label{display:block;font-weight:bold;margin:10px 0 4px}input,select{width:100%;padding:13px;border:1px solid #cbd8ca;border-radius:10px;font:inherit;background:#fff}
+button{border:0;border-radius:10px;padding:12px 18px;background:#176344;color:#fff;font:inherit;font-weight:bold;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notice{padding:12px;border-radius:10px;background:#f2f6ef;margin-top:12px;white-space:pre-wrap}.hidden{display:none}
+@media(max-width:520px){.row{grid-template-columns:1fr}.card{padding:17px}}
 </style></head>
 <body>
 <header><a href="/"><strong>۞ نورالقرآن</strong></a><h1>💬 پیام‌رسان نورالقرآن</h1></header>
 <main class="wrap">
 <section class="card">
-<span class="status">در حال آماده‌سازی و اتصال</span>
-<h2>ارتباط امن و آسان اعضای نورالقرآن</h2>
-<p>بخش پیام‌رسان به منوی اصلی اضافه شده است. برای جلوگیری از نمایش امکانات غیرواقعی، ارسال و دریافت پیام تا زمان راه‌اندازی سرویس حساب کاربری و سرور پیام‌رسان فعال اعلام نمی‌شود.</p>
-<p class="muted">ورود کاربران در طرح نهایی با شماره موبایل و کد یک‌بارمصرف پیامکی انجام می‌شود.</p>
+<span class="status">ورود بین‌المللی؛ اتصال پیامک نیازمند پیکربندی سرور</span>
+<h2>ورود یا ساخت حساب با شماره موبایل</h2>
+<p>کاربران ایران و سایر کشورها می‌توانند شماره خود را با کد کشور وارد کنند. شماره باید به قالب بین‌المللی باشد؛ مانند ‎+989121234567 یا ‎+358401234567.</p>
+<label for="country">کشور / پیش‌شماره</label>
+<select id="country">
+<option value="+98">ایران (+98)</option><option value="+358">فنلاند (+358)</option><option value="+1">آمریکا و کانادا (+1)</option><option value="+44">بریتانیا (+44)</option><option value="+49">آلمان (+49)</option><option value="+33">فرانسه (+33)</option><option value="+90">ترکیه (+90)</option><option value="+971">امارات (+971)</option><option value="+964">عراق (+964)</option><option value="+46">سوئد (+46)</option><option value="+47">نروژ (+47)</option><option value="+31">هلند (+31)</option><option value="+other">کشور دیگر؛ کد را دستی وارد می‌کنم</option>
+</select>
+<label for="phone">شماره موبایل</label>
+<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="9121234567 یا +358401234567">
+<div class="row"><button id="send" type="button">ارسال کد تأیید</button><button id="change" type="button" class="hidden">تغییر شماره</button></div>
+<div id="verifyArea" class="hidden">
+<label for="code">کد یک‌بارمصرف پیامک‌شده</label>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="کد تأیید">
+<button id="verify" type="button">تأیید و ورود</button>
+</div>
+<div id="message" class="notice" role="status" aria-live="polite">برای شروع، شماره موبایل را وارد کنید.</div>
 </section>
-<section class="card"><h2>امکانات برنامه‌ریزی‌شده</h2><div class="grid">
+<section class="card">
+<h2>امکانات پیام‌رسان در حال توسعه</h2><div class="grid">
 <div class="feature">💬 گفت‌وگوی خصوصی و گروهی</div>
 <div class="feature">🎙️ پیام صوتی و ارسال فایل</div>
 <div class="feature">🖼️ ارسال عکس و ویدئو تا ۳۰ مگابایت</div>
 <div class="feature">⭕ استوری و وضعیت کاربران</div>
 <div class="feature">📞 تماس صوتی و تصویری</div>
 <div class="feature">👥 گروه‌های حداکثر ۱۰۰۰ نفره</div>
-</div></section>
+</div>
+<p class="muted">ورود پیامکی و ساخت حساب در این مرحله پیاده‌سازی شده‌اند. گفتگوها، رسانه‌ها و تماس‌ها هنوز فعال نشده‌اند و تا تکمیل سرور مربوطه، فعال اعلام نمی‌شوند.</p>
+</section>
 <a class="back" href="/">بازگشت به صفحه اصلی</a>
-</main></body></html>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const country = $("country"), phone = $("phone"), code = $("code");
+  const send = $("send"), verify = $("verify"), verifyArea = $("verifyArea");
+  const message = $("message"), change = $("change");
+  let pendingPhone = "";
+
+  function fullPhone() {
+    const raw = phone.value.trim().replace(/[\\s().-]/g, "");
+    if (raw.startsWith("+")) return raw;
+    if (country.value === "+other") return raw;
+    return country.value + raw.replace(/^0+/, "");
+  }
+  function show(text) { message.textContent = text; }
+
+  send.addEventListener("click", async () => {
+    const value = fullPhone();
+    if (!/^\\+[1-9]\\d{7,14}$/.test(value)) {
+      show("شماره معتبر نیست. کد کشور و شماره را به قالب بین‌المللی وارد کنید.");
+      return;
+    }
+    send.disabled = true;
+    show("در حال درخواست کد تأیید…");
+    try {
+      const response = await fetch("/api/messenger/auth/send-code", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({phone:value})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "ارسال کد ناموفق بود.");
+      pendingPhone = value;
+      verifyArea.classList.remove("hidden");
+      change.classList.remove("hidden");
+      show(data.message || "درخواست ارسال کد ثبت شد.");
+    } catch (error) { show(error.message); }
+    finally { send.disabled = false; }
+  });
+
+  change.addEventListener("click", () => {
+    pendingPhone = ""; verifyArea.classList.add("hidden");
+    change.classList.add("hidden"); code.value = "";
+    show("شماره را تغییر دهید و دوباره درخواست کد کنید.");
+  });
+
+  verify.addEventListener("click", async () => {
+    if (!pendingPhone) return show("ابتدا کد ورود را برای شماره خود درخواست کنید.");
+    verify.disabled = true;
+    show("در حال بررسی کد…");
+    try {
+      const response = await fetch("/api/messenger/auth/verify-code", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({phone:pendingPhone, code:code.value.trim()})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "تأیید کد ناموفق بود.");
+      sessionStorage.setItem("noorMessengerToken", data.token);
+      show("شماره با موفقیت تأیید شد. حساب پیام‌رسان شما ساخته شد. شناسه حساب: " + data.user.id +
+        "\\nدر این مرحله ورود و ساخت حساب فعال است؛ بخش گفتگوها در مرحله بعد تکمیل می‌شود.");
+    } catch (error) { show(error.message); }
+    finally { verify.disabled = false; }
+  });
+})();
+</script>
+</body></html>
