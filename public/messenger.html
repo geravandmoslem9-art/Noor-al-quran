@@ -61,7 +61,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
   let pendingPhone = "";
 
   function fullPhone() {
-    const raw = phone.value.trim().replace(/[\\s().-]/g, "");
+    const raw = phone.value.trim().replace(/[\s().-]/g, "");
     if (raw.startsWith("+")) return raw;
     if (country.value === "+other") return raw;
     return country.value + raw.replace(/^0+/, "");
@@ -70,7 +70,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 
   send.addEventListener("click", async () => {
     const value = fullPhone();
-    if (!/^\\+[1-9]\\d{7,14}$/.test(value)) {
+    if (!/^\+[1-9]\d{7,14}$/.test(value)) {
       show("شماره معتبر نیست. کد کشور و شماره را به قالب بین‌المللی وارد کنید.");
       return;
     }
@@ -110,7 +110,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
       if (!response.ok) throw new Error(data.error || "تأیید کد ناموفق بود.");
       sessionStorage.setItem("noorMessengerToken", data.token);
       show("شماره با موفقیت تأیید شد. حساب پیام‌رسان شما ساخته شد. شناسه حساب: " + data.user.id +
-        "\\nدر این مرحله ورود و ساخت حساب فعال است؛ بخش گفتگوها در مرحله بعد تکمیل می‌شود.");
+        "\nدر این مرحله ورود و ساخت حساب فعال است؛ بخش گفتگوها در مرحله بعد تکمیل می‌شود.");
     } catch (error) { show(error.message); }
     finally { verify.disabled = false; }
   });
