@@ -1,10 +1,13 @@
 name: Build Noor Al-Quran Android APK
-# Research banks are copied from public/data at checkout.
+# The Android app displays the same live web application, so web changes rebuild the APK too.
 on:
   workflow_dispatch:
   push:
     paths:
       - 'android/**'
+      - 'public/**'
+      - 'server.js'
+      - 'package.json'
       - '.github/workflows/noor-android-apk.yml'
 jobs:
   build:
@@ -113,14 +116,11 @@ jobs:
                       if covered != 6236:
                           raise SystemExit(f"Incomplete offline tafsir coverage for {book}: {covered}/6236")
                       for surah,ayah in ((2,5),(100,5),(108,1),(114,6)):
-                          try:
-                              row=con.execute(f"SELECT c.{col} FROM ayah_mapping a JOIN content c ON c.content_id=a.content_id WHERE CAST(a.surah_number AS INTEGER)=? AND CAST(a.ayah_number AS INTEGER)=? LIMIT 1",(surah,ayah)).fetchone()
-                              size=len(row[0].strip()) if row and row[0] else 0
-                              print(f"TAFSIR_SAMPLE {book} {surah}:{ayah} chars={size}")
-                              if size == 0:
-                                  raise SystemExit(f"Empty tafsir result for {book} {surah}:{ayah}")
-                          except sqlite3.Error as e:
-                              raise SystemExit(f"Invalid tafsir lookup {book} {surah}:{ayah}: {e}")
+                          row=con.execute(f"SELECT c.{col} FROM ayah_mapping a JOIN content c ON c.content_id=a.content_id WHERE CAST(a.surah_number AS INTEGER)=? AND CAST(a.ayah_number AS INTEGER)=? LIMIT 1",(surah,ayah)).fetchone()
+                          size=len(row[0].strip()) if row and row[0] else 0
+                          print(f"TAFSIR_SAMPLE {book} {surah}:{ayah} chars={size}")
+                          if size == 0:
+                              raise SystemExit(f"Empty tafsir result for {book}:{surah}:{ayah}")
                   con.close()
           PY
       - name: Build debug APK
@@ -149,11 +149,10 @@ jobs:
       - name: Publish stable download release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: offline-2.3.3
-          name: Noor Al-Quran - Android 2.3.3
+          tag_name: offline-2.4.0
+          name: Noor Al-Quran - Android 2.4.0
           body: |
-            نسخه اندروید نورالقرآن ۲.۳.۲؛ ترتیب تفاسیر نور، نمونه و المیزان اصلاح شد؛ ترجمه‌های فولادوند و مکارم قابل انتخاب‌اند؛ کتابخانه آفلاین روایات با فیلتر چندانتخابی دسته‌بندی، منابع و انتساب‌ها تکمیل شد؛ صفحه تقدیم به حضرت امام رضا(ع) هنگام ورود نمایش داده می‌شود.
-            برای دریافت، فایل noor-al-quran.apk را دانلود کنید.
+            نسخه ۲.۴.۰ اندروید با پوسته WebView هماهنگ با نسخه وب نورالقرآن منتشر شد. منوها، صفحات، جست‌وجو، پژوهش، تفاسیر، روایات، دانشنامه، دعا و زیارت و پخش صوت از همان برنامه وب بارگذاری می‌شوند. برای استفاده از امکانات آنلاین اتصال اینترنت لازم است؛ کش و Service Worker وب‌اپ می‌توانند بخشی از منابع را برای مراجعه بعدی نگه دارند.
           files: android/app/build/outputs/apk/debug/noor-al-quran.apk
           overwrite_files: true
           make_latest: true
