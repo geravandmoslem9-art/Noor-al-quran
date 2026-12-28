@@ -50,7 +50,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <div><label>فهرست گفتگوها</label><div id="conversationList" class="notice">هنوز گفت‌وگویی ندارید.</div></div>
 <div><label id="activeTitle">یک گفت‌وگو انتخاب کنید</label><div id="messages" class="notice" style="min-height:180px;max-height:360px;overflow:auto">پیام‌ها اینجا نمایش داده می‌شوند.</div>
 <div class="row"><input id="messageText" maxlength="4000" placeholder="پیام خود را بنویسید"><button id="sendMessage">ارسال</button></div><div class="row"><input id="attachmentFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,audio/webm,audio/mp4,audio/mpeg,audio/wav,audio/ogg"><button id="uploadAttachment" type="button">ارسال عکس، ویدئو یا PDF (حداکثر ۳۰ مگابایت)</button></div><div class="row"><button id="recordVoice" type="button">شروع ضبط پیام صوتی</button><span id="voiceStatus">آماده ضبط</span></div><div class="row"><input id="groupMemberPhone" placeholder="+358401234567" inputmode="tel"><button id="addGroupMember" type="button">افزودن عضو</button><button id="manageGroup" type="button">نمایش اعضای گروه</button></div><div id="groupMembers" class="notice"></div>
-<div class="row"><button id="enableCallNotifications" type="button">فعال‌سازی اعلان تماس</button><button id="audioCall" type="button">تماس صوتی</button><button id="videoCall" type="button">تماس تصویری</button><button id="endCall" type="button" disabled>پایان تماس</button></div><div id="callStatus" class="notice">تماسی برقرار نیست.</div><div id="incomingCall" class="notice hidden"><span id="incomingCallText">تماس ورودی</span><button id="acceptCall" type="button">پاسخ</button><button id="rejectCall" type="button">رد تماس</button></div><div class="row"><video id="localCallVideo" autoplay muted playsinline style="width:120px;max-width:35%;background:#111;border-radius:12px"></video><video id="remoteCallVideo" autoplay playsinline style="width:240px;max-width:60%;background:#111;border-radius:12px"></video></div></div>
+<div class="row"><button id="loadCallHistory" type="button">تاریخچه تماس‌ها و تماس‌های ازدست‌رفته</button></div><div id="callHistory" class="notice">برای دیدن تماس‌های قبلی، تاریخچه را باز کنید.</div><div class="row"><button id="enableCallNotifications" type="button">فعال‌سازی اعلان تماس</button><button id="audioCall" type="button">تماس صوتی</button><button id="videoCall" type="button">تماس تصویری</button><button id="endCall" type="button" disabled>پایان تماس</button></div><div id="callStatus" class="notice">تماسی برقرار نیست.</div><div id="incomingCall" class="notice hidden"><span id="incomingCallText">تماس ورودی</span><button id="acceptCall" type="button">پاسخ</button><button id="rejectCall" type="button">رد تماس</button></div><div class="row"><video id="localCallVideo" autoplay muted playsinline style="width:120px;max-width:35%;background:#111;border-radius:12px"></video><video id="remoteCallVideo" autoplay playsinline style="width:240px;max-width:60%;background:#111;border-radius:12px"></video></div></div>
 </div><button id="logout" type="button">خروج از حساب</button>
 </section>
 <section class="card">
@@ -182,7 +182,9 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
    const constraints={audio:true,video:kind==="video"};
    localCallStream=await navigator.mediaDevices.getUserMedia(constraints);
    $("localCallVideo").srcObject=kind==="video"?localCallStream:null;
-   callPc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
+   let iceServers=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}];
+   try{const config=await api("/api/messenger/calls/ice-config");if(Array.isArray(config.iceServers)&&config.iceServers.length)iceServers=config.iceServers}catch{}
+   callPc=new RTCPeerConnection({iceServers});
    localCallStream.getTracks().forEach(track=>callPc.addTrack(track,localCallStream));
    callPc.ontrack=e=>{if(e.streams&&e.streams[0])$("remoteCallVideo").srcObject=e.streams[0]};
    callPc.onicecandidate=e=>{if(e.candidate)sendCallSignal("ice-candidate",e.candidate.toJSON()).catch(err=>setCallStatus(err.message))};
@@ -238,6 +240,25 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
      }
    }catch(e){/* polling resumes on next interval */}
  }
+
+ async function loadCallHistory(){
+   const box=$("callHistory");box.textContent="در حال دریافت تاریخچه…";
+   try{
+     const d=await api("/api/messenger/calls/history?limit=50");
+     box.textContent="";
+     if(!d.calls||!d.calls.length){box.textContent="هنوز سابقه تماسی ثبت نشده است.";return}
+     d.calls.forEach(call=>{
+       const row=document.createElement("div");row.style.padding="8px 0";row.style.borderBottom="1px solid #ddd";
+       const direction=call.direction==="outgoing"?"تماس خروجی":"تماس ورودی";
+       const kind=call.kind==="video"?"تصویری":"صوتی";
+       const status=call.status==="active"?"فعال":call.status==="ringing"?"بی‌پاسخ/در حال زنگ":call.my_status==="rejected"?"ردشده":call.my_status==="left"?"پایان‌یافته":"پایان‌یافته";
+       const date=new Date(call.created_at).toLocaleString("fa-IR");
+       row.textContent=direction+" · "+kind+" · "+(call.peer_phone||"مخاطب")+" · "+status+" · "+date;
+       box.appendChild(row);
+     });
+   }catch(e){box.textContent=e.message}
+ }
+ $("loadCallHistory").addEventListener("click",loadCallHistory);
 
  $("enableCallNotifications").addEventListener("click",async()=>{
    if(!("Notification" in window))return show("اعلان مرورگر در این دستگاه پشتیبانی نمی‌شود.");
