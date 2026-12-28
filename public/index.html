@@ -341,6 +341,22 @@
     nav.main-nav { overflow: visible !important; overflow-x: visible !important; overflow-y: visible !important; flex-wrap: nowrap; justify-content: space-between; }
     nav.main-nav .main-menu-panel { z-index: 1000; }
     nav.main-nav .menu-toggle { flex: 0 0 auto; }
+  
+    .daily-dashboard{border:1px solid #dfe8dc;background:linear-gradient(145deg,#fff,#f2f7ef)}
+    .daily-dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .daily-dashboard-head h2{margin:0}.daily-more,.daily-dashboard-foot a{color:#245d43;text-decoration:none;font-size:13px;font-weight:bold}
+    .daily-date-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+    .daily-date-grid>div{background:#f7f9f3;border:1px solid #e6ecdf;border-radius:12px;padding:10px;text-align:center}
+    .daily-date-grid span{display:block;color:#788477;font-size:11px}.daily-date-grid strong{display:block;color:#174b37;font-size:14px;margin-top:3px}
+    .daily-city-row{display:grid;grid-template-columns:1fr 1.4fr auto;gap:9px;align-items:end}
+    .daily-city-row label{font-size:12px;font-weight:bold;color:#24513e}.daily-city-row input,.daily-city-row select{margin:3px 0 0;padding:9px;font-size:13px}
+    .daily-city-row button{white-space:nowrap;margin:0;padding:10px 12px;font-size:12px}
+    .daily-prayer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+    .daily-prayer-time{background:#f4f7f0;border:1px solid #e6ecdf;border-radius:11px;padding:9px;text-align:center;font-size:12px;color:#647368}
+    .daily-prayer-time strong{display:block;color:#174b37;font-size:18px;direction:ltr}
+    .daily-dashboard-foot{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid #edf1e9;padding-top:12px}
+    @media(max-width:650px){.daily-date-grid{gap:6px}.daily-date-grid>div{padding:8px 4px}.daily-date-grid strong{font-size:12px}.daily-city-row{grid-template-columns:1fr 1fr}.daily-city-row button{grid-column:1/-1;width:100%}.daily-prayer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
   </style>
 </head>
 <body>
@@ -374,6 +390,10 @@
         <a href="/#tafsir">📚 کتابخانه تفاسیر</a>
         <a href="/encyclopedia.html#quran">🔤 علوم قرآنی و واژگان</a>
         <a href="/#history">🕊 شأن نزول و پژوهش آیات</a>
+      </section>
+      <section class="menu-category"><h3>پیام‌رسان و ارتباط</h3>
+        <a href="/messenger.html">💬 پیام‌رسان و استوری‌ها</a>
+        <a href="/messenger.html#stories">⭕ مشاهده و انتشار استوری</a>
       </section>
       <section class="menu-category"><h3>دعا و زیارت</h3>
         <a href="/dua-ziyarat.html">🤲 گنجینه دعاها و زیارت‌ها (جست‌وجوی موضوعی)</a>
@@ -424,6 +444,28 @@
 </nav>
 
 <main>
+
+  <section class="card" id="daily-dashboard" aria-labelledby="dailyDashboardTitle">
+    <div class="section-kicker">نمای امروز</div>
+    <div class="daily-dashboard-head">
+      <div><h2 id="dailyDashboardTitle">📅 تقویم و اوقات شرعی امروز</h2><p id="dailyDateLine" class="muted">در حال آماده‌سازی تاریخ‌ها…</p></div>
+      <a class="daily-more" href="/islamic-calendar.html">تقویم کامل</a>
+    </div>
+    <div class="daily-date-grid">
+      <div><span>شمسی</span><strong id="dailySolarDate">—</strong></div>
+      <div><span>میلادی</span><strong id="dailyGregorianDate">—</strong></div>
+      <div><span>قمری محاسباتی</span><strong id="dailyHijriDate">—</strong></div>
+    </div>
+    <div class="daily-city-row">
+      <label for="dailyCitySearch">جست‌وجوی شهر ایران<input id="dailyCitySearch" type="search" placeholder="نام شهر یا استان"></label>
+      <label for="dailyCity">شهر محاسبه اوقات شرعی<select id="dailyCity"><option value="">در حال بارگذاری فهرست شهرها…</option></select></label>
+      <button id="dailyUseLocation" type="button" class="secondary">استفاده از موقعیت من</button>
+    </div>
+    <p id="dailyCityNote" class="muted" aria-live="polite">اوقات شرعی به‌صورت تقریبی و با روش محاسبه شیعی نمایش داده می‌شود.</p>
+    <div class="daily-prayer-grid" id="dailyPrayerTimes"><div class="daily-prayer-time">در حال محاسبه…</div></div>
+    <div class="daily-dashboard-foot"><a href="/prayer-times.html">🕌 جزئیات اوقات شرعی، قبله‌نما و آب‌وهوا</a><a href="/islamic-calendar.html">🌙 مناسبت‌ها و تبدیل تاریخ</a></div>
+  </section>
+
   <section class="hero" id="home">
     <h1>به نورالقرآن خوش آمدید</h1>
     <p>در این دانشنامه، آیات قرآن را با نگاه پژوهشی، تفسیری و تاریخی بررسی کنید.</p>
@@ -672,6 +714,52 @@
 })();
 </script>
 </script>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const faDate=(date,calendar)=>new Intl.DateTimeFormat("fa-IR-u-ca-"+calendar,{year:"numeric",month:"long",day:"numeric"}).format(date);
+const now=new Date();
+$("dailySolarDate").textContent=faDate(now,"persian");
+$("dailyGregorianDate").textContent=new Intl.DateTimeFormat("fa-IR",{year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+$("dailyHijriDate").textContent=faDate(now,"islamic-umalqura");
+$("dailyDateLine").textContent=new Intl.DateTimeFormat("fa-IR",{weekday:"long"}).format(now)+" · تاریخ قمری محاسباتی است و ممکن است با رؤیت هلال محلی یک روز اختلاف داشته باشد.";
+const rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
+function dayOfYear(d){return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/86400000)}
+function clock(v){if(v==null||!Number.isFinite(v))return"—";v=((Math.round(v)%1440)+1440)%1440;return String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0")}
+function calculate(lat,lon,offset){
+ const d=new Date(),n=dayOfYear(d),g=2*Math.PI/365*(n-1);
+ const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const decl=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const noon=720-4*lon-eq;
+ function hour(angle){const v=(Math.sin(rad(angle))-Math.sin(rad(lat))*Math.sin(decl))/(Math.cos(rad(lat))*Math.cos(decl));return v<-1||v>1?null:Math.acos(v)*deg(1)*4}
+ const rise=noon-hour(-.833),set=noon+hour(-.833),fajr=noon-hour(-17.7),isha=noon+hour(-14);
+ const asr=noon+hour(deg(Math.atan(1/(1+Math.tan(Math.abs(rad(lat)-decl))))));
+ const maghrib=set+Math.max(0,(hour(-4.5)||0)-(hour(-.833)||0));
+ const items=[["اذان صبح",fajr],["طلوع آفتاب",rise],["اذان ظهر",noon],["عصر",asr],["غروب آفتاب",set],["مغرب",maghrib],["عشاء",isha],["نیمه‌شب شرعی",(maghrib+fajr+1440)/2%1440]];
+ $("dailyPrayerTimes").replaceChildren();
+ items.forEach(([name,value])=>{const el=document.createElement("div");el.className="daily-prayer-time";const label=document.createElement("span");label.textContent=name;const time=document.createElement("strong");time.textContent=clock(value+offset);el.append(label,time);$("dailyPrayerTimes").append(el)});
+}
+let cityData=[],active={lat:35.69,lon:51.39,offset:210,name:"تهران",approx:false};
+function render(){calculate(active.lat,active.lon,active.offset);$("dailyCityNote").textContent="شهر: "+active.name+" · "+(active.approx?"مختصات تخمینی مرکز شهرستان":"مختصات مرکز اداری/GPS")+" · زمان ایران (UTC+۳:۳۰) برای شهرهای ایران. محاسبه تقریبی است؛ برای دقت بیشتر GPS را فعال کن."}
+function selectCity(){const c=cityData.find(x=>String(x.id)===$("dailyCity").value);if(!c)return;active={lat:Number(c.lat),lon:Number(c.lon),offset:210,name:c.name,approx:c.coordinateType==="approximate-county-center"};localStorage.setItem("noor-city-id",String(c.id));render()}
+fetch("/data/iran-cities.json").then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>{
+ cityData=Array.isArray(data.cities)?data.cities:[];
+ const saved=localStorage.getItem("noor-city-id");
+ const tehran=cityData.find(c=>c.name==="تهران"&&c.province==="تهران");
+ const chosen=cityData.find(c=>String(c.id)===saved)||tehran||cityData[0];
+ const sel=$("dailyCity");sel.replaceChildren();
+ const groups=new Map();cityData.forEach(c=>{if(!groups.has(c.province))groups.set(c.province,[]);groups.get(c.province).push(c)});
+ groups.forEach((items,province)=>{const group=document.createElement("optgroup");group.label=province;items.forEach(c=>{const o=document.createElement("option");o.value=String(c.id);o.textContent=c.name+(c.county&&c.county!==c.name?" — "+c.county:"");group.append(o)});sel.append(group)});
+ if(chosen){sel.value=String(chosen.id);selectCity()}else throw Error("فهرست شهرها خالی است");
+}).catch(()=>{$("dailyCityNote").textContent="فهرست شهرها بارگذاری نشد؛ اوقات نمونه تهران نمایش داده می‌شود.";render()});
+$("dailyCity").addEventListener("change",selectCity);
+$("dailyCitySearch").addEventListener("input",()=>{const q=$("dailyCitySearch").value.trim().replace(/ي/g,"ی").replace(/ك/g,"ک");Array.from($("dailyCity").options).forEach(o=>{const group=o.parentElement;const label=(o.textContent+" "+(group.tagName==="OPTGROUP"?group.label:"")).replace(/ي/g,"ی").replace(/ك/g,"ک");o.hidden=!!q&&!label.includes(q)})});
+$("dailyUseLocation").addEventListener("click",()=>{if(!navigator.geolocation){$("dailyCityNote").textContent="موقعیت‌یابی در این مرورگر پشتیبانی نمی‌شود.";return}navigator.geolocation.getCurrentPosition(p=>{active={lat:p.coords.latitude,lon:p.coords.longitude,offset:-new Date().getTimezoneOffset(),name:"موقعیت فعلی",approx:false};$("dailyCityNote").textContent="اوقات شرعی بر اساس GPS و منطقه زمانی دستگاه محاسبه می‌شود؛ نتیجه تقریبی است.";calculate(active.lat,active.lon,active.offset)},()=>{$("dailyCityNote").textContent="دسترسی به GPS داده نشد؛ شهر انتخابی حفظ شد."},{enableHighAccuracy:true,timeout:12000})});
+})();
+</script>
+
 <script src="/app.js?v=79" defer></script>
 <script>
 (function () {
