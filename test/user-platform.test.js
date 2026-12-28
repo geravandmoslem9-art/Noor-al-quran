@@ -106,7 +106,7 @@ test("shared stories and message requests work only through authenticated accoun
   assert.equal(audioMessage.status,201);assert.equal(audioMessage.body.message.mediaType,"audio/webm");
   const audioHistory=await invoke("GET /api/conversations/:id/messages",b,{}, {params:{id:accepted.body.conversationId}});
   assert.equal(audioHistory.body.messages[2].mediaType,"audio/webm");
-  assert.match(audioHistory.body.messages[2].mediaUrl,/^\\/api\\/messages\\//);
+  assert.ok(audioHistory.body.messages[2].mediaUrl.startsWith("/api/messages/"));
   let privateMedia=null;
   const mediaResponse=await invoke("GET /api/messages/:id/media",b,{}, {params:{id:audioMessage.body.message.id},headers:{authorization:"Bearer "+tokens[b.id]}});
   assert.equal(mediaResponse.status,200);
