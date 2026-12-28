@@ -161,7 +161,16 @@ public class MainActivity extends Activity {
     }
 
 
-    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {\n        super.onActivityResult(requestCode, resultCode, data);\n        if (requestCode == REQUEST_ADHAN_AUDIO && resultCode == RESULT_OK && data != null && data.getData() != null) {\n            Uri uri = data.getData();\n            try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) { }\n            getSharedPreferences("noor_prayer_alarms", MODE_PRIVATE).edit().putString("adhan_audio_uri", uri.toString()).apply();\n            if (webView != null) webView.evaluateJavascript("window.NoorAdhan && window.NoorAdhan.onPicked(" + org.json.JSONObject.quote(uri.toString()) + ")", null);\n            Toast.makeText(this, "صدای انتخابی برای اعلان نماز ذخیره شد.", Toast.LENGTH_LONG).show();\n        }\n    }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_ADHAN_AUDIO && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) { }
+            getSharedPreferences("noor_prayer_alarms", MODE_PRIVATE).edit().putString("adhan_audio_uri", uri.toString()).apply();
+            if (webView != null) webView.evaluateJavascript("window.NoorAdhan && window.NoorAdhan.onPicked(" + org.json.JSONObject.quote(uri.toString()) + ")", null);
+            Toast.makeText(this, "صدای انتخابی برای اعلان نماز ذخیره شد.", Toast.LENGTH_LONG).show();
+        }
+    }
 
     private final class PrayerBridge {\n        @JavascriptInterface\n        public void chooseAdhanAudio() {\n            runOnUiThread(() -> {\n                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);\n                pick.addCategory(Intent.CATEGORY_OPENABLE);\n                pick.setType("audio/*");\n                pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);\n                try { startActivityForResult(pick, REQUEST_ADHAN_AUDIO); }\n                catch (Exception e) { Toast.makeText(MainActivity.this, "انتخاب فایل صوتی ممکن نشد.", Toast.LENGTH_LONG).show(); }\n            });\n        }
         @JavascriptInterface
