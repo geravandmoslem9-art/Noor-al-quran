@@ -149,7 +149,7 @@ test("shared stories and message requests work only through authenticated accoun
    extraUsers.push(username);
   }
   for(let i=0;i<997;i+=20){
-   const addedBatch=await invoke("POST /api/conversations/:id/members",a,{usernames:extraUsers.slice(i,i+20)},{params:{id:group.body.conversation.id}});
+   const addedBatch=await invoke("POST /api/conversations/:id/members",a,{usernames:extraUsers.slice(i,Math.min(i+20,997))},{params:{id:group.body.conversation.id}});
    assert.equal(addedBatch.status,200,JSON.stringify(addedBatch.body));
   }
   const fullGroup=await invoke("GET /api/conversations/:id/members",a,{}, {params:{id:group.body.conversation.id}});
