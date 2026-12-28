@@ -41,6 +41,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 </section>
 <section class="card hidden" id="chatPanel">
 <h2>گفت‌وگوهای من</h2>
+<div class="card"><h3>استوری‌های ۲۴ ساعته</h3><div class="row"><input id="storyText" maxlength="500" placeholder="چه خبر؟ (حداکثر ۵۰۰ نویسه)"><button id="postStory" type="button">ثبت استوری</button><button id="refreshStories" type="button">نمایش استوری‌ها</button></div><div id="storyList" class="notice">استوری‌های فعال اینجا نمایش داده می‌شوند.</div></div>
 <div class="row">
 <div><label for="newPrivatePhone">شروع گفت‌وگوی خصوصی با شماره</label><input id="newPrivatePhone" placeholder="+358401234567" inputmode="tel"><button id="createPrivate">گفت‌وگوی جدید</button></div>
 <div><label for="newGroupTitle">ساخت گروه جدید</label><input id="newGroupTitle" maxlength="80" placeholder="نام گروه"><button id="createGroup">ساخت گروه</button></div>
@@ -48,7 +49,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <div class="row">
 <div><label>فهرست گفتگوها</label><div id="conversationList" class="notice">هنوز گفت‌وگویی ندارید.</div></div>
 <div><label id="activeTitle">یک گفت‌وگو انتخاب کنید</label><div id="messages" class="notice" style="min-height:180px;max-height:360px;overflow:auto">پیام‌ها اینجا نمایش داده می‌شوند.</div>
-<div class="row"><input id="messageText" maxlength="4000" placeholder="پیام خود را بنویسید"><button id="sendMessage">ارسال</button></div><div class="row"><input id="attachmentFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf"><button id="uploadAttachment" type="button">ارسال عکس، ویدئو یا PDF (حداکثر ۳۰ مگابایت)</button></div></div>
+<div class="row"><input id="messageText" maxlength="4000" placeholder="پیام خود را بنویسید"><button id="sendMessage">ارسال</button></div><div class="row"><input id="attachmentFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf"><button id="uploadAttachment" type="button">ارسال عکس، ویدئو یا PDF (حداکثر ۳۰ مگابایت)</button></div><div class="row"><button id="recordVoice" type="button">شروع ضبط پیام صوتی</button><span id="voiceStatus">آماده ضبط</span></div><div class="row"><input id="groupMemberPhone" placeholder="+358401234567" inputmode="tel"><button id="addGroupMember" type="button">افزودن عضو</button><button id="manageGroup" type="button">نمایش اعضای گروه</button></div><div id="groupMembers" class="notice"></div></div>
 </div><button id="logout" type="button">خروج از حساب</button>
 </section>
 <section class="card">
@@ -79,6 +80,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  async function loadMessages(){if(!activeConversation)return;try{const data=await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages"),area=$("messages");area.textContent="";if(!data.messages.length){area.textContent="هنوز پیامی در این گفت‌وگو نیست.";return}data.messages.forEach(item=>{
    const p=document.createElement("p");p.style.margin="6px 0";
    if(item.attachment_id){
+     if(item.attachment_mime && item.attachment_mime.startsWith("audio/")){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src="/api/messenger/attachments/"+encodeURIComponent(item.attachment_id);audio.style.display="block";audio.style.maxWidth="100%";p.appendChild(audio);}
      const label=document.createElement("span");label.textContent="📎 "+item.attachment_name+" ("+(Math.ceil(item.attachment_size/1024))+" KB) ";
      const b=document.createElement("button");b.type="button";b.textContent="دریافت فایل";
      b.addEventListener("click",async()=>{
@@ -106,7 +108,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
    const input=$("attachmentFile"),file=input.files&&input.files[0];
    if(!file)return show("ابتدا یک فایل انتخاب کنید.");
    if(file.size>30*1024*1024)return show("حداکثر حجم فایل ۳۰ مگابایت است.");
-   const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime","application/pdf"];
+   const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime","application/pdf","audio/webm","audio/mp4","audio/mpeg","audio/wav","audio/ogg"];
    if(!allowed.includes(file.type))return show("قالب این فایل پشتیبانی نمی‌شود.");
    const button=$("uploadAttachment");button.disabled=true;show("در حال ارسال فایل…");
    try{
@@ -118,6 +120,45 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
      input.value="";show("فایل با موفقیت ارسال شد.");await loadMessages();await loadConversations();
    }catch(e){show(e.message)}finally{button.disabled=false}
  });
+
+
+ $("postStory").addEventListener("click",async()=>{const text=$("storyText").value.trim();if(!text)return show("متن استوری را بنویسید.");try{await api("/api/messenger/stories",{method:"POST",body:JSON.stringify({text})});$("storyText").value="";show("استوری شما تا ۲۴ ساعت نمایش داده می‌شود.");await loadStories()}catch(e){show(e.message)}});
+ async function loadStories(){try{const d=await api("/api/messenger/stories"),box=$("storyList");box.textContent="";if(!d.stories.length){box.textContent="استوری فعالی وجود ندارد.";return}d.stories.forEach(s=>{const p=document.createElement("p");p.textContent=s.phone_e164+" : "+s.body+" · پایان "+new Date(s.expires_at).toLocaleString();box.appendChild(p)})}catch(e){$("storyList").textContent=e.message}}
+ $("refreshStories").addEventListener("click",loadStories);
+ let recorder=null,voiceChunks=[];
+ $("recordVoice").addEventListener("click",async()=>{
+   const button=$("recordVoice");
+   if(recorder&&recorder.state==="recording"){recorder.stop();button.textContent="شروع ضبط پیام صوتی";return}
+   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return show("ضبط صدا در این مرورگر پشتیبانی نمی‌شود.");
+   try{
+     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+     recorder=new MediaRecorder(stream);voiceChunks=[];
+     recorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
+     recorder.onstop=async()=>{
+       stream.getTracks().forEach(t=>t.stop());
+       const blob=new Blob(voiceChunks,{type:recorder.mimeType||"audio/webm"});
+       if(blob.size>30*1024*1024){show("حجم پیام صوتی بیشتر از ۳۰ مگابایت است.");return}
+       if(!activeConversation){show("ابتدا یک گفت‌وگو انتخاب کنید.");return}
+       try{
+         const response=await fetch("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/attachments",{method:"POST",headers:{"Authorization":"Bearer "+token(),"Content-Type":"application/octet-stream","X-File-Name":"voice-note.weba","X-File-Type":"audio/webm"},body:blob});
+         const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"ارسال پیام صوتی انجام نشد.");
+         $("voiceStatus").textContent="پیام صوتی ارسال شد.";await loadMessages();await loadConversations();
+       }catch(e){show(e.message)}
+     };
+     recorder.start();button.textContent="پایان ضبط و ارسال";$("voiceStatus").textContent="در حال ضبط…";
+   }catch(e){show("برای ضبط پیام صوتی، اجازه دسترسی به میکروفون را بدهید.")}
+ });
+ $("addGroupMember").addEventListener("click",async()=>{
+   if(!activeConversation||activeConversation.type!=="group")return show("ابتدا یک گروه را انتخاب کنید.");
+   try{await api("/api/messenger/groups/"+encodeURIComponent(activeConversation.id)+"/members",{method:"POST",body:JSON.stringify({phone:$("groupMemberPhone").value.trim()})});$("groupMemberPhone").value="";show("عضو به گروه اضافه شد.");await loadGroupMembers()}catch(e){show(e.message)}
+ });
+ async function loadGroupMembers(){
+   if(!activeConversation||activeConversation.type!=="group")return show("برای مدیریت اعضا یک گروه انتخاب کنید.");
+   try{const d=await api("/api/messenger/groups/"+encodeURIComponent(activeConversation.id)+"/members"),box=$("groupMembers");box.textContent="";
+     d.members.forEach(m=>{const row=document.createElement("div");row.textContent=m.phone_e164+" · "+m.role+" ";if(m.role!=="admin"){const b=document.createElement("button");b.textContent="حذف";b.addEventListener("click",async()=>{try{await api("/api/messenger/groups/"+encodeURIComponent(activeConversation.id)+"/members/"+encodeURIComponent(m.id),{method:"DELETE"});await loadGroupMembers()}catch(e){show(e.message)}});row.appendChild(b)}box.appendChild(row)});
+   }catch(e){$("groupMembers").textContent=e.message}
+ }
+ $("manageGroup").addEventListener("click",loadGroupMembers);
 
  $("logout").addEventListener("click",()=>{sessionStorage.removeItem("noorMessengerToken");location.reload()});
  if(token())api("/api/messenger/auth/me").then(openPanel).catch(()=>sessionStorage.removeItem("noorMessengerToken"));
