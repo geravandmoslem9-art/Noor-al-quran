@@ -41,14 +41,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(GREEN);
         getWindow().setNavigationBarColor(GREEN);
         CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(nullSafeWebView(), true);
         showDedication();
-    }
-
-    // CookieManager accepts a WebView instance; create the real view lazily after the splash.
-    private WebView nullSafeWebView() {
-        if (webView == null) webView = new WebView(this);
-        return webView;
     }
 
     private void showDedication() {
