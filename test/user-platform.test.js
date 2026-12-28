@@ -53,3 +53,53 @@ test("OTP endpoint fails closed when no SMS provider is configured",async()=>{
   if(oldToken!==undefined)process.env.SMS_GATEWAY_TOKEN=oldToken;
  }
 });
+
+
+test("shared stories and message requests work only through authenticated accounts",async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),"noor-social-"));
+ const routes=new Map();
+ const app={post:(p,...h)=>routes.set("POST "+p,h),get:(p,...h)=>routes.set("GET "+p,h),patch:(p,...h)=>routes.set("PATCH "+p,h),delete:(p,...h)=>routes.set("DELETE "+p,h)};
+ const platform=await initializeUserPlatform(app,{dataRoot:root,secret:"test-secret-".repeat(5)});
+ const db=platform.db,now=Date.now(),iso=new Date(now).toISOString();
+ const crypto=require("node:crypto");
+ const hash=v=>crypto.createHash("sha256").update(v).digest("hex");
+ const a={id:crypto.randomUUID(),phone:"+358401111111",username:"noor_alfa",name:"کاربر الف"};
+ const b={id:crypto.randomUUID(),phone:"+358402222222",username:"noor_beta",name:"کاربر ب"};
+ const tokens={};
+ for(const u of [a,b]){
+  db.prepare("INSERT INTO users(id,phone_e164,phone_verified_at,username,username_normalized,display_name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)").run(u.id,u.phone,iso,u.username,u.username,u.name,iso,iso);
+  tokens[u.id]=crypto.randomBytes(32).toString("base64url");
+  db.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").run(crypto.randomUUID(),u.id,hash(tokens[u.id]),now+86400000,iso);
+ }
+ async function invoke(key,user,body={},extra={}){
+  const handlers=routes.get(key);assert.ok(handlers,key);let status=200,result;
+  const req={body,params:{},query:{},headers:{authorization:"Bearer "+tokens[user.id]},ip:"127.0.0.1",socket:{remoteAddress:"127.0.0.1"},...extra};
+  const res={status(n){status=n;return this},json(v){result=v;return this},setHeader(){}};
+  async function run(i){if(i>=handlers.length)return;const out=handlers[i](req,res,()=>run(i+1));if(out&&typeof out.then==="function")await out}
+  await run(0);return{status,body:result};
+ }
+ try{
+  const created=await invoke("POST /api/stories",a,{text:"سلام از نورالقرآن"});
+  assert.equal(created.status,201);
+  const list=await invoke("GET /api/stories",b);
+  assert.equal(list.status,200);assert.equal(list.body.stories.length,1);
+  assert.equal(list.body.stories[0].username,a.username);
+  const request=await invoke("POST /api/messages/requests",a,{username:b.username,text:"سلام، خوشحال می‌شوم گفتگو کنیم."});
+  assert.equal(request.status,201);
+  const inbox=await invoke("GET /api/messages/requests",b,{}, {query:{box:"incoming"}});
+  assert.equal(inbox.body.requests.length,1);
+  const accepted=await invoke("POST /api/messages/requests/:id/decision",b,{decision:"accept"},{params:{id:request.body.request.id}});
+  assert.equal(accepted.status,200);assert.ok(accepted.body.conversationId);
+  const sent=await invoke("POST /api/conversations/:id/messages",b,{text:"پاسخت را دریافت کردم."},{params:{id:accepted.body.conversationId}});
+  assert.equal(sent.status,201);
+  const history=await invoke("GET /api/conversations/:id/messages",a,{}, {params:{id:accepted.body.conversationId}});
+  assert.equal(history.body.messages.length,2);
+  assert.equal(history.body.messages[1].text,"پاسخت را دریافت کردم.");
+  const blocked=await invoke("POST /api/users/:username/block",b,{}, {params:{username:a.username}});
+  assert.equal(blocked.status,200);
+  const hidden=await invoke("GET /api/stories",b);
+  assert.equal(hidden.body.stories.length,0);
+  const denied=await invoke("POST /api/conversations/:id/messages",a,{text:"پیام بعدی"},{params:{id:accepted.body.conversationId}});
+  assert.equal(denied.status,403);
+ }finally{platform.close();await fs.rm(root,{recursive:true,force:true})}
+});
