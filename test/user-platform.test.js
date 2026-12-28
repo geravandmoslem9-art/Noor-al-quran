@@ -101,6 +101,9 @@ test("shared stories and message requests work only through authenticated accoun
   const history=await invoke("GET /api/conversations/:id/messages",a,{}, {params:{id:accepted.body.conversationId}});
   assert.equal(history.body.messages.length,2);
   assert.equal(history.body.messages[1].text,"پاسخت را دریافت کردم.");
+  db.prepare("UPDATE users SET discoverable=0 WHERE id=?").run(a.id);
+  const report=await invoke("POST /api/users/:username/report",b,{reason:"spam",details:"آزمایش گزارش"},{params:{username:a.username}});
+  assert.equal(report.status,201);
   const blocked=await invoke("POST /api/users/:username/block",b,{}, {params:{username:a.username}});
   assert.equal(blocked.status,200);
   const hidden=await invoke("GET /api/stories",b);
