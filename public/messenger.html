@@ -96,7 +96,7 @@ function time(t){return new Intl.DateTimeFormat("fa-IR",{hour:"2-digit",minute:"
 function showCallPanel(show){$("callPanel").classList.toggle("open",!!show);$("callPanel").classList.toggle("hidden",!show)}
 function showIncomingCall(show){$("callIncoming").classList.toggle("open",!!show);$("callIncoming").classList.toggle("hidden",!show)}
 function closeCallMedia(){if(callPeer){callPeer.onicecandidate=null;callPeer.ontrack=null;callPeer.close();callPeer=null}if(localCallStream){localCallStream.getTracks().forEach(t=>t.stop());localCallStream=null}$("remoteCallVideo").srcObject=null;$("remoteCallAudio").srcObject=null;$("localCallVideo").srcObject=null;queuedCallCandidates=[];callSignalCursor=0}
-async function finishCall(notify=true){const id=activeCallId;if(notify&&id)try{await api("/api/calls/"+encodeURIComponent(id)+"/end",{})}catch{}activeCallId=null;callRole=null;closeCallMedia();showCallPanel(false);$("audioCall").disabled=false;$("videoCall").disabled=false}
+async function finishCall(notify=true){const id=activeCallId;if(notify&&id)try{await api("/api/calls/"+encodeURIComponent(id)+"/end",{})}catch{}activeCallId=null;callRole=null;if(callPollHandle)clearInterval(callPollHandle);callPollHandle=null;closeCallMedia();showCallPanel(false);$("audioCall").disabled=false;$("videoCall").disabled=false}
 async function sendCallSignal(kind,payload){if(!activeCallId)throw Error("تماس فعال نیست.");await api("/api/calls/"+encodeURIComponent(activeCallId)+"/signals",{kind,payload})}
 async function flushCallCandidates(){if(!callPeer?.remoteDescription)return;for(const c of queuedCallCandidates.splice(0)){try{await callPeer.addIceCandidate(new RTCIceCandidate(c))}catch(e){status("callStatus","برخی مسیرهای اتصال دریافت نشدند.",true)}}}
 async function setupCallPeer(kind){
@@ -116,7 +116,7 @@ async function startCall(kind){
  try{
   const started=await api("/api/conversations/"+encodeURIComponent(activeConversation)+"/calls",{kind});activeCallId=started.call.id;callRole="caller";showCallPanel(true);$("callTitle").textContent=kind==="video"?"تماس تصویری خروجی":"تماس صوتی خروجی";status("callStatus","در حال برقراری تماس…");
   await setupCallPeer(kind);const offer=await callPeer.createOffer();await callPeer.setLocalDescription(offer);await sendCallSignal("offer",callPeer.localDescription.toJSON());startCallPolling();
- }catch(e){status("callStatus",e.message,true);await finishCall(false);status("chatStatus",e.message,true)}
+ }catch(e){status("callStatus",e.message,true);await finishCall(true);status("chatStatus",e.message,true)}
 }
 async function acceptIncomingCall(){
  if(!incomingCall)return;
@@ -125,7 +125,7 @@ async function acceptIncomingCall(){
   const d=await api("/api/calls/"+encodeURIComponent(call.id)+"/answer",{decision:"accept"});if(d.status!=="active")throw Error("پاسخ تماس ثبت نشد.");
   activeCallId=call.id;callRole="callee";showCallPanel(true);$("callTitle").textContent=call.kind==="video"?"تماس تصویری ورودی":"تماس صوتی ورودی";status("callStatus","در حال اتصال…");
   await setupCallPeer(call.kind);startCallPolling();await pollActiveCall();
- }catch(e){status("callStatus",e.message,true);await finishCall(false)}
+ }catch(e){status("callStatus",e.message,true);await finishCall(true)}
 }
 async function rejectIncomingCall(){if(!incomingCall)return;const id=incomingCall.id;incomingCall=null;showIncomingCall(false);try{await api("/api/calls/"+encodeURIComponent(id)+"/answer",{decision:"reject"})}catch{}}
 async function pollIncomingCalls(){
