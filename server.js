@@ -172,7 +172,7 @@ async function appendBucket(clientId, bucket, record) {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json({ limit: "3mb" }));
+app.use(express.json({ limit: "5mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 // Account APIs are registered before the HTTP listener; account storage is isolated in SQLite.
