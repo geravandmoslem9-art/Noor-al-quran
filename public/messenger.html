@@ -5,6 +5,7 @@
 <title>پیام‌رسان نورالقرآن</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f1;color:#20342c;font:14px/1.9 Tahoma,Arial,sans-serif}.top{background:linear-gradient(130deg,#0b241e,#174b37);color:#fff;padding:16px max(16px,calc((100% - 1040px)/2))}.top a{color:#f4dfaa;text-decoration:none}.top h1{font-size:22px;margin:6px 0}.top p{margin:0;color:#dce8df}.wrap{max-width:1040px;margin:auto;padding:14px}.panel{background:#fff;border:1px solid #e1e8dc;border-radius:16px;padding:15px;margin:12px 0}.panel h2{margin:0 0 8px;color:#174b37;font-size:18px}.muted{color:#718075;font-size:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.field{display:grid;gap:5px;margin:8px 0;color:#315441;font-size:13px}input,textarea,button,select{font:inherit}input,textarea,select{width:100%;border:1px solid #dce5d9;border-radius:10px;padding:10px;background:white;color:#20342c}textarea{min-height:75px;resize:vertical}button{border:0;border-radius:10px;padding:9px 13px;background:#174b37;color:#fff;cursor:pointer}button:disabled{opacity:.5}.secondary{background:#edf3eb;color:#24513e}.danger{background:#fff0ee;color:#a52a2a}.small{font-size:12px;padding:6px 9px}.hidden{display:none!important}.status{min-height:22px;color:#24513e;font-size:12px}.error{color:#a52a2a}.story-row{display:flex;gap:12px;overflow-x:auto;padding:7px 0}.story{flex:0 0 88px;border:0;background:none;color:#344b3d;padding:0;display:grid;justify-items:center;gap:4px}.ring{width:68px;height:68px;padding:3px;border-radius:50%;background:linear-gradient(135deg,#d9bd71,#26724d)}.face{height:100%;width:100%;border-radius:50%;border:3px solid white;background:#edf3e9;display:grid;place-items:center;overflow:hidden;font-size:22px}.face img{width:100%;height:100%;object-fit:cover}.story-name{font-size:11px;max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grid{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.3fr);gap:12px}.list{display:grid;gap:7px}.item{border:1px solid #e5ebe2;border-radius:11px;padding:10px;text-align:right;background:#fff;color:#20342c;width:100%}.item.active{border-color:#4c8967;background:#f0f7f0}.item strong{color:#174b37}.item p{margin:2px 0 0;color:#778279;font-size:11px}.request{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #edf1e9;padding:8px 0}.chat{border:1px solid #e3eae0;border-radius:12px;overflow:hidden}.chat-head{padding:10px;background:#f6f8f4;display:flex;justify-content:space-between;align-items:center;gap:8px}.messages{height:300px;overflow:auto;padding:10px;background:#fbfcfa;display:flex;flex-direction:column;gap:8px}.msg{max-width:85%;padding:8px 11px;border-radius:12px;background:#eaf1e7;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.msg.mine{align-self:flex-end;background:#d9ecdd}.msg small{display:block;color:#778279;font-size:10px}.send{display:flex;gap:8px;padding:9px;border-top:1px solid #e6ece3}.send input{flex:1}.send-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px}.send-tools input[type=file]{max-width:170px;font-size:11px}.media-image{display:block;max-width:min(240px,100%);max-height:300px;border-radius:10px;margin:5px 0}.media-audio{display:block;max-width:240px;width:100%;margin:5px 0}.media-video{display:block;max-width:min(300px,100%);max-height:300px;border-radius:10px;margin:5px 0;background:#111}.media-file{display:inline-block;margin:5px 0;padding:7px 10px;border-radius:9px;background:#edf3eb;color:#24513e;text-decoration:none}.empty{padding:18px;text-align:center;color:#829087;font-size:12px}.viewer{position:fixed;inset:0;background:#071c18ed;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}.viewer.open{display:flex}.viewer-card{position:relative;width:min(440px,100%);height:min(78vh,720px);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:15px;color:white;background:#174b37}.viewer-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#102b25}.shade{position:absolute;inset:0;background:linear-gradient(#0008,transparent 30%,#0008)}.vtop,.vtext{position:relative;z-index:1}.vtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.vtop button{background:#ffffff2b}.vtext{margin:auto 0;text-align:center;font-size:21px;white-space:pre-wrap;text-shadow:0 1px 5px #000}.notice{padding:10px;background:#fff8e9;border:1px solid #eadbb5;border-radius:10px;color:#705b2f;font-size:12px}@media(max-width:720px){.grid{grid-template-columns:1fr}.messages{height:260px}.panel{padding:12px}}
+.call-video{display:block;width:100%;max-height:55vh;background:#101820;border-radius:12px;object-fit:contain}.call-local{position:absolute;right:24px;bottom:72px;width:110px;max-height:150px;border:2px solid #fff;border-radius:10px;background:#111;object-fit:cover}.viewer.open{display:flex}
 </style>
 </head>
 <body>
@@ -51,7 +52,7 @@
 <h2 id="threadHeading">گفتگو</h2>
 <div id="threadEmpty" class="empty">یک گفتگو را انتخاب کن یا از جست‌وجو برای شروع گفتگو استفاده کن.</div>
 <div id="thread" class="hidden chat">
-<div class="chat-head"><div><strong id="threadName"></strong><div class="muted" id="threadHandle"></div></div><div class="row"><button class="small secondary" id="blockUser">مسدودکردن</button><button class="small danger" id="reportUser">گزارش</button><button class="small secondary hidden" id="addGroupMembers" type="button">افزودن عضو</button></div></div>
+<div class="chat-head"><div><strong id="threadName"></strong><div class="muted" id="threadHandle"></div></div><div class="row"><button class="small" id="audioCall" type="button">📞 تماس صوتی</button><button class="small" id="videoCall" type="button">🎥 تماس تصویری</button><button class="small secondary" id="blockUser">مسدودکردن</button><button class="small danger" id="reportUser">گزارش</button><button class="small secondary hidden" id="addGroupMembers" type="button">افزودن عضو</button></div></div>
 <div class="messages" id="messages"></div>
 <div class="send-tools"><label class="small secondary">📎 رسانه/فایل <input id="messageImage" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,application/pdf"></label><button id="recordVoice" class="small secondary" type="button">🎙️ ضبط صدا</button><button id="stopVoice" class="small danger hidden" type="button">پایان ضبط</button><span id="mediaStatus" class="muted"></span></div><div class="send"><input id="messageText" maxlength="2000" placeholder="پیام بنویس…"><button id="sendMessage">ارسال</button></div>
 </div>
@@ -65,6 +66,21 @@
 </div>
 </div>
 </main>
+<div id="callIncoming" class="viewer" role="dialog" aria-modal="true">
+ <div class="viewer-card">
+  <strong id="incomingCallText">تماس ورودی</strong>
+  <div class="row"><button id="acceptCall" type="button">پاسخ</button><button id="rejectCall" class="small danger" type="button">رد تماس</button></div>
+ </div>
+</div>
+<div id="callPanel" class="viewer" role="dialog" aria-modal="true">
+ <div class="viewer-card">
+  <div class="vtop"><strong id="callTitle">تماس نورالقرآن</strong><button id="endCall" class="small danger" type="button">پایان تماس</button></div>
+  <video id="remoteCallVideo" class="call-video" autoplay playsinline></video>
+  <audio id="remoteCallAudio" autoplay></audio>
+  <video id="localCallVideo" class="call-local" autoplay muted playsinline></video>
+  <p id="callStatus" class="status">در حال اتصال…</p>
+ </div>
+</div>
 <div class="viewer" id="viewer" role="dialog" aria-modal="true">
 <div class="viewer-card" id="viewerCard"><div class="vtop"><strong id="viewerName"></strong><button id="closeViewer">بستن ✕</button></div><div class="vtext" id="viewerText"></div><div class="vtop"><small id="viewerInfo"></small><div class="row"><button id="viewerReport" class="small">گزارش</button><button id="viewerDelete" class="small danger hidden">حذف</button></div></div></div>
 </div>
@@ -72,11 +88,70 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);let me=null,requestsBox="incoming",activeConversation=null,activeUsername=null,activeStory=null,pollHandle=null,stories=[];
+let activeCallId=null,callPeer=null,localCallStream=null,callSignalCursor=0,callPollHandle=null,incomingCall=null,callRole=null,queuedCallCandidates=[];
 async function api(url,body,method){const r=await fetch(url,{method:method||(body?"POST":"GET"),credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||"درخواست انجام نشد.");return d}
 function status(id,t,error){$(id).textContent=t||"";$(id).classList.toggle("error",!!error)}
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function time(t){return new Intl.DateTimeFormat("fa-IR",{hour:"2-digit",minute:"2-digit",month:"short",day:"numeric"}).format(new Date(t))}
-async function init(){try{const d=await api("/api/account/me");me=d.user;$("app").hidden=false;await Promise.all([loadStories(),loadRequests(),loadConversations()]);if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(()=>{loadStories();loadRequests();loadConversations();if(activeConversation)loadMessages(activeConversation,true)},15000)}catch(e){$("loginNotice").hidden=false}}
+function showCallPanel(show){$("callPanel").classList.toggle("open",!!show);$("callPanel").classList.toggle("hidden",!show)}
+function showIncomingCall(show){$("callIncoming").classList.toggle("open",!!show);$("callIncoming").classList.toggle("hidden",!show)}
+function closeCallMedia(){if(callPeer){callPeer.onicecandidate=null;callPeer.ontrack=null;callPeer.close();callPeer=null}if(localCallStream){localCallStream.getTracks().forEach(t=>t.stop());localCallStream=null}$("remoteCallVideo").srcObject=null;$("remoteCallAudio").srcObject=null;$("localCallVideo").srcObject=null;queuedCallCandidates=[];callSignalCursor=0}
+async function finishCall(notify=true){const id=activeCallId;if(notify&&id)try{await api("/api/calls/"+encodeURIComponent(id)+"/end",{})}catch{}activeCallId=null;callRole=null;closeCallMedia();showCallPanel(false);$("audioCall").disabled=false;$("videoCall").disabled=false}
+async function sendCallSignal(kind,payload){if(!activeCallId)throw Error("تماس فعال نیست.");await api("/api/calls/"+encodeURIComponent(activeCallId)+"/signals",{kind,payload})}
+async function flushCallCandidates(){if(!callPeer?.remoteDescription)return;for(const c of queuedCallCandidates.splice(0)){try{await callPeer.addIceCandidate(new RTCIceCandidate(c))}catch(e){status("callStatus","برخی مسیرهای اتصال دریافت نشدند.",true)}}}
+async function setupCallPeer(kind){
+ const cfg=await api("/api/calls/ice-config");
+ callPeer=new RTCPeerConnection({iceServers:cfg.iceServers});
+ callPeer.onicecandidate=e=>{if(e.candidate)sendCallSignal("candidate",e.candidate.toJSON()).catch(()=>{})};
+ callPeer.ontrack=e=>{const stream=e.streams?.[0]||new MediaStream([e.track]);if(kind==="video")$("remoteCallVideo").srcObject=stream;else $("remoteCallAudio").srcObject=stream};
+ callPeer.onconnectionstatechange=()=>{if(callPeer?.connectionState==="connected")status("callStatus","تماس برقرار است.");else if(callPeer&&["failed","disconnected"].includes(callPeer.connectionState))status("callStatus","اتصال ناپایدار است؛ در حال تلاش برای بازیابی…",true)};
+ localCallStream=await navigator.mediaDevices.getUserMedia({audio:true,video:kind==="video"});
+ localCallStream.getTracks().forEach(track=>callPeer.addTrack(track,localCallStream));
+ if(kind==="video")$("localCallVideo").srcObject=localCallStream;
+}
+async function startCall(kind){
+ if(!activeConversation||!activeUsername){status("chatStatus","تماس فعلاً فقط در گفتگوی خصوصی دونفره امکان‌پذیر است.",true);return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){status("chatStatus","مرورگر یا دستگاه از تماس WebRTC پشتیبانی نمی‌کند.",true);return}
+ $("audioCall").disabled=true;$("videoCall").disabled=true;
+ try{
+  const started=await api("/api/conversations/"+encodeURIComponent(activeConversation)+"/calls",{kind});activeCallId=started.call.id;callRole="caller";showCallPanel(true);$("callTitle").textContent=kind==="video"?"تماس تصویری خروجی":"تماس صوتی خروجی";status("callStatus","در حال برقراری تماس…");
+  await setupCallPeer(kind);const offer=await callPeer.createOffer();await callPeer.setLocalDescription(offer);await sendCallSignal("offer",callPeer.localDescription.toJSON());startCallPolling();
+ }catch(e){status("callStatus",e.message,true);await finishCall(false);status("chatStatus",e.message,true)}
+}
+async function acceptIncomingCall(){
+ if(!incomingCall)return;
+ const call=incomingCall;incomingCall=null;showIncomingCall(false);
+ try{
+  const d=await api("/api/calls/"+encodeURIComponent(call.id)+"/answer",{decision:"accept"});if(d.status!=="active")throw Error("پاسخ تماس ثبت نشد.");
+  activeCallId=call.id;callRole="callee";showCallPanel(true);$("callTitle").textContent=call.kind==="video"?"تماس تصویری ورودی":"تماس صوتی ورودی";status("callStatus","در حال اتصال…");
+  await setupCallPeer(call.kind);startCallPolling();await pollActiveCall();
+ }catch(e){status("callStatus",e.message,true);await finishCall(false)}
+}
+async function rejectIncomingCall(){if(!incomingCall)return;const id=incomingCall.id;incomingCall=null;showIncomingCall(false);try{await api("/api/calls/"+encodeURIComponent(id)+"/answer",{decision:"reject"})}catch{}}
+async function pollIncomingCalls(){
+ if(activeCallId||incomingCall)return;
+ try{const d=await api("/api/calls/incoming");if(!d.calls?.length)return;incomingCall=d.calls[0];$("incomingCallText").textContent=(incomingCall.kind==="video"?"تماس تصویری از ":"تماس صوتی از ")+incomingCall.displayName+" · @"+incomingCall.username;showIncomingCall(true)}catch{}
+}
+async function pollActiveCall(){
+ const id=activeCallId;if(!id)return;
+ try{
+  const [state,signals]=await Promise.all([api("/api/calls/"+encodeURIComponent(id)),api("/api/calls/"+encodeURIComponent(id)+"/signals?after="+callSignalCursor)]);
+  if(["ended","rejected","missed"].includes(state.call.status)){status("callStatus",state.call.status==="rejected"?"تماس رد شد.":state.call.status==="missed"?"پاسخی دریافت نشد.":"تماس پایان یافت.");await finishCall(false);return}
+  for(const s of signals.signals||[]){
+   callSignalCursor=Math.max(callSignalCursor,s.id);
+   if(s.kind==="offer"&&callRole==="callee"&&!callPeer.remoteDescription){
+    await callPeer.setRemoteDescription(new RTCSessionDescription(s.payload));await flushCallCandidates();const answer=await callPeer.createAnswer();await callPeer.setLocalDescription(answer);await sendCallSignal("answer",callPeer.localDescription.toJSON());
+   }else if(s.kind==="answer"&&callRole==="caller"&&!callPeer.remoteDescription){
+    await callPeer.setRemoteDescription(new RTCSessionDescription(s.payload));await flushCallCandidates();
+   }else if(s.kind==="candidate"){
+    if(callPeer.remoteDescription){try{await callPeer.addIceCandidate(new RTCIceCandidate(s.payload))}catch{}}else queuedCallCandidates.push(s.payload);
+   }
+  }
+ }catch(e){status("callStatus","ارتباط با سرویس تماس قطع شد: "+e.message,true)}
+}
+function startCallPolling(){if(callPollHandle)clearInterval(callPollHandle);callPollHandle=setInterval(()=>{if(activeCallId)pollActiveCall()},1200)}
+$("audioCall").onclick=()=>startCall("audio");$("videoCall").onclick=()=>startCall("video");$("acceptCall").onclick=acceptIncomingCall;$("rejectCall").onclick=rejectIncomingCall;$("endCall").onclick=()=>finishCall(true);
+async function init(){try{const d=await api("/api/account/me");me=d.user;$("app").hidden=false;await Promise.all([loadStories(),loadRequests(),loadConversations()]);if(pollHandle)clearInterval(pollHandle);pollHandle=setInterval(()=>{loadStories();loadRequests();loadConversations();if(activeConversation)loadMessages(activeConversation,true)},15000);setInterval(()=>{if(activeCallId)pollActiveCall();else pollIncomingCalls()},1800)}catch(e){$("loginNotice").hidden=false}}
 function renderStories(){const root=$("storyRow");root.replaceChildren();const own=stories.filter(x=>x.isMine);const add=node("button","story");const ring=node("span","ring"),face=node("span","face","＋");ring.append(face);add.append(ring,node("span","story-name","استوری من +"));add.onclick=()=>$("composer").classList.remove("hidden");root.append(add);if(!stories.length){root.append(node("span","empty","هنوز استوری فعالی نیست."));return}stories.forEach(s=>{const b=node("button","story"),r=node("span","ring"),f=node("span","face");if(s.imageData){const img=node("img");img.src=s.imageData;f.append(img)}else{f.textContent="۞";f.style.background="#174b37";f.style.color="#fff"}r.append(f);b.append(r,node("span","story-name",s.isMine?"استوری من":s.displayName));b.onclick=()=>viewStory(s);root.append(b)})}
 async function loadStories(){try{const d=await api("/api/stories");stories=d.stories||[];renderStories()}catch(e){status("storyStatus",e.message,true)}}
 async function compressImage(file){if(!file.type.startsWith("image/"))throw Error("فایل انتخاب‌شده تصویر نیست.");if(file.size>8*1024*1024)throw Error("تصویر اصلی حداکثر ۸ مگابایت باشد.");const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const scale=Math.min(1,900/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);let q=.78,data=canvas.toDataURL("image/jpeg",q);while(data.length>650000&&q>.35){q-=.08;data=canvas.toDataURL("image/jpeg",q)}if(data.length>700000)throw Error("تصویر پس از فشرده‌سازی هنوز بزرگ است؛ تصویر دیگری انتخاب کن.");return data}finally{URL.revokeObjectURL(url)}}
@@ -95,7 +170,7 @@ $("incomingTab").onclick=()=>{requestsBox="incoming";$("incomingTab").classList.
 async function loadConversations(){try{const d=await api("/api/conversations"),root=$("conversations");root.replaceChildren();if(!d.conversations.length){root.append(node("div","empty","هنوز گفتگویی نداری."));return}d.conversations.forEach(c=>{const b=node("button","item"+(activeConversation===c.id?" active":""));b.append(node("strong","",c.isGroup?"👥 "+c.displayName:c.displayName+" · @"+c.username),node("p","",c.lastMessage||"گفتگو"),...(c.isGroup?[node("span","muted",c.memberCount+" عضو")]:[]));if(c.unread)b.append(node("span","muted",c.unread+" پیام خوانده‌نشده"));b.onclick=()=>openConversation(c.id,c.username,c.displayName);root.append(b)})}catch(e){status("chatStatus",e.message,true)}}
 $("createGroup").onclick=async()=>{const title=$("groupTitle").value.trim(),usernames=$("groupUsers").value.split(",").map(x=>x.trim().replace(/^@/,"")).filter(Boolean),b=$("createGroup");b.disabled=true;try{const d=await api("/api/groups",{title,usernames});$("groupTitle").value="";$("groupUsers").value="";status("groupStatus","گروه ساخته شد؛ "+d.conversation.memberCount+" عضو دارد.");await loadConversations();await openConversation(d.conversation.id,null,d.conversation.title)}catch(e){status("groupStatus",e.message,true)}finally{b.disabled=false}};
 $("addGroupMembers").onclick=async()=>{if(!activeConversation)return;const raw=prompt("نام‌های کاربری اعضای جدید را با ویرگول جدا کن (حداکثر ۲۰ نفر در هر نوبت؛ ظرفیت کل گروه ۱۰۰۰ نفر):");if(!raw?.trim())return;try{const usernames=raw.split(",").map(x=>x.trim().replace(/^@/,"")).filter(Boolean),d=await api("/api/conversations/"+encodeURIComponent(activeConversation)+"/members",{usernames});status("chatStatus",d.added.length+" عضو اضافه شد؛ مجموع اعضا: "+d.memberCount);await loadConversations()}catch(e){status("chatStatus",e.message,true)}};
-async function openConversation(id,username,display){activeConversation=id;activeUsername=username||null;$("threadEmpty").classList.add("hidden");$("thread").classList.remove("hidden");if(display)$("threadName").textContent=display;$("threadHandle").textContent=username?"@"+username:"گفتگوی گروهی";const d=await api("/api/conversations/"+encodeURIComponent(id)+"/members");$("addGroupMembers").classList.toggle("hidden",!d.isGroup);$("threadHeading").textContent=d.isGroup?"گفتگوی گروهی":"گفتگوی خصوصی";await loadMessages(id);await loadConversations()}
+async function openConversation(id,username,display){activeConversation=id;activeUsername=username||null;$("threadEmpty").classList.add("hidden");$("thread").classList.remove("hidden");if(display)$("threadName").textContent=display;$("threadHandle").textContent=username?"@"+username:"گفتگوی گروهی";const d=await api("/api/conversations/"+encodeURIComponent(id)+"/members");$("addGroupMembers").classList.toggle("hidden",!d.isGroup);$("audioCall").classList.toggle("hidden",!!d.isGroup);$("videoCall").classList.toggle("hidden",!!d.isGroup);$("threadHeading").textContent=d.isGroup?"گفتگوی گروهی":"گفتگوی خصوصی";await loadMessages(id);await loadConversations()}
 async function loadMessages(id,silent){try{const d=await api("/api/conversations/"+encodeURIComponent(id)+"/messages"),root=$("messages");const oldScroll=root.scrollTop,nearBottom=root.scrollHeight-root.clientHeight-oldScroll<70;root.replaceChildren();d.messages.forEach(m=>{const box=node("div","msg"+(m.isMine?" mine":""));if(m.text)box.append(node("div","",m.text));if(m.mediaUrl&&m.mediaType?.startsWith("image/")){const img=node("img","media-image");img.src=m.mediaUrl;img.alt="تصویر پیام";box.append(img)}else if(m.mediaUrl&&m.mediaType?.startsWith("audio/")){const audio=node("audio","media-audio");audio.controls=true;audio.preload="none";audio.src=m.mediaUrl;box.append(audio)}else if(m.mediaUrl&&m.mediaType?.startsWith("video/")){const video=node("video","media-video");video.controls=true;video.preload="metadata";video.playsInline=true;video.src=m.mediaUrl;box.append(video)}else if(m.mediaUrl&&m.mediaType==="application/pdf"){const link=node("a","media-file","📄 دریافت فایل PDF");link.href=m.mediaUrl;link.rel="noopener";box.append(link)}box.append(node("small","",m.isMine?"شما · "+time(m.createdAt):m.displayName+" · "+time(m.createdAt)));root.append(box)});if(nearBottom||!silent)root.scrollTop=root.scrollHeight;status("chatStatus","")}catch(e){if(!silent)status("chatStatus",e.message,true)}}
 let pendingMedia=null,recorder=null,recordedChunks=[],recordTimer=null,recordStarted=0;
 $("messageImage").onchange=async()=>{const f=$("messageImage").files[0];if(!f){pendingMedia=null;return}try{if(f.type.startsWith("image/")){pendingMedia=await compressImage(f)}else{const allowed=["video/mp4","video/webm","application/pdf"];if(!allowed.includes(f.type))throw Error("فقط تصویر، ویدئوی MP4/WebM یا PDF مجاز است.");if(f.size>30*1024*1024)throw Error("حجم ویدئو یا PDF حداکثر ۳۰ مگابایت باشد.");pendingMedia=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("خواندن فایل ناموفق بود."));reader.readAsDataURL(f)})}status("mediaStatus","فایل آماده ارسال است.")}catch(e){pendingMedia=null;status("mediaStatus",e.message,true);$("messageImage").value=""}};
