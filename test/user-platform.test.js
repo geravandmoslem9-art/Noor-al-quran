@@ -116,6 +116,18 @@ test("shared stories and message requests work only through authenticated accoun
   assert.ok(Buffer.isBuffer(mediaResponse.body));
   const unauthorizedMedia=await invoke("GET /api/messages/:id/media",c,{}, {params:{id:audioMessage.body.message.id}});
   assert.equal(unauthorizedMedia.status,404);
+  const videoBytes=Buffer.from([0x1a,0x45,0xdf,0xa3,0x00,0x01]).toString("base64");
+  const videoMessage=await invoke("POST /api/conversations/:id/messages",a,{text:"ویدئوی آزمایشی",mediaData:"data:video/webm;base64,"+videoBytes},{params:{id:accepted.body.conversationId}});
+  assert.equal(videoMessage.status,201);assert.equal(videoMessage.body.message.mediaType,"video/webm");
+  const videoMedia=await invoke("GET /api/messages/:id/media",b,{}, {params:{id:videoMessage.body.message.id}});
+  assert.equal(videoMedia.status,200);assert.ok(Buffer.isBuffer(videoMedia.body));
+  const pdfBytes=Buffer.from("%PDF-1.4\nNoor test").toString("base64");
+  const pdfMessage=await invoke("POST /api/conversations/:id/messages",a,{text:"سند آزمایشی",mediaData:"data:application/pdf;base64,"+pdfBytes},{params:{id:accepted.body.conversationId}});
+  assert.equal(pdfMessage.status,201);assert.equal(pdfMessage.body.message.mediaType,"application/pdf");
+  const pdfMedia=await invoke("GET /api/messages/:id/media",b,{}, {params:{id:pdfMessage.body.message.id}});
+  assert.equal(pdfMedia.status,200);assert.ok(Buffer.isBuffer(pdfMedia.body));
+  const mismatchedPdf=await invoke("POST /api/conversations/:id/messages",a,{text:"",mediaData:"data:application/pdf;base64,"+audioBytes},{params:{id:accepted.body.conversationId}});
+  assert.equal(mismatchedPdf.status,400);
   db.prepare("UPDATE users SET discoverable=0 WHERE id=?").run(a.id);
   const report=await invoke("POST /api/users/:username/report",b,{reason:"spam",details:"آزمایش گزارش"},{params:{username:a.username}});
   assert.equal(report.status,201);
