@@ -101,6 +101,7 @@ async function sendCallSignal(kind,payload){if(!activeCallId)throw Error("تما
 async function flushCallCandidates(){if(!callPeer?.remoteDescription)return;for(const c of queuedCallCandidates.splice(0)){try{await callPeer.addIceCandidate(new RTCIceCandidate(c))}catch(e){status("callStatus","برخی مسیرهای اتصال دریافت نشدند.",true)}}}
 async function setupCallPeer(kind){
  const cfg=await api("/api/calls/ice-config");
+ if(!cfg.turnConfigured)status("callStatus","در حال اتصال؛ برای بعضی شبکه‌ها تنظیم TURN روی سرور لازم است.");
  callPeer=new RTCPeerConnection({iceServers:cfg.iceServers});
  callPeer.onicecandidate=e=>{if(e.candidate)sendCallSignal("candidate",e.candidate.toJSON()).catch(()=>{})};
  callPeer.ontrack=e=>{const stream=e.streams?.[0]||new MediaStream([e.track]);if(kind==="video")$("remoteCallVideo").srcObject=stream;else $("remoteCallAudio").srcObject=stream};
