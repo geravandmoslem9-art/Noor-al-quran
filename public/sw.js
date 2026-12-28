@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v87";
-const DATA_CACHE = "noor-data-v7";
-const SHELL_FILES = ["/", "/app.js?v=79", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/prayer-times.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js"];
+const SHELL_CACHE = "noor-shell-v92";
+const DATA_CACHE = "noor-data-v8";
+const SHELL_FILES = ["/", "/app.js?v=79", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/prayer-times.html", "/messenger.html", "/account.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js"];
 
 
 const OFFLINE_ASSETS = [
@@ -17,6 +17,8 @@ const OFFLINE_ASSETS = [
   { url: "/data/hadith-sources.json", label: "فهرست منابع روایی" },
   { url: "/data/rijal-sources.json", label: "کتابخانه منابع رجال" },
   { url: "/data/islamic-calendar.json", label: "تقویم اسلامی و مناسبت‌ها" },
+  { url: "/data/iran-official-calendar.json", label: "تعطیلات و مناسبت‌های رسمی ایران" },
+  { url: "/data/iran-cities.json", label: "فهرست آفلاین ۱۴۸۱ شهر ایران" },
   { url: "/data/knowledge-graph.json", label: "شبکه دانش نورالقرآن" },
   { url: "/data/encyclopedia-atlas.json", label: "اطلس دانشنامه جامع اسلامی" },
   { url: "/data/historical-routes.json", label: "نقشه مسیر رویدادهای تاریخی" },
@@ -33,6 +35,39 @@ for (let surah = 1; surah <= 114; surah++) {
   OFFLINE_ASSETS.push({ url: "/api/research/surah?number=" + surah + "&kind=hadith", label: "روایات سوره " + surah });
   OFFLINE_ASSETS.push({ url: "/api/research/surah?number=" + surah + "&kind=overview", label: "پرونده پژوهشی سوره " + surah });
 }
+
+
+self.addEventListener("push", event => {
+  event.waitUntil((async () => {
+    let payload = {};
+    try { payload = event.data ? event.data.json() : {}; } catch (_) {}
+    const title = String(payload.title || "نورالقرآن").slice(0, 80);
+    const body = String(payload.body || "اعلان جدیدی دارید.").slice(0, 160);
+    const tag = String(payload.tag || "noor-notification").slice(0, 120);
+    const target = typeof payload.url === "string" && payload.url.startsWith("/") && !payload.url.startsWith("//")
+      ? payload.url : "/messenger.html";
+    await self.registration.showNotification(title, {
+      body, tag, renotify: false, icon: "/icon.svg", badge: "/icon.svg",
+      data: { url: target }, timestamp: Date.now()
+    });
+  })());
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const raw = event.notification.data?.url;
+    const target = typeof raw === "string" && raw.startsWith("/") && !raw.startsWith("//")
+      ? new URL(raw, self.location.origin).href : new URL("/messenger.html", self.location.origin).href;
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (new URL(client.url).origin === self.location.origin) {
+        if ("navigate" in client) await client.navigate(target);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  })());
+});
 
 self.addEventListener("message", event => {
   const message = event.data || {};
@@ -79,7 +114,7 @@ self.addEventListener("install", event => {
   event.waitUntil(
     Promise.all([
       caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL_FILES)),
-      caches.open(DATA_CACHE).then(cache => cache.add("/data/islamic-calendar.json"))
+      caches.open(DATA_CACHE).then(cache => cache.addAll(["/data/islamic-calendar.json", "/data/iran-cities.json", "/data/iran-official-calendar.json"]))
     ])
       .then(() => self.skipWaiting())
   );
