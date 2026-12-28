@@ -7,6 +7,7 @@ const { Readable } = require("stream");
 const { pipeline } = require("stream/promises");
 const tar = require("tar");
 const crypto = require("crypto");
+const { initializeUserPlatform } = require("./lib/user-platform");
 const { BOOKS, runPrimaryHadithImport, getPrimaryHadithStatus, getPrimaryHadithForVerse } = require("./lib/primary-hadith-importer");
 const DATA_ROOT = process.env.DATA_DIR || "/data";
 const QURAN_CACHE_ROOT = path.join(DATA_ROOT, "cache", "quran");
@@ -173,6 +174,12 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+// Account APIs are registered before the HTTP listener; account storage is isolated in SQLite.
+const userPlatformReady = initializeUserPlatform(app, { dataRoot: DATA_ROOT }).catch(error => {
+  console.error("Noor account platform unavailable; Quran reading remains available:", error.message);
+  return null;
+});
 
 // Mafatih al-Janan corpus: Arabic text with the published Persian translation blocks.
 // Source project is Apache-2.0 licensed; the upstream corpus credits Ustad Hossein Ansarian.
@@ -2513,7 +2520,7 @@ function startServer() {
     }
   });
 }
-initializePersistentStorage().then(startServer).catch(error => {
+initializePersistentStorage().then(() => userPlatformReady).then(startServer).catch(error => {
   // A disk mount problem must not take down the Quran search and reading application.
   console.error("Persistent storage unavailable; starting app without persistent storage:", error);
   startServer();
