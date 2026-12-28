@@ -36,7 +36,7 @@ test("account API registers routes and creates persistent SQLite schema",async()
 test("OTP endpoint fails closed when no SMS provider is configured",async()=>{
  const root=await fs.mkdtemp(path.join(os.tmpdir(),"noor-auth-no-sms-"));
  const routes=new Map();
- const app={post:(p,h)=>routes.set("POST "+p,h),get:(p,h)=>routes.set("GET "+p,h),patch:(p,h)=>routes.set("PATCH "+p,h)};
+ const app={post:(p,h)=>routes.set("POST "+p,h),get:(p,h)=>routes.set("GET "+p,h),patch:(p,h)=>routes.set("PATCH "+p,h),delete:(p,h)=>routes.set("DELETE "+p,h)};
  const oldUrl=process.env.SMS_GATEWAY_URL,oldToken=process.env.SMS_GATEWAY_TOKEN;
  delete process.env.SMS_GATEWAY_URL;delete process.env.SMS_GATEWAY_TOKEN;
  const platform=await initializeUserPlatform(app,{dataRoot:root,secret:"test-secret-".repeat(5)});
