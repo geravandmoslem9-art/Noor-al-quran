@@ -1,6 +1,6 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v87";
-const DATA_CACHE = "noor-data-v7";
+const SHELL_CACHE = "noor-shell-v88";
+const DATA_CACHE = "noor-data-v8";
 const SHELL_FILES = ["/", "/app.js?v=79", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/prayer-times.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js"];
 
 
@@ -16,7 +16,7 @@ const OFFLINE_ASSETS = [
   { url: "/data/hadith.json", label: "بانک روایات" },
   { url: "/data/hadith-sources.json", label: "فهرست منابع روایی" },
   { url: "/data/rijal-sources.json", label: "کتابخانه منابع رجال" },
-  { url: "/data/islamic-calendar.json", label: "تقویم اسلامی و مناسبت‌ها" },
+  { url: "/data/islamic-calendar.json", label: "تقویم اسلامی و مناسبت‌ها" },\n  { url: "/data/iran-cities.json", label: "فهرست آفلاین ۱۴۸۱ شهر ایران" },
   { url: "/data/knowledge-graph.json", label: "شبکه دانش نورالقرآن" },
   { url: "/data/encyclopedia-atlas.json", label: "اطلس دانشنامه جامع اسلامی" },
   { url: "/data/historical-routes.json", label: "نقشه مسیر رویدادهای تاریخی" },
@@ -79,7 +79,7 @@ self.addEventListener("install", event => {
   event.waitUntil(
     Promise.all([
       caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL_FILES)),
-      caches.open(DATA_CACHE).then(cache => cache.add("/data/islamic-calendar.json"))
+      caches.open(DATA_CACHE).then(cache => cache.addAll(["/data/islamic-calendar.json", "/data/iran-cities.json"]))
     ])
       .then(() => self.skipWaiting())
   );
