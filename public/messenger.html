@@ -49,7 +49,8 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <div class="row">
 <div><label>فهرست گفتگوها</label><div id="conversationList" class="notice">هنوز گفت‌وگویی ندارید.</div></div>
 <div><label id="activeTitle">یک گفت‌وگو انتخاب کنید</label><div id="messages" class="notice" style="min-height:180px;max-height:360px;overflow:auto">پیام‌ها اینجا نمایش داده می‌شوند.</div>
-<div class="row"><input id="messageText" maxlength="4000" placeholder="پیام خود را بنویسید"><button id="sendMessage">ارسال</button></div><div class="row"><input id="attachmentFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,audio/webm,audio/mp4,audio/mpeg,audio/wav,audio/ogg"><button id="uploadAttachment" type="button">ارسال عکس، ویدئو یا PDF (حداکثر ۳۰ مگابایت)</button></div><div class="row"><button id="recordVoice" type="button">شروع ضبط پیام صوتی</button><span id="voiceStatus">آماده ضبط</span></div><div class="row"><input id="groupMemberPhone" placeholder="+358401234567" inputmode="tel"><button id="addGroupMember" type="button">افزودن عضو</button><button id="manageGroup" type="button">نمایش اعضای گروه</button></div><div id="groupMembers" class="notice"></div></div>
+<div class="row"><input id="messageText" maxlength="4000" placeholder="پیام خود را بنویسید"><button id="sendMessage">ارسال</button></div><div class="row"><input id="attachmentFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,audio/webm,audio/mp4,audio/mpeg,audio/wav,audio/ogg"><button id="uploadAttachment" type="button">ارسال عکس، ویدئو یا PDF (حداکثر ۳۰ مگابایت)</button></div><div class="row"><button id="recordVoice" type="button">شروع ضبط پیام صوتی</button><span id="voiceStatus">آماده ضبط</span></div><div class="row"><input id="groupMemberPhone" placeholder="+358401234567" inputmode="tel"><button id="addGroupMember" type="button">افزودن عضو</button><button id="manageGroup" type="button">نمایش اعضای گروه</button></div><div id="groupMembers" class="notice"></div>
+<div class="row"><button id="audioCall" type="button">تماس صوتی</button><button id="videoCall" type="button">تماس تصویری</button><button id="endCall" type="button" disabled>پایان تماس</button></div><div id="callStatus" class="notice">تماسی برقرار نیست.</div><div id="incomingCall" class="notice hidden"><span id="incomingCallText">تماس ورودی</span><button id="acceptCall" type="button">پاسخ</button><button id="rejectCall" type="button">رد تماس</button></div><div class="row"><video id="localCallVideo" autoplay muted playsinline style="width:120px;max-width:35%;background:#111;border-radius:12px"></video><video id="remoteCallVideo" autoplay playsinline style="width:240px;max-width:60%;background:#111;border-radius:12px"></video></div></div>
 </div><button id="logout" type="button">خروج از حساب</button>
 </section>
 <section class="card">
@@ -159,6 +160,94 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
    }catch(e){$("groupMembers").textContent=e.message}
  }
  $("manageGroup").addEventListener("click",loadGroupMembers);
+
+
+ let activeCall=null,callPc=null,localCallStream=null,callPollTimer=null,incomingPollTimer=null,incomingSince=new Date(Date.now()-60000).toISOString(),seenCallEvents=new Set(),pendingIce=[];
+ const callStatus=$("callStatus"),incomingBox=$("incomingCall");
+ function setCallStatus(text){callStatus.textContent=text}
+ async function sendCallSignal(type,payload={}){if(!activeCall?.peerUserId)return;await api("/api/messenger/calls/"+encodeURIComponent(activeCall.id)+"/signal",{method:"POST",body:JSON.stringify({toUserId:activeCall.peerUserId,type,payload})})}
+ async function startCall(kind){
+   if(!activeConversation||activeConversation.type!=="private")return show("برای تماس، یک گفت‌وگوی خصوصی انتخاب کنید.");
+   if(activeCall)return show("در حال حاضر تماس دیگری فعال است.");
+   try{
+     const d=await api("/api/messenger/calls",{method:"POST",body:JSON.stringify({conversationId:activeConversation.id,kind})});
+     activeCall={...d.call,initiator:true};await preparePeer(kind);
+     const offer=await callPc.createOffer();await callPc.setLocalDescription(offer);
+     await sendCallSignal("offer",callPc.localDescription.toJSON());
+     $("endCall").disabled=false;setCallStatus(kind==="video"?"در حال تماس تصویری؛ منتظر پاسخ…":"در حال تماس صوتی؛ منتظر پاسخ…");
+     startCallPolling();
+   }catch(e){await cleanupCall();show(e.message)}
+ }
+ async function preparePeer(kind){
+   const constraints={audio:true,video:kind==="video"};
+   localCallStream=await navigator.mediaDevices.getUserMedia(constraints);
+   $("localCallVideo").srcObject=kind==="video"?localCallStream:null;
+   callPc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
+   localCallStream.getTracks().forEach(track=>callPc.addTrack(track,localCallStream));
+   callPc.ontrack=e=>{if(e.streams&&e.streams[0])$("remoteCallVideo").srcObject=e.streams[0]};
+   callPc.onicecandidate=e=>{if(e.candidate)sendCallSignal("ice-candidate",e.candidate.toJSON()).catch(err=>setCallStatus(err.message))};
+   callPc.onconnectionstatechange=()=>{if(callPc&&["failed","disconnected"].includes(callPc.connectionState))setCallStatus("ارتباط ناپایدار است؛ ممکن است شبکه به سرور TURN نیاز داشته باشد.")};
+ }
+ function startCallPolling(){
+   if(callPollTimer)clearInterval(callPollTimer);
+   let since=new Date(Date.now()-30000).toISOString();
+   callPollTimer=setInterval(async()=>{
+     if(!activeCall)return;
+     try{
+       const d=await api("/api/messenger/calls/"+encodeURIComponent(activeCall.id)+"/events?since="+encodeURIComponent(since));
+       for(const event of d.events||[]){
+         if(seenCallEvents.has(event.id))continue;seenCallEvents.add(event.id);
+         if(event.created_at>since)since=event.created_at;
+         if(event.event_type==="accept")setCallStatus("تماس برقرار شد.");
+         if(event.event_type==="reject"||event.event_type==="end"){setCallStatus("تماس پایان یافت.");await cleanupCall(false);return}
+         if(event.event_type==="offer"&& !activeCall.initiator){
+           await callPc.setRemoteDescription(new RTCSessionDescription(event.payload));
+           for(const c of pendingIce.splice(0))await callPc.addIceCandidate(new RTCIceCandidate(c));
+           const answer=await callPc.createAnswer();await callPc.setLocalDescription(answer);await sendCallSignal("answer",callPc.localDescription.toJSON());
+         }
+         if(event.event_type==="answer"&&activeCall.initiator){await callPc.setRemoteDescription(new RTCSessionDescription(event.payload));for(const c of pendingIce.splice(0))await callPc.addIceCandidate(new RTCIceCandidate(c));}
+         if(event.event_type==="ice-candidate"){
+           const candidate=new RTCIceCandidate(event.payload);
+           if(callPc.remoteDescription)await callPc.addIceCandidate(candidate);else pendingIce.push(event.payload);
+         }
+       }
+       if(d.call?.status==="ended"){setCallStatus("تماس پایان یافت.");await cleanupCall(false)}
+     }catch(e){setCallStatus("اختلال در ارتباط تماس: "+e.message)}
+   },1200);
+ }
+ async function cleanupCall(notify=true){
+   const old=activeCall;activeCall=null;
+   if(callPollTimer)clearInterval(callPollTimer);callPollTimer=null;
+   if(notify&&old){try{await api("/api/messenger/calls/"+encodeURIComponent(old.id)+"/end",{method:"POST",body:"{}"})}catch{}}
+   if(callPc){callPc.ontrack=null;callPc.onicecandidate=null;callPc.close();callPc=null}
+   if(localCallStream){localCallStream.getTracks().forEach(t=>t.stop());localCallStream=null}
+   $("localCallVideo").srcObject=null;$("remoteCallVideo").srcObject=null;$("endCall").disabled=true;
+   incomingBox.classList.add("hidden");pendingIce=[];seenCallEvents.clear();
+ }
+ async function checkIncomingCalls(){
+   if(activeCall)return;
+   try{
+     const d=await api("/api/messenger/calls/incoming?since="+encodeURIComponent(incomingSince));
+     for(const event of d.events||[]){
+       if(event.created_at>incomingSince)incomingSince=event.created_at;
+       if(activeCall)continue;
+       activeCall={id:event.call_id,kind:event.kind,conversationId:event.conversation_id,peerUserId:event.sender_id,initiator:false};
+       $("incomingCallText").textContent=(event.payload.caller||"کاربر")+" با شما تماس "+(event.kind==="video"?"تصویری":"صوتی")+" گرفته است.";
+       incomingBox.classList.remove("hidden");setCallStatus("تماس ورودی…");break;
+     }
+   }catch(e){/* polling resumes on next interval */}
+ }
+ $("audioCall").addEventListener("click",()=>startCall("audio"));
+ $("videoCall").addEventListener("click",()=>startCall("video"));
+ $("acceptCall").addEventListener("click",async()=>{
+   if(!activeCall||activeCall.initiator)return;
+   try{await preparePeer(activeCall.kind);await sendCallSignal("accept",{});incomingBox.classList.add("hidden");$("endCall").disabled=false;setCallStatus("تماس پذیرفته شد؛ در حال اتصال…");startCallPolling()}
+   catch(e){show("پاسخ به تماس ممکن نشد: "+e.message);await cleanupCall()}
+ });
+ $("rejectCall").addEventListener("click",async()=>{if(activeCall)try{await sendCallSignal("reject",{})}catch{}await cleanupCall(false);setCallStatus("تماس رد شد.")});
+ $("endCall").addEventListener("click",async()=>{await cleanupCall(true);setCallStatus("تماس پایان یافت.")});
+ incomingPollTimer=setInterval(checkIncomingCalls,2200);
+ if(token())setTimeout(checkIncomingCalls,500);
 
  $("logout").addEventListener("click",()=>{sessionStorage.removeItem("noorMessengerToken");location.reload()});
  if(token())api("/api/messenger/auth/me").then(openPanel).catch(()=>sessionStorage.removeItem("noorMessengerToken"));
