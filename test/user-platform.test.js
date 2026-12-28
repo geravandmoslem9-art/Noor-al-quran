@@ -25,7 +25,7 @@ test("account API registers routes and creates persistent SQLite schema",async()
  const app={post:(p,h)=>routes.set("POST "+p,h),get:(p,h)=>routes.set("GET "+p,h),patch:(p,h)=>routes.set("PATCH "+p,h),delete:(p,h)=>routes.set("DELETE "+p,h)};
  const platform=await initializeUserPlatform(app,{dataRoot:root,secret:"test-secret-".repeat(5)});
  try{
-  for(const key of ["POST /api/auth/otp/request","POST /api/auth/otp/verify","POST /api/auth/register","GET /api/account/me","PATCH /api/account/me","GET /api/users/search","POST /api/auth/logout"])assert.ok(routes.has(key),key);
+  for(const key of ["POST /api/auth/otp/request","POST /api/auth/otp/verify","POST /api/auth/register","GET /api/account/me","PATCH /api/account/me","GET /api/users/search","POST /api/auth/logout","GET /api/push/public-key","GET /api/push/status","POST /api/push/subscriptions","DELETE /api/push/subscriptions"])assert.ok(routes.has(key),key);
   const tables=platform.db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(x=>x.name);
   assert.ok(tables.includes("users"));
   assert.ok(tables.includes("otp_challenges"));
@@ -83,6 +83,17 @@ test("shared stories and message requests work only through authenticated accoun
   await run(0);return{status,body:result};
  }
  try{
+  const emptyPush=await invoke("GET /api/push/status",a);
+  assert.equal(emptyPush.status,200);assert.equal(emptyPush.body.enabled,false);
+  const badPush=await invoke("POST /api/push/subscriptions",a,{subscription:{endpoint:"http://example.test/push",keys:{p256dh:"abc123",auth:"def456"}}});
+  assert.equal(badPush.status,400);
+  const goodPush=await invoke("POST /api/push/subscriptions",a,{subscription:{endpoint:"https://push.example.test/subscription/one",keys:{p256dh:"AbCd_123-xyz",auth:"Auth_123"}}});
+  assert.equal(goodPush.status,201);
+  const activePush=await invoke("GET /api/push/status",a);
+  assert.equal(activePush.body.enabled,true);assert.equal(activePush.body.devices,1);
+  const removedPush=await invoke("DELETE /api/push/subscriptions",a,{endpoint:"https://push.example.test/subscription/one"});
+  assert.equal(removedPush.status,200);
+  assert.equal((await invoke("GET /api/push/status",a)).body.enabled,false);
   const invalidImage=await invoke("POST /api/stories",a,{text:"تصویر نامعتبر",imageData:"data:image/png;base64,SGVsbG8="});
   assert.equal(invalidImage.status,400);
   const created=await invoke("POST /api/stories",a,{text:"سلام از نورالقرآن"});
