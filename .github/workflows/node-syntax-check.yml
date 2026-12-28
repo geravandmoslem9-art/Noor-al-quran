@@ -26,6 +26,19 @@ jobs:
         run: node --check public/dua-ziyarat.js
       - name: Check service worker syntax
         run: node --check public/sw.js
+      - name: Check offline calendar and prayer page scripts
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const vm = require('vm');
+          for (const file of ['public/islamic-calendar.html', 'public/prayer-times.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x => x[1]).filter(x => x.trim());
+            if (!scripts.length) throw new Error('No inline scripts found in ' + file);
+            scripts.forEach((source, i) => new vm.Script(source, { filename: file + '#script-' + (i + 1) }));
+            console.log(file + ': ' + scripts.length + ' inline script(s) passed syntax check');
+          }
+          NODE
       - name: Check hadith library browser scripts
         run: |
           node --check public/hadith-library.js
