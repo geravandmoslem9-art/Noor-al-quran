@@ -39,6 +39,18 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 </div>
 <div id="message" class="notice" role="status" aria-live="polite">برای شروع، شماره موبایل را وارد کنید.</div>
 </section>
+<section class="card hidden" id="chatPanel">
+<h2>گفت‌وگوهای من</h2>
+<div class="row">
+<div><label for="newPrivatePhone">شروع گفت‌وگوی خصوصی با شماره</label><input id="newPrivatePhone" placeholder="+358401234567" inputmode="tel"><button id="createPrivate">گفت‌وگوی جدید</button></div>
+<div><label for="newGroupTitle">ساخت گروه جدید</label><input id="newGroupTitle" maxlength="80" placeholder="نام گروه"><button id="createGroup">ساخت گروه</button></div>
+</div>
+<div class="row">
+<div><label>فهرست گفتگوها</label><div id="conversationList" class="notice">هنوز گفت‌وگویی ندارید.</div></div>
+<div><label id="activeTitle">یک گفت‌وگو انتخاب کنید</label><div id="messages" class="notice" style="min-height:180px;max-height:360px;overflow:auto">پیام‌ها اینجا نمایش داده می‌شوند.</div>
+<div class="row"><input id="messageText" maxlength="4000" placeholder="پیام خود را بنویسید"><button id="sendMessage">ارسال</button></div></div>
+</div><button id="logout" type="button">خروج از حساب</button>
+</section>
 <section class="card">
 <h2>امکانات پیام‌رسان در حال توسعه</h2><div class="grid">
 <div class="feature">💬 گفت‌وگوی خصوصی و گروهی</div>
@@ -54,66 +66,25 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 </main>
 <script>
 (() => {
-  const $ = id => document.getElementById(id);
-  const country = $("country"), phone = $("phone"), code = $("code");
-  const send = $("send"), verify = $("verify"), verifyArea = $("verifyArea");
-  const message = $("message"), change = $("change");
-  let pendingPhone = "";
-
-  function fullPhone() {
-    const raw = phone.value.trim().replace(/[\s().-]/g, "");
-    if (raw.startsWith("+")) return raw;
-    if (country.value === "+other") return raw;
-    return country.value + raw.replace(/^0+/, "");
-  }
-  function show(text) { message.textContent = text; }
-
-  send.addEventListener("click", async () => {
-    const value = fullPhone();
-    if (!/^\+[1-9]\d{7,14}$/.test(value)) {
-      show("شماره معتبر نیست. کد کشور و شماره را به قالب بین‌المللی وارد کنید.");
-      return;
-    }
-    send.disabled = true;
-    show("در حال درخواست کد تأیید…");
-    try {
-      const response = await fetch("/api/messenger/auth/send-code", {
-        method: "POST", headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({phone:value})
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "ارسال کد ناموفق بود.");
-      pendingPhone = value;
-      verifyArea.classList.remove("hidden");
-      change.classList.remove("hidden");
-      show(data.message || "درخواست ارسال کد ثبت شد.");
-    } catch (error) { show(error.message); }
-    finally { send.disabled = false; }
-  });
-
-  change.addEventListener("click", () => {
-    pendingPhone = ""; verifyArea.classList.add("hidden");
-    change.classList.add("hidden"); code.value = "";
-    show("شماره را تغییر دهید و دوباره درخواست کد کنید.");
-  });
-
-  verify.addEventListener("click", async () => {
-    if (!pendingPhone) return show("ابتدا کد ورود را برای شماره خود درخواست کنید.");
-    verify.disabled = true;
-    show("در حال بررسی کد…");
-    try {
-      const response = await fetch("/api/messenger/auth/verify-code", {
-        method: "POST", headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({phone:pendingPhone, code:code.value.trim()})
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "تأیید کد ناموفق بود.");
-      sessionStorage.setItem("noorMessengerToken", data.token);
-      show("شماره با موفقیت تأیید شد. حساب پیام‌رسان شما ساخته شد. شناسه حساب: " + data.user.id +
-        "\nدر این مرحله ورود و ساخت حساب فعال است؛ بخش گفتگوها در مرحله بعد تکمیل می‌شود.");
-    } catch (error) { show(error.message); }
-    finally { verify.disabled = false; }
-  });
+ const $=id=>document.getElementById(id), country=$("country"),phone=$("phone"),code=$("code");
+ const send=$("send"),verify=$("verify"),verifyArea=$("verifyArea"),message=$("message"),change=$("change"),chatPanel=$("chatPanel");
+ let pendingPhone="",activeConversation=null;
+ function fullPhone(){const raw=phone.value.trim().replace(/[\\s().-]/g,"");if(raw.startsWith("+"))return raw;if(country.value==="+other")return raw;return country.value+raw.replace(/^0+/,"");}
+ function show(t){message.textContent=t}
+ function token(){return sessionStorage.getItem("noorMessengerToken")||""}
+ async function api(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token(),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"درخواست انجام نشد.");return data}
+ function openPanel(){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");loadConversations()}
+ async function loadConversations(){try{const data=await api("/api/messenger/conversations"),list=$("conversationList");list.textContent="";if(!data.conversations.length){list.textContent="هنوز گفت‌وگویی ندارید. یک گفت‌وگو یا گروه بسازید.";return}data.conversations.forEach(item=>{const b=document.createElement("button");b.type="button";b.style.display="block";b.style.width="100%";b.style.margin="5px 0";b.textContent=(item.type==="group"?"👥 "+item.title:"💬 گفت‌وگوی خصوصی")+" · "+(item.last_message||"بدون پیام");b.addEventListener("click",()=>selectConversation(item));list.appendChild(b)})}catch(e){$("conversationList").textContent=e.message}}
+ async function selectConversation(item){activeConversation=item;$("activeTitle").textContent=item.title||"گفت‌وگوی خصوصی";await loadMessages()}
+ async function loadMessages(){if(!activeConversation)return;try{const data=await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages"),area=$("messages");area.textContent="";if(!data.messages.length){area.textContent="هنوز پیامی در این گفت‌وگو نیست.";return}data.messages.forEach(item=>{const p=document.createElement("p");p.style.margin="6px 0";p.textContent=item.body;area.appendChild(p)});area.scrollTop=area.scrollHeight}catch(e){$("messages").textContent=e.message}}
+ send.addEventListener("click",async()=>{const value=fullPhone();if(!/^\\+[1-9]\\d{7,14}$/.test(value)){show("شماره معتبر نیست. کد کشور را وارد کنید.");return}send.disabled=true;show("در حال درخواست کد تأیید…");try{const data=await api("/api/messenger/auth/send-code",{method:"POST",body:JSON.stringify({phone:value})});pendingPhone=value;verifyArea.classList.remove("hidden");change.classList.remove("hidden");show(data.message||"درخواست کد ثبت شد.")}catch(e){show(e.message)}finally{send.disabled=false}});
+ change.addEventListener("click",()=>{pendingPhone="";verifyArea.classList.add("hidden");change.classList.add("hidden");code.value="";show("شماره را تغییر دهید و دوباره درخواست کد کنید.")});
+ verify.addEventListener("click",async()=>{if(!pendingPhone)return show("ابتدا کد ورود را درخواست کنید.");verify.disabled=true;show("در حال بررسی کد…");try{const data=await api("/api/messenger/auth/verify-code",{method:"POST",body:JSON.stringify({phone:pendingPhone,code:code.value.trim()})});sessionStorage.setItem("noorMessengerToken",data.token);show("شماره تأیید شد و حساب شما ساخته شد.");openPanel()}catch(e){show(e.message)}finally{verify.disabled=false}});
+ $("createPrivate").addEventListener("click",async()=>{try{const d=await api("/api/messenger/conversations/private",{method:"POST",body:JSON.stringify({phone:$("newPrivatePhone").value.trim()})});await loadConversations();await selectConversation({id:d.conversationId,type:"private"})}catch(e){show(e.message)}});
+ $("createGroup").addEventListener("click",async()=>{try{const d=await api("/api/messenger/groups",{method:"POST",body:JSON.stringify({title:$("newGroupTitle").value.trim()})});await loadConversations();await selectConversation({id:d.conversationId,type:"group",title:d.title})}catch(e){show(e.message)}});
+ $("sendMessage").addEventListener("click",async()=>{if(!activeConversation)return show("ابتدا یک گفت‌وگو انتخاب کنید.");const input=$("messageText"),text=input.value.trim();if(!text)return;try{await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages",{method:"POST",body:JSON.stringify({text})});input.value="";await loadMessages();await loadConversations()}catch(e){show(e.message)}});
+ $("logout").addEventListener("click",()=>{sessionStorage.removeItem("noorMessengerToken");location.reload()});
+ if(token())api("/api/messenger/auth/me").then(openPanel).catch(()=>sessionStorage.removeItem("noorMessengerToken"));
 })();
 </script>
 </body></html>
