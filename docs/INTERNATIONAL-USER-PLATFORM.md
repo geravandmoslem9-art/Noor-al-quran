@@ -37,7 +37,7 @@
 5. Add notifications and ship web/PWA + Android builds; run end-to-end tests on real devices.
 
 ## Deployment prerequisites
-- SMS provider account(s) and verified sender/service configuration.
+- SMS provider account(s) and verified sender/service configuration for each supported route; confirm country coverage, sender registration, pricing, and delivery from production.
 - Persistent database storage; PostgreSQL recommended before multi-instance deployment.
 - Private S3-compatible bucket for image and voice attachments.
 - HTTPS, secret management, and an operational backup/restore procedure.
