@@ -142,6 +142,21 @@ test("shared stories and message requests work only through authenticated accoun
   assert.equal(addMember.status,404);
   const nonAdminAdd=await invoke("POST /api/conversations/:id/members",b,{usernames:[a.username]},{params:{id:group.body.conversation.id}});
   assert.equal(nonAdminAdd.status,403);
+  const extraUsers=[];
+  for(let i=0;i<998;i++){
+   const username="member"+String(i).padStart(4,"0"),id=crypto.randomUUID(),phone="+358450000"+String(i).padStart(4,"0");
+   db.prepare("INSERT INTO users(id,phone_e164,phone_verified_at,username,username_normalized,display_name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)").run(id,phone,iso,username,username,"عضو "+i,iso,iso);
+   extraUsers.push(username);
+  }
+  for(let i=0;i<997;i+=20){
+   const addedBatch=await invoke("POST /api/conversations/:id/members",a,{usernames:extraUsers.slice(i,i+20)},{params:{id:group.body.conversation.id}});
+   assert.equal(addedBatch.status,200);
+  }
+  const fullGroup=await invoke("GET /api/conversations/:id/members",a,{}, {params:{id:group.body.conversation.id}});
+  assert.equal(fullGroup.body.members.length,1000);
+  const overCapacity=await invoke("POST /api/conversations/:id/members",a,{usernames:[extraUsers[997]]},{params:{id:group.body.conversation.id}});
+  assert.equal(overCapacity.status,400);
+
   db.prepare("UPDATE users SET discoverable=0 WHERE id=?").run(a.id);
   const report=await invoke("POST /api/users/:username/report",b,{reason:"spam",details:"آزمایش گزارش"},{params:{username:a.username}});
   assert.equal(report.status,201);
