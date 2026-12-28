@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b37">
+<title>ورود و حساب کاربری | نورالقرآن</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f0;color:#20342c;font:15px/2 Tahoma,Arial,sans-serif}.top{background:linear-gradient(130deg,#0b241e,#174b37);color:#fff;padding:18px max(16px,calc((100% - 760px)/2))}.top a{color:#f4dfaa;text-decoration:none}.wrap{max-width:760px;margin:auto;padding:16px}.panel{background:#fff;border:1px solid #e1e8dc;border-radius:17px;padding:18px;margin:14px 0}.panel h2{color:#174b37;margin:0 0 8px}.muted{color:#718075;font-size:12px}.field{display:grid;gap:5px;margin:12px 0;font-weight:bold;font-size:13px;color:#24513e}input,textarea,button{font:inherit}input,textarea{width:100%;border:1px solid #dce5d9;border-radius:11px;padding:12px;background:#fff}button{border:0;border-radius:10px;padding:11px 16px;background:#174b37;color:#fff;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#edf3eb;color:#24513e}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row button{flex:1}.notice{background:#fff8e9;border:1px solid #eadbb5;border-radius:12px;padding:12px;color:#705b2f;font-size:13px}.status{font-size:13px;min-height:24px;color:#24513e}.error{color:#a52a2a}.profile{display:none}.profile.show{display:block}.hidden{display:none!important}.user-result{padding:10px;border-bottom:1px solid #edf1e9}.user-result strong{color:#174b37}.switch{display:flex;align-items:center;gap:8px;font-size:13px}.switch input{width:auto}.code{letter-spacing:5px;direction:ltr;text-align:center;font-size:22px}
+</style>
+</head>
+<body>
+<header class="top"><a href="/">← بازگشت به نورالقرآن</a><h1 style="margin:8px 0 0">حساب کاربری نورالقرآن</h1><p style="margin:0;color:#dce8df">ورود امن با شماره تلفن و نام کاربری</p></header>
+<main class="wrap">
+<section class="panel" id="authPanel">
+<h2>ورود یا ساخت حساب</h2>
+<p class="muted">شماره تلفن با کد کشور وارد می‌شود؛ نمونه فنلاند: +358401234567. شماره شما در نمایه عمومی یا جست‌وجوی کاربران نمایش داده نمی‌شود.</p>
+<label class="field">شماره تلفن بین‌المللی<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+358401234567"></label>
+<div class="row"><button id="sendCode" type="button">ارسال کد یک‌بارمصرف</button></div>
+<div id="verifyArea" class="hidden">
+<label class="field">کد شش‌رقمی پیامک‌شده<input id="otp" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
+<button id="verifyCode" type="button">تأیید کد</button>
+</div>
+<div id="registerArea" class="hidden">
+<p>شماره تأیید شد. حالا نام کاربری و نام نمایشی خود را انتخاب کنید.</p>
+<label class="field">نام کاربری (انگلیسی، ۳ تا ۲۴ نویسه)<input id="username" autocomplete="username" maxlength="24" placeholder="noor_user"></label>
+<label class="field">نام نمایشی<input id="displayName" maxlength="50" placeholder="نامی که دیگران می‌بینند"></label>
+<button id="createAccount" type="button">ساخت حساب</button>
+</div>
+<p class="status" id="authStatus" aria-live="polite"></p>
+</section>
+<section class="panel profile" id="profilePanel">
+<h2>نمایه من</h2>
+<p id="welcome" class="muted"></p>
+<label class="field">نام نمایشی<input id="profileName" maxlength="50"></label>
+<label class="field">درباره من<textarea id="profileBio" maxlength="160" rows="3"></textarea></label>
+<label class="switch"><input id="discoverable" type="checkbox" checked> اجازه نمایش من در جست‌وجوی نام کاربری</label>
+<div class="row"><button id="saveProfile" type="button">ذخیره تغییرات</button><button id="logout" type="button" class="secondary">خروج از حساب</button></div>
+<p id="profileStatus" class="status" aria-live="polite"></p>
+</section>
+<section class="panel profile" id="searchPanel">
+<h2>پیدا کردن همراهان</h2>
+<p class="muted">جست‌وجو فقط با نام کاربری انجام می‌شود؛ شماره تلفن افراد قابل جست‌وجو نیست.</p>
+<div class="row"><input id="userSearch" placeholder="مثلاً noor" maxlength="24"><button id="searchUsers" type="button">جست‌وجو</button></div>
+<div id="searchResults"></div>
+</section>
+<div class="notice">وضعیت فعلی: ساختار حساب، پایگاه داده و API ورود آماده‌سازی شده است؛ ارسال واقعی پیامک فقط پس از اتصال سرویس پیامکیِ دارای پوشش کشور مقصد فعال می‌شود. هیچ کد آزمایشی یا راه ورود بدون تأیید شماره در نسخه عملیاتی وجود ندارد.</div>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);let registrationToken="";
+async function api(url,body,method){const r=await fetch(url,{method:method|| (body?"POST":"GET"),headers:body?{"Content-Type":"application/json"}:{},credentials:"same-origin",body:body?JSON.stringify(body):undefined});let data={};try{data=await r.json()}catch{}if(!r.ok)throw Error(data.error||"درخواست انجام نشد.");return data}
+function status(id,message,error){$(id).textContent=message;$(id).classList.toggle("error",!!error)}
+function showProfile(user){$("authPanel").classList.add("hidden");$("profilePanel").classList.add("show");$("searchPanel").classList.add("show");$("welcome").textContent="خوش آمدی "+user.displayName+" · @"+user.username;$("profileName").value=user.displayName;$("profileBio").value=user.bio||"";$("discoverable").checked=!!user.discoverable}
+async function refresh(){try{const d=await api("/api/account/me");showProfile(d.user)}catch{}}
+$("sendCode").onclick=async()=>{const b=$("sendCode");b.disabled=true;status("authStatus","در حال درخواست ارسال کد…");try{await api("/api/auth/otp/request",{phone:$("phone").value.trim()});$("verifyArea").classList.remove("hidden");status("authStatus","درخواست پذیرفته شد. اگر مسیر پیامک این کشور فعال باشد، کد ارسال می‌شود.")}catch(e){status("authStatus",e.message,true)}finally{b.disabled=false}};
+$("verifyCode").onclick=async()=>{try{const d=await api("/api/auth/otp/verify",{phone:$("phone").value.trim(),code:$("otp").value.trim()});if(d.needsProfile){registrationToken=d.registrationToken;$("registerArea").classList.remove("hidden");status("authStatus","شماره با موفقیت تأیید شد.")}else{showProfile(d.user);status("profileStatus","با موفقیت وارد شدی.")}}catch(e){status("authStatus",e.message,true)}};
+$("createAccount").onclick=async()=>{try{const d=await api("/api/auth/register",{registrationToken,username:$("username").value.trim(),displayName:$("displayName").value.trim()});showProfile(d.user);status("profileStatus","حساب کاربری ساخته شد.")}catch(e){status("authStatus",e.message,true)}};
+$("saveProfile").onclick=async()=>{try{const d=await api("/api/account/me",{displayName:$("profileName").value,bio:$("profileBio").value,discoverable:$("discoverable").checked},"PATCH");showProfile(d.user);status("profileStatus","تغییرات ذخیره شد.")}catch(e){status("profileStatus",e.message,true)}};
+$("logout").onclick=async()=>{try{await api("/api/auth/logout",{});location.reload()}catch(e){status("profileStatus",e.message,true)}};
+$("searchUsers").onclick=async()=>{try{const d=await api("/api/users/search?q="+encodeURIComponent($("userSearch").value.trim()));const root=$("searchResults");root.replaceChildren();if(!d.users.length){root.textContent="کاربری با این نام پیدا نشد.";return}d.users.forEach(u=>{const el=document.createElement("div");el.className="user-result";const strong=document.createElement("strong");strong.textContent=u.displayName;const handle=document.createElement("span");handle.textContent="  @"+u.username;el.append(strong,handle);if(u.bio){const p=document.createElement("p");p.className="muted";p.textContent=u.bio;el.append(p)}root.append(el)})}catch(e){$("searchResults").textContent=e.message}};
+refresh();
+})();
+</script>
+</body></html>
