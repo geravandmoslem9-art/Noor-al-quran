@@ -77,5 +77,7 @@ Do not expose phone numbers, OTPs, session tokens, SMS credentials, or private m
 - Added block and report endpoints. Reports are persisted for later moderation review; this branch does not yet include a moderator console or automated enforcement.
 - Updated `/messenger.html` to use the account cookie and server APIs for stories, search, message requests, conversations and blocking/reporting. The previous IndexedDB-only social demo is no longer the active path.
 - All story, messaging, block and report endpoints require an authenticated session. Phone numbers remain private.
+- Conversation and report text is stored in the application database and is access-controlled by account/session checks; it is **not end-to-end encrypted** in this phase. Do not market it as E2EE. Use HTTPS in deployment and restrict/backup the persistent volume.
+- Story expiry is enforced by API reads and cleanup; the next phase should add scheduled cleanup and a moderator review process for persisted reports.
 - This is text messaging plus text/image stories. Voice messages, video/voice calls, push notifications, follower/friend controls and media object storage are not included in this stage. Images are stored in the SQLite database for the current single-instance phase; move them to private object storage before scale-out.
 - Live use still depends on deployment: configure persistent `DATA_DIR`, an SMS gateway for each target country, backups and production HTTPS before merging. The live main branch has not been changed by this feature work.
