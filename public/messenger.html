@@ -48,7 +48,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <div class="row">
 <div><label>فهرست گفتگوها</label><div id="conversationList" class="notice">هنوز گفت‌وگویی ندارید.</div></div>
 <div><label id="activeTitle">یک گفت‌وگو انتخاب کنید</label><div id="messages" class="notice" style="min-height:180px;max-height:360px;overflow:auto">پیام‌ها اینجا نمایش داده می‌شوند.</div>
-<div class="row"><input id="messageText" maxlength="4000" placeholder="پیام خود را بنویسید"><button id="sendMessage">ارسال</button></div></div>
+<div class="row"><input id="messageText" maxlength="4000" placeholder="پیام خود را بنویسید"><button id="sendMessage">ارسال</button></div><div class="row"><input id="attachmentFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf"><button id="uploadAttachment" type="button">ارسال عکس، ویدئو یا PDF (حداکثر ۳۰ مگابایت)</button></div></div>
 </div><button id="logout" type="button">خروج از حساب</button>
 </section>
 <section class="card">
@@ -76,13 +76,49 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  function openPanel(){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");loadConversations()}
  async function loadConversations(){try{const data=await api("/api/messenger/conversations"),list=$("conversationList");list.textContent="";if(!data.conversations.length){list.textContent="هنوز گفت‌وگویی ندارید. یک گفت‌وگو یا گروه بسازید.";return}data.conversations.forEach(item=>{const b=document.createElement("button");b.type="button";b.style.display="block";b.style.width="100%";b.style.margin="5px 0";b.textContent=(item.type==="group"?"👥 "+item.title:"💬 گفت‌وگوی خصوصی")+" · "+(item.last_message||"بدون پیام");b.addEventListener("click",()=>selectConversation(item));list.appendChild(b)})}catch(e){$("conversationList").textContent=e.message}}
  async function selectConversation(item){activeConversation=item;$("activeTitle").textContent=item.title||"گفت‌وگوی خصوصی";await loadMessages()}
- async function loadMessages(){if(!activeConversation)return;try{const data=await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages"),area=$("messages");area.textContent="";if(!data.messages.length){area.textContent="هنوز پیامی در این گفت‌وگو نیست.";return}data.messages.forEach(item=>{const p=document.createElement("p");p.style.margin="6px 0";p.textContent=item.body;area.appendChild(p)});area.scrollTop=area.scrollHeight}catch(e){$("messages").textContent=e.message}}
+ async function loadMessages(){if(!activeConversation)return;try{const data=await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages"),area=$("messages");area.textContent="";if(!data.messages.length){area.textContent="هنوز پیامی در این گفت‌وگو نیست.";return}data.messages.forEach(item=>{
+   const p=document.createElement("p");p.style.margin="6px 0";
+   if(item.attachment_id){
+     const label=document.createElement("span");label.textContent="📎 "+item.attachment_name+" ("+(Math.ceil(item.attachment_size/1024))+" KB) ";
+     const b=document.createElement("button");b.type="button";b.textContent="دریافت فایل";
+     b.addEventListener("click",async()=>{
+       b.disabled=true;
+       try{
+         const response=await fetch("/api/messenger/attachments/"+encodeURIComponent(item.attachment_id),{headers:{"Authorization":"Bearer "+token()}});
+         if(!response.ok)throw new Error("دریافت فایل انجام نشد.");
+         const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");
+         a.href=url;a.download=item.attachment_name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+       }catch(e){show(e.message)}finally{b.disabled=false}
+     });
+     p.append(label,b);
+   }else p.textContent=item.body;
+   area.appendChild(p)
+ });area.scrollTop=area.scrollHeight}catch(e){$("messages").textContent=e.message}}
  send.addEventListener("click",async()=>{const value=fullPhone();if(!/^\+[1-9]\d{7,14}$/.test(value)){show("شماره معتبر نیست. کد کشور را وارد کنید.");return}send.disabled=true;show("در حال درخواست کد تأیید…");try{const data=await api("/api/messenger/auth/send-code",{method:"POST",body:JSON.stringify({phone:value})});pendingPhone=value;verifyArea.classList.remove("hidden");change.classList.remove("hidden");show(data.message||"درخواست کد ثبت شد.")}catch(e){show(e.message)}finally{send.disabled=false}});
  change.addEventListener("click",()=>{pendingPhone="";verifyArea.classList.add("hidden");change.classList.add("hidden");code.value="";show("شماره را تغییر دهید و دوباره درخواست کد کنید.")});
  verify.addEventListener("click",async()=>{if(!pendingPhone)return show("ابتدا کد ورود را درخواست کنید.");verify.disabled=true;show("در حال بررسی کد…");try{const data=await api("/api/messenger/auth/verify-code",{method:"POST",body:JSON.stringify({phone:pendingPhone,code:code.value.trim()})});sessionStorage.setItem("noorMessengerToken",data.token);show("شماره تأیید شد و حساب شما ساخته شد.");openPanel()}catch(e){show(e.message)}finally{verify.disabled=false}});
  $("createPrivate").addEventListener("click",async()=>{try{const d=await api("/api/messenger/conversations/private",{method:"POST",body:JSON.stringify({phone:$("newPrivatePhone").value.trim()})});await loadConversations();await selectConversation({id:d.conversationId,type:"private"})}catch(e){show(e.message)}});
  $("createGroup").addEventListener("click",async()=>{try{const d=await api("/api/messenger/groups",{method:"POST",body:JSON.stringify({title:$("newGroupTitle").value.trim()})});await loadConversations();await selectConversation({id:d.conversationId,type:"group",title:d.title})}catch(e){show(e.message)}});
  $("sendMessage").addEventListener("click",async()=>{if(!activeConversation)return show("ابتدا یک گفت‌وگو انتخاب کنید.");const input=$("messageText"),text=input.value.trim();if(!text)return;try{await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages",{method:"POST",body:JSON.stringify({text})});input.value="";await loadMessages();await loadConversations()}catch(e){show(e.message)}});
+
+ $("uploadAttachment").addEventListener("click",async()=>{
+   if(!activeConversation)return show("ابتدا یک گفت‌وگو انتخاب کنید.");
+   const input=$("attachmentFile"),file=input.files&&input.files[0];
+   if(!file)return show("ابتدا یک فایل انتخاب کنید.");
+   if(file.size>30*1024*1024)return show("حداکثر حجم فایل ۳۰ مگابایت است.");
+   const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime","application/pdf"];
+   if(!allowed.includes(file.type))return show("قالب این فایل پشتیبانی نمی‌شود.");
+   const button=$("uploadAttachment");button.disabled=true;show("در حال ارسال فایل…");
+   try{
+     const response=await fetch("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/attachments",{
+       method:"POST",headers:{"Authorization":"Bearer "+token(),"Content-Type":"application/octet-stream","X-File-Name":encodeURIComponent(file.name),"X-File-Type":file.type},body:file
+     });
+     const data=await response.json().catch(()=>({}));
+     if(!response.ok)throw new Error(data.error||"ارسال فایل انجام نشد.");
+     input.value="";show("فایل با موفقیت ارسال شد.");await loadMessages();await loadConversations();
+   }catch(e){show(e.message)}finally{button.disabled=false}
+ });
+
  $("logout").addEventListener("click",()=>{sessionStorage.removeItem("noorMessengerToken");location.reload()});
  if(token())api("/api/messenger/auth/me").then(openPanel).catch(()=>sessionStorage.removeItem("noorMessengerToken"));
 })();
