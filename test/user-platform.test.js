@@ -150,11 +150,11 @@ test("shared stories and message requests work only through authenticated accoun
   assert.equal(endedCall.body.status,"ended");
   const callStatus=await invoke("GET /api/calls/:id",b,{}, {params:{id:startedCall.body.call.id}});
   assert.equal(callStatus.body.call.status,"ended");
-  const groupCall=await invoke("POST /api/conversations/:id/calls",a,{kind:"audio"},{params:{id:group.body?.conversation?.id||"not-a-group"}});
-  assert.equal(groupCall.status,400);
 
   const group=await invoke("POST /api/groups",a,{title:"گروه آزمایشی",usernames:[b.username,c.username]});
   assert.equal(group.status,201);assert.equal(group.body.conversation.memberCount,3);
+  const groupCall=await invoke("POST /api/conversations/:id/calls",a,{kind:"audio"},{params:{id:group.body.conversation.id}});
+  assert.equal(groupCall.status,400);
   const groupList=await invoke("GET /api/conversations",b);
   assert.ok(groupList.body.conversations.some(x=>x.id===group.body.conversation.id&&x.isGroup&&x.displayName==="گروه آزمایشی"));
   const groupMembers=await invoke("GET /api/conversations/:id/members",c,{}, {params:{id:group.body.conversation.id}});
