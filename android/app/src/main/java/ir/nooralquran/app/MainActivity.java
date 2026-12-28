@@ -1,6 +1,12 @@
 package ir.nooralquran.app;
 
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.provider.Settings;
+import android.content.pm.PackageManager;
+import android.webkit.JavascriptInterface;
 import android.app.DownloadManager;
 import android.content.Intent;
 import android.graphics.Color;
@@ -35,6 +41,7 @@ public class MainActivity extends Activity {
     private FrameLayout container;
     private ProgressBar progress;
     private TextView errorText;
+    private static final int REQUEST_PRAYER_NOTIFICATIONS = 7412;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -86,6 +93,7 @@ public class MainActivity extends Activity {
         if (webView != null && webView.getParent() != null) return;
         container = new FrameLayout(this);
         webView = new WebView(this);
+        webView.addJavascriptInterface(new PrayerBridge(), "NoorPrayer");
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         WebSettings settings = webView.getSettings();
@@ -149,6 +157,38 @@ public class MainActivity extends Activity {
 
         setContentView(container);
         webView.loadUrl(HOME);
+    }
+
+
+    private final class PrayerBridge {
+        @JavascriptInterface
+        public void setDailyPrayerAlarm(int id, String label, int hour, int minute, boolean enabled) {
+            runOnUiThread(() -> {
+                if (!enabled) {
+                    PrayerAlarmScheduler.setDaily(MainActivity.this, id, label, hour, minute, false);
+                    Toast.makeText(MainActivity.this, "یادآوری این نماز خاموش شد.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQUEST_PRAYER_NOTIFICATIONS);
+                    Toast.makeText(MainActivity.this, "اجازه اعلان را بده و دوباره یادآوری را فعال کن.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarms != null && !alarms.canScheduleExactAlarms()) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            Uri.parse("package:" + getPackageName())));
+                        Toast.makeText(MainActivity.this, "برای یادآوری دقیق، اجازه زمان‌بندی هشدار را فعال کن؛ سپس کلید را دوباره بزن.", Toast.LENGTH_LONG).show();
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "اجازه هشدار دقیق از تنظیمات برنامه فعال شود.", Toast.LENGTH_LONG).show();
+                    }
+                    return;
+                }
+                boolean ok = PrayerAlarmScheduler.setDaily(MainActivity.this, id, label, hour, minute, true);
+                Toast.makeText(MainActivity.this, ok ? "یادآوری روزانه " + label + " فعال شد." : "ثبت یادآوری انجام نشد.", Toast.LENGTH_LONG).show();
+            });
+        }
     }
 
     private boolean routeUrl(Uri uri) {
