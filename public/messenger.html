@@ -50,7 +50,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <div><label>فهرست گفتگوها</label><div id="conversationList" class="notice">هنوز گفت‌وگویی ندارید.</div></div>
 <div><label id="activeTitle">یک گفت‌وگو انتخاب کنید</label><div id="messages" class="notice" style="min-height:180px;max-height:360px;overflow:auto">پیام‌ها اینجا نمایش داده می‌شوند.</div>
 <div class="row"><input id="messageText" maxlength="4000" placeholder="پیام خود را بنویسید"><button id="sendMessage">ارسال</button></div><div class="row"><input id="attachmentFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,audio/webm,audio/mp4,audio/mpeg,audio/wav,audio/ogg"><button id="uploadAttachment" type="button">ارسال عکس، ویدئو یا PDF (حداکثر ۳۰ مگابایت)</button></div><div class="row"><button id="recordVoice" type="button">شروع ضبط پیام صوتی</button><span id="voiceStatus">آماده ضبط</span></div><div class="row"><input id="groupMemberPhone" placeholder="+358401234567" inputmode="tel"><button id="addGroupMember" type="button">افزودن عضو</button><button id="manageGroup" type="button">نمایش اعضای گروه</button></div><div id="groupMembers" class="notice"></div>
-<div class="row"><button id="audioCall" type="button">تماس صوتی</button><button id="videoCall" type="button">تماس تصویری</button><button id="endCall" type="button" disabled>پایان تماس</button></div><div id="callStatus" class="notice">تماسی برقرار نیست.</div><div id="incomingCall" class="notice hidden"><span id="incomingCallText">تماس ورودی</span><button id="acceptCall" type="button">پاسخ</button><button id="rejectCall" type="button">رد تماس</button></div><div class="row"><video id="localCallVideo" autoplay muted playsinline style="width:120px;max-width:35%;background:#111;border-radius:12px"></video><video id="remoteCallVideo" autoplay playsinline style="width:240px;max-width:60%;background:#111;border-radius:12px"></video></div></div>
+<div class="row"><button id="enableCallNotifications" type="button">فعال‌سازی اعلان تماس</button><button id="audioCall" type="button">تماس صوتی</button><button id="videoCall" type="button">تماس تصویری</button><button id="endCall" type="button" disabled>پایان تماس</button></div><div id="callStatus" class="notice">تماسی برقرار نیست.</div><div id="incomingCall" class="notice hidden"><span id="incomingCallText">تماس ورودی</span><button id="acceptCall" type="button">پاسخ</button><button id="rejectCall" type="button">رد تماس</button></div><div class="row"><video id="localCallVideo" autoplay muted playsinline style="width:120px;max-width:35%;background:#111;border-radius:12px"></video><video id="remoteCallVideo" autoplay playsinline style="width:240px;max-width:60%;background:#111;border-radius:12px"></video></div></div>
 </div><button id="logout" type="button">خروج از حساب</button>
 </section>
 <section class="card">
@@ -233,10 +233,18 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
        if(activeCall)continue;
        activeCall={id:event.call_id,kind:event.kind,conversationId:event.conversation_id,peerUserId:event.sender_id,initiator:false};
        $("incomingCallText").textContent=(event.payload.caller||"کاربر")+" با شما تماس "+(event.kind==="video"?"تصویری":"صوتی")+" گرفته است.";
+       if("Notification" in window && Notification.permission==="granted"){try{new Notification("تماس ورودی نورالقرآن",{body:(event.payload.caller||"کاربر")+" با شما تماس "+(event.kind==="video"?"تصویری":"صوتی")+" گرفته است."})}catch{}}
        incomingBox.classList.remove("hidden");setCallStatus("تماس ورودی…");break;
      }
    }catch(e){/* polling resumes on next interval */}
  }
+
+ $("enableCallNotifications").addEventListener("click",async()=>{
+   if(!("Notification" in window))return show("اعلان مرورگر در این دستگاه پشتیبانی نمی‌شود.");
+   const permission=await Notification.requestPermission();
+   show(permission==="granted"?"اعلان تماس فعال شد.":"اجازه اعلان داده نشد.");
+ });
+
  $("audioCall").addEventListener("click",()=>startCall("audio"));
  $("videoCall").addEventListener("click",()=>startCall("video"));
  $("acceptCall").addEventListener("click",async()=>{
