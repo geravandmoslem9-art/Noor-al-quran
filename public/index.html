@@ -385,6 +385,13 @@
   <div class="main-menu-panel" id="mainMenuPanel" hidden>
     <div class="menu-panel-heading"><strong>فهرست جامع نورالقرآن</strong><span>بخش موردنظر را انتخاب کنید</span></div>
     <div class="menu-panel-grid">
+      <section class="menu-category menu-category-featured"><h3>صفحه آغازین و ارتباطات</h3>
+        <a href="/#daily-dashboard">🌙 صفحه اصلی؛ تقویم امروز</a>
+        <a href="/islamic-calendar.html">📅 تقویم کامل و تبدیل سه‌گانه تاریخ</a>
+        <a href="/prayer-times.html">🕌 اوقات شرعی، انتخاب شهر و آب‌وهوا</a>
+        <a href="/messenger.html">💬 پیام‌رسان؛ گفت‌وگو، گروه، استوری و تماس</a>
+        <a href="/account.html">👤 حساب کاربری و ورود</a>
+      </section>
       <section class="menu-category"><h3>قرآن و تفسیر</h3>
         <a href="/#quran">📖 قرآن کریم و فهرست ۱۱۴ سوره</a>
         <a href="/#tafsir">📚 کتابخانه تفاسیر</a>
@@ -800,6 +807,10 @@ $("dailyUseLocation").addEventListener("click",()=>{if(!navigator.geolocation){$
       splash.classList.add("is-leaving");
       window.setTimeout(function () {
         if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        var calendar = document.getElementById("daily-dashboard");
+        if (calendar) {
+          window.scrollTo({ top: Math.max(0, calendar.getBoundingClientRect().top + window.scrollY - 76), behavior: "smooth" });
+        }
       }, 900);
     }
     if (enter) enter.addEventListener("click", closeSplash);
