@@ -77,7 +77,10 @@ self.addEventListener("message", event => {
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    Promise.all([\n      caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL_FILES)),\n      caches.open(DATA_CACHE).then(cache => cache.add("/data/islamic-calendar.json"))\n    ])\n      .then(() => self.skipWaiting())
+    Promise.all([
+      caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL_FILES)),
+      caches.open(DATA_CACHE).then(cache => cache.add("/data/islamic-calendar.json"))
+    ])\n      .then(() => self.skipWaiting())
   );
 });
 
