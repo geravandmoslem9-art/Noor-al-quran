@@ -174,6 +174,9 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+// International phone-number OTP login for the Noor Al-Quran messenger.
+require("./lib/messenger-auth").registerMessengerAuth(app, DATA_ROOT);
+
 // Mafatih al-Janan corpus: Arabic text with the published Persian translation blocks.
 // Source project is Apache-2.0 licensed; the upstream corpus credits Ustad Hossein Ansarian.
 const MAFATIH_SOURCE_URL = "https://raw.githubusercontent.com/aminpaydar/Mafatih/master/mafatih-server/chapters.json";
