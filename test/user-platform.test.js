@@ -71,6 +71,10 @@ test("shared stories and message requests work only through authenticated accoun
   tokens[u.id]=crypto.randomBytes(32).toString("base64url");
   db.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").run(crypto.randomUUID(),u.id,hash(tokens[u.id]),now+86400000,iso);
  }
+ const c={id:crypto.randomUUID(),phone:"+358403333333",username:"noor_gamma",name:"کاربر ج"};
+ db.prepare("INSERT INTO users(id,phone_e164,phone_verified_at,username,username_normalized,display_name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)").run(c.id,c.phone,iso,c.username,c.username,c.name,iso,iso);
+ tokens[c.id]=crypto.randomBytes(32).toString("base64url");
+ db.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").run(crypto.randomUUID(),c.id,hash(tokens[c.id]),now+86400000,iso);
  async function invoke(key,user,body={},extra={}){
   const handlers=routes.get(key);assert.ok(handlers,key);let status=200,result;
   const req={body,params:{},query:{},headers:{authorization:"Bearer "+tokens[user.id]},ip:"127.0.0.1",socket:{remoteAddress:"127.0.0.1"},...extra};
@@ -107,11 +111,10 @@ test("shared stories and message requests work only through authenticated accoun
   const audioHistory=await invoke("GET /api/conversations/:id/messages",b,{}, {params:{id:accepted.body.conversationId}});
   assert.equal(audioHistory.body.messages[2].mediaType,"audio/webm");
   assert.ok(audioHistory.body.messages[2].mediaUrl.startsWith("/api/messages/"));
-  let privateMedia=null;
   const mediaResponse=await invoke("GET /api/messages/:id/media",b,{}, {params:{id:audioMessage.body.message.id},headers:{authorization:"Bearer "+tokens[b.id]}});
   assert.equal(mediaResponse.status,200);
   assert.ok(Buffer.isBuffer(mediaResponse.body));
-  const unauthorizedMedia=await invoke("GET /api/messages/:id/media",a,{}, {params:{id:audioMessage.body.message.id},headers:{authorization:"Bearer "+tokens[a.id]}});
+  const unauthorizedMedia=await invoke("GET /api/messages/:id/media",c,{}, {params:{id:audioMessage.body.message.id}});
   assert.equal(unauthorizedMedia.status,404);
   db.prepare("UPDATE users SET discoverable=0 WHERE id=?").run(a.id);
   const report=await invoke("POST /api/users/:username/report",b,{reason:"spam",details:"آزمایش گزارش"},{params:{username:a.username}});
