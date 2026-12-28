@@ -1,0 +1,45 @@
+# International accounts, reminders, and private messaging
+
+## Product decisions
+- Sign-in: international phone numbers in E.164 format, selected country calling code, SMS one-time code.
+- A verified phone number is private account data. It is never exposed in public profiles, search results, or message payloads.
+- Public identity: unique username, display name, optional avatar and bio.
+- One-time personal reminders are private to the owning account.
+- Messaging supports text, image, and voice attachments. New conversations use message requests; users can block and report accounts.
+- Web/PWA and Android use the same authenticated API.
+
+## Required backend foundations
+1. Durable relational storage (SQLite on a confirmed persistent volume for the first single-instance deployment, or PostgreSQL before horizontal scaling).
+2. OTP provider adapter with provider-specific configuration in deployment secrets; no API credentials in source control.
+3. Short-lived OTP challenges, hashed where locally stored, resend cooldowns, attempt limits, IP/phone rate limits, and generic responses to prevent account enumeration.
+4. Revocable session tokens stored as hashes; secure cookie for web and bearer token for Android.
+5. Ownership checks on every profile, reminder, conversation, message, and media endpoint.
+6. Private object storage for media with signed, short-lived download URLs, MIME/type and size limits.
+7. Abuse controls: message requests, block, report, rate limits, account deletion/export and privacy settings.
+
+## Data model
+- users(id, phone_e164, phone_verified_at, username, display_name, avatar_key, bio, created_at, updated_at)
+- sessions(id, user_id, token_hash, expires_at, revoked_at, created_at)
+- reminders(id, user_id, title, note, due_at, timezone, repeat_rule, completed_at, created_at)
+- conversations(id, created_at, updated_at)
+- conversation_members(conversation_id, user_id, role, joined_at, last_read_at)
+- messages(id, conversation_id, sender_id, kind, body, created_at, deleted_at)
+- media(id, message_id, owner_id, object_key, mime_type, byte_size, duration_ms, created_at)
+- message_requests(id, conversation_id, requester_id, recipient_id, status, created_at)
+- user_blocks(blocker_id, blocked_id, created_at)
+- user_reports(id, reporter_id, reported_user_id, message_id, reason, created_at)
+
+## Delivery phases
+1. Confirm production persistence and select SMS delivery routes for the countries the app must support (including a separate route if Iran delivery is required).
+2. Implement and test international phone verification, sessions, profiles, and private account storage.
+3. Implement personal reminders and ownership-protected APIs.
+4. Implement message requests, text messaging, blocking/reporting, then image and voice uploads.
+5. Add notifications and ship web/PWA + Android builds; run end-to-end tests on real devices.
+
+## Deployment prerequisites
+- SMS provider account(s) and verified sender/service configuration.
+- Persistent database storage; PostgreSQL recommended before multi-instance deployment.
+- Private S3-compatible bucket for image and voice attachments.
+- HTTPS, secret management, and an operational backup/restore procedure.
+
+Do not expose phone numbers, OTPs, session tokens, SMS credentials, or private media object keys to clients or logs.
