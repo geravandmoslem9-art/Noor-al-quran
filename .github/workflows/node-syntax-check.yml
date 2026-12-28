@@ -31,7 +31,7 @@ jobs:
           node - <<'NODE'
           const fs = require('fs');
           const vm = require('vm');
-          for (const file of ['public/islamic-calendar.html', 'public/prayer-times.html', 'public/messenger.html']) {
+          for (const file of ['public/islamic-calendar.html', 'public/prayer-times.html', 'public/messenger.html', 'public/account.html']) {
             const html = fs.readFileSync(file, 'utf8');
             const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1]).filter(x => x.trim());
             if (!scripts.length) throw new Error('No inline scripts found in ' + file);
