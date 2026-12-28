@@ -16,8 +16,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check server syntax
-        run: node --check server.js
+      - name: Check server and account API syntax
+        run: |
+          node --check server.js
+          node --check lib/user-platform.js
       - name: Validate Quran research data
         run: npm test
       - name: Check browser script syntax
