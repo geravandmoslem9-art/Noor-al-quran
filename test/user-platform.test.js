@@ -83,6 +83,8 @@ test("shared stories and message requests work only through authenticated accoun
   assert.equal(invalidImage.status,400);
   const created=await invoke("POST /api/stories",a,{text:"سلام از نورالقرآن"});
   assert.equal(created.status,201);
+  const unauthenticated=await invoke("GET /api/stories",b,{}, {headers:{}});
+  assert.equal(unauthenticated.status,401);
   const list=await invoke("GET /api/stories",b);
   assert.equal(list.status,200);assert.equal(list.body.stories.length,1);
   assert.equal(list.body.stories[0].username,a.username);
@@ -92,6 +94,8 @@ test("shared stories and message requests work only through authenticated accoun
   assert.equal(inbox.body.requests.length,1);
   const accepted=await invoke("POST /api/messages/requests/:id/decision",b,{decision:"accept"},{params:{id:request.body.request.id}});
   assert.equal(accepted.status,200);assert.ok(accepted.body.conversationId);
+  const convList=await invoke("GET /api/conversations",a);
+  assert.equal(convList.status,200);assert.equal(convList.body.conversations.length,1);
   const sent=await invoke("POST /api/conversations/:id/messages",b,{text:"پاسخت را دریافت کردم."},{params:{id:accepted.body.conversationId}});
   assert.equal(sent.status,201);
   const history=await invoke("GET /api/conversations/:id/messages",a,{}, {params:{id:accepted.body.conversationId}});
