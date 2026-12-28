@@ -20,6 +20,8 @@ jobs:
         run: |
           node --check server.js
           node --check lib/user-platform.js
+      - name: Run account and messaging API tests
+        run: node --test test/user-platform.test.js
       - name: Validate Quran research data
         run: npm test
       - name: Check browser script syntax
