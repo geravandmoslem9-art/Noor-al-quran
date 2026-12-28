@@ -16,6 +16,7 @@ test("public usernames are normalized and constrained",()=>{
  assert.equal(userNorm("@Noor_User.1"),"noor_user.1");
  assert.equal(userNorm("ab"),null);
  assert.equal(userNorm("bad name"),null);
+ assert.equal(userNorm("admin"),null);
  assert.equal(userNorm("نام‌کاربری"),null);
 });
 test("account API registers routes and creates persistent SQLite schema",async()=>{
