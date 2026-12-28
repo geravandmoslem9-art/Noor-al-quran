@@ -79,6 +79,8 @@ test("shared stories and message requests work only through authenticated accoun
   await run(0);return{status,body:result};
  }
  try{
+  const invalidImage=await invoke("POST /api/stories",a,{text:"تصویر نامعتبر",imageData:"data:image/png;base64,SGVsbG8="});
+  assert.equal(invalidImage.status,400);
   const created=await invoke("POST /api/stories",a,{text:"سلام از نورالقرآن"});
   assert.equal(created.status,201);
   const list=await invoke("GET /api/stories",b);
