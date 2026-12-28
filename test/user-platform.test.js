@@ -22,7 +22,7 @@ test("public usernames are normalized and constrained",()=>{
 test("account API registers routes and creates persistent SQLite schema",async()=>{
  const root=await fs.mkdtemp(path.join(os.tmpdir(),"noor-auth-"));
  const routes=new Map();
- const app={post:(p,h)=>routes.set("POST "+p,h),get:(p,h)=>routes.set("GET "+p,h),patch:(p,h)=>routes.set("PATCH "+p,h)};
+ const app={post:(p,h)=>routes.set("POST "+p,h),get:(p,h)=>routes.set("GET "+p,h),patch:(p,h)=>routes.set("PATCH "+p,h),delete:(p,h)=>routes.set("DELETE "+p,h)};
  const platform=await initializeUserPlatform(app,{dataRoot:root,secret:"test-secret-".repeat(5)});
  try{
   for(const key of ["POST /api/auth/otp/request","POST /api/auth/otp/verify","POST /api/auth/register","GET /api/account/me","PATCH /api/account/me","GET /api/users/search","POST /api/auth/logout"])assert.ok(routes.has(key),key);
