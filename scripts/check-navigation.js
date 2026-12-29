@@ -12,6 +12,7 @@ const reports=fs.readFileSync("lib/navigation-reports.js","utf8");
 new vm.Script(reports,{filename:"lib/navigation-reports.js"});
 for(const term of ["navigation_reports","navigation_report_confirmations","/api/navigation/reports","/confirm","confirmed_count","expires_at","INSERT OR IGNORE","حداکثر ۵ گزارش"])if(!reports.includes(term))throw new Error("Navigation reports API missing "+term);
 for(const term of ["communityReports","reportType","reportDescription","submitReport","refreshReports","loadCommunityReports","canConfirm","تأیید این گزارش","noorMessengerToken"])if(!html.includes(term))throw new Error("Navigation report UI missing "+term);
+for(const term of ["pointToRouteMeters","assessRouteReports","routeHazards","فاصله ۳۰۰ متری","پیشنهاد بررسی مسیر جایگزین"])if(!html.includes(term))throw new Error("Route hazard comparison missing "+term);
 const server=fs.readFileSync("server.js","utf8");
 if(!server.includes('registerNavigationReportRoutes(app, messengerAuth)'))throw new Error("Navigation report routes are not registered");
 const menu=fs.readFileSync("public/index.html","utf8");
