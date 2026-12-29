@@ -213,7 +213,7 @@ $("submitReport").addEventListener("click",async()=>{
 });
 $("refreshReports").addEventListener("click",loadCommunityReports);
 map.on("moveend",scheduleReportRefresh);
-
+loadCommunityReports();
 map.on("moveend",()=>{});
 })();
 </script></body></html>
