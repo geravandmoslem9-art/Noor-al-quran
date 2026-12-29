@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v87";
-const DATA_CACHE = "noor-data-v7";
-const SHELL_FILES = ["/", "/app.js?v=79", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/prayer-times.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js"];
+const SHELL_CACHE = "noor-shell-v88";
+const DATA_CACHE = "noor-data-v8";
+const SHELL_FILES = ["/", "/app.js?v=79", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/prayer-times.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js", "/ayat-al-kursi.html"];
 
 
 const OFFLINE_ASSETS = [
@@ -9,6 +9,10 @@ const OFFLINE_ASSETS = [
   { url: "/api/quran/full?edition=fa.fooladvand", label: "ترجمه فارسی فولادوند" },
   { url: "/api/quran/full?edition=fa.makarem", label: "ترجمه فارسی مکارم شیرازی" },
   { url: "/api/quran/full?edition=quran-simple", label: "متن ساده قرآن برای جست‌وجو" },
+  { url: "/api/quran/ayah?reference=2%3A255&edition=quran-uthmani", label: "متن عربی آیت‌الکرسی" },
+  { url: "/api/quran/ayah?reference=2%3A255&edition=fa.fooladvand", label: "ترجمه فولادوند آیت‌الکرسی" },
+  { url: "/api/quran/ayah?reference=2%3A255&edition=fa.makarem", label: "ترجمه مکارم آیت‌الکرسی" },
+  { url: "/api/quran/ayah?reference=2%3A255&edition=fa.ghomshei", label: "ترجمه الهی قمشه‌ای آیت‌الکرسی" },
   { url: "/api/research/coverage", label: "دفتر پوشش پژوهش" },
   { url: "/api/banks/asbab", label: "بانک شأن نزول" },
   { url: "/api/duas/catalog?limit=1500", label: "فهرست کامل مفاتیح‌الجنان" },
