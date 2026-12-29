@@ -51,7 +51,7 @@ const iranCities=JSON.parse(fs.readFileSync("public/data/iran-cities.json","utf8
 const allCities=iranCities.provinces.flatMap(p=>p.cities);
 if(iranCities.provinces.length!==31||allCities.length!==1252||allCities.filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)).length!==1152)throw new Error("Iran city directory must contain 1252 cities across 31 provinces with 1152 coordinates");
 const toolsPage=fs.readFileSync("public/tools.html","utf8");
-const toolsScript=[...toolsPage.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+const toolsScript=[...toolsPage.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 if(toolsScript.length!==1)throw new Error("Utility tools page must contain one inline script");
 new vm.Script(toolsScript[0][1],{filename:"public/tools.html:inline-script"});
 for(const term of ["بارکدخوان","فال حافظ","کرنومتر","originProvince","originCity","destinationProvince","destinationCity","/data/iran-cities.json","https://valhalla1.openstreetmap.de/route"])if(!toolsPage.includes(term))throw new Error("Utility tools missing "+term);
