@@ -33,10 +33,10 @@ for(const term of ["کد پلاک خودرو","پیش‌شماره کد ملی",
 const national=JSON.parse(fs.readFileSync("public/data/national-id-prefixes.json","utf8"));
 const distinct=new Set(national.records.map(x=>x.code));
 if(national.records.length<600||distinct.size<600||new Set(national.records.map(x=>x.province)).size!==31)throw new Error("National ID prefix dataset is incomplete or malformed");
-for(const code of ["001","083","136","427","718"])if(!national.records.some(x=>x.code===code))throw new Error("National ID prefix missing "+code);
+for(const code of ["001","083","136","337","427","718"])if(!national.records.some(x=>x.code===code))throw new Error("National ID prefix missing "+code);
 const plateData=JSON.parse(fs.readFileSync("public/data/plate-city-codes.json","utf8"));
 if(plateData.records.length<80||!plateData.records.some(x=>x.code==="72"&&x.letters.some(y=>y.letter==="ب"&&y.county.includes("آمل"))))throw new Error("Plate city/letter dataset missing expected mapping");
 if(plateData.records.some(x=>["39","80","90"].includes(x.code)))throw new Error("Inactive or unverified plate codes should not be shown as active");
 if(idxHtml.includes("compareMajma")||appJs.includes("compareMajma"))throw new Error("Unrequested Majma al-Bayan comparison field remains");
-if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v100"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
+if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v101"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
 console.log("Navigation features, reports API, live rerouting/guidance, road-safety overlay, and expanded city-code data validated.");
