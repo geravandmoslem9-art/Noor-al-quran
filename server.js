@@ -173,6 +173,7 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+require("./lib/financial-services").registerFinancialServiceRoutes(app);
 
 // International phone-number OTP login for the Noor Al-Quran messenger.
 const messengerAuth = require("./lib/messenger-auth").registerMessengerAuth(app, DATA_ROOT);
