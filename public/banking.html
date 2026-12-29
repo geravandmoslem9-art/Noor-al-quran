@@ -63,11 +63,7 @@ ul{padding-right:20px}footer{text-align:center;color:#718075;font-size:12px;padd
   const response=await fetch("/api/financial-services/status",{cache:"no-store"});
   if(!response.ok) throw new Error("status unavailable");
   const data=await response.json();
-  const shahkar=data.services && data.services.shahkar;
-  const credit=data.services && data.services.creditInquiry;
-  const label=item=>item && item.providerConnected ? "متصل" : "هنوز متصل نشده";
-  target.textContent="شاهکار: "+label(shahkar)+" — اعتبارسنجی: "+label(credit)+
-   ". در این مرحله هیچ استعلام واقعی انجام نمی‌شود و اطلاعات هویتی دریافت نمی‌کنیم.";
+  const providers=data.providerIntegrations || {};\n  const label=key=>providers[key] && providers[key] !== "not_connected" ? "متصل" : "هنوز متصل نشده";\n  target.textContent="شاهکار: "+label("shahkar")+" — اعتبارسنجی: "+label("credit")+\n   ". در این مرحله هیچ استعلام واقعی انجام نمی‌شود و اطلاعات هویتی دریافت نمی‌کنیم.";
  } catch(error) {
   target.textContent="وضعیت اتصال فعلاً قابل دریافت نیست؛ خدمات در حالت راهنما هستند و استعلام واقعی انجام نمی‌شود.";
  }
