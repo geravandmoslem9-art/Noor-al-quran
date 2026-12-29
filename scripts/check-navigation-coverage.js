@@ -6,5 +6,5 @@ const start=h.indexOf("<script>");
 const end=h.indexOf("</script>",start);
 if(start<0||end<0)throw Error("inline navigation script missing");
 new vm.Script(h.slice(start+8,end));
-for(const x of ["نمای کلی سراسر ایران","هر شهر، شهرستان، روستا","q, Iran","valhalla1.openstreetmap.de/route"])if(!h.includes(x))throw Error("Missing nationwide support: "+x);
+for(const x of ["نمای کلی سراسر ایران","هر شهر، شهرستان، روستا",'", Iran"',"valhalla1.openstreetmap.de/route"])if(!h.includes(x))throw Error("Missing nationwide support: "+x);
 console.log("Nationwide Iran navigation coverage and inline script validated.");
