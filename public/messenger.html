@@ -44,10 +44,16 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <div class="card"><h3>استوری‌های ۲۴ ساعته</h3><div class="row"><input id="storyText" maxlength="500" placeholder="چه خبر؟ (حداکثر ۵۰۰ نویسه)"><button id="postStory" type="button">ثبت استوری</button><button id="refreshStories" type="button">نمایش استوری‌ها</button></div><div id="storyList" class="notice">استوری‌های فعال اینجا نمایش داده می‌شوند.</div></div>
 <div class="row">
 
+ <section class="card" id="safetyCard">
+  <h3>حریم خصوصی و امنیت</h3>
+  <p class="muted">کاربر مزاحم را می‌توانید مسدود کنید و هر زمان خواستید از فهرست زیر رفع مسدودی کنید.</p>
+  <div id="blockedUsers" class="notice">در حال دریافت فهرست مسدودشده‌ها…</div>
+ </section>
  <section class="card" id="deviceContactsCard">
   <h3>مخاطبین عضو نورالقرآن</h3>
   <p class="muted">با اجازه شما، مخاطبینی که انتخاب می‌کنید با حساب‌های تأییدشده نورالقرآن تطبیق داده می‌شوند. دفترچه تلفن کامل ارسال نمی‌شود.</p>
   <button id="pickDeviceContacts" type="button">انتخاب مخاطبین گوشی</button>
+  <button id="inviteMessenger" type="button">دعوت دوستان با لینک</button>
   <div id="deviceContactsResult" class="notice">برای شروع، مخاطبین موردنظر را انتخاب کنید.</div>
  </section>
 <div><label for="newPrivatePhone">شروع گفت‌وگوی خصوصی با شماره</label><input id="newPrivatePhone" placeholder="+358401234567" inputmode="tel"><button id="createPrivate">گفت‌وگوی جدید</button></div>
@@ -55,7 +61,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 </div>
 <div class="row">
 <div><label>فهرست گفتگوها</label><div id="conversationList" class="notice">هنوز گفت‌وگویی ندارید.</div></div>
-<div><label id="activeTitle">یک گفت‌وگو انتخاب کنید</label><div id="messages" class="notice" style="min-height:180px;max-height:360px;overflow:auto">پیام‌ها اینجا نمایش داده می‌شوند.</div>
+<div><label id="activeTitle">یک گفت‌وگو انتخاب کنید</label><button id="blockActiveUser" type="button">مسدود کردن کاربر</button><div id="messages" class="notice" style="min-height:180px;max-height:360px;overflow:auto">پیام‌ها اینجا نمایش داده می‌شوند.</div>
 <div class="row"><input id="messageText" maxlength="4000" placeholder="پیام خود را بنویسید"><button id="sendMessage">ارسال</button></div><div class="row"><input id="attachmentFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,audio/webm,audio/mp4,audio/mpeg,audio/wav,audio/ogg"><button id="uploadAttachment" type="button">ارسال عکس، ویدئو یا PDF (حداکثر ۳۰ مگابایت)</button></div><div class="row"><button id="recordVoice" type="button">شروع ضبط پیام صوتی</button><span id="voiceStatus">آماده ضبط</span></div><div class="row"><input id="groupMemberPhone" placeholder="+358401234567" inputmode="tel"><button id="addGroupMember" type="button">افزودن عضو</button><button id="manageGroup" type="button">نمایش اعضای گروه</button></div><div id="groupMembers" class="notice"></div>
 <div class="notice hidden" id="groupCallPanel">
 <strong>تماس گروهی امن</strong>
@@ -87,9 +93,9 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  function show(t){message.textContent=t}
  function token(){return sessionStorage.getItem("noorMessengerToken")||""}
  async function api(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token(),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"درخواست انجام نشد.");return data}
- function openPanel(){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");loadConversations();if(typeof loadStories==="function")loadStories()}
+ function openPanel(){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");loadConversations();loadBlockedUsers();if(typeof loadStories==="function")loadStories()}
  async function loadConversations(){try{const data=await api("/api/messenger/conversations"),list=$("conversationList");list.textContent="";if(!data.conversations.length){list.textContent="هنوز گفت‌وگویی ندارید. یک گفت‌وگو یا گروه بسازید.";return}data.conversations.forEach(item=>{const b=document.createElement("button");b.type="button";b.style.display="block";b.style.width="100%";b.style.margin="5px 0";b.textContent=(item.type==="group"?"👥 "+item.title:"💬 گفت‌وگوی خصوصی")+" · "+(item.last_message||"بدون پیام");b.addEventListener("click",()=>selectConversation(item));list.appendChild(b)})}catch(e){$("conversationList").textContent=e.message}}
- async function selectConversation(item){activeConversation=item;$("activeTitle").textContent=item.title||"گفت‌وگوی خصوصی";$("groupCallPanel").classList.toggle("hidden",item.type!=="group");await loadMessages();if(item.type==="group")await refreshGroupCallState()}
+ async function selectConversation(item){activeConversation=item;$("activeTitle").textContent=item.title||"گفت‌وگوی خصوصی";$("blockActiveUser").classList.toggle("hidden",item.type!=="private"||!item.peer_user_id);$("blockActiveUser").textContent=item.blocked_either_way?"وضعیت مسدودی فعال است":"مسدود کردن کاربر";$("blockActiveUser").disabled=Boolean(item.blocked_either_way);$("groupCallPanel").classList.toggle("hidden",item.type!=="group");await loadMessages();if(item.type==="group")await refreshGroupCallState()}
  async function loadMessages(){if(!activeConversation)return;try{const data=await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages"),area=$("messages");area.textContent="";if(!data.messages.length){area.textContent="هنوز پیامی در این گفت‌وگو نیست.";return}data.messages.forEach(item=>{
    const p=document.createElement("p");p.style.margin="6px 0";
    if(item.attachment_id){
@@ -113,7 +119,36 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  change.addEventListener("click",()=>{pendingPhone="";verifyArea.classList.add("hidden");change.classList.add("hidden");code.value="";show("شماره را تغییر دهید و دوباره درخواست کد کنید.")});
  verify.addEventListener("click",async()=>{if(!pendingPhone)return show("ابتدا کد ورود را درخواست کنید.");verify.disabled=true;show("در حال بررسی کد…");try{const data=await api("/api/messenger/auth/verify-code",{method:"POST",body:JSON.stringify({phone:pendingPhone,code:code.value.trim()})});sessionStorage.setItem("noorMessengerToken",data.token);show("شماره تأیید شد و حساب شما ساخته شد.");openPanel()}catch(e){show(e.message)}finally{verify.disabled=false}});
 
- $("pickDeviceContacts").addEventListener("click", async () => {
+ 
+ async function loadBlockedUsers(){
+   try{
+     const d=await api("/api/messenger/blocks"),box=$("blockedUsers");box.textContent="";
+     if(!d.users.length){box.textContent="هنوز کاربری را مسدود نکرده‌اید.";return}
+     d.users.forEach(item=>{
+       const row=document.createElement("div");row.className="feature";
+       const label=document.createElement("span");label.textContent=item.phone_e164+" ";
+       const button=document.createElement("button");button.type="button";button.textContent="لغو مسدودی";
+       button.addEventListener("click",async()=>{try{await api("/api/messenger/blocks/"+encodeURIComponent(item.user_id),{method:"DELETE"});await loadBlockedUsers();await loadConversations();show("مسدودی این کاربر لغو شد.")}catch(e){show(e.message)}});
+       row.append(label,button);box.appendChild(row);
+     });
+   }catch(e){$("blockedUsers").textContent=e.message}
+ }
+ $("inviteMessenger").addEventListener("click",async()=>{
+   const link=location.origin+"/messenger.html?invite=1";
+   try{
+     if(navigator.share) await navigator.share({title:"پیام‌رسان نورالقرآن",text:"به پیام‌رسان نورالقرآن بپیوندید:",url:link});
+     else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(link);show("لینک دعوت کپی شد؛ برای دوستانت بفرست.");}
+     else {show("لینک دعوت: "+link);}
+   }catch(e){if(e.name!=="AbortError")show("اشتراک‌گذاری لینک انجام نشد. لینک: "+link)}
+ });
+ $("blockActiveUser").addEventListener("click",async()=>{
+   if(!activeConversation?.peer_user_id)return show("برای مسدودسازی، یک گفت‌وگوی خصوصی انتخاب کنید.");
+   if(!confirm("این کاربر مسدود شود؟ ارسال پیام و تماس بین شما متوقف می‌شود."))return;
+   try{await api("/api/messenger/blocks/"+encodeURIComponent(activeConversation.peer_user_id),{method:"POST",body:"{}"});await loadBlockedUsers();await loadConversations();show("کاربر مسدود شد.");}
+   catch(e){show(e.message)}
+ });
+
+$("pickDeviceContacts").addEventListener("click", async () => {
    const box=$("deviceContactsResult"), button=$("pickDeviceContacts");
    if(!("contacts" in navigator) || typeof navigator.contacts.select!=="function") {
      box.textContent="انتخاب مستقیم مخاطبین در این مرورگر پشتیبانی نمی‌شود. می‌توانید شماره مخاطب را با کد کشور در بخش گفت‌وگوی جدید وارد کنید.";
