@@ -315,11 +315,23 @@ function drawChoice(index){
    $("speakAll").disabled=!(leg.maneuvers||[]).length;
   }
   await assessRouteReports();
-  const routeScore=(trip,index)=>Math.round(((trip.summary||trip.legs[0].summary||{}).time||0)/60)+routeRiskPoints(index)*1.5;
-  recommendedRoute=routeChoices.reduce((best,trip,index)=>routeScore(trip,index)<routeScore(routeChoices[best],best)?index:best,0);
+  const routeMetrics=routeChoices.map((trip,index)=>{
+   const summary=trip.summary||trip.legs[0].summary||{};
+   return {minutes:Math.max(0,Number(summary.time||0)/60),kilometers:Math.max(0,Number(summary.length||0)),reports:routeHazards[index]?.length||0,reportWeight:routeRiskPoints(index)};
+  });
+  const fastestMinutes=Math.min(...routeMetrics.map(m=>m.minutes));
+  const shortestKm=Math.min(...routeMetrics.map(m=>m.kilometers));
+  // A transparent heuristic: time above the fastest option + a modest extra-distance penalty + verified-report penalty.
+  const routeScore=index=>{
+   const metric=routeMetrics[index];
+   return Math.max(0,metric.minutes-fastestMinutes)
+    +Math.max(0,metric.kilometers-shortestKm)*0.35
+    +metric.reportWeight*1.5;
+  };
+  recommendedRoute=routeChoices.reduce((best,trip,index)=>routeScore(index)<routeScore(best)-0.001?index:best,0);
   const options=$("routeOptions");options.textContent="";
   const risk=document.createElement("p");risk.className="notice";risk.textContent=routeRiskNote+" پیشنهاد نور یک برآورد کمکی است: زمان تخمینی مسیر به‌علاوه جریمه وزن‌دار خطرها؛ ترافیک زنده، شدت واقعی حادثه و کیفیت سطح جاده از این امتیاز قابل استنتاج نیستند.";options.appendChild(risk);
-  routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},count=(routeHazards[i]||[]).length,button=document.createElement("button");button.type="button";button.className=i===recommendedRoute?"":"alt";button.textContent=(i===recommendedRoute?"⭐ پیشنهاد نور":"مسیر جایگزین "+(i+1))+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه · ریسک "+routeRiskPoints(i).toFixed(1);button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
+  routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},count=(routeHazards[i]||[]).length,button=document.createElement("button");button.type="button";button.className=i===recommendedRoute?"":"alt";button.textContent=(i===recommendedRoute?"⭐ پیشنهاد نور":"مسیر جایگزین "+(i+1))+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه · گزارش تأییدشده: "+count+" مورد";button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
   drawChoice(recommendedRoute);$("startLiveNav").disabled=false;
   if(rerouteInProgress){rerouteInProgress=false;status("مسیر تازه با موفقیت محاسبه شد؛ ناوبری زنده ادامه پیدا می‌کند.");startLiveNavigation()}
  }catch(e){const failure=e.message;if(rerouteInProgress){rerouteInProgress=false;if(routeChoices.length){startLiveNavigation();status("محاسبه مسیر تازه ناموفق بود؛ مسیر قبلی حفظ شد و پایش ادامه دارد. "+failure)}else status(failure)}else status(failure)}finally{$("route").disabled=false}
