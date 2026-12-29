@@ -13,7 +13,7 @@ new vm.Script(reports,{filename:"lib/navigation-reports.js"});
 for(const term of ["navigation_reports","navigation_report_confirmations","/api/navigation/reports","/confirm","confirmed_count","expires_at","INSERT OR IGNORE","حداکثر ۵ گزارش"])if(!reports.includes(term))throw new Error("Navigation reports API missing "+term);
 for(const term of ["communityReports","reportType","reportDescription","submitReport","refreshReports","loadCommunityReports","canConfirm","تأیید این گزارش","noorMessengerToken"])if(!html.includes(term))throw new Error("Navigation report UI missing "+term);
 for(const term of ["pointToRouteMeters","assessRouteReports","routeHazards","فاصله ۳۰۰ متری","مسیر جایگزین"])if(!html.includes(term))throw new Error("Route hazard comparison missing "+term);
-for(const term of ["startLiveNav","stopLiveNav","watchPosition","distanceToRouteMeters","پیشنهاد نور","document.visibilityState"])if(!html.includes(term))throw new Error("Live navigation feature missing "+term);
+for(const term of ["startLiveNav","stopLiveNav","watchPosition","distanceToRouteMeters","پیشنهاد نور","document.visibilityState","followUser","offRouteThreshold","dragstart"])if(!html.includes(term))throw new Error("Live navigation feature missing "+term);
 for(const term of ["OFF_ROUTE_METERS","OFF_ROUTE_READINGS_REQUIRED","REROUTE_COOLDOWN_MS","distanceFromRoute","offRouteReadings","activeDestination","rerouteInProgress","در حال محاسبه مسیر تازه","ناوبری زنده ادامه پیدا می‌کند","محاسبه مسیر تازه ناموفق بود؛ مسیر قبلی حفظ شد و پایش ادامه دارد"])if(!html.includes(term))throw new Error("Automatic off-route rerouting missing "+term);
 for(const term of ["liveGuidance","liveSpeed","gpsAccuracy","nextManeuverDistance","nextManeuverText","nearestRouteIndex","routeDistanceBetween","updateLiveManeuver","spokenManeuvers","begin_shape_index","۵۰۰ متر دیگر","۱۵۰ متر دیگر","اکنون،"])if(!html.includes(term))throw new Error("Live turn-by-turn guidance missing "+term);
 for(const term of ["driveOverlay","driveInstruction","driveDistance","driveSpeed","driveRemaining","driveAccuracy","driveFullscreen","driveRecenter","driveExit","nav-focus","requestFullscreen","remaining=routeDistanceBetween"])if(!html.includes(term))throw new Error("Full-screen driving interface missing "+term);
@@ -46,7 +46,7 @@ if(plateData.records.length<80||!plateData.records.some(x=>x.code==="72"&&x.lett
 if(plateData.records.some(x=>["39","80","90"].includes(x.code)))throw new Error("Inactive or unverified plate codes should not be shown as active");
 if(idxHtml.includes("compareMajma")||appJs.includes("compareMajma"))throw new Error("Unrequested Majma al-Bayan comparison field remains");
 if(!national.records.some(x=>x.code==="337"&&x.city==="قصرشیرین")||!national.records.some(x=>x.code==="347"&&x.city==="حاجی‌آباد"))throw new Error("National ID conflicting codes 337/347 were not reconciled");
-if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v110")||!sw.includes("noor-data-v10"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
+if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v111")||!sw.includes("noor-data-v10"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
 const iranCities=JSON.parse(fs.readFileSync("public/data/iran-cities.json","utf8"));
 const allCities=iranCities.provinces.flatMap(p=>p.cities);
 if(iranCities.provinces.length!==31||allCities.length!==1252||allCities.filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)).length!==1152)throw new Error("Iran city directory must contain 1252 cities across 31 provinces with 1152 coordinates");
@@ -89,5 +89,5 @@ for(const page of ["translation.html","assistant.html"]){
  const source=fs.readFileSync("public/"+page,"utf8");
  if(!source.includes("file.size>12*1024*1024"))throw new Error(page+" does not enforce 12 MB client upload limit");
 }
-if(!sw.includes('"/research-workbench.html"')||!sw.includes("noor-shell-v110"))throw new Error("Research workbench offline shell cache missing");
+if(!sw.includes('"/research-workbench.html"')||!sw.includes("noor-shell-v111"))throw new Error("Research workbench offline shell cache missing");
 console.log("Navigation features, reports API, live rerouting/guidance, road-safety overlay, and expanded city-code data validated.");
