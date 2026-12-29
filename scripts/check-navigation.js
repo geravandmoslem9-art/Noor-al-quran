@@ -14,6 +14,7 @@ for(const term of ["navigation_reports","navigation_report_confirmations","/api/
 for(const term of ["communityReports","reportType","reportDescription","submitReport","refreshReports","loadCommunityReports","canConfirm","تأیید این گزارش","noorMessengerToken"])if(!html.includes(term))throw new Error("Navigation report UI missing "+term);
 for(const term of ["pointToRouteMeters","assessRouteReports","routeHazards","فاصله ۳۰۰ متری","پیشنهاد بررسی مسیر جایگزین"])if(!html.includes(term))throw new Error("Route hazard comparison missing "+term);
 for(const term of ["startLiveNav","stopLiveNav","watchPosition","distanceToRouteMeters","پیشنهاد نور","document.visibilityState"])if(!html.includes(term))throw new Error("Live navigation feature missing "+term);
+for(const term of ["OFF_ROUTE_METERS","OFF_ROUTE_READINGS_REQUIRED","REROUTE_COOLDOWN_MS","distanceFromRoute","offRouteReadings","activeDestination","rerouteInProgress","در حال محاسبه مسیر تازه","ناوبری زنده ادامه پیدا می‌کند"])if(!html.includes(term))throw new Error("Automatic off-route rerouting missing "+term);
 const server=fs.readFileSync("server.js","utf8");
 if(!server.includes('registerNavigationReportRoutes(app, messengerAuth)'))throw new Error("Navigation report routes are not registered");
 const menu=fs.readFileSync("public/index.html","utf8");
