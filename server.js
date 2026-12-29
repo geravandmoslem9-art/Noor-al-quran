@@ -1002,7 +1002,7 @@ async function askGroqWithImage({ apiKey, instructions, input, imageData }) {
   const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(imageData || "");
   if (!match) throw new Error("تصویر باید JPEG، PNG یا WebP معتبر باشد.");
   const imageBytes = Buffer.from(match[2], "base64");
-  if (!imageBytes.length || imageBytes.length > 12 * 1024 * 1024) throw new Error("حجم تصویر باید حداکثر ۵ مگابایت باشد.");
+  if (!imageBytes.length || imageBytes.length > 12 * 1024 * 1024) throw new Error("حجم تصویر باید حداکثر ۱۲ مگابایت باشد.");
   const providers = [];
   if (process.env.GROQ_API_KEY || apiKey) providers.push({name:"Groq",key:process.env.GROQ_API_KEY || apiKey,url:"https://api.groq.com/openai/v1/chat/completions",model:process.env.GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct"});
   if (process.env.OPENROUTER_API_KEY) providers.push({name:"OpenRouter",key:process.env.OPENROUTER_API_KEY,url:"https://openrouter.ai/api/v1/chat/completions",model:process.env.OPENROUTER_VISION_MODEL || "google/gemini-2.0-flash-001"});
