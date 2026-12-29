@@ -45,6 +45,18 @@
       "short_name": "احادیث",
       "url": "/hadith-library.html",
       "description": "جست‌وجو در کتابخانه حدیثی"
+    },
+    {
+      "name": "تلویزیون نور",
+      "short_name": "تلویزیون",
+      "url": "/television.html",
+      "description": "دسترسی به شبکه‌های زنده و راهنمای اینترنت کم‌سرعت"
+    },
+    {
+      "name": "استخاره آوینی",
+      "short_name": "استخاره",
+      "url": "/istikhara-aviny.html",
+      "description": "ورود به صفحه استخاره قرآن سایت شهید آوینی"
     }
   ],
   "icons": [
