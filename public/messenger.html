@@ -236,17 +236,24 @@ $("pickDeviceContacts").addEventListener("click", async () => {
      });
    }catch(e){$("storyList").textContent=e.message}
  }
- function openStory(story){
+ let activeStoryObjectUrl=null;
+ async function openStory(story){
    const viewer=$("storyViewer"),content=$("storyViewerContent");content.textContent="";
+   viewer.classList.remove("hidden");
+   if(activeStoryObjectUrl){URL.revokeObjectURL(activeStoryObjectUrl);activeStoryObjectUrl=null}
    if(story.media_url&&story.media_type){
-     const media=document.createElement(story.media_type.startsWith("video/")?"video":"img");media.src=story.media_url;
-     if(media.tagName==="VIDEO"){media.controls=true;media.autoplay=true;media.playsInline=true}content.appendChild(media);
+     try{
+       const response=await fetch(story.media_url,{headers:{"Authorization":"Bearer "+token()}});
+       if(!response.ok)throw new Error("رسانه استوری دریافت نشد.");
+       const blob=await response.blob();activeStoryObjectUrl=URL.createObjectURL(blob);
+       const media=document.createElement(story.media_type.startsWith("video/")?"video":"img");media.src=activeStoryObjectUrl;
+       if(media.tagName==="VIDEO"){media.controls=true;media.autoplay=true;media.playsInline=true}content.appendChild(media);
+     }catch(error){const p=document.createElement("p");p.textContent=error.message;content.appendChild(p)}
    }
    if(story.body){const caption=document.createElement("p");caption.textContent=story.body;content.appendChild(caption)}
    const meta=document.createElement("p");meta.textContent=(story.phone_e164||"کاربر")+" · پایان "+new Date(story.expires_at).toLocaleString("fa-IR");content.appendChild(meta);
-   viewer.classList.remove("hidden");
  }
- $("closeStoryViewer").addEventListener("click",()=>{$("storyViewer").classList.add("hidden");const v=$("storyViewerContent").querySelector("video");if(v)v.pause()});
+ $("closeStoryViewer").addEventListener("click",()=>{$("storyViewer").classList.add("hidden");const v=$("storyViewerContent").querySelector("video");if(v)v.pause();if(activeStoryObjectUrl){URL.revokeObjectURL(activeStoryObjectUrl);activeStoryObjectUrl=null}});
  $("refreshStories").addEventListener("click",loadStories);
  let recorder=null,voiceChunks=[];
  $("recordVoice").addEventListener("click",async()=>{
