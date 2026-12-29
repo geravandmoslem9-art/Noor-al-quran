@@ -6,9 +6,10 @@
 </style></head><body>
 <header><a href="/"><strong>۞ نورالقرآن</strong></a><strong>🧭 نقشه و مسیریاب هوشمند نور</strong></header>
 <div class="layout"><aside class="panel">
-<h1>مسیریاب ایران</h1><p class="muted">نقشه خیابان‌ها، جست‌وجوی مکان، مسیر خودرو/پیاده/دوچرخه و لایه خطوط حمل‌ونقل عمومی بر پایه داده‌های نقشه باز.</p>
-<div class="field"><label for="city">انتخاب شهر</label><select id="city">
-<option value="35.6997,51.3370,12">تهران</option><option value="36.2972,59.6067,12">مشهد</option><option value="32.6546,51.6680,12">اصفهان</option><option value="29.5918,52.5837,12">شیراز</option><option value="38.0800,46.2919,12">تبریز</option><option value="35.8400,50.9391,12">کرج</option><option value="34.6416,50.8746,12">قم</option><option value="31.3183,48.6706,12">اهواز</option><option value="34.3142,47.0650,12">کرمانشاه</option><option value="37.5527,45.0761,12">ارومیه</option><option value="37.2808,49.5832,12">رشت</option><option value="31.8974,54.3569,12">یزد</option><option value="30.2839,57.0834,12">کرمان</option><option value="27.1865,56.2808,12">بندرعباس</option><option value="28.9684,50.8385,12">بوشهر</option><option value="33.4878,48.3558,12">خرم‌آباد</option><option value="36.5633,53.0601,12">ساری</option><option value="35.6892,51.3890,12">مرکز تهران</option></select></div>
+<h1>مسیریاب ایران</h1><p class="muted">مسیریابی سراسری برای شهرها، شهرستان‌ها، روستاها و جاده‌های ایران؛ جست‌وجوی مکان و مسیر خودرو/پیاده/دوچرخه بر پایه داده‌های نقشه باز.</p>
+<div class="field"><label for="city">انتخاب محدوده نقشه</label><select id="city">
+<option value="32.4279,53.6880,5">نمای کلی سراسر ایران</option>
+<option value="35.6997,51.3370,12">تهران</option><option value="36.2972,59.6067,12">مشهد، خراسان رضوی</option><option value="32.6546,51.6680,12">اصفهان</option><option value="29.5918,52.5837,12">شیراز، فارس</option><option value="38.0800,46.2919,12">تبریز، آذربایجان شرقی</option><option value="35.8400,50.9391,12">کرج، البرز</option><option value="34.6416,50.8746,12">قم</option><option value="31.3183,48.6706,12">اهواز، خوزستان</option><option value="34.3142,47.0650,12">کرمانشاه</option><option value="37.5527,45.0761,12">ارومیه، آذربایجان غربی</option><option value="37.2808,49.5832,12">رشت، گیلان</option><option value="31.8974,54.3569,12">یزد</option><option value="30.2839,57.0834,12">کرمان</option><option value="27.1865,56.2808,12">بندرعباس، هرمزگان</option><option value="28.9684,50.8385,12">بوشهر</option><option value="33.4878,48.3558,12">خرم‌آباد، لرستان</option><option value="36.5633,53.0601,12">ساری، مازندران</option><option value="32.3256,50.8644,12">شهرکرد، چهارمحال و بختیاری</option><option value="32.8663,59.2211,12">بیرجند، خراسان جنوبی</option><option value="37.4602,57.3139,12">بجنورد، خراسان شمالی</option><option value="35.3149,46.9988,12">سنندج، کردستان</option><option value="36.6736,48.4787,12">زنجان</option><option value="34.7989,48.5150,12">همدان</option><option value="29.4963,60.8629,12">زاهدان، سیستان و بلوچستان</option><option value="34.0917,49.6892,12">اراک، مرکزی</option><option value="36.2688,50.0041,12">قزوین</option><option value="30.6682,50.2055,12">یاسوج، کهگیلویه و بویراحمد</option><option value="27.1865,56.2808,12">بندرعباس</option><option value="32.8663,59.2211,12">بیرجند</option><option value="37.4602,57.3139,12">بجنورد</option><option value="35.5769,53.3970,12">سمنان</option><option value="36.5633,53.0601,12">ساری</option></select><p class="notice">برای هر شهر، شهرستان، روستا یا نشانی در ایران، نام را در جست‌وجو وارد کنید؛ لازم نیست در فهرست بالا باشد.</p></div>
 <div class="field"><label for="search">جست‌وجوی مکان یا نشانی</label><div class="row"><input id="search" placeholder="مثلاً میدان آزادی تهران"><button id="find">جست‌وجو</button></div></div>
 <div class="field"><label>مسیریابی</label><input id="from" placeholder="مبدأ (نشانی یا نام مکان)"><div style="height:7px"></div><input id="to" placeholder="مقصد (نشانی یا نام مکان)"></div>
 <div class="field"><label for="mode">شیوه حرکت</label><select id="mode"><option value="auto">خودرو</option><option value="pedestrian">پیاده</option><option value="bicycle">دوچرخه</option></select></div>
@@ -16,26 +17,32 @@
 <div class="field"><strong style="font-size:13px">نمایش حمل‌ونقل عمومی در محدوده نقشه</strong><div class="actions"><button id="metro" class="alt">نمایش مترو</button><button id="brt" class="alt">نمایش اتوبوس / BRT</button><button id="both" class="alt">هر دو لایه</button></div><p class="notice"><span class="dot metro"></span>مترو <span class="dot bus"></span>اتوبوس و BRT</p></div>
 <div id="status" class="status" role="status" aria-live="polite">برای شروع، شهر را انتخاب یا مبدأ و مقصد را وارد کنید.</div>
 <ol id="steps" class="route-steps"></ol>
-<p class="notice">دقت خطوط مترو و اتوبوس به میزان ثبت اطلاعات در OpenStreetMap بستگی دارد؛ به‌ویژه مسیرهای BRT ممکن است در بعضی شهرها ناقص یا ثبت‌نشده باشند. زمان مسیر تخمینی است و ترافیک زنده، تصادف و انسداد لحظه‌ای را تضمین نمی‌کند. برای ناوبری ایمن، تابلوها و مقررات محلی را رعایت کنید.</p>
+<p class="notice">مسیریابی برای تمام نقاط ایران که داده راه قابل استفاده داشته باشند قابل درخواست است؛ پوشش و کیفیت مسیر به داده نقشه هر منطقه بستگی دارد. دقت خطوط مترو و اتوبوس به میزان ثبت اطلاعات در OpenStreetMap بستگی دارد؛ به‌ویژه مسیرهای BRT ممکن است در بعضی شهرها ناقص یا ثبت‌نشده باشند. زمان مسیر تخمینی است و ترافیک زنده، تصادف و انسداد لحظه‌ای را تضمین نمی‌کند. برای ناوبری ایمن، تابلوها و مقررات محلی را رعایت کنید.</p>
 <p class="notice">نقشه: © OpenStreetMap contributors. مسیریابی: Valhalla. جست‌وجو: Photon. سرویس‌های عمومی ممکن است محدودیت نرخ یا قطعی داشته باشند.</p>
 </aside><main class="map-wrap"><div id="map" aria-label="نقشه ایران"></div></main></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const map=L.map("map").setView([35.6997,51.337],12);
+const map=L.map("map").setView([32.4279,53.6880],5);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.85}}).addTo(map);
 const transitLayer=L.layerGroup().addTo(map);
 let markers=[],userMarker=null,activeTransit={metro:true,bus:true};
 function status(s){$("status").textContent=s}
 function clearRoute(){$("steps").textContent="";routeLayer.clearLayers()}
-function cityChange(){const a=$("city").value.split(",").map(Number);map.setView([a[0],a[1]],a[2]);}
+function cityChange(){const a=$("city").value.split(",").map(Number);map.setView([a[0],a[1]],a[2]);status(a[2]===5?"نمای کلی ایران؛ برای مسیریابی هر شهر یا نشانی را در مبدأ و مقصد بنویسید.":"محدوده نقشه تغییر کرد. برای مسیریابی می‌توانید هر نشانی در ایران را وارد کنید.");}
 $("city").addEventListener("change",cityChange);
 async function geocode(q){
- const url="https://photon.komoot.io/api/?q="+encodeURIComponent(q+", Iran")+"&lang=fa&limit=1";
- const r=await fetch(url);if(!r.ok)throw Error("جست‌وجوی مکان در دسترس نیست");
- const j=await r.json();const f=j.features?.[0];if(!f)throw Error("مکان پیدا نشد؛ نام شهر و نشانی را دقیق‌تر بنویسید");
+ const coordinate=q.match(/^\\s*(-?\\d+(?:\\.\\d+)?)\\s*[,، ]\\s*(-?\\d+(?:\\.\\d+)?)\\s*$/);
+ if(coordinate){const lat=Number(coordinate[1]),lon=Number(coordinate[2]);if(Math.abs(lat)<=90&&Math.abs(lon)<=180)return {lat,lon,name:q};}
+ const queries=[q+", Iran",q];let f=null;
+ for(const term of queries){
+  const url="https://photon.komoot.io/api/?q="+encodeURIComponent(term)+"&lang=fa&limit=5";
+  const r=await fetch(url);if(!r.ok)throw Error("جست‌وجوی مکان در دسترس نیست");
+  const j=await r.json();f=(j.features||[]).find(x=>{const cc=x.properties?.countrycode;return !cc||cc==="IR"})||j.features?.[0];if(f)break;
+ }
+ if(!f)throw Error("مکان پیدا نشد؛ نام شهر، روستا یا نشانی را دقیق‌تر بنویسید");
  return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],name:[f.properties.name,f.properties.city,f.properties.state].filter(Boolean).join("، ")};
 }
 function markerAt(p,label){const m=L.marker([p.lat,p.lon]).addTo(map).bindPopup(label);markers.push(m);return m}
