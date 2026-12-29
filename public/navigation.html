@@ -251,6 +251,15 @@ $("route").addEventListener("click",async()=>{
  }
  return best;
 }
+function reportRiskWeight(report){
+ const base={road_closed:15,accident:12,hazard:8,roadwork:5,traffic:4,police:1}[report.type]||3;
+ const age=Math.max(0,Date.now()-Date.parse(report.createdAt||""));
+ const freshness=Number.isFinite(age)?Math.max(.35,1-age/(90*60*1000)):.6;
+ return Math.round(base*freshness*10)/10;
+}
+function routeRiskPoints(index){
+ return (routeHazards[index]||[]).reduce((sum,report)=>sum+reportRiskWeight(report),0);
+}
 async function assessRouteReports(){
  routeHazards=routeChoices.map(()=>[]);
  const token=reportToken();if(!token){routeRiskNote="برای بررسی گزارش‌های مردمی، ابتدا وارد پیام‌رسان شوید.";return}
@@ -268,10 +277,10 @@ async function assessRouteReports(){
    const coords=decode6(trip.legs[0].shape);
    routeHazards[index]=verified.filter(report=>pointToRouteMeters(report,coords)<=300);
   });
-  const min=Math.min(...routeHazards.map(x=>x.length));
-  const safer=routeHazards.findIndex((x,i)=>i!==0&&x.length<routeHazards[0].length&&x.length===min);
-  routeRiskNote=verified.length?"گزارش‌های تأییدشده تا فاصله ۳۰۰ متری مسیر بررسی شدند. این داده‌ها کامل یا لحظه‌ای نیستند.":"گزارش تأییدشده‌ای در محدوده مسیر پیدا نشد؛ نبود گزارش به معنی نبود خطر نیست.";
-  if(safer>=0)routeRiskNote+=" پیشنهاد بررسی مسیر جایگزین "+(safer+1)+" را می‌دهیم؛ "+routeHazards[0].length+" گزارش نزدیک مسیر اصلی در برابر "+routeHazards[safer].length+" گزارش.";
+  const mainRisk=routeRiskPoints(0);
+  const safer=routeChoices.findIndex((trip,i)=>i!==0&&routeRiskPoints(i)<mainRisk);
+  routeRiskNote=verified.length?"فقط گزارش‌های تأییدشده بررسی شدند؛ امتیاز خطر بر اساس نوع رویداد و تازگی گزارش، در فاصله ۳۰۰ متری مسیر محاسبه شده است. این داده‌ها کامل یا ترافیک زنده نیستند.":"گزارش تأییدشده‌ای در محدوده مسیر پیدا نشد؛ نبود گزارش به معنی نبود خطر نیست.";
+  if(safer>=0)routeRiskNote+=" مسیر جایگزین "+(safer+1)+" گزارش خطر وزن‌دار کمتری دارد ("+routeRiskPoints(safer).toFixed(1)+" در برابر "+mainRisk.toFixed(1)+").";
  }catch(error){routeRiskNote="بررسی گزارش‌های مسیر ناموفق بود؛ مسیرها بدون این داده‌ها نمایش داده می‌شوند."}
 }
 function drawChoice(index){
@@ -288,11 +297,11 @@ function drawChoice(index){
    $("speakAll").disabled=!(leg.maneuvers||[]).length;
   }
   await assessRouteReports();
-  const routeScore=(trip,index)=>Math.round(((trip.summary||trip.legs[0].summary||{}).time||0)/60)+(routeHazards[index]||[]).length*8;
+  const routeScore=(trip,index)=>Math.round(((trip.summary||trip.legs[0].summary||{}).time||0)/60)+routeRiskPoints(index)*1.5;
   recommendedRoute=routeChoices.reduce((best,trip,index)=>routeScore(trip,index)<routeScore(routeChoices[best],best)?index:best,0);
   const options=$("routeOptions");options.textContent="";
-  const risk=document.createElement("p");risk.className="notice";risk.textContent=routeRiskNote+" پیشنهاد نور بر پایه زمان تخمینی سرویس مسیر‌یابی و تعداد گزارش‌های تأییدشده نزدیک مسیر محاسبه شده است؛ ترافیک زنده و کیفیت سطح جاده در این امتیاز لحاظ نمی‌شوند.";options.appendChild(risk);
-  routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},count=(routeHazards[i]||[]).length,button=document.createElement("button");button.type="button";button.className=i===recommendedRoute?"":"alt";button.textContent=(i===recommendedRoute?"⭐ پیشنهاد نور":"مسیر جایگزین "+(i+1))+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه"+(count?" · ⚠ "+count:" · بدون گزارش نزدیک");button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
+  const risk=document.createElement("p");risk.className="notice";risk.textContent=routeRiskNote+" پیشنهاد نور یک برآورد کمکی است: زمان تخمینی مسیر به‌علاوه جریمه وزن‌دار خطرها؛ ترافیک زنده، شدت واقعی حادثه و کیفیت سطح جاده از این امتیاز قابل استنتاج نیستند.";options.appendChild(risk);
+  routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},count=(routeHazards[i]||[]).length,button=document.createElement("button");button.type="button";button.className=i===recommendedRoute?"":"alt";button.textContent=(i===recommendedRoute?"⭐ پیشنهاد نور":"مسیر جایگزین "+(i+1))+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه · ریسک "+routeRiskPoints(i).toFixed(1);button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
   drawChoice(recommendedRoute);$("startLiveNav").disabled=false;
   if(rerouteInProgress){rerouteInProgress=false;status("مسیر تازه با موفقیت محاسبه شد؛ ناوبری زنده ادامه پیدا می‌کند.");startLiveNavigation()}
  }catch(e){const failure=e.message;if(rerouteInProgress){rerouteInProgress=false;if(routeChoices.length){startLiveNavigation();status("محاسبه مسیر تازه ناموفق بود؛ مسیر قبلی حفظ شد و پایش ادامه دارد. "+failure)}else status(failure)}else status(failure)}finally{$("route").disabled=false}
