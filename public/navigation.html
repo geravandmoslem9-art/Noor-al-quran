@@ -178,8 +178,9 @@ const reportLabels={traffic:"ترافیک سنگین",accident:"تصادف",road
 function renderReport(report){
  const marker=L.circleMarker([report.lat,report.lon],{radius:8,color:"#9a3412",fillColor:"#f97316",fillOpacity:.85}).addTo(reportLayer);
  const box=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("p"),meta=document.createElement("small");
- title.textContent=report.label||reportLabels[report.type]||"گزارش مسیر";desc.textContent=report.description||"بدون توضیح";meta.textContent="تأیید کاربران: "+report.confirmations+" · پایان اعتبار: "+new Date(report.expiresAt).toLocaleTimeString("fa-IR");
+ title.textContent=(report.status==="pending"?"در انتظار تأیید · ":"")+ (report.label||reportLabels[report.type]||"گزارش مسیر");desc.textContent=report.description||"بدون توضیح";meta.textContent="تأیید کاربران: "+report.confirmations+" از ۲ · پایان اعتبار: "+new Date(report.expiresAt).toLocaleTimeString("fa-IR");
  box.append(title,desc,meta);
+ if(report.canConfirm){const button=document.createElement("button");button.type="button";button.textContent="تأیید این گزارش";button.style.marginTop="8px";button.addEventListener("click",async()=>{button.disabled=true;try{const response=await fetch("/api/navigation/reports/"+encodeURIComponent(report.id)+"/confirm",{method:"POST",headers:{Authorization:"Bearer "+reportToken()}});const data=await response.json();if(!response.ok)throw Error(data.error||"تأیید انجام نشد.");reportMessage(data.message);loadCommunityReports()}catch(error){reportMessage(error.message);button.disabled=false}});box.append(button)}
  marker.bindPopup(box);
 }
 async function loadCommunityReports(){
