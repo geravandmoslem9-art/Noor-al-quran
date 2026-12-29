@@ -415,7 +415,8 @@ async function loadCommunityReports(){
   if(response.status===401){reportAuthMessage();return}
   if(!response.ok)throw Error(data.error||"دریافت گزارش‌ها ناموفق بود.");
   reportLayer.clearLayers();(data.reports||[]).forEach(renderReport);
-  $("myPendingReports").textContent=(data.reports||[]).length?"گزارش‌های تأییدشده این محدوده روی نقشه نمایش داده شدند.":"در این محدوده گزارش تأییدشده و معتبری ثبت نشده است.";
+  const checkedAt=new Date().toLocaleTimeString("fa-IR");
+  $("myPendingReports").textContent=((data.reports||[]).length?"گزارش‌های تأییدشده این محدوده روی نقشه نمایش داده شدند.":"در این محدوده گزارش تأییدشده و معتبری ثبت نشده است.")+" · آخرین بررسی: "+checkedAt;
  }catch(error){reportMessage(error.message)}
 }
 function scheduleReportRefresh(){clearTimeout(reportFetchTimer);reportFetchTimer=setTimeout(loadCommunityReports,650)}
@@ -434,7 +435,19 @@ $("submitReport").addEventListener("click",async()=>{
 });
 $("refreshReports").addEventListener("click",loadCommunityReports);
 map.on("moveend",scheduleReportRefresh);
+// Refresh verified community hazards periodically while the page is visible.
+// This is crowd-report freshness, not a substitute for an official live-traffic feed.
+let reportPollTimer=null;
+function startReportPolling(){
+ if(reportPollTimer!==null)clearInterval(reportPollTimer);
+ reportPollTimer=setInterval(()=>{
+  if(document.visibilityState==="visible")loadCommunityReports();
+ },30000);
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible")loadCommunityReports();
+});
+startReportPolling();
 loadCommunityReports();
-map.on("moveend",()=>{});
 })();
 </script></body></html>
