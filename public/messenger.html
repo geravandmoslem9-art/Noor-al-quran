@@ -124,7 +124,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
      const selected=await navigator.contacts.select(["name","tel"],{multiple:true});
      const contacts=[];
      for(const item of selected) for(const phoneValue of (item.tel||[])) {
-       const phone=String(phoneValue||"").replace(/[\\s().-]/g,"");
+       const phone=String(phoneValue||"").replace(/[\s().-]/g,"");
        if(phone.startsWith("+")) contacts.push({name:(item.name||[])[0]||"",phone});
      }
      if(!contacts.length){box.textContent="شماره‌ای با قالب بین‌المللی (+کد کشور) از انتخاب شما دریافت نشد.";return}
