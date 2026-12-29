@@ -153,8 +153,9 @@ function startLiveNavigation(){
    }else userMarker.setLatLng([p.lat,p.lon]);
    const activeCoords=decode6(routeChoices[selectedRoute]?.legs?.[0]?.shape||"");
    const distanceFromRoute=activeCoords.length>1?distanceToRouteMeters(p,activeCoords):Infinity;
-   if(accuracy<=80&&distanceFromRoute>OFF_ROUTE_METERS)offRouteReadings++;
-   else if(distanceFromRoute<OFF_ROUTE_METERS*.65||accuracy>80)offRouteReadings=0;
+   const offRouteThreshold=Math.max(OFF_ROUTE_METERS,Math.min(150,accuracy*1.5));
+   if(accuracy<=80&&distanceFromRoute>offRouteThreshold)offRouteReadings++;
+   else if(distanceFromRoute<offRouteThreshold*.65||accuracy>80)offRouteReadings=0;
    if(activeCoords.length>1&&accuracy<=80)updateLiveManeuver(p,activeCoords,routeChoices[selectedRoute]?.legs?.[0]?.maneuvers||[]);
    const center=map.getCenter(),centerDistance=Math.hypot((center.lat-p.lat)*110540,(center.lng-p.lon)*111320*Math.cos(p.lat*Math.PI/180));
    if(followUser&&centerDistance>35)map.panTo([p.lat,p.lon],{animate:true,duration:.35});
