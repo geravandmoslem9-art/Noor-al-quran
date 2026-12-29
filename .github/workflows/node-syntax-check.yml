@@ -34,5 +34,7 @@ jobs:
         run: node scripts/check-encyclopedia.js
       - name: Validate Ayat al-Kursi page
         run: node scripts/check-ayat-al-kursi.js
+      - name: Validate market rates and travel pages
+        run: node scripts/check-market-travel.js
       - name: Check hadith importer syntax
         run: node --check lib/primary-hadith-importer.js
