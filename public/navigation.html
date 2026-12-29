@@ -75,7 +75,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const map=L.map("map").setView([32.4279,53.6880],5);
+const map=L.map("map").setView([32.4279,53.6880],5);\nmap.on("dragstart",()=>{followUser=false});
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).addTo(map);
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0,recommendedRoute=0;
@@ -83,7 +83,7 @@ let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),ac
  const roadSafetyLayer=L.layerGroup().addTo(map);let roadSafetyVisible=false,speedCameraPoints=[],spokenSpeedCameras=new Set();
 const OFF_ROUTE_METERS=65,OFF_ROUTE_READINGS_REQUIRED=3,REROUTE_COOLDOWN_MS=20000;
 const transitLayer=L.layerGroup().addTo(map);
-let markers=[],userMarker=null,activeTransit={metro:true,bus:true};
+let markers=[],userMarker=null,activeTransit={metro:true,bus:true},followUser=true;
 function status(s){$("status").textContent=s}
 function distanceToRouteMeters(point,coords){
  const cos=Math.cos(point.lat*Math.PI/180);let best=Infinity;
@@ -121,7 +121,7 @@ $("driveFullscreen").addEventListener("click",async()=>{
 $("driveExit").addEventListener("click",exitDriveFocus);
 $("driveRecenter").addEventListener("click",()=>{
  if(!userMarker){status("هنوز موقعیت GPS دریافت نشده است.");return;}
- map.setView(userMarker.getLatLng(),Math.max(17,map.getZoom()),{animate:true});
+ followUser=true;map.setView(userMarker.getLatLng(),Math.max(17,map.getZoom()),{animate:true});
 });
 document.addEventListener("fullscreenchange",()=>setTimeout(()=>map.invalidateSize(),150));
 function stopLiveNavigation(){
@@ -137,7 +137,7 @@ function startLiveNavigation(){
  if(!navigator.geolocation){status("موقعیت‌یابی این دستگاه در دسترس نیست. مجوز مکان و GPS گوشی را بررسی کنید.");return}
  if(!window.isSecureContext){status("برای ناوبری زنده، صفحه باید از اتصال امن HTTPS باز شود.");return}
  if(liveWatchId!==null){status("ناوبری زنده از قبل فعال است.");return}
- spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();offRouteReadings=0;currentRouteProgress=0;showDriveOverlay(true);
+ spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();offRouteReadings=0;currentRouteProgress=0;followUser=true;showDriveOverlay(true);
  $("startLiveNav").disabled=true;$("stopLiveNav").disabled=false;
  status("درخواست موقعیت دقیق GPS؛ لطفاً مجوز مکان را برای نور فعال کنید…");
  requestScreenWakeLock();
@@ -157,7 +157,7 @@ function startLiveNavigation(){
    else if(distanceFromRoute<OFF_ROUTE_METERS*.65||accuracy>80)offRouteReadings=0;
    if(activeCoords.length>1&&accuracy<=80)updateLiveManeuver(p,activeCoords,routeChoices[selectedRoute]?.legs?.[0]?.maneuvers||[]);
    const center=map.getCenter(),centerDistance=Math.hypot((center.lat-p.lat)*110540,(center.lng-p.lon)*111320*Math.cos(p.lat*Math.PI/180));
-   if(centerDistance>35)map.panTo([p.lat,p.lon],{animate:true,duration:.35});
+   if(followUser&&centerDistance>35)map.panTo([p.lat,p.lon],{animate:true,duration:.35});
    if(offRouteReadings>=OFF_ROUTE_READINGS_REQUIRED&&activeDestination&&!rerouteInProgress&&Date.now()-lastAutoRerouteAt>REROUTE_COOLDOWN_MS){
     offRouteReadings=0;lastAutoRerouteAt=Date.now();rerouteInProgress=true;
     $("from").value=p.lat.toFixed(6)+","+p.lon.toFixed(6);
