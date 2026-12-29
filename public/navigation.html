@@ -244,7 +244,9 @@ $("route").addEventListener("click",async()=>{
  const a=$("from").value.trim(),b=$("to").value.trim();if(!a||!b){status("لطفاً مبدأ و مقصد را وارد کنید.");return}
  $("route").disabled=true;stopLiveNavigation();status("در حال یافتن مبدأ و مقصد…");
  try{
-  const o=await geocode(a,"مبدأ");const d=await geocode(b,"مقصد");
+  const originParts=a.split(",").map(Number);
+  const o=rerouteInProgress&&originParts.length===2&&originParts.every(Number.isFinite)?{lat:originParts[0],lon:originParts[1],name:"موقعیت فعلی"}:await geocode(a,"مبدأ");
+  const d=rerouteInProgress&&activeDestination?activeDestination:await geocode(b,"مقصد");
   activeDestination=d;
   status("در حال محاسبه مسیر…");
   const payload={locations:[{lat:o.lat,lon:o.lon},{lat:d.lat,lon:d.lon}],costing:$("mode").value,units:"kilometers",language:"en-US",alternates:2};
