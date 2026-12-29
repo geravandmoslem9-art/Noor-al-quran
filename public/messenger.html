@@ -17,7 +17,7 @@ label{display:block;font-weight:bold;margin:10px 0 4px}input,select{width:100%;p
 button{border:0;border-radius:10px;padding:12px 18px;background:#176344;color:#fff;font:inherit;font-weight:bold;cursor:pointer;margin-top:12px}
 button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.notice{padding:12px;border-radius:10px;background:#f2f6ef;margin-top:12px;white-space:pre-wrap}.hidden{display:none}
 @media(max-width:520px){.row{grid-template-columns:1fr}.card{padding:17px}}
-</style></head>
+.story-strip{display:flex;gap:12px;overflow-x:auto;align-items:flex-start}.story-chip{min-width:112px;max-width:112px;border:1px solid #d6e4d5;border-radius:14px;padding:8px;background:#f8faf6;cursor:pointer;text-align:center}.story-chip img,.story-chip video{width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #27845b}.story-chip span{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.story-viewer{position:fixed;inset:0;z-index:9999;background:#07110ddd;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;color:#fff}.story-viewer.hidden{display:none}.story-viewer button{align-self:flex-end;background:#fff;color:#174b37}.story-viewer img,.story-viewer video{max-width:min(94vw,620px);max-height:78vh;border-radius:16px}.story-viewer p{max-width:620px;text-align:center}</style></head>
 <body>
 <header><a href="/"><strong>۞ نورالقرآن</strong></a><h1>💬 پیام‌رسان نورالقرآن</h1></header>
 <main class="wrap">
@@ -41,7 +41,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 </section>
 <section class="card hidden" id="chatPanel">
 <h2>گفت‌وگوهای من</h2>
-<div class="card"><h3>استوری‌های ۲۴ ساعته</h3><div class="row"><input id="storyText" maxlength="500" placeholder="چه خبر؟ (حداکثر ۵۰۰ نویسه)"><button id="postStory" type="button">ثبت استوری</button><button id="refreshStories" type="button">نمایش استوری‌ها</button></div><div id="storyList" class="notice">استوری‌های فعال اینجا نمایش داده می‌شوند.</div></div>
+<div class="card"><h3>استوری‌های ۲۴ ساعته</h3><p class="muted">عکس، ویدئو یا متن؛ هر استوری پس از ۲۴ ساعت خودکار منقضی می‌شود.</p><input id="storyText" maxlength="500" placeholder="متن کوتاه روی استوری (اختیاری)"><input id="storyMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><div class="row"><button id="postStory" type="button">انتشار استوری</button><button id="refreshStories" type="button">به‌روزرسانی</button></div><div id="storyList" class="story-strip notice">استوری‌های فعال اینجا نمایش داده می‌شوند.</div><div id="storyViewer" class="story-viewer hidden"><button id="closeStoryViewer" type="button">بستن ×</button><div id="storyViewerContent"></div></div></div>
 <div class="row">
 
  <section class="card" id="safetyCard">
@@ -209,8 +209,44 @@ $("pickDeviceContacts").addEventListener("click", async () => {
  });
 
 
- $("postStory").addEventListener("click",async()=>{const text=$("storyText").value.trim();if(!text)return show("متن استوری را بنویسید.");try{await api("/api/messenger/stories",{method:"POST",body:JSON.stringify({text})});$("storyText").value="";show("استوری شما تا ۲۴ ساعت نمایش داده می‌شود.");await loadStories()}catch(e){show(e.message)}});
- async function loadStories(){try{const d=await api("/api/messenger/stories"),box=$("storyList");box.textContent="";if(!d.stories.length){box.textContent="استوری فعالی وجود ندارد.";return}d.stories.forEach(s=>{const p=document.createElement("p");p.textContent=s.phone_e164+" : "+s.body+" · پایان "+new Date(s.expires_at).toLocaleString();box.appendChild(p)})}catch(e){$("storyList").textContent=e.message}}
+ $("postStory").addEventListener("click",async()=>{
+   const text=$("storyText").value.trim(),input=$("storyMedia"),file=input.files&&input.files[0],button=$("postStory");
+   if(!text&&!file)return show("برای استوری، متن یا یک عکس/ویدئو انتخاب کنید.");
+   if(file&&file.size>30*1024*1024)return show("حداکثر حجم استوری ۳۰ مگابایت است.");
+   button.disabled=true;
+   try{
+     if(file){
+       const response=await fetch("/api/messenger/stories/media",{method:"POST",headers:{"Authorization":"Bearer "+token(),"Content-Type":"application/octet-stream","X-File-Name":encodeURIComponent(file.name),"X-File-Type":file.type,"X-Story-Text":encodeURIComponent(text)},body:file});
+       const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"انتشار استوری انجام نشد.");
+     }else await api("/api/messenger/stories",{method:"POST",body:JSON.stringify({text})});
+     $("storyText").value="";input.value="";show("استوری منتشر شد و تا ۲۴ ساعت نمایش داده می‌شود.");await loadStories();
+   }catch(e){show(e.message)}finally{button.disabled=false}
+ });
+ async function loadStories(){
+   try{
+     const d=await api("/api/messenger/stories"),box=$("storyList");box.textContent="";
+     if(!d.stories.length){box.textContent="استوری فعالی وجود ندارد.";return}
+     d.stories.forEach(s=>{
+       const chip=document.createElement("button");chip.type="button";chip.className="story-chip";
+       if(s.media_url&&s.media_type&&s.media_type.startsWith("image/")){const img=document.createElement("img");img.src=s.media_url;img.alt="استوری";chip.appendChild(img)}
+       else if(s.media_url){const video=document.createElement("video");video.src=s.media_url;video.muted=true;video.playsInline=true;chip.appendChild(video)}
+       else{const avatar=document.createElement("span");avatar.textContent="✦";avatar.style.fontSize="34px";chip.appendChild(avatar)}
+       const name=document.createElement("span");name.textContent=s.phone_e164||"کاربر نورالقرآن";chip.appendChild(name);
+       chip.addEventListener("click",()=>openStory(s));box.appendChild(chip);
+     });
+   }catch(e){$("storyList").textContent=e.message}
+ }
+ function openStory(story){
+   const viewer=$("storyViewer"),content=$("storyViewerContent");content.textContent="";
+   if(story.media_url&&story.media_type){
+     const media=document.createElement(story.media_type.startsWith("video/")?"video":"img");media.src=story.media_url;
+     if(media.tagName==="VIDEO"){media.controls=true;media.autoplay=true;media.playsInline=true}content.appendChild(media);
+   }
+   if(story.body){const caption=document.createElement("p");caption.textContent=story.body;content.appendChild(caption)}
+   const meta=document.createElement("p");meta.textContent=(story.phone_e164||"کاربر")+" · پایان "+new Date(story.expires_at).toLocaleString("fa-IR");content.appendChild(meta);
+   viewer.classList.remove("hidden");
+ }
+ $("closeStoryViewer").addEventListener("click",()=>{$("storyViewer").classList.add("hidden");const v=$("storyViewerContent").querySelector("video");if(v)v.pause()});
  $("refreshStories").addEventListener("click",loadStories);
  let recorder=null,voiceChunks=[];
  $("recordVoice").addEventListener("click",async()=>{
