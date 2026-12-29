@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#174b37"><title>نقشه و مسیریاب هوشمند نور</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f4f7f2;color:#20382c}header{background:#174b37;color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}header a{color:white;text-decoration:none}.layout{display:grid;grid-template-columns:350px minmax(0,1fr);height:calc(100dvh - 54px);min-height:580px}.panel{padding:14px;overflow:auto;background:#fff;border-left:1px solid #dfe8dc}.panel h1{font-size:19px;margin:0 0 6px}.muted{color:#718075;font-size:12px;line-height:1.8}.field{margin:10px 0}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px}.field input,.field select{width:100%;padding:11px;border:1px solid #cad7c8;border-radius:10px;font:inherit;background:white}.row{display:flex;gap:7px}.row>*{flex:1;min-width:0}button{border:0;border-radius:10px;padding:10px 12px;font:inherit;font-weight:bold;background:#176344;color:#fff;cursor:pointer}button.alt{background:#edf3eb;color:#24513e}button:disabled{opacity:.5}.cities{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.cities button{font-size:12px;padding:8px 4px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.actions button{font-size:12px}.status{background:#f2f6ef;border-radius:9px;padding:10px;font-size:12px;white-space:pre-wrap;line-height:1.8}.notice{font-size:11px;color:#68776c;line-height:1.8}.route-steps{font-size:12px;line-height:1.8;padding-right:20px}.route-steps li{margin:5px 0}#map{height:100%;min-height:580px;background:#e8eee6}.leaflet-container{font-family:Tahoma,Arial,sans-serif}.legend{background:white;padding:7px 10px;border-radius:8px;font-size:12px;box-shadow:0 1px 5px #0002}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px}.metro{background:#7d3c98}.bus{background:#e67e22}@media(max-width:760px){.layout{display:flex;flex-direction:column;height:auto;min-height:0}.panel{order:1;border:0}.map-wrap{order:0}#map{height:48dvh;min-height:340px}.panel{overflow:visible}.cities{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<header><a href="/"><strong>۞ نورالقرآن</strong></a><strong>🧭 نقشه و مسیریاب هوشمند نور</strong></header>
+<div class="layout"><aside class="panel">
+<h1>مسیریاب ایران</h1><p class="muted">نقشه خیابان‌ها، جست‌وجوی مکان، مسیر خودرو/پیاده/دوچرخه و لایه خطوط حمل‌ونقل عمومی بر پایه داده‌های نقشه باز.</p>
+<div class="field"><label for="city">انتخاب شهر</label><select id="city">
+<option value="35.6997,51.3370,12">تهران</option><option value="36.2972,59.6067,12">مشهد</option><option value="32.6546,51.6680,12">اصفهان</option><option value="29.5918,52.5837,12">شیراز</option><option value="38.0800,46.2919,12">تبریز</option><option value="35.8400,50.9391,12">کرج</option><option value="34.6416,50.8746,12">قم</option><option value="31.3183,48.6706,12">اهواز</option><option value="34.3142,47.0650,12">کرمانشاه</option><option value="37.5527,45.0761,12">ارومیه</option><option value="37.2808,49.5832,12">رشت</option><option value="31.8974,54.3569,12">یزد</option><option value="30.2839,57.0834,12">کرمان</option><option value="27.1865,56.2808,12">بندرعباس</option><option value="28.9684,50.8385,12">بوشهر</option><option value="33.4878,48.3558,12">خرم‌آباد</option><option value="36.5633,53.0601,12">ساری</option><option value="35.6892,51.3890,12">مرکز تهران</option></select></div>
+<div class="field"><label for="search">جست‌وجوی مکان یا نشانی</label><div class="row"><input id="search" placeholder="مثلاً میدان آزادی تهران"><button id="find">جست‌وجو</button></div></div>
+<div class="field"><label>مسیریابی</label><input id="from" placeholder="مبدأ (نشانی یا نام مکان)"><div style="height:7px"></div><input id="to" placeholder="مقصد (نشانی یا نام مکان)"></div>
+<div class="field"><label for="mode">شیوه حرکت</label><select id="mode"><option value="auto">خودرو</option><option value="pedestrian">پیاده</option><option value="bicycle">دوچرخه</option></select></div>
+<div class="actions"><button id="route">محاسبه مسیر</button><button id="locate" class="alt">موقعیت من</button><button id="clear" class="alt">پاک‌کردن مسیر</button></div>
+<div class="field"><strong style="font-size:13px">نمایش حمل‌ونقل عمومی در محدوده نقشه</strong><div class="actions"><button id="metro" class="alt">نمایش مترو</button><button id="brt" class="alt">نمایش اتوبوس / BRT</button><button id="both" class="alt">هر دو لایه</button></div><p class="notice"><span class="dot metro"></span>مترو <span class="dot bus"></span>اتوبوس و BRT</p></div>
+<div id="status" class="status" role="status" aria-live="polite">برای شروع، شهر را انتخاب یا مبدأ و مقصد را وارد کنید.</div>
+<ol id="steps" class="route-steps"></ol>
+<p class="notice">دقت خطوط مترو و اتوبوس به میزان ثبت اطلاعات در OpenStreetMap بستگی دارد؛ به‌ویژه مسیرهای BRT ممکن است در بعضی شهرها ناقص یا ثبت‌نشده باشند. زمان مسیر تخمینی است و ترافیک زنده، تصادف و انسداد لحظه‌ای را تضمین نمی‌کند. برای ناوبری ایمن، تابلوها و مقررات محلی را رعایت کنید.</p>
+<p class="notice">نقشه: © OpenStreetMap contributors. مسیریابی: Valhalla. جست‌وجو: Photon. سرویس‌های عمومی ممکن است محدودیت نرخ یا قطعی داشته باشند.</p>
+</aside><main class="map-wrap"><div id="map" aria-label="نقشه ایران"></div></main></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const map=L.map("map").setView([35.6997,51.337],12);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.85}}).addTo(map);
+const transitLayer=L.layerGroup().addTo(map);
+let markers=[],userMarker=null,activeTransit={metro:true,bus:true};
+function status(s){$("status").textContent=s}
+function clearRoute(){$("steps").textContent="";routeLayer.clearLayers()}
+function cityChange(){const a=$("city").value.split(",").map(Number);map.setView([a[0],a[1]],a[2]);}
+$("city").addEventListener("change",cityChange);
+async function geocode(q){
+ const url="https://photon.komoot.io/api/?q="+encodeURIComponent(q+", Iran")+"&lang=fa&limit=1";
+ const r=await fetch(url);if(!r.ok)throw Error("جست‌وجوی مکان در دسترس نیست");
+ const j=await r.json();const f=j.features?.[0];if(!f)throw Error("مکان پیدا نشد؛ نام شهر و نشانی را دقیق‌تر بنویسید");
+ return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],name:[f.properties.name,f.properties.city,f.properties.state].filter(Boolean).join("، ")};
+}
+function markerAt(p,label){const m=L.marker([p.lat,p.lon]).addTo(map).bindPopup(label);markers.push(m);return m}
+$("find").addEventListener("click",async()=>{const q=$("search").value.trim();if(!q)return;status("در حال جست‌وجوی مکان…");try{const p=await geocode(q);map.setView([p.lat,p.lon],16);markerAt(p,p.name||q).openPopup();status("مکان پیدا شد: "+(p.name||q))}catch(e){status(e.message)}});
+$("locate").addEventListener("click",()=>{if(!navigator.geolocation){status("موقعیت‌یابی در این مرورگر پشتیبانی نمی‌شود.");return}status("در حال دریافت موقعیت شما…");navigator.geolocation.getCurrentPosition(pos=>{const p={lat:pos.coords.latitude,lon:pos.coords.longitude};if(userMarker)map.removeLayer(userMarker);userMarker=L.marker([p.lat,p.lon]).addTo(map).bindPopup("موقعیت فعلی شما").openPopup();map.setView([p.lat,p.lon],16);$("from").value=p.lat.toFixed(6)+","+p.lon.toFixed(6);status("موقعیت دریافت شد. مبدأ مسیر روی مختصات فعلی تنظیم شد.")},e=>status("دریافت موقعیت ناموفق بود: "+e.message),{enableHighAccuracy:true,timeout:12000})});
+function decode6(str){let index=0,lat=0,lng=0,coords=[];while(index<str.length){let result=0,shift=0,b;do{b=str.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5}while(b>=32);lat+=(result&1)?~(result>>1):(result>>1);result=0;shift=0;do{b=str.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5}while(b>=32);lng+=(result&1)?~(result>>1):(result>>1);coords.push([lng/1e6,lat/1e6])}return coords}
+$("route").addEventListener("click",async()=>{
+ const a=$("from").value.trim(),b=$("to").value.trim();if(!a||!b){status("لطفاً مبدأ و مقصد را وارد کنید.");return}
+ $("route").disabled=true;status("در حال یافتن مبدأ و مقصد…");clearRoute();
+ try{
+  const [o,d]=await Promise.all([geocode(a),geocode(b)]);
+  status("در حال محاسبه مسیر…");
+  const payload={locations:[{lat:o.lat,lon:o.lon},{lat:d.lat,lon:d.lon}],costing:$("mode").value,units:"kilometers",directions_options:{language:"fa-IR"}};
+  let res=await fetch("https://valhalla1.openstreetmap.de/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  if(!res.ok)throw Error("سرویس مسیریابی پاسخ نداد ("+res.status+"). کمی بعد دوباره تلاش کنید.");
+  let data=await res.json();const leg=data.trip?.legs?.[0],summary=data.trip?.summary;if(!leg)throw Error("برای این مبدأ و مقصد مسیر قابل محاسبه پیدا نشد.");
+  const coords=decode6(leg.shape);routeLayer.addData({type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}});
+  markerAt(o,"مبدأ: "+(o.name||a));markerAt(d,"مقصد: "+(d.name||b));map.fitBounds(routeLayer.getBounds(),{padding:[30,30]});
+  const mins=Math.round((summary.time||0)/60),km=Number(summary.length||0).toFixed(1);
+  status("مسافت تقریبی: "+km+" کیلومتر\nزمان تخمینی: "+mins+" دقیقه\nاین زمان ترافیک زنده را لحاظ نمی‌کند.");
+  const list=$("steps");list.textContent="";
+  (leg.maneuvers||[]).forEach(m=>{const li=document.createElement("li");li.textContent=m.instruction||m.verbal_transition_alert||"ادامه مسیر";list.appendChild(li)});
+ }catch(e){status(e.message)}finally{$("route").disabled=false}
+});
+$("clear").addEventListener("click",()=>{clearRoute();markers.forEach(m=>map.removeLayer(m));markers=[];status("مسیر پاک شد.")});
+async function loadTransit(kind){
+ const b=map.getBounds(),s=b.getSouth(),w=b.getWest(),n=b.getNorth(),e=b.getEast();
+ if((n-s)*(e-w)>1.2){status("برای دریافت خطوط، ابتدا روی محدوده کوچک‌تری زوم کنید.");return}
+ const q='[out:json][timeout:25];(relation["route"="subway"]('+s+','+w+','+n+','+e+');way["railway"="subway"]('+s+','+w+','+n+','+e+');node["railway"~"station|subway_entrance"]('+s+','+w+','+n+','+e+'););out body geom;';
+ const qb='[out:json][timeout:25];(relation["route"="bus"]('+s+','+w+','+n+','+e+');way["highway"="busway"]('+s+','+w+','+n+','+e+');node["highway"="bus_stop"]('+s+','+w+','+n+','+e+'););out body geom;';
+ status("در حال دریافت اطلاعات حمل‌ونقل عمومی از نقشه باز…");
+ try{
+  const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(kind==="metro"?q:qb)});
+  if(!r.ok)throw Error("منبع داده حمل‌ونقل موقتاً پاسخ نداد ("+r.status+").");
+  const data=await r.json();transitLayer.clearLayers();let lines=0,stops=0;
+  data.elements.forEach(el=>{
+   const isLine=(el.type==="way"&&el.geometry)||(el.type==="relation"&&el.members);
+   if(isLine){
+    const paths=el.type==="way"?[el.geometry]:el.members.filter(m=>m.type==="way"&&m.geometry).map(m=>m.geometry);
+    paths.forEach(path=>{if(path.length<2)return;L.polyline(path.map(p=>[p.lat,p.lon]),{color:kind==="metro"?"#7d3c98":"#e67e22",weight:kind==="metro"?5:4,opacity:.85}).bindPopup((el.tags?.name||el.tags?.ref|| (kind==="metro"?"خط مترو":"مسیر اتوبوس"))).addTo(transitLayer);lines++});
+   }else if(el.type==="node"&&el.lat&&el.lon){
+    L.circleMarker([el.lat,el.lon],{radius:5,color:kind==="metro"?"#7d3c98":"#e67e22",fillOpacity:.9}).bindPopup(el.tags?.name|| (kind==="metro"?"ایستگاه/ورودی مترو":"ایستگاه اتوبوس")).addTo(transitLayer);stops++;
+   }
+  });
+  status((kind==="metro"?"لایه مترو":"لایه اتوبوس و BRT")+" بارگذاری شد.\nبخش‌های خطی: "+lines+" · ایستگاه‌ها: "+stops+"\nاین اطلاعات ممکن است در شهر یا محدوده انتخابی کامل نباشد.");
+ }catch(e){status("خطا در دریافت خطوط: "+e.message+"\nبعداً دوباره امتحان کنید.")}
+}
+$("metro").addEventListener("click",()=>loadTransit("metro"));
+$("brt").addEventListener("click",()=>loadTransit("bus"));
+$("both").addEventListener("click",async()=>{await loadTransit("metro");await loadTransit("bus")});
+map.on("moveend",()=>{});
+})();
+</script></body></html>
