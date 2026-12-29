@@ -90,5 +90,5 @@ for(const page of ["translation.html","assistant.html"]){
  const source=fs.readFileSync("public/"+page,"utf8");
  if(!source.includes("file.size>12*1024*1024"))throw new Error(page+" does not enforce 12 MB client upload limit");
 }
-if(!sw.includes('"/research-workbench.html"')||!sw.includes("noor-shell-v112"))throw new Error("Research workbench offline shell cache missing");
+if(!sw.includes('"/research-workbench.html"')||!sw.includes("noor-shell-v114"))throw new Error("Research workbench offline shell cache missing");
 console.log("Navigation features, reports API, live rerouting/guidance, road-safety overlay, and expanded city-code data validated.");
