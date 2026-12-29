@@ -10,7 +10,7 @@ if (start < 0 || end < 0 || html.indexOf("<script>", start + 1) >= 0) {
 new vm.Script(html.slice(start + 8, end), { filename: "public/ayat-al-kursi.html:inline-script" });
 for (const required of [
   "reference=2%3A255", "fa.fooladvand", "fa.makarem", "fa.ghomshei",
-  "abdul-basit-murattal-192kbps", "parhizgar-48kbps"
+  "abdul-basit-murattal-192kbps", "parhizgar-48kbps", "isCompleteAyatAlKursi", "recoverArabicFromSurah", "وهو العلي العظيم", "normalized.length>=200", "copyArabic"
 ]) if (!html.includes(required)) throw new Error("Missing required Ayat al-Kursi feature: " + required);
 const menu = fs.readFileSync("public/index.html", "utf8");
 if (!menu.includes("/ayat-al-kursi.html")) throw new Error("Ayat al-Kursi is missing from the main menu.");
