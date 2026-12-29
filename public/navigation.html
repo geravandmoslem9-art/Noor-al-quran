@@ -493,7 +493,7 @@ function startReportPolling(){
    if(liveWatchId!==null&&routeChoices.length&&!trafficRefreshInProgress&&Date.now()-lastTrafficRefreshAt>=120000){
     trafficRefreshInProgress=true;
     assessRouteTraffic().then(()=>{
-     lastTrafficRefreshAt=Date.now();renderRouteOptions();
+     lastTrafficRefreshAt=Date.now();trafficRouteLayer.clearLayers();if(routeTraffic[selectedRoute]?.segments)trafficRouteLayer.addData(routeTraffic[selectedRoute].segments);renderRouteOptions();
      if(recommendedRoute!==selectedRoute)status("برآورد ترافیک مسیرها به‌روز شد؛ پیشنهاد نور تغییر کرده است. برای تغییر مسیر، گزینه پیشنهادی را انتخاب کنید. "+routeTrafficNote);
     }).finally(()=>{trafficRefreshInProgress=false});
    }
