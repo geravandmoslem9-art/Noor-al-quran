@@ -1,0 +1,13 @@
+"use strict";
+const fs=require("node:fs");
+const vm=require("node:vm");
+const file="public/navigation.html",html=fs.readFileSync(file,"utf8");
+const start=html.indexOf("<script>"),end=html.indexOf("</script>",start);
+if(start<0||end<0||html.indexOf("<script>",start+1)>=0)throw new Error("Expected one inline navigation script");
+new vm.Script(html.slice(start+8,end),{filename:file+":inline-script"});
+for(const term of ["leaflet@1.9.4","valhalla1.openstreetmap.de/route","photon.komoot.io/api","overpass-api.de/api/interpreter","تهران","مشهد","اصفهان","/"])if(!html.includes(term))throw new Error("Navigation page missing "+term);
+const menu=fs.readFileSync("public/index.html","utf8");
+if(!menu.includes("/navigation.html"))throw new Error("Main menu missing navigation link");
+const sw=fs.readFileSync("public/sw.js","utf8");
+if(!sw.includes('"/navigation.html"'))throw new Error("Offline shell missing navigation page");
+console.log("Iran map, routing, geocoding, public transport overlays, menu, and shell cache validated.");
