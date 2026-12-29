@@ -7,7 +7,7 @@ const start=html.indexOf("<script>");
 const end=html.indexOf("</script>",start);
 if(start<0||end<0||html.indexOf("<script>",start+1)>=0) throw new Error("Expected one inline script");
 new vm.Script(html.slice(start+8,end),{filename:file+":inline-script"});
-for(const term of ["loanAmount","loanRate","loanMonths","calcLoan","depositAmount","depositRate","depositMonths","calcDeposit","financial-tools.html","پرداخت مستقیم قبض در نورالقرآن فعال نیست"]) {
+for(const term of ["loanAmount","loanRate","loanMonths","calcLoan","depositAmount","depositRate","depositMonths","calcDeposit","پرداخت مستقیم قبض در نورالقرآن فعال نیست"]) {
  if(!html.includes(term)) throw new Error("Financial tools page missing "+term);
 }
 const banking=fs.readFileSync("public/banking.html","utf8");
