@@ -75,7 +75,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const map=L.map("map").setView([32.4279,53.6880],5);\nmap.on("dragstart",()=>{followUser=false});
+const map=L.map("map").setView([32.4279,53.6880],5);map.on("dragstart",()=>{followUser=false});
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).addTo(map);
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0,recommendedRoute=0;
