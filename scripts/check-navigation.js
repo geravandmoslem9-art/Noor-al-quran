@@ -5,7 +5,7 @@ const file="public/navigation.html",html=fs.readFileSync(file,"utf8");
 const start=html.indexOf("<script>"),end=html.indexOf("</script>",start);
 if(start<0||end<0||html.indexOf("<script>",start+1)>=0)throw new Error("Expected one inline navigation script");
 new vm.Script(html.slice(start+8,end),{filename:file+":inline-script"});
-for(const term of ["unique=new Set()","تأیید مکان انتخاب‌شده","rerouteInProgress&&activeDestination","await geocode(a","await geocode(b","leaflet@1.9.4","valhalla1.openstreetmap.de/route","/api/navigation/geocode","overpass-api.de/api/interpreter","تهران","مشهد","اصفهان","alternates:2","routeOptions","persianInstruction","SpeechSynthesisUtterance","speakAll","stopVoice","نمای کلی سراسر ایران"])if(!html.includes(term))throw new Error("Navigation page missing "+term);
+for(const term of ["seen=new Set()","تأیید مکان انتخاب‌شده","rerouteInProgress&&activeDestination","await geocode(a","await geocode(b","leaflet@1.9.4","valhalla1.openstreetmap.de/route","/api/navigation/geocode","overpass-api.de/api/interpreter","تهران","مشهد","اصفهان","alternates:2","routeOptions","persianInstruction","SpeechSynthesisUtterance","speakAll","stopVoice","نمای کلی سراسر ایران"])if(!html.includes(term))throw new Error("Navigation page missing "+term);
 if(!html.includes('const coordinate=q.match(/^\\s*'))throw new Error("Coordinate input regex is not whitespace-safe");
 if(html.includes("directions_options:{language"))throw new Error("Valhalla language options must be top-level");
 const reports=fs.readFileSync("lib/navigation-reports.js","utf8");
