@@ -40,4 +40,16 @@ if(plateData.records.some(x=>["39","80","90"].includes(x.code)))throw new Error(
 if(idxHtml.includes("compareMajma")||appJs.includes("compareMajma"))throw new Error("Unrequested Majma al-Bayan comparison field remains");
 if(!national.records.some(x=>x.code==="337"&&x.city==="قصرشیرین")||!national.records.some(x=>x.code==="347"&&x.city==="حاجی‌آباد"))throw new Error("National ID conflicting codes 337/347 were not reconciled");
 if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v102")||!sw.includes("noor-data-v10"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
+const assistantServer=fs.readFileSync("server.js","utf8");
+new vm.Script(assistantServer,{filename:"server.js"});
+for(const term of ['"/api/assistant/chat"','"/api/translate/text"','targetName','translationVersion: 2','general-chat:'])if(!assistantServer.includes(term))throw new Error("AI API missing "+term);
+for(const language of ["Persian","English","Arabic","Spanish","French","German","Chinese","Russian","Hindi","Japanese","Portuguese"])if(!assistantServer.includes(language))throw new Error("Translation language missing "+language);
+for(const page of ["translation.html","assistant.html","vehicle-fines.html"]){
+ const html=fs.readFileSync("public/"+page,"utf8");
+ const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+ for(const script of scripts)new vm.Script(script[1],{filename:"public/"+page+":inline-script"});
+ if(!menu.includes("/"+page)||!sw.includes('"/'+page+'"'))throw new Error("Page is missing from menu or offline shell: "+page);
+}
+const finePage=fs.readFileSync("public/vehicle-fines.html","utf8");
+for(const domain of ["rahvar120.ir","service.rahvar120.ir","sakha.epolice.ir"])if(!finePage.includes(domain))throw new Error("Official traffic fine portal missing "+domain);
 console.log("Navigation features, reports API, live rerouting/guidance, road-safety overlay, and expanded city-code data validated.");
