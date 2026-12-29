@@ -79,8 +79,9 @@ const $=id=>document.getElementById(id);
 const map=L.map("map").setView([32.4279,53.6880],5);map.on("dragstart",()=>{followUser=false});
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).addTo(map);
+const trafficRouteLayer=L.geoJSON(null,{style:feature=>({color:({free:"#2DBE60",slow:"#F9A825",heavy:"#E84B36",standstill:"#A01A12"})[feature.properties?.level]||"#64748b",weight:8,opacity:.92})}).addTo(map);
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0,recommendedRoute=0;
-let routeHazards=[],routeTraffic=[],routeTrafficNote="اطلاعات ترافیک زنده هنوز پیکربندی نشده است.",routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),activeDestination=null,offRouteReadings=0,lastAutoRerouteAt=0,rerouteInProgress=false,spokenManeuvers=new Set(),currentRouteProgress=0;
+let routeHazards=[],routeTraffic=[],routeTrafficNote="اطلاعات ترافیک زنده هنوز پیکربندی نشده است.",lastTrafficRefreshAt=0,trafficRefreshInProgress=false,routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),activeDestination=null,offRouteReadings=0,lastAutoRerouteAt=0,rerouteInProgress=false,spokenManeuvers=new Set(),currentRouteProgress=0;
  const roadSafetyLayer=L.layerGroup().addTo(map);let roadSafetyVisible=false,speedCameraPoints=[],spokenSpeedCameras=new Set();
 const OFF_ROUTE_METERS=65,OFF_ROUTE_READINGS_REQUIRED=3,REROUTE_COOLDOWN_MS=20000;
 const transitLayer=L.layerGroup().addTo(map);
@@ -188,7 +189,7 @@ function startLiveNavigation(){
   stopLiveNavigation();status("شروع ناوبری زنده ناموفق بود: "+(error.message||error));
  }
 }
-function clearRoute(){exitDriveFocus();stopLiveNavigation();lastGpsPoint=null;$("driveProgressBar").style.width="0%";$("driveProgressLabel").textContent="پیشرفت مسیر: —";activeDestination=null;spokenManeuvers.clear();currentRouteProgress=0;$("liveSpeed").textContent="—";$("gpsAccuracy").textContent="—";$("nextManeuverDistance").textContent="—";$("nextManeuverText").textContent="پس از محاسبه مسیر، راهنمای پیچ‌ها در این قسمت نمایش داده می‌شود.";$("steps").textContent="";$("routeOptions").textContent="";routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;routeChoices=[];routeHazards=[];selectedRoute=0;recommendedRoute=0;voiceIndex=0;$("speakAll").disabled=true;$("startLiveNav").disabled=true;if("speechSynthesis" in window)window.speechSynthesis.cancel()}
+function clearRoute(){exitDriveFocus();stopLiveNavigation();lastGpsPoint=null;$("driveProgressBar").style.width="0%";$("driveProgressLabel").textContent="پیشرفت مسیر: —";activeDestination=null;spokenManeuvers.clear();currentRouteProgress=0;$("liveSpeed").textContent="—";$("gpsAccuracy").textContent="—";$("nextManeuverDistance").textContent="—";$("nextManeuverText").textContent="پس از محاسبه مسیر، راهنمای پیچ‌ها در این قسمت نمایش داده می‌شود.";$("steps").textContent="";$("routeOptions").textContent="";routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;trafficRouteLayer.clearLayers();if(routeTraffic[index]?.segments)trafficRouteLayer.addData(routeTraffic[index].segments);routeChoices=[];routeHazards=[];selectedRoute=0;recommendedRoute=0;voiceIndex=0;$("speakAll").disabled=true;$("startLiveNav").disabled=true;if("speechSynthesis" in window)window.speechSynthesis.cancel()}
 function cityChange(){const a=$("city").value.split(",").map(Number);map.setView([a[0],a[1]],a[2]);status(a[2]===5?"نمای کلی ایران؛ برای مسیریابی هر شهر یا نشانی را در مبدأ و مقصد بنویسید.":"محدوده نقشه تغییر کرد. برای مسیریابی می‌توانید هر نشانی در ایران را وارد کنید.");}
 $("city").addEventListener("change",cityChange);
 async function geocode(q,label="مکان"){
@@ -328,12 +329,12 @@ function renderRouteOptions(){
  recommendedRoute=routeChoices.reduce((best,trip,i)=>score(i)<score(best)-.001?i:best,0);
  const options=$("routeOptions");options.textContent="";
  const note=document.createElement("p");note.className="notice";
- note.textContent=routeRiskNote+" پیشنهاد نور فقط برآورد کمکی بر پایه زمان تخمینی، طول مسیر و گزارش‌های تأییدشده است؛ ترافیک زنده یا کیفیت سطح جاده از این امتیاز قابل استنتاج نیست.";
+ note.textContent=routeTrafficNote+" "+routeRiskNote+" پیشنهاد نور بر پایه زمان قابل اتکای موجود، طول مسیر و گزارش‌های تأییدشده است؛ فقط داده با برچسب مشاهده‌شده ترافیک زنده محسوب می‌شود.";
  options.appendChild(note);
  routeChoices.forEach((trip,i)=>{
   const summary=trip.summary||trip.legs[0].summary||{},button=document.createElement("button");
   button.type="button";button.className=i===recommendedRoute?"":"alt";
-  button.textContent=(i===recommendedRoute?"⭐ پیشنهاد نور":"مسیر جایگزین "+(i+1))+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round(routeEtaSeconds(i,trip)/60)+" دقیقه · گزارش تأییدشده: "+metrics[i].reports+" مورد";
+  button.textContent=(i===recommendedRoute?"⭐ پیشنهاد نور":"مسیر جایگزین "+(i+1))+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round(routeEtaSeconds(i,trip)/60)+" دقیقه · "+routeTrafficLabel(i)+" · گزارش تأییدشده: "+metrics[i].reports+" مورد";
   button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button);
  });
 }
@@ -374,7 +375,7 @@ function drawChoice(index){
    $("speakAll").disabled=!(leg.maneuvers||[]).length;
   }
   await assessRouteReports();
-   await assessRouteTraffic();
+   await assessRouteTraffic();lastTrafficRefreshAt=Date.now();
   renderRouteOptions();$("startLiveNav").disabled=false;
   if(rerouteInProgress){rerouteInProgress=false;status("مسیر تازه با موفقیت محاسبه شد؛ ناوبری زنده ادامه پیدا می‌کند.");startLiveNavigation()}
  }catch(e){const failure=e.message;if(rerouteInProgress){rerouteInProgress=false;if(routeChoices.length){startLiveNavigation();status("محاسبه مسیر تازه ناموفق بود؛ مسیر قبلی حفظ شد و پایش ادامه دارد. "+failure)}else status(failure)}else status(failure)}finally{$("route").disabled=false}
@@ -487,7 +488,15 @@ function startReportPolling(){
      if(recommendedRoute!==selectedRoute)status("گزارش‌های مسیر به‌روز شدند؛ پیشنهاد کم‌خطرتر نور تغییر کرده است. برای تغییر مسیر، گزینه پیشنهادی را انتخاب کنید.");
     });
    }
- },30000);
+ 
+   if(liveWatchId!==null&&routeChoices.length&&!trafficRefreshInProgress&&Date.now()-lastTrafficRefreshAt>=120000){
+    trafficRefreshInProgress=true;
+    assessRouteTraffic().then(()=>{
+     lastTrafficRefreshAt=Date.now();renderRouteOptions();
+     if(recommendedRoute!==selectedRoute)status("برآورد ترافیک مسیرها به‌روز شد؛ پیشنهاد نور تغییر کرده است. برای تغییر مسیر، گزینه پیشنهادی را انتخاب کنید. "+routeTrafficNote);
+    }).finally(()=>{trafficRefreshInProgress=false});
+   }
+  },30000);
 }
 document.addEventListener("visibilitychange",()=>{
  if(document.visibilityState==="visible")loadCommunityReports();
