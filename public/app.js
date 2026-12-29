@@ -1352,8 +1352,7 @@ async function runSmartComparison() {
   const sources = {
     "المیزان": document.getElementById("compareMizan").value.trim(),
     "تفسیر نمونه": document.getElementById("compareNemuneh").value.trim(),
-    "تفسیر نور": document.getElementById("compareNoor").value.trim(),
-    "مجمع‌البیان": document.getElementById("compareMajma").value.trim()
+    "تفسیر نور": document.getElementById("compareNoor").value.trim()
   };
   if (!verse) {
     result.textContent = "ابتدا یک آیه را از بخش جست‌وجوی قرآن انتخاب کنید.";
