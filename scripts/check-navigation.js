@@ -20,6 +20,8 @@ for(const term of ["roadSafety","loadRoadSafety","speedCameraPoints",'highway\"=
 const server=fs.readFileSync("server.js","utf8");
 if(!server.includes('registerNavigationReportRoutes(app, messengerAuth)'))throw new Error("Navigation report routes are not registered");
 const menu=fs.readFileSync("public/index.html","utf8");
+const idxHtml=menu;
+const appJs=fs.readFileSync("public/app.js","utf8");
 if(!menu.includes("/navigation.html"))throw new Error("Main menu missing navigation link");
 const sw=fs.readFileSync("public/sw.js","utf8");
 if(!sw.includes('"/navigation.html"'))throw new Error("Offline shell missing navigation page");
@@ -35,5 +37,6 @@ for(const code of ["001","083","136","427","718"])if(!national.records.some(x=>x
 const plateData=JSON.parse(fs.readFileSync("public/data/plate-city-codes.json","utf8"));
 if(plateData.records.length<80||!plateData.records.some(x=>x.code==="72"&&x.letters.some(y=>y.letter==="ب"&&y.county.includes("آمل"))))throw new Error("Plate city/letter dataset missing expected mapping");
 if(plateData.records.some(x=>["39","80","90"].includes(x.code)))throw new Error("Inactive or unverified plate codes should not be shown as active");
-if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v98"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
+if(idxHtml.includes("compareMajma")||appJs.includes("compareMajma"))throw new Error("Unrequested Majma al-Bayan comparison field remains");
+if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v99"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
 console.log("Navigation features, reports API, live rerouting/guidance, road-safety overlay, and expanded city-code data validated.");
