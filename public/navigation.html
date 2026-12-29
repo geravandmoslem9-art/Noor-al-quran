@@ -285,6 +285,26 @@ function reportRiskWeight(report){
 function routeRiskPoints(index){
  return (routeHazards[index]||[]).reduce((sum,report)=>sum+reportRiskWeight(report),0);
 }
+function renderRouteOptions(){
+ if(!routeChoices.length)return;
+ const metrics=routeChoices.map((trip,index)=>{
+  const summary=trip.summary||trip.legs[0].summary||{};
+  return {minutes:Math.max(0,Number(summary.time||0)/60),kilometers:Math.max(0,Number(summary.length||0)),reports:routeHazards[index]?.length||0,weight:routeRiskPoints(index)};
+ });
+ const fastest=Math.min(...metrics.map(m=>m.minutes)),shortest=Math.min(...metrics.map(m=>m.kilometers));
+ const score=i=>Math.max(0,metrics[i].minutes-fastest)+Math.max(0,metrics[i].kilometers-shortest)*.35+metrics[i].weight*1.5;
+ recommendedRoute=routeChoices.reduce((best,trip,i)=>score(i)<score(best)-.001?i:best,0);
+ const options=$("routeOptions");options.textContent="";
+ const note=document.createElement("p");note.className="notice";
+ note.textContent=routeRiskNote+" پیشنهاد نور فقط برآورد کمکی بر پایه زمان تخمینی، طول مسیر و گزارش‌های تأییدشده است؛ ترافیک زنده یا کیفیت سطح جاده از این امتیاز قابل استنتاج نیست.";
+ options.appendChild(note);
+ routeChoices.forEach((trip,i)=>{
+  const summary=trip.summary||trip.legs[0].summary||{},button=document.createElement("button");
+  button.type="button";button.className=i===recommendedRoute?"":"alt";
+  button.textContent=(i===recommendedRoute?"⭐ پیشنهاد نور":"مسیر جایگزین "+(i+1))+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه · گزارش تأییدشده: "+metrics[i].reports+" مورد";
+  button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button);
+ });
+}
 async function assessRouteReports(){
  routeHazards=routeChoices.map(()=>[]);
  const token=reportToken();if(!token){routeRiskNote="برای بررسی گزارش‌های مردمی، ابتدا وارد پیام‌رسان شوید.";return}
@@ -322,24 +342,7 @@ function drawChoice(index){
    $("speakAll").disabled=!(leg.maneuvers||[]).length;
   }
   await assessRouteReports();
-  const routeMetrics=routeChoices.map((trip,index)=>{
-   const summary=trip.summary||trip.legs[0].summary||{};
-   return {minutes:Math.max(0,Number(summary.time||0)/60),kilometers:Math.max(0,Number(summary.length||0)),reports:routeHazards[index]?.length||0,reportWeight:routeRiskPoints(index)};
-  });
-  const fastestMinutes=Math.min(...routeMetrics.map(m=>m.minutes));
-  const shortestKm=Math.min(...routeMetrics.map(m=>m.kilometers));
-  // A transparent heuristic: time above the fastest option + a modest extra-distance penalty + verified-report penalty.
-  const routeScore=index=>{
-   const metric=routeMetrics[index];
-   return Math.max(0,metric.minutes-fastestMinutes)
-    +Math.max(0,metric.kilometers-shortestKm)*0.35
-    +metric.reportWeight*1.5;
-  };
-  recommendedRoute=routeChoices.reduce((best,trip,index)=>routeScore(index)<routeScore(best)-0.001?index:best,0);
-  const options=$("routeOptions");options.textContent="";
-  const risk=document.createElement("p");risk.className="notice";risk.textContent=routeRiskNote+" پیشنهاد نور یک برآورد کمکی است: زمان تخمینی مسیر به‌علاوه جریمه وزن‌دار خطرها؛ ترافیک زنده، شدت واقعی حادثه و کیفیت سطح جاده از این امتیاز قابل استنتاج نیستند.";options.appendChild(risk);
-  routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},count=(routeHazards[i]||[]).length,button=document.createElement("button");button.type="button";button.className=i===recommendedRoute?"":"alt";button.textContent=(i===recommendedRoute?"⭐ پیشنهاد نور":"مسیر جایگزین "+(i+1))+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه · گزارش تأییدشده: "+count+" مورد";button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
-  drawChoice(recommendedRoute);$("startLiveNav").disabled=false;
+  renderRouteOptions();$("startLiveNav").disabled=false;
   if(rerouteInProgress){rerouteInProgress=false;status("مسیر تازه با موفقیت محاسبه شد؛ ناوبری زنده ادامه پیدا می‌کند.");startLiveNavigation()}
  }catch(e){const failure=e.message;if(rerouteInProgress){rerouteInProgress=false;if(routeChoices.length){startLiveNavigation();status("محاسبه مسیر تازه ناموفق بود؛ مسیر قبلی حفظ شد و پایش ادامه دارد. "+failure)}else status(failure)}else status(failure)}finally{$("route").disabled=false}
 });
@@ -445,7 +448,12 @@ function startReportPolling(){
   loadCommunityReports();
   // Re-check verified hazards along the active route, not just the visible map.
   // Community reports are not a live-traffic feed.
-  if(liveWatchId!==null&&routeChoices.length)assessRouteReports();
+  if(liveWatchId!==null&&routeChoices.length){
+    assessRouteReports().then(()=>{
+     renderRouteOptions();
+     if(recommendedRoute!==selectedRoute)status("گزارش‌های مسیر به‌روز شدند؛ پیشنهاد کم‌خطرتر نور تغییر کرده است. برای تغییر مسیر، گزینه پیشنهادی را انتخاب کنید.");
+    });
+   }
  },30000);
 }
 document.addEventListener("visibilitychange",()=>{
