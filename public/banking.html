@@ -26,6 +26,10 @@ ul{padding-right:20px}footer{text-align:center;color:#718075;font-size:12px;padd
 <h2>خدمات مالی، با امنیت و شفافیت</h2>
 <p>هدف این بخش فراهم‌کردن دسترسی ساده به خدمات بانکی از مسیر بانک‌ها و ارائه‌دهندگان مجاز است. نورالقرآن بانک نیست و در این مرحله وجهی دریافت یا نگهداری نمی‌کند؛ هیچ تراکنش بانکی از داخل برنامه انجام نمی‌شود.</p>
 <span class="status">نسخه راهنما؛ اتصال عملیاتی هنوز فعال نیست</span>
+<div class="card" style="margin-top:16px">
+<h2>وضعیت اتصال سرویس‌ها</h2>
+<p id="financial-status" class="muted" aria-live="polite">در حال بررسی وضعیت اتصال…</p>
+</div>
 </section>
 <section class="card">
 <h2>خدمات موردنظر</h2>
@@ -50,4 +54,22 @@ ul{padding-right:20px}footer{text-align:center;color:#718075;font-size:12px;padd
 <div class="notice">هشدار: این صفحه در حال حاضر راهنماست، نه درگاه بانکی. هیچ دکمه یا فرم ساختگی برای دریافت اطلاعات بانکی وجود ندارد. پیش از هر پرداخت یا امضا، نام دریافت‌کننده و نشانی رسمی سرویس را مستقلاً بررسی کنید.</div>
 </section>
 <footer>نورالقرآن؛ فناوری در خدمت آگاهی، اعتماد و امنیت</footer>
+<script>
+(async function(){
+ const target=document.getElementById("financial-status");
+ if(!target) return;
+ try {
+  const response=await fetch("/api/financial-services/status",{cache:"no-store"});
+  if(!response.ok) throw new Error("status unavailable");
+  const data=await response.json();
+  const shahkar=data.services && data.services.shahkar;
+  const credit=data.services && data.services.creditInquiry;
+  const label=item=>item && item.providerConnected ? "متصل" : "هنوز متصل نشده";
+  target.textContent="شاهکار: "+label(shahkar)+" — اعتبارسنجی: "+label(credit)+
+   ". در این مرحله هیچ استعلام واقعی انجام نمی‌شود و اطلاعات هویتی دریافت نمی‌کنیم.";
+ } catch(error) {
+  target.textContent="وضعیت اتصال فعلاً قابل دریافت نیست؛ خدمات در حالت راهنما هستند و استعلام واقعی انجام نمی‌شود.";
+ }
+})();
+</script>
 </main></body></html>
