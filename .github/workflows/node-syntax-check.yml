@@ -2,7 +2,7 @@ name: Node syntax check
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/noor-charity-center]
   pull_request:
     branches: [main]
 
