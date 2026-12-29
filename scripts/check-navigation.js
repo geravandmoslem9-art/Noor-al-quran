@@ -56,7 +56,7 @@ const finePage=fs.readFileSync("public/vehicle-fines.html","utf8");
 for(const domain of ["rahvar120.ir","service.rahvar120.ir","sakha.epolice.ir"])if(!finePage.includes(domain))throw new Error("Official traffic fine portal missing "+domain);
 
 const workbench=fs.readFileSync("public/research-workbench.html","utf8");
-const workbenchScript=[...workbench.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+const workbenchScript=[...workbench.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 if(workbenchScript.length!==1)throw new Error("Research workbench must contain one inline script");
 new vm.Script(workbenchScript[0][1],{filename:"public/research-workbench.html:inline-script"});
 for(const section of ["lexicon","related","fiqh","usul","law","civilization","institutions","search","notes"])if(!workbench.includes('data-pane="'+section+'"'))throw new Error("Research workbench section missing: "+section);
@@ -68,7 +68,7 @@ for(const title of ["لغت، ریشه و صرف و نحو","آیات مرتبط
 const serverSource=fs.readFileSync("server.js","utf8");
 if(!serverSource.includes('express.json({ limit: "18mb" })'))throw new Error("12 MB image request body limit missing");
 if(!serverSource.includes("imageBytes.length > 12 * 1024 * 1024"))throw new Error("12 MB decoded image limit missing");
-if((serverSource.match(/imageData.length > 17 \\* 1024 \\* 1024/g)||[]).length!==2)throw new Error("Both image endpoints must enforce 12 MB upload limit");
+if((serverSource.match(/imageData.length > 17 \* 1024 \* 1024/g)||[]).length!==2)throw new Error("Both image endpoints must enforce 12 MB upload limit");
 for(const page of ["translation.html","assistant.html"]){
  const source=fs.readFileSync("public/"+page,"utf8");
  if(!source.includes("file.size>12*1024*1024"))throw new Error(page+" does not enforce 12 MB client upload limit");
