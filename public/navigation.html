@@ -441,7 +441,11 @@ let reportPollTimer=null;
 function startReportPolling(){
  if(reportPollTimer!==null)clearInterval(reportPollTimer);
  reportPollTimer=setInterval(()=>{
-  if(document.visibilityState==="visible")loadCommunityReports();
+  if(document.visibilityState!=="visible")return;
+  loadCommunityReports();
+  // Re-check verified hazards along the active route, not just the visible map.
+  // Community reports are not a live-traffic feed.
+  if(liveWatchId!==null&&routeChoices.length)assessRouteReports();
  },30000);
 }
 document.addEventListener("visibilitychange",()=>{
