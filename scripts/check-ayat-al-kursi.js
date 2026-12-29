@@ -15,7 +15,7 @@ for (const required of [
 const menu = fs.readFileSync("public/index.html", "utf8");
 if (!menu.includes("/ayat-al-kursi.html")) throw new Error("Ayat al-Kursi is missing from the main menu.");
 const sw = fs.readFileSync("public/sw.js", "utf8");
-if (!sw.includes("/ayat-al-kursi.html") || !sw.includes("reference=2%3A255")) {
+if (!sw.includes("/ayat-al-kursi.html") || !sw.includes("reference=2%3A255") || !sw.includes("/api/quran/surah?number=2&edition=quran-uthmani")) {
   throw new Error("Ayat al-Kursi offline assets are missing.");
 }
 console.log("Ayat al-Kursi page script, menu entry, reciters, translations, and offline assets validated.");
