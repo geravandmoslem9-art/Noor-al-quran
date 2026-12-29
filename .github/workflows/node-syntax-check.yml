@@ -36,6 +36,8 @@ jobs:
         run: node scripts/check-ayat-al-kursi.js
       - name: Validate market rates and travel pages
         run: node scripts/check-market-travel.js
+      - name: Validate financial calculators
+        run: node scripts/check-financial-tools.js
       - name: Validate navigation and transit map
         run: node scripts/check-navigation.js
       - name: Validate nationwide navigation coverage
