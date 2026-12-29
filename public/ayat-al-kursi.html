@@ -22,6 +22,7 @@ label{display:block;font-weight:bold;margin:10px 0 5px}select,button{font:inheri
 <h2>متن آیه</h2>
 <p class="muted">متن عربی از منبع قرآن نورالقرآن دریافت می‌شود.</p>
 <div id="arabic" class="verse" lang="ar" aria-live="polite">در حال دریافت متن آیه…</div>
+<div class="actions"><button id="copyArabic" type="button" class="secondary">کپی متن کامل آیه</button><button id="increaseFont" type="button" class="secondary">درشت‌نمایی متن</button><button id="decreaseFont" type="button" class="secondary">کوچک‌نمایی متن</button></div><div id="integrity" class="muted" role="status">در حال بررسی کامل‌بودن آیه…</div>
 </section>
 <section class="card">
 <h2>ترجمه فارسی</h2>
@@ -56,12 +57,32 @@ label{display:block;font-weight:bold;margin:10px 0 5px}select,button{font:inheri
   if(!response.ok||payload.code!==200||!payload.data)throw new Error(payload.message||"دریافت آیه ممکن نشد.");
   cache.set(edition,payload.data);return payload.data;
  }
- function textOf(data){return data.text||data.data?.text||""}
+ function textOf(data){return data?.text||data?.data?.text||""}
+ function normalizeArabic(value){return String(value||"").normalize("NFKC").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/[^\u0621-\u064A\s]/g," ").replace(/\s+/g," ").trim()}
+ function isCompleteAyatAlKursi(value){
+  const normalized=normalizeArabic(value);
+  return normalized.startsWith("الله لا اله الا هو الحي القيوم")&&normalized.endsWith("وهو العلي العظيم")&&normalized.length>=300;
+ }
+ async function recoverArabicFromSurah(){
+  const response=await fetch("/api/quran/surah?number=2&edition=quran-uthmani");
+  const payload=await response.json();
+  if(!response.ok||payload.code!==200||!Array.isArray(payload.data?.ayahs))throw new Error("بازیابی آیه از متن کامل سوره ممکن نشد.");
+  const verse=payload.data.ayahs.find(item=>Number(item.numberInSurah)===255);
+  if(!verse||!isCompleteAyatAlKursi(verse.text))throw new Error("متن بازیابی‌شده نیز کامل و قابل تأیید نبود.");
+  return verse;
+ }
  async function load(){
   try{
-   const arabic=await getAyah("quran-uthmani");
-   $("arabic").textContent=textOf(arabic)||"متن عربی دریافت نشد.";
-  }catch(e){$("arabic").textContent="دریافت متن عربی ممکن نشد: "+e.message}
+   let arabic=await getAyah("quran-uthmani");
+   let arabicText=textOf(arabic);
+   if(!isCompleteAyatAlKursi(arabicText)){
+    $("integrity").textContent="پاسخ نخست ناقص بود؛ در حال بازیابی آیه از متن کامل سوره بقره…";
+    arabic=await recoverArabicFromSurah();arabicText=textOf(arabic);
+   }
+   if(!isCompleteAyatAlKursi(arabicText))throw new Error("پایان آیه با عبارت «وَهُوَ الْعَلِيُّ الْعَظِيمُ» تطبیق نکرد.");
+   $("arabic").textContent=arabicText;
+   $("integrity").textContent="✓ کامل‌بودن آیه ۲۵۵ بررسی شد؛ آغاز و پایان آیه با متن قرآن تطبیق دارد.";
+  }catch(e){$("arabic").textContent="دریافت متن کامل عربی ممکن نشد: "+e.message;$("integrity").textContent="⚠ متن کامل تأیید نشد؛ لطفاً اتصال را بررسی و دوباره بارگذاری کنید."}
   const results=await Promise.allSettled(editions.map(async item=>({item,data:await getAyah(item.id)})));
   const box=$("translations");box.textContent="";
   results.forEach((result,index)=>{
@@ -102,6 +123,10 @@ label{display:block;font-weight:bold;margin:10px 0 5px}select,button{font:inheri
  $("stop").addEventListener("click",()=>{player.pause();player.removeAttribute("src");player.load();$("status").textContent="پخش متوقف شد."});
  $("reciter").addEventListener("change",()=>{player.pause();player.removeAttribute("src");player.load();$("status").textContent="قاری تغییر کرد؛ برای پخش دوباره دکمه پخش را بزنید."});
  $("translationMode").addEventListener("change",applyTranslationMode);
+ let fontSize=27;
+ $("increaseFont").addEventListener("click",()=>{fontSize=Math.min(40,fontSize+2);$("arabic").style.fontSize=fontSize+"px"});
+ $("decreaseFont").addEventListener("click",()=>{fontSize=Math.max(18,fontSize-2);$("arabic").style.fontSize=fontSize+"px"});
+ $("copyArabic").addEventListener("click",async()=>{const value=$("arabic").textContent;if(!isCompleteAyatAlKursi(value)){ $("integrity").textContent="متن کامل هنوز تأیید نشده است؛ کپی انجام نشد.";return}try{await navigator.clipboard.writeText(value);$("integrity").textContent="متن کامل آیت‌الکرسی کپی شد."}catch(e){$("integrity").textContent="کپی خودکار در این مرورگر در دسترس نیست؛ متن را انتخاب و کپی کنید."}});
  load();
 })();
 </script>
