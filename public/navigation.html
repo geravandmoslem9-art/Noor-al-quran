@@ -105,7 +105,7 @@ $("route").addEventListener("click",async()=>{
  try{
   const [o,d]=await Promise.all([geocode(a),geocode(b)]);
   status("در حال محاسبه مسیر…");
-  const payload={locations:[{lat:o.lat,lon:o.lon},{lat:d.lat,lon:d.lon}],costing:$("#mode").value,units:"kilometers",language:"en-US",alternates:2};
+  const payload={locations:[{lat:o.lat,lon:o.lon},{lat:d.lat,lon:d.lon}],costing:$("mode").value,units:"kilometers",language:"en-US",alternates:2};
   let res=await fetch("https://valhalla1.openstreetmap.de/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   if(!res.ok)throw Error("سرویس مسیریابی پاسخ نداد ("+res.status+"). کمی بعد دوباره تلاش کنید.");
   let data=await res.json();if(!data.trip?.legs?.[0])throw Error("برای این مبدأ و مقصد مسیر قابل محاسبه پیدا نشد.");
@@ -118,11 +118,11 @@ $("route").addEventListener("click",async()=>{
    const bounds=L.featureGroup([routeLayer,...alternativeLayers]).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30]});
    const mins=Math.round((summary.time||0)/60),km=Number(summary.length||0).toFixed(1);
    status("مسیر "+(index+1)+" از "+routeChoices.length+"\nمسافت تقریبی: "+km+" کیلومتر\nزمان تخمینی: "+mins+" دقیقه\nاین زمان ترافیک زنده را لحاظ نمی‌کند.");
-   const list=$("#steps");list.textContent="";voiceIndex=0;
+   const list=$("steps");list.textContent="";voiceIndex=0;
    (leg.maneuvers||[]).forEach(m=>{const li=document.createElement("li"),label=document.createElement("span"),play=document.createElement("button");label.textContent=persianInstruction(m);play.type="button";play.className="alt";play.textContent="پخش";play.style.marginInlineStart="8px";play.addEventListener("click",()=>speakInstruction(persianInstruction(m)));li.append(label,play);list.appendChild(li)});
-   $("#speakAll").disabled=!(leg.maneuvers||[]).length;
+   $("speakAll").disabled=!(leg.maneuvers||[]).length;
   }
-  const options=$("#routeOptions");options.textContent="";
+  const options=$("routeOptions");options.textContent="";
   routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},button=document.createElement("button");button.type="button";button.className=i===0?"":"alt";button.textContent=(i===0?"مسیر پیشنهادی":"مسیر جایگزین "+i)+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه";button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
   drawChoice(0);
  }catch(e){status(e.message)}finally{$("route").disabled=false}
@@ -153,14 +153,14 @@ async function loadTransit(kind,append=false){
 $("metro").addEventListener("click",()=>loadTransit("metro"));
 $("brt").addEventListener("click",()=>loadTransit("bus"));
 $("both").addEventListener("click",async()=>{await loadTransit("metro");await loadTransit("bus",true)});
-$("#speakAll").addEventListener("click",()=>{
+$("speakAll").addEventListener("click",()=>{
  const maneuvers=routeChoices[selectedRoute]?.legs?.[0]?.maneuvers||[];if(!maneuvers.length)return;
  if(!("speechSynthesis" in window)){status("قابلیت گفتار در این مرورگر پشتیبانی نمی‌شود.");return}
  window.speechSynthesis.cancel();voiceIndex=0;
  const speakNext=()=>{if(voiceIndex>=maneuvers.length){status("راهنمای صوتی این مسیر به پایان رسید.");return}const utterance=new SpeechSynthesisUtterance(persianInstruction(maneuvers[voiceIndex++]));utterance.lang="fa-IR";utterance.rate=.92;utterance.onend=()=>{if(voiceIndex<maneuvers.length)speakNext()};window.speechSynthesis.speak(utterance)};
  speakNext();status("راهنمای صوتی فارسی در حال پخش است. برای توقف، دکمه توقف صدا را بزنید.");
 });
-$("#stopVoice").addEventListener("click",()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();status("راهنمای صوتی متوقف شد.")});
+$("stopVoice").addEventListener("click",()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();status("راهنمای صوتی متوقف شد.")});
 
 const reportLayer=L.layerGroup().addTo(map);
 let reportPoint=null,reportMarker=null,reportFetchTimer=null,reportRequest=0;
