@@ -125,14 +125,12 @@ $("city").addEventListener("change",cityChange);
 async function geocode(q){
  const coordinate=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,، ]\s*(-?\d+(?:\.\d+)?)\s*$/);
  if(coordinate){const lat=Number(coordinate[1]),lon=Number(coordinate[2]);if(Math.abs(lat)<=90&&Math.abs(lon)<=180)return {lat,lon,name:q};}
- const queries=[q+", Iran",q];let f=null;
- for(const term of queries){
-  const url="https://photon.komoot.io/api/?q="+encodeURIComponent(term)+"&lang=fa&limit=5";
-  const r=await fetch(url);if(!r.ok)throw Error("جست‌وجوی مکان در دسترس نیست");
-  const j=await r.json();f=(j.features||[]).find(x=>{const cc=x.properties?.countrycode;return !cc||cc==="IR"})||j.features?.[0];if(f)break;
- }
- if(!f)throw Error("مکان پیدا نشد؛ نام شهر، روستا یا نشانی را دقیق‌تر بنویسید");
- return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],name:[f.properties.name,f.properties.city,f.properties.state].filter(Boolean).join("، ")};
+ const response=await fetch("/api/navigation/geocode?q="+encodeURIComponent(q),{headers:{Accept:"application/json"}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(data.error||"جست‌وجوی مکان در دسترس نیست");
+ const found=(data.results||[])[0];
+ if(!found)throw Error("مکان پیدا نشد؛ نام شهر، روستا یا نشانی را دقیق‌تر بنویسید");
+ return {lat:found.lat,lon:found.lon,name:found.name||q};
 }
 function markerAt(p,label){const m=L.marker([p.lat,p.lon]).addTo(map).bindPopup(label);markers.push(m);return m}
 $("find").addEventListener("click",async()=>{const q=$("search").value.trim();if(!q)return;status("در حال جست‌وجوی مکان…");try{const p=await geocode(q);map.setView([p.lat,p.lon],16);markerAt(p,p.name||q).openPopup();status("مکان پیدا شد: "+(p.name||q))}catch(e){status(e.message)}});
