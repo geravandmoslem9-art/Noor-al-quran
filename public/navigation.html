@@ -67,6 +67,7 @@ const map=L.map("map").setView([32.4279,53.6880],5);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).addTo(map);
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0;
+let routeHazards=[],routeRiskNote="";
 const transitLayer=L.layerGroup().addTo(map);
 let markers=[],userMarker=null,activeTransit={metro:true,bus:true};
 function status(s){$("status").textContent=s}
@@ -111,19 +112,56 @@ $("route").addEventListener("click",async()=>{
   let data=await res.json();if(!data.trip?.legs?.[0])throw Error("برای این مبدأ و مقصد مسیر قابل محاسبه پیدا نشد.");
   routeChoices=[data.trip,...(Array.isArray(data.alternates)?data.alternates.map(x=>x.trip||x):[])].filter(t=>t?.legs?.[0]?.shape);
   markerAt(o,"مبدأ: "+(o.name||a));markerAt(d,"مقصد: "+(d.name||b));
-  function drawChoice(index){
+  function pointToRouteMeters(report,coords){
+ const cos=Math.cos(report.lat*Math.PI/180),px=0,py=0;
+ let best=Infinity;
+ for(let i=1;i<coords.length;i++){
+  const ax=(coords[i-1][0]-report.lon)*111320*cos,ay=(coords[i-1][1]-report.lat)*110540;
+  const bx=(coords[i][0]-report.lon)*111320*cos,by=(coords[i][1]-report.lat)*110540;
+  const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy;
+  const t=len?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/len)):0;
+  best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy));
+ }
+ return best;
+}
+async function assessRouteReports(){
+ routeHazards=routeChoices.map(()=>[]);
+ const token=reportToken();if(!token){routeRiskNote="برای بررسی گزارش‌های مردمی، ابتدا وارد پیام‌رسان شوید.";return}
+ const all=routeChoices.flatMap(t=>decode6(t.legs[0].shape));
+ if(!all.length)return;
+ const south=Math.max(24,Math.min(...all.map(p=>p[1]))-.015),north=Math.min(40,Math.max(...all.map(p=>p[1]))+.015);
+ const west=Math.max(44,Math.min(...all.map(p=>p[0]))-.015),east=Math.min(64,Math.max(...all.map(p=>p[0]))+.015);
+ if(south>=north||west>=east){routeRiskNote="گزارش‌های مسیر برای این محدوده قابل بررسی نیستند.";return}
+ try{
+  const params=new URLSearchParams({south:south.toFixed(5),west:west.toFixed(5),north:north.toFixed(5),east:east.toFixed(5)});
+  const response=await fetch("/api/navigation/reports?"+params.toString(),{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+  if(!response.ok)throw Error("گزارش‌ها در دسترس نیستند");
+  const data=await response.json(),verified=(data.reports||[]).filter(r=>r.status==="verified");
+  routeChoices.forEach((trip,index)=>{
+   const coords=decode6(trip.legs[0].shape);
+   routeHazards[index]=verified.filter(report=>pointToRouteMeters(report,coords)<=300);
+  });
+  const min=Math.min(...routeHazards.map(x=>x.length));
+  const safer=routeHazards.findIndex((x,i)=>i!==0&&x.length<routeHazards[0].length&&x.length===min);
+  routeRiskNote=verified.length?"گزارش‌های تأییدشده تا فاصله ۳۰۰ متری مسیر بررسی شدند. این داده‌ها کامل یا لحظه‌ای نیستند.":"گزارش تأییدشده‌ای در محدوده مسیر پیدا نشد؛ نبود گزارش به معنی نبود خطر نیست.";
+  if(safer>=0)routeRiskNote+=" پیشنهاد بررسی مسیر جایگزین "+(safer+1)+" را می‌دهیم؛ "+routeHazards[0].length+" گزارش نزدیک مسیر اصلی در برابر "+routeHazards[safer].length+" گزارش.";
+ }catch(error){routeRiskNote="بررسی گزارش‌های مسیر ناموفق بود؛ مسیرها بدون این داده‌ها نمایش داده می‌شوند."}
+}
+function drawChoice(index){
    selectedRoute=index;routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;
    routeChoices.forEach((trip,i)=>{const coords=decode6(trip.legs[0].shape);if(i===index)routeLayer.addData({type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}});else{const layer=L.geoJSON({type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}},{style:{color:"#78928a",weight:4,opacity:.55,dashArray:"7 8"}}).addTo(map);alternativeLayers.push(layer)}});
    const trip=routeChoices[index],leg=trip.legs[0],summary=trip.summary||leg.summary||{};
    const bounds=L.featureGroup([routeLayer,...alternativeLayers]).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30]});
    const mins=Math.round((summary.time||0)/60),km=Number(summary.length||0).toFixed(1);
-   status("مسیر "+(index+1)+" از "+routeChoices.length+"\nمسافت تقریبی: "+km+" کیلومتر\nزمان تخمینی: "+mins+" دقیقه\nاین زمان ترافیک زنده را لحاظ نمی‌کند.");
+   const nearby=routeHazards[index]||[];const hazardText=nearby.length?"\n⚠ گزارش تأییدشده نزدیک مسیر: "+nearby.length+" مورد ("+nearby.map(r=>r.label||reportLabels[r.type]||"گزارش").join("، ")+")":"\nگزارش تأییدشده نزدیک این مسیر: موردی پیدا نشد";status("مسیر "+(index+1)+" از "+routeChoices.length+"\nمسافت تقریبی: "+km+" کیلومتر\nزمان تخمینی: "+mins+" دقیقه\nاین زمان ترافیک زنده را لحاظ نمی‌کند."+hazardText+"\n"+routeRiskNote);
    const list=$("steps");list.textContent="";voiceIndex=0;
    (leg.maneuvers||[]).forEach(m=>{const li=document.createElement("li"),label=document.createElement("span"),play=document.createElement("button");label.textContent=persianInstruction(m);play.type="button";play.className="alt";play.textContent="پخش";play.style.marginInlineStart="8px";play.addEventListener("click",()=>speakInstruction(persianInstruction(m)));li.append(label,play);list.appendChild(li)});
    $("speakAll").disabled=!(leg.maneuvers||[]).length;
   }
+  await assessRouteReports();
   const options=$("routeOptions");options.textContent="";
-  routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},button=document.createElement("button");button.type="button";button.className=i===0?"":"alt";button.textContent=(i===0?"مسیر پیشنهادی":"مسیر جایگزین "+i)+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه";button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
+  const risk=document.createElement("p");risk.className="notice";risk.textContent=routeRiskNote;options.appendChild(risk);
+  routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},count=(routeHazards[i]||[]).length,button=document.createElement("button");button.type="button";button.className=i===0?"":"alt";button.textContent=(i===0?"مسیر پیشنهادی":"مسیر جایگزین "+i)+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه"+(count?" · ⚠ "+count:" · بدون گزارش نزدیک");button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
   drawChoice(0);
  }catch(e){status(e.message)}finally{$("route").disabled=false}
 });
