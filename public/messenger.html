@@ -228,9 +228,7 @@ $("pickDeviceContacts").addEventListener("click", async () => {
      if(!d.stories.length){box.textContent="استوری فعالی وجود ندارد.";return}
      d.stories.forEach(s=>{
        const chip=document.createElement("button");chip.type="button";chip.className="story-chip";
-       if(s.media_url&&s.media_type&&s.media_type.startsWith("image/")){const img=document.createElement("img");img.src=s.media_url;img.alt="استوری";chip.appendChild(img)}
-       else if(s.media_url){const video=document.createElement("video");video.src=s.media_url;video.muted=true;video.playsInline=true;chip.appendChild(video)}
-       else{const avatar=document.createElement("span");avatar.textContent="✦";avatar.style.fontSize="34px";chip.appendChild(avatar)}
+       const avatar=document.createElement("span");avatar.textContent=s.media_type?(s.media_type.startsWith("video/")?"▶":"▧"):"✦";avatar.style.fontSize="34px";chip.appendChild(avatar)
        const name=document.createElement("span");name.textContent=s.phone_e164||"کاربر نورالقرآن";chip.appendChild(name);
        chip.addEventListener("click",()=>openStory(s));box.appendChild(chip);
      });
