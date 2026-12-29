@@ -1020,12 +1020,16 @@ app.post("/api/translate/text", async (req, res) => {
   const sourceText = String(req.body?.text || "").trim();
   const sourceLanguage = String(req.body?.sourceLanguage || "auto").slice(0, 40);
   const targetLanguage = String(req.body?.targetLanguage || "Persian").slice(0, 40);
+  const supportedLanguages = {
+    Persian: "فارسی", English: "انگلیسی", Arabic: "عربی", Spanish: "اسپانیایی",
+    French: "فرانسوی", German: "آلمانی", Chinese: "چینی ساده‌شده",
+    Russian: "روسی", Hindi: "هندی", Japanese: "ژاپنی", Portuguese: "پرتغالی"
+  };
+  const targetName = supportedLanguages[targetLanguage];
   if (!sourceText || sourceText.length > 12000) {
     return res.status(400).json({ error: "متن برای ترجمه خالی است یا از سقف ۱۲ هزار نویسه بیشتر است." });
   }
-  if (targetLanguage.toLowerCase() !== "persian" && targetLanguage.toLowerCase() !== "fa") {
-    return res.status(400).json({ error: "در این نسخه زبان مقصد باید فارسی باشد." });
-  }
+  if (!targetName) return res.status(400).json({ error: "زبان مقصد پشتیبانی نمی‌شود." });
   const clientIp = String(req.ip || "unknown");
   const now = Date.now();
   const recent = (hadithTranslationRateLimits.get("generic:" + clientIp) || []).filter(time => now - time < 60000);
@@ -1037,7 +1041,7 @@ app.post("/api/translate/text", async (req, res) => {
     const cacheKey = "generic:" + sourceLanguage + ":" + targetLanguage + ":" + sourceHash;
     const bank = await readHadithTranslationBank();
     const cached = bank.records[cacheKey];
-    if (cached?.text && cached.translationVersion === 1) {
+    if (cached?.text && cached.translationVersion === 2) {
       return res.json({ translation: cached.text, cached: true, notice: cached.notice });
     }
     const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
@@ -1053,7 +1057,7 @@ app.post("/api/translate/text", async (req, res) => {
 نام اشخاص، کتاب‌ها، آیات، اصطلاحات علمی و دینی را دقیق حفظ کن و در صورت نیاز معادل فارسی را کنار آن بیاور.
 اگر متن شامل قرآن، حدیث یا متن دینی است، ترجمه امانت‌دارانه بده؛ هیچ حکم، شأن نزول، منبع، توضیح یا انتسابی جعل نکن.
 اگر متن بخشی ناخوانا یا مبهم دارد، فقط همان بخش را با [نامشخص] مشخص کن و حدس نزن.
-فقط ترجمه فارسی را برگردان؛ بدون مقدمه و توضیح درباره فرایند ترجمه.
+فقط ترجمه به زبان مقصد را برگردان؛ بدون مقدمه و توضیح درباره فرایند ترجمه.
 `;
     const translated = await askGroq({
       apiKey, model, instructions,
@@ -1062,7 +1066,7 @@ app.post("/api/translate/text", async (req, res) => {
     if (!translated) throw new Error("ترجمه خالی از سرویس هوش مصنوعی دریافت شد.");
     const notice = "ترجمه کمکی هوش مصنوعی است؛ ترجمه انسانی یا نسخه چاپی معتبر نیست و در متون دینی باید بازبینی شود.";
     bank.records[cacheKey] = {
-      text: translated, translationVersion: 1, language: "fa",
+      text: translated, translationVersion: 2, language: targetLanguage,
       status: "machine_translation_unreviewed", provider: process.env.GROQ_API_KEY ? "Groq" : "OpenRouter",
       model, createdAt: new Date().toISOString(), sourceLanguage, targetLanguage,
       sourceTextSha256: sourceHash, notice
@@ -2196,6 +2200,29 @@ app.post("/api/chat", async (req, res) => {
   } catch (error) {
     return aiErrorResponse(res, error, "Chat error");
   }
+});
+
+app.post("/api/assistant/chat", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const question = String(req.body?.question || "").trim();
+  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-8) : [];
+  if (!question || question.length > 4000) return res.status(400).json({ error: "پرسش باید بین ۱ تا ۴۰۰۰ نویسه باشد." });
+  const ip = String(req.ip || "unknown"), now = Date.now(), key = "general-chat:" + ip;
+  const recent = (hadithTranslationRateLimits.get(key) || []).filter(t => now - t < 60000);
+  if (recent.length >= 8) return res.status(429).json({ error: "برای جلوگیری از مصرف بی‌رویه، حداکثر ۸ پرسش در هر دقیقه مجاز است." });
+  recent.push(now); hadithTranslationRateLimits.set(key, recent);
+  const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: "کلید هوش مصنوعی روی سرور تنظیم نشده است؛ گفت‌وگوی هوشمند هنوز فعال نیست.", aiConfigured: false });
+  try {
+    const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
+    const safeHistory = history.filter(m => m && ["user","assistant"].includes(m.role) && typeof m.content === "string")
+      .map(m => ({role:m.role,content:m.content.slice(0,2000)}));
+    const instructions = "تو دستیار عمومی فارسی نورالقرآن هستی. به زبان فارسی معیار، روشن، محترمانه و کاربردی پاسخ بده؛ اگر کاربر زبان دیگری خواست همان زبان را به‌کار ببر. برای موضوعات علمی، پزشکی، حقوقی، مالی و ایمنی، محدودیت دانسته‌ها را روشن کن و قطعیت بی‌پایه نده. اگر اطلاعات به‌روز لازم است و دسترسی وب نداری، صریح بگو که نمی‌توانی زنده بررسی کنی. در مسائل دینی میان متن قطعی منبع، دیدگاه عالمان و برداشت خودت تفاوت بگذار؛ حدیث، آیه، منبع، فتوا یا نقل‌قول جعل نکن. اگر مطمئن نیستی بگو مطمئن نیستی. اطلاعات محرمانه، رمز، کد یک‌بارمصرف یا شماره کامل کارت/حساب را درخواست نکن.";
+    const conversation = safeHistory.map(m => (m.role === "user" ? "کاربر: " : "دستیار: ") + m.content).join("\n");
+    const answer = await askGroq({apiKey,model,instructions,input:(conversation ? conversation+"\n" : "")+"پرسش تازه کاربر: "+question});
+    if (!answer) throw new Error("پاسخ خالی از سرویس هوش مصنوعی دریافت شد.");
+    return res.json({answer,model,notice:"پاسخ تولیدشده با هوش مصنوعی است؛ اطلاعات حساس یا تصمیم‌های تخصصی را مستقل بررسی کنید."});
+  } catch(error) { return aiErrorResponse(res,error,"General Persian assistant error"); }
 });
 
 app.post("/api/compare", async (req, res) => {
