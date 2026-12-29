@@ -140,7 +140,7 @@ function startLiveNavigation(){
  if(!navigator.geolocation){status("موقعیت‌یابی این دستگاه در دسترس نیست. مجوز مکان و GPS گوشی را بررسی کنید.");return}
  if(!window.isSecureContext){status("برای ناوبری زنده، صفحه باید از اتصال امن HTTPS باز شود.");return}
  if(liveWatchId!==null){status("ناوبری زنده از قبل فعال است.");return}
- spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();offRouteReadings=0;currentRouteProgress=0;followUser=true;showDriveOverlay(true);
+ spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();offRouteReadings=0;currentRouteProgress=0;lastGpsPoint=null;followUser=true;showDriveOverlay(true);
  $("startLiveNav").disabled=true;$("stopLiveNav").disabled=false;
  status("درخواست موقعیت دقیق GPS؛ لطفاً مجوز مکان را برای نور فعال کنید…");
  requestScreenWakeLock();
@@ -155,7 +155,7 @@ function startLiveNavigation(){
    if(!userMarker){
     userMarker=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"noor-car-marker",html:'<div class="noor-car-arrow" aria-label="جهت حرکت خودرو"></div>',iconSize:[34,42],iconAnchor:[17,21]}),zIndexOffset:1000}).addTo(map).bindPopup("موقعیت زنده شما");
    }else userMarker.setLatLng([p.lat,p.lon]);
-   const gpsHeading=Number(position.coords.heading),movementHeading=previousGpsPoint?bearingBetween(previousGpsPoint,p):NaN;
+   const gpsHeading=position.coords.heading==null?NaN:Number(position.coords.heading),movementHeading=previousGpsPoint?bearingBetween(previousGpsPoint,p):NaN;
    if(Number.isFinite(gpsHeading)&&gpsHeading>=0)rotateCarMarker(gpsHeading);
    else if(Number.isFinite(movementHeading)&&Math.hypot((p.lat-previousGpsPoint.lat)*110540,(p.lon-previousGpsPoint.lon)*111320*Math.cos(p.lat*Math.PI/180))>3)rotateCarMarker(movementHeading);
    const activeCoords=decode6(routeChoices[selectedRoute]?.legs?.[0]?.shape||"");
@@ -310,7 +310,7 @@ async function assessRouteReports(){
 }
 function drawChoice(index){
    if(liveWatchId!==null)stopLiveNavigation();spokenManeuvers.clear();currentRouteProgress=0;
-   selectedRoute=index;routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;
+   selectedRoute=index;currentRouteProgress=0;$("driveProgressBar").style.width="0%";$("driveProgressLabel").textContent="پیشرفت مسیر: —";routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;
    routeChoices.forEach((trip,i)=>{const coords=decode6(trip.legs[0].shape);if(i===index)routeLayer.addData({type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}});else{const layer=L.geoJSON({type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}},{style:{color:"#78928a",weight:4,opacity:.55,dashArray:"7 8"}}).addTo(map);alternativeLayers.push(layer)}});
    const trip=routeChoices[index],leg=trip.legs[0],summary=trip.summary||leg.summary||{};
    const bounds=L.featureGroup([routeLayer,...alternativeLayers]).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30]});
