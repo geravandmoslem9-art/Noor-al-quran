@@ -2559,6 +2559,62 @@ app.post("/api/research", async (req, res) => {
 
 // Route proxy: keep routing requests same-origin so mobile browsers do not depend on
 // third-party CORS behavior. Validate inputs and bound upstream time.
+app.get("/api/navigation/traffic-status", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ provider: "navvo", configured: Boolean(process.env.NAVVO_API_KEY),
+    message: process.env.NAVVO_API_KEY ? "سرویس ترافیک پیکربندی شده است." :
+      "کلید NAVVO_API_KEY تنظیم نشده است؛ زمان مسیر فعلاً بدون ترافیک نمایش داده می‌شود." });
+});
+app.post("/api/navigation/traffic-route", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const apiKey = String(process.env.NAVVO_API_KEY || "").trim();
+  if (!apiKey) return res.status(503).json({ available: false, reason: "not_configured",
+    message: "سرویس ترافیک هنوز با کلید معتبر پیکربندی نشده است." });
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const locations = Array.isArray(body.locations) ? body.locations : [];
+  const shape = Array.isArray(body.shape) ? body.shape : [];
+  const validPoint = p => p && Number.isFinite(Number(p.lon)) && Number.isFinite(Number(p.lat)) &&
+    Math.abs(Number(p.lon)) <= 180 && Math.abs(Number(p.lat)) <= 90;
+  const validCoord = p => Array.isArray(p) && p.length >= 2 &&
+    Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1])) &&
+    Math.abs(Number(p[0])) <= 180 && Math.abs(Number(p[1])) <= 90;
+  if (locations.length !== 2 || !locations.every(validPoint) || shape.length < 2 ||
+      shape.length > 10000 || !shape.every(validCoord)) {
+    return res.status(400).json({ available: false, error: "مختصات مسیر برای بررسی ترافیک معتبر نیست." });
+  }
+  try {
+    const upstream = await fetch("https://navvo.io/api/v1/traffic/route", {
+      method: "POST",
+      headers: { "x-api-key": apiKey, "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ locations: locations.map(p => ({ lon: Number(p.lon), lat: Number(p.lat) })),
+        shape: shape.map(p => [Number(p[0]), Number(p[1])]), costing: "auto" }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      console.error("Navigation traffic provider returned HTTP", upstream.status);
+      return res.status(502).json({ available: false, reason: "provider_error", message: "سرویس ترافیک پاسخ معتبر نداد." });
+    }
+    const duration = Number(data.durationInTrafficSeconds);
+    if (data.available !== true || data.lineTimed !== true || !Number.isFinite(duration) || duration <= 0) {
+      return res.json({ available: false, reason: "route_not_timed", message: "برای این مسیر زمان ترافیکی قابل اتکا دریافت نشد." });
+    }
+    return res.json({ available: true, provider: "navvo", lineTimed: true,
+      durationInTrafficSeconds: duration,
+      baseDurationSeconds: Number.isFinite(Number(data.baseDurationSeconds)) ? Number(data.baseDurationSeconds) : null,
+      delaySeconds: Number.isFinite(Number(data.delaySeconds)) ? Number(data.delaySeconds) : null,
+      traffic: { basis: String(data.traffic?.basis || ""), evidence: String(data.traffic?.evidence || ""),
+        level: String(data.traffic?.level || ""), congestion: String(data.traffic?.congestion || ""),
+        observedShare: Number.isFinite(Number(data.traffic?.observedShare)) ? Number(data.traffic.observedShare) : null,
+        sourceMix: data.traffic?.sourceMix && typeof data.traffic.sourceMix === "object" ? data.traffic.sourceMix : null },
+      segments: data.segments?.type === "FeatureCollection" ? data.segments : null,
+      message: String(data.message || "") });
+  } catch (error) {
+    console.error("Navigation traffic provider unavailable:", error.message);
+    return res.status(503).json({ available: false, reason: "provider_unavailable", message: "اتصال به سرویس ترافیک برقرار نشد." });
+  }
+});
+
 app.post("/api/navigation/route", async (req, res) => {
   res.set("Cache-Control", "no-store");
   const body = req.body && typeof req.body === "object" ? req.body : {};
