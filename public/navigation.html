@@ -320,13 +320,19 @@ function routeTrafficLabel(index){
 }
 function renderRouteOptions(){
  if(!routeChoices.length)return;
- const metrics=routeChoices.map((trip,index)=>{
+ const routeMetrics=routeChoices.map((trip,index)=>{
   const summary=trip.summary||trip.legs[0].summary||{};
-  return {minutes:Math.max(0,routeEtaSeconds(index,trip)/60),kilometers:Math.max(0,Number(summary.length||0)),reports:routeHazards[index]?.length||0,weight:routeRiskPoints(index)};
+  return {minutes:Math.max(0,routeEtaSeconds(index,trip)/60),kilometers:Math.max(0,Number(summary.length||0)),reports:routeHazards[index]?.length||0,reportWeight:routeRiskPoints(index)};
  });
- const fastest=Math.min(...metrics.map(m=>m.minutes)),shortest=Math.min(...metrics.map(m=>m.kilometers));
- const score=i=>Math.max(0,metrics[i].minutes-fastest)+Math.max(0,metrics[i].kilometers-shortest)*.35+metrics[i].weight*1.5;
- recommendedRoute=routeChoices.reduce((best,trip,i)=>score(i)<score(best)-.001?i:best,0);
+ const fastestMinutes=Math.min(...routeMetrics.map(m=>m.minutes));
+ const shortestKm=Math.min(...routeMetrics.map(m=>m.kilometers));
+ const routeScore=index=>{
+  const metric=routeMetrics[index];
+  return Math.max(0,metric.minutes-fastestMinutes)
+   +Math.max(0,metric.kilometers-shortestKm)*0.35
+   +metric.reportWeight*1.5;
+ };
+ recommendedRoute=routeChoices.reduce((best,trip,index)=>routeScore(index)<routeScore(best)-0.001?index:best,0);
  const options=$("routeOptions");options.textContent="";
  const note=document.createElement("p");note.className="notice";
  note.textContent=routeTrafficNote+" "+routeRiskNote+" پیشنهاد نور بر پایه زمان قابل اتکای موجود، طول مسیر و گزارش‌های تأییدشده است؛ فقط داده با برچسب مشاهده‌شده ترافیک زنده محسوب می‌شود.";
