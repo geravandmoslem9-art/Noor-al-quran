@@ -2556,6 +2556,77 @@ app.post("/api/research", async (req, res) => {
   }
 });
 
+
+let nextNominatimRequestAt = 0;
+let nominatimQueue = Promise.resolve();
+async function searchNominatim(query) {
+  const run = async () => {
+    const wait = Math.max(0, nextNominatimRequestAt - Date.now());
+    if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+    nextNominatimRequestAt = Date.now() + 1100;
+    const url = new URL("https://nominatim.openstreetmap.org/search");
+    url.searchParams.set("q", query);
+    url.searchParams.set("format", "jsonv2");
+    url.searchParams.set("addressdetails", "1");
+    url.searchParams.set("countrycodes", "ir");
+    url.searchParams.set("limit", "5");
+    const response = await fetch(url, {
+      headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0 (navigation geocoding)" },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw new Error("Nominatim HTTP " + response.status);
+    const results = await response.json();
+    return (Array.isArray(results) ? results : []).map(item => ({
+      lat: Number(item.lat), lon: Number(item.lon),
+      name: item.name || item.display_name || "",
+      countrycode: String(item.address?.country_code || "ir").toLowerCase()
+    })).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon) && item.countrycode === "ir");
+  };
+  const task = nominatimQueue.then(run, run);
+  nominatimQueue = task.then(() => undefined, () => undefined);
+  return task;
+}
+app.get("/api/navigation/geocode", async (req, res) => {
+  res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+  const query = String(req.query.q || "").trim();
+  if (!query || query.length > 160) return res.status(400).json({ error: "نام مکان باید بین ۱ تا ۱۶۰ نویسه باشد." });
+  const coordinate = query.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,، ]\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if (coordinate) {
+    const lat = Number(coordinate[1]), lon = Number(coordinate[2]);
+    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return res.json({ results: [{ lat, lon, name: query }] });
+  }
+  let photonError = null;
+  for (const term of [query + ", Iran", query]) {
+    try {
+      const url = new URL("https://photon.komoot.io/api/");
+      url.searchParams.set("q", term);
+      url.searchParams.set("lang", "fa");
+      url.searchParams.set("limit", "5");
+      const response = await fetch(url, {
+        headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
+        signal: AbortSignal.timeout(9000)
+      });
+      if (!response.ok) throw new Error("Photon HTTP " + response.status);
+      const data = await response.json();
+      const results = (data.features || []).map(feature => ({
+        lat: Number(feature.geometry?.coordinates?.[1]),
+        lon: Number(feature.geometry?.coordinates?.[0]),
+        name: [feature.properties?.name, feature.properties?.city, feature.properties?.state].filter(Boolean).join("، "),
+        countrycode: String(feature.properties?.countrycode || "").toLowerCase()
+      })).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon) && (!item.countrycode || item.countrycode === "ir"));
+      if (results.length) return res.json({ results: results.slice(0, 5), provider: "photon" });
+    } catch (error) { photonError = error; }
+  }
+  try {
+    const results = await searchNominatim(query);
+    if (results.length) return res.json({ results: results.slice(0, 5), provider: "nominatim" });
+    return res.status(404).json({ error: "مکان پیدا نشد؛ نام شهر، محله یا نشانی را دقیق‌تر وارد کنید." });
+  } catch (error) {
+    console.error("Navigation geocoding unavailable:", photonError?.message, error.message);
+    return res.status(503).json({ error: "سرویس‌های جست‌وجوی مکان موقتاً پاسخ نمی‌دهند. کمی بعد دوباره تلاش کنید یا مختصات را به شکل 35.7,51.4 وارد کنید." });
+  }
+});
+
 function startServer() {
   app.listen(PORT, () => {
     console.log("Noor Al-Quran server running on port " + PORT + "; persistent storage: " + DATA_ROOT);
