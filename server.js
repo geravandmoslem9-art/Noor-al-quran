@@ -2241,7 +2241,7 @@ app.post("/api/assistant/chat", async (req, res) => {
       .map(m => ({role:m.role,content:m.content.slice(0,2000)}));
     const instructions = "تو دستیار عمومی فارسی نورالقرآن هستی. به زبان فارسی معیار، روشن، محترمانه و کاربردی پاسخ بده؛ اگر کاربر زبان دیگری خواست همان زبان را به‌کار ببر. برای موضوعات علمی، پزشکی، حقوقی، مالی و ایمنی، محدودیت دانسته‌ها را روشن کن و قطعیت بی‌پایه نده. اگر اطلاعات به‌روز لازم است و دسترسی وب نداری، صریح بگو که نمی‌توانی زنده بررسی کنی. در مسائل دینی میان متن قطعی منبع، دیدگاه عالمان و برداشت خودت تفاوت بگذار؛ حدیث، آیه، منبع، فتوا یا نقل‌قول جعل نکن. اگر مطمئن نیستی بگو مطمئن نیستی. اطلاعات محرمانه، رمز، کد یک‌بارمصرف یا شماره کامل کارت/حساب را درخواست نکن.";
     const conversation = safeHistory.map(m => (m.role === "user" ? "کاربر: " : "دستیار: ") + m.content).join("\n");
-    if (imageData && imageData.length > 7 * 1024 * 1024) return res.status(413).json({error:"حجم تصویر بیش از حد مجاز است."});
+    if (imageData && imageData.length > 17 * 1024 * 1024) return res.status(413).json({error:"حجم تصویر بیش از حد مجاز است."});
     const prompt=(conversation ? conversation+"\n" : "")+"پرسش تازه کاربر: "+(question || "لطفاً تصویر پیوست‌شده را توصیف و بررسی کن.");
     const result = imageData ? await askGroqWithImage({apiKey,instructions,input:prompt,imageData}) : {answer:await askGroq({apiKey,model,instructions,input:prompt}),model};
     if (!result.answer) throw new Error("پاسخ خالی از سرویس هوش مصنوعی دریافت شد.");
