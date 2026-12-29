@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b37"><title>ابزارهای بانکی و اسکنر | نورالقرآن</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6ef;color:#243b2e;font-family:Tahoma,Arial,sans-serif;line-height:2}header{background:linear-gradient(135deg,#0b241e,#174b37 60%,#28664c);color:#fff;padding:18px max(16px,calc((100% - 980px)/2))}header a{color:#fff;text-decoration:none}.wrap{max-width:980px;margin:20px auto;padding:0 14px}.card{background:#fff;border:1px solid #e0e8dc;border-radius:17px;padding:17px;margin:13px 0;box-shadow:0 6px 20px #173d2608}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap}.tabs button,button{border:0;border-radius:10px;padding:10px 14px;background:#1d6245;color:#fff;font:inherit;cursor:pointer}.tabs button{background:#e5eee4;color:#24513e}.tabs button.active{background:#1d6245;color:#fff}.pane[hidden]{display:none}h1{font-size:22px;margin:7px 0}h2{font-size:18px;color:#174b37;margin:0 0 8px}label{display:block;font-weight:bold;font-size:13px;margin-top:10px}input,select{width:100%;padding:12px;border:1px solid #ccd9ca;border-radius:10px;font:inherit;margin:5px 0;background:#fff}.muted{color:#68766d;font-size:12px}.result{padding:12px;background:#f4f8f1;border:1px solid #e0e9dc;border-radius:11px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}.notice{padding:12px;background:#fff8e9;border:1px solid #eadfbe;border-radius:12px;color:#65522b;font-size:12px}.video{width:100%;max-height:360px;background:#18251d;border-radius:12px;display:none;margin-top:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.action-secondary{background:#718075}a{color:#176344}@media(max-width:520px){.wrap{padding:0 10px}.card{padding:14px}.tabs button{flex:1}}
+</style></head>
+<body>
+<header><a href="/"><strong>۞ نورالقرآن</strong></a><h1>🏦 خدمات بانکی، استعلامات و اسکنر</h1><div>ابزارهای کمکی با رعایت محرمانگی اطلاعات</div></header>
+<main class="wrap">
+<p class="muted">ابزارهای محلی این صفحه اطلاعات واردشده را به سرور ارسال نمی‌کنند. هرجا استعلام رسمی یا تبدیل بانکی نیازمند دسترسی ارائه‌دهنده باشد، وضعیت اتصال شفاف اعلام می‌شود.</p>
+<div class="tabs">
+<button class="active" data-tab="iban">شماره شبا و بانک</button><button data-tab="barcode">بارکدخوان</button><button data-tab="document">اسکنر اسناد</button><button data-tab="inquiries">شاهکار و رتبه اعتباری</button>
+</div>
+<section class="card pane" id="iban">
+<h2>🔎 بررسی شماره شبا و تشخیص بانک</h2>
+<label for="ibanInput">شماره شبا</label><input id="ibanInput" inputmode="latin" autocomplete="off" placeholder="IR و ۲۴ رقم؛ نمونه: IRxxxxxxxxxxxxxxxxxxxxxxxx">
+<div class="actions"><button id="checkIban">بررسی شبا و تشخیص بانک</button><button id="clearIban" class="action-secondary">پاک‌کردن</button></div>
+<div id="ibanResult" class="result" aria-live="polite">شماره شبا را وارد کنید. اعتبارسنجی قالب و رقم کنترل و تشخیص بانک به‌صورت آفلاین انجام می‌شود.</div>
+<div class="notice" style="margin-top:12px">تبدیل واقعی شماره کارت یا شماره حساب به شبا و تبدیل شبا به شماره حساب، از روی الگوریتم عمومی برای همه بانک‌ها ممکن نیست. این عملیات باید از API رسمی بانک یا ارائه‌دهنده مجاز دریافت شود. در حال حاضر چنین اتصال بانکی در نورالقرآن فعال نیست؛ بنابراین هیچ شماره‌ای حدس زده یا تولید نمی‌شود.</div>
+<h2 style="margin-top:18px">تبدیل کارت، حساب و شبا</h2>
+<div class="grid">
+<div><label>کارت به شبا</label><input disabled placeholder="پس از اتصال سرویس رسمی بانک فعال می‌شود"><p class="muted">اتصال رسمی لازم است؛ اطلاعات کارت فعلاً دریافت نمی‌شود.</p></div>
+<div><label>حساب به شبا</label><input disabled placeholder="پس از اتصال سرویس رسمی بانک فعال می‌شود"><p class="muted">شماره حساب را در این صفحه وارد نکنید.</p></div>
+<div><label>شبا به حساب</label><input disabled placeholder="وابسته به پشتیبانی بانک"><p class="muted">همه بانک‌ها امکان تبدیل معکوس ارائه نمی‌کنند.</p></div>
+</div>
+</section>
+<section class="card pane" id="barcode" hidden>
+<h2>📷 بارکدخوان و QR Code</h2>
+<div class="actions"><button id="startBarcode">روشن‌کردن دوربین</button><button id="stopBarcode" class="action-secondary">توقف دوربین</button></div>
+<video id="barcodeVideo" class="video" playsinline muted></video>
+<label for="barcodeFile">یا انتخاب تصویر دارای بارکد</label><input id="barcodeFile" type="file" accept="image/*" capture="environment">
+<div id="barcodeResult" class="result" aria-live="polite">دوربین را روشن کنید یا تصویر بارکد را انتخاب کنید.</div>
+<p class="muted">خواندن زنده به پشتیبانی BarcodeDetector مرورگر وابسته است. دوربین فقط هنگام اسکن روشن می‌ماند و با خروج از صفحه خاموش می‌شود.</p>
+</section>
+<section class="card pane" id="document" hidden>
+<h2>🧾 اسکنر اسناد و مدارک</h2>
+<div class="actions"><button id="startDocument">بازکردن دوربین</button><button id="captureDocument">ثبت تصویر سند</button><button id="stopDocument" class="action-secondary">بستن دوربین</button></div>
+<video id="documentVideo" class="video" playsinline muted></video>
+<label for="documentFile">یا انتخاب عکس از گوشی</label><input id="documentFile" type="file" accept="image/*" capture="environment">
+<canvas id="documentCanvas" style="display:none;max-width:100%;border-radius:12px;margin-top:10px"></canvas>
+<div class="actions"><button id="downloadDocument" disabled>ذخیره تصویر اسکن‌شده</button></div>
+<div id="documentResult" class="result" aria-live="polite">سند را در کادر دوربین قرار دهید و تصویر بگیرید؛ فایل فقط روی دستگاه شما پردازش می‌شود.</div>
+<p class="muted">این نسخه تصویر سند را ثبت و ذخیره می‌کند؛ تشخیص خودکار لبه‌ها، OCR و ساخت PDF چندصفحه‌ای هنوز فعال نشده‌اند.</p>
+</section>
+<section class="card pane" id="inquiries" hidden>
+<h2>🛡️ استعلام شاهکار و رتبه اعتباری</h2>
+<div class="notice">این دو خدمت فقط با رضایت صاحب اطلاعات و اتصال به شرکت/درگاه مجاز قابل اجرا هستند. در نسخه فعلی اتصال ارائه‌دهنده رسمی برقرار نیست؛ برای حفظ حریم خصوصی، کد ملی و شماره موبایل در این صفحه دریافت نمی‌شود و نتیجه ساختگی نمایش داده نخواهد شد.</div>
+<div class="grid" style="margin-top:12px">
+<div class="result"><strong>استعلام شاهکار</strong><p>وضعیت: هنوز به سرویس مجاز متصل نشده است.</p><p class="muted">کارکرد موردنظر: تطبیق مالکیت شماره همراه با کد ملی.</p></div>
+<div class="result"><strong>رتبه‌بندی و اعتبارسنجی</strong><p>وضعیت: هنوز به شرکت اعتبارسنجی مجاز متصل نشده است.</p><p class="muted">کارکرد موردنظر: دریافت گزارش و رتبه اعتباری با احراز هویت و رضایت صاحب داده.</p></div>
+</div>
+<p><a href="/banking.html">مشاهده راهنمای خدمات بانکی و امنیت</a></p>
+</section>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.tab);if(b.dataset.tab!=='barcode')stopBarcode();if(b.dataset.tab!=='document')stopDocument()}));
+function cleanIban(v){return String(v||'').toUpperCase().replace(/\s+/g,'').replace(/[^A-Z0-9]/g,'')}
+function mod97(value){let rem=0;for(const ch of value){const s=/[A-Z]/.test(ch)?String(ch.charCodeAt(0)-55):ch;for(const digit of s)rem=(rem*10+Number(digit))%97}return rem}
+const banks={'010':'بانک مرکزی جمهوری اسلامی ایران','011':'بانک صنعت و معدن','012':'بانک ملت','013':'بانک رفاه کارگران','014':'بانک مسکن','015':'بانک سپه','016':'بانک کشاورزی','017':'بانک ملی ایران','018':'بانک تجارت','019':'بانک صادرات ایران','020':'بانک توسعه صادرات ایران','021':'پست بانک ایران','022':'بانک توسعه تعاون','051':'مؤسسه اعتباری توسعه','053':'بانک کارآفرین','054':'بانک پارسیان','055':'بانک اقتصادنوین','056':'بانک سامان','057':'بانک پاسارگاد','058':'بانک سرمایه','059':'بانک سینا','060':'بانک قرض‌الحسنه مهر ایران','061':'بانک شهر','062':'بانک آینده','063':'بانک انصار (ادغام‌شده در سپه)','064':'بانک گردشگری','065':'بانک حکمت ایرانیان (ادغام‌شده در سپه)','066':'بانک دی','069':'بانک ایران‌زمین','070':'بانک قرض‌الحسنه رسالت','073':'بانک کوثر (ادغام‌شده در سپه)','075':'مؤسسه اعتباری ملل','078':'بانک خاورمیانه','079':'بانک مهر اقتصاد (ادغام‌شده در سپه)'};
+$('checkIban').onclick=()=>{const v=cleanIban($('ibanInput').value),out=$('ibanResult');if(!/^IR\d{24}$/.test(v)){out.textContent='قالب شبا معتبر نیست؛ باید IR و دقیقاً ۲۴ رقم داشته باشد.';return}const valid=mod97(v.slice(4)+v.slice(0,4))===1;const code=v.slice(4,7),bank=banks[code];out.textContent='شماره شبا: '+v+'\nاعتبار رقم کنترل: '+(valid?'معتبر':'نامعتبر')+'\nکد بانک: '+code+'\nبانک: '+(bank||'کد بانک در فهرست داخلی شناخته نشد')+'\n\nاین بررسی ساختاری است و مالکیت حساب، فعال‌بودن حساب یا امکان واریز را تأیید نمی‌کند.'};
+$('clearIban').onclick=()=>{$('ibanInput').value='';$('ibanResult').textContent='شماره شبا را وارد کنید.'};
+let barcodeStream=null,barcodeDetector=null,barcodeFrame=0;
+function stopBarcode(){if(barcodeFrame)cancelAnimationFrame(barcodeFrame);barcodeFrame=0;if(barcodeStream)barcodeStream.getTracks().forEach(t=>t.stop());barcodeStream=null;$('barcodeVideo').srcObject=null;$('barcodeVideo').style.display='none'}
+async function scanBarcodeFrame(){if(!barcodeStream||!barcodeDetector)return;try{const found=await barcodeDetector.detect($('barcodeVideo'));if(found.length){$('barcodeResult').textContent='محتوای شناسایی‌شده:\n'+found.map(x=>x.rawValue).join('\n');stopBarcode();return}}catch(e){}barcodeFrame=requestAnimationFrame(scanBarcodeFrame)}
+$('startBarcode').onclick=async()=>{if(!('BarcodeDetector'in window)||!navigator.mediaDevices?.getUserMedia){$('barcodeResult').textContent='این مرورگر اسکن زنده را پشتیبانی نمی‌کند؛ تصویر بارکد را از قسمت انتخاب فایل وارد کنید.';return}try{barcodeDetector=new BarcodeDetector({formats:await BarcodeDetector.getSupportedFormats()});barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('barcodeVideo').srcObject=barcodeStream;$('barcodeVideo').style.display='block';await $('barcodeVideo').play();$('barcodeResult').textContent='بارکد را مقابل دوربین نگه دارید…';scanBarcodeFrame()}catch(e){$('barcodeResult').textContent='دسترسی به دوربین ممکن نشد: '+e.message}}
+$('stopBarcode').onclick=stopBarcode;
+$('barcodeFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(!('BarcodeDetector'in window)){$('barcodeResult').textContent='خواندن بارکد از تصویر در این مرورگر پشتیبانی نمی‌شود.';return}try{const detector=new BarcodeDetector({formats:await BarcodeDetector.getSupportedFormats()}),bitmap=await createImageBitmap(f),found=await detector.detect(bitmap);$('barcodeResult').textContent=found.length?'محتوای شناسایی‌شده:\n'+found.map(x=>x.rawValue).join('\n'):'بارکدی در تصویر پیدا نشد.';bitmap.close()}catch(err){$('barcodeResult').textContent='خواندن تصویر ناموفق بود: '+err.message}};
+let documentStream=null;
+function stopDocument(){if(documentStream)documentStream.getTracks().forEach(t=>t.stop());documentStream=null;$('documentVideo').srcObject=null;$('documentVideo').style.display='none'}
+$('startDocument').onclick=async()=>{try{documentStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('documentVideo').srcObject=documentStream;$('documentVideo').style.display='block';await $('documentVideo').play();$('documentResult').textContent='دوربین آماده است؛ سند را صاف و روشن مقابل دوربین قرار دهید.'}catch(e){$('documentResult').textContent='دسترسی به دوربین ممکن نشد: '+e.message}};
+$('captureDocument').onclick=()=>{const v=$('documentVideo'),c=$('documentCanvas');if(!documentStream||!v.videoWidth){$('documentResult').textContent='ابتدا دوربین را باز کنید.';return}c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.style.display='block';$('downloadDocument').disabled=false;$('documentResult').textContent='تصویر ثبت شد. برای ذخیره روی دستگاه، دکمه ذخیره را بزنید.'};
+$('documentFile').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{const c=$('documentCanvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);c.style.display='block';$('downloadDocument').disabled=false;$('documentResult').textContent='تصویر انتخاب‌شده آماده ذخیره است.';URL.revokeObjectURL(url)};img.src=url};
+$('downloadDocument').onclick=()=>{const c=$('documentCanvas');if(!c.width)return;const a=document.createElement('a');a.href=c.toDataURL('image/jpeg',.92);a.download='noor-document-scan.jpg';a.click()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopBarcode();stopDocument()}});
+window.addEventListener('pagehide',()=>{stopBarcode();stopDocument()});
+})();
+</script></body></html>
