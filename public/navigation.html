@@ -49,7 +49,16 @@
 <div id="routeOptions" class="field" aria-live="polite"></div><div class="actions"><button id="speakAll" class="alt" type="button" disabled>🔊 راهنمای صوتی فارسی</button><button id="stopVoice" class="alt" type="button">توقف صدا</button></div><ol id="steps" class="route-steps"></ol>
 <p class="notice">راهنمای صوتی، مراحل مسیر انتخاب‌شده را با صدای فارسی دستگاه می‌خواند؛ در این نسخه هنوز اعلام خودکار پیچ‌ها بر اساس GPS و اجرای پس‌زمینه فعال نیست.</p><p class="notice">مسیریابی برای تمام نقاط ایران که داده راه قابل استفاده داشته باشند قابل درخواست است؛ پوشش و کیفیت مسیر به داده نقشه هر منطقه بستگی دارد. دقت خطوط مترو و اتوبوس به میزان ثبت اطلاعات در OpenStreetMap بستگی دارد؛ به‌ویژه مسیرهای BRT ممکن است در بعضی شهرها ناقص یا ثبت‌نشده باشند. زمان مسیر تخمینی است و ترافیک زنده، تصادف و انسداد لحظه‌ای را تضمین نمی‌کند. برای ناوبری ایمن، تابلوها و مقررات محلی را رعایت کنید.</p>
 <p class="notice">نقشه: © OpenStreetMap contributors. مسیریابی: Valhalla. جست‌وجو: Photon. سرویس‌های عمومی ممکن است محدودیت نرخ یا قطعی داشته باشند.</p>
-</aside><main class="map-wrap"><div id="map" aria-label="نقشه ایران"></div></main></div>
+<section class="field" id="communityReports" style="border-top:1px solid #e4ebe1;padding-top:12px">
+ <strong style="font-size:13px">🚧 گزارش مردمی مسیر</strong>
+ <p class="notice">روی نقشه نقطه گزارش را انتخاب کنید؛ سپس نوع رویداد را ثبت کنید. فقط گزارش‌هایی که دو کاربر مستقل تأیید کنند، حداکثر تا ۹۰ دقیقه روی نقشه عمومی دیده می‌شوند.</p>
+ <div class="field"><label for="reportType">نوع گزارش</label><select id="reportType"><option value="traffic">ترافیک سنگین</option><option value="accident">تصادف</option><option value="road_closed">انسداد مسیر</option><option value="hazard">خطر در مسیر</option><option value="police">حضور پلیس</option><option value="roadwork">عملیات عمرانی</option></select></div>
+ <div class="field"><label for="reportDescription">توضیح کوتاه (اختیاری)</label><input id="reportDescription" maxlength="240" placeholder="مثلاً یک لاین مسدود است"></div>
+ <div id="reportPoint" class="notice">هنوز نقطه‌ای روی نقشه انتخاب نشده است.</div>
+ <div class="actions"><button id="submitReport" type="button">ثبت گزارش</button><button id="refreshReports" type="button" class="alt">به‌روزرسانی گزارش‌ها</button></div>
+ <div id="reportStatus" class="status" role="status" aria-live="polite">برای ثبت و تأیید گزارش باید وارد پیام‌رسان شوید. <a href="/messenger.html">ورود به پیام‌رسان</a></div>
+ <div id="myPendingReports" class="notice"></div>
+</section></aside><main class="map-wrap"><div id="map" aria-label="نقشه ایران"></div></main></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (()=>{'use strict';
@@ -152,6 +161,58 @@ $("#speakAll").addEventListener("click",()=>{
  speakNext();status("راهنمای صوتی فارسی در حال پخش است. برای توقف، دکمه توقف صدا را بزنید.");
 });
 $("#stopVoice").addEventListener("click",()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();status("راهنمای صوتی متوقف شد.")});
+
+const reportLayer=L.layerGroup().addTo(map);
+let reportPoint=null,reportMarker=null,reportFetchTimer=null,reportRequest=0;
+const reportToken=()=>sessionStorage.getItem("noorMessengerToken")||"";
+function reportMessage(message){$("reportStatus").textContent=message}
+function reportAuthMessage(){const el=$("reportStatus");el.textContent="برای ثبت و تأیید گزارش باید وارد پیام‌رسان شوید. ";const a=document.createElement("a");a.href="/messenger.html";a.textContent="ورود به پیام‌رسان";el.appendChild(a)}
+function setReportPoint(lat,lon){
+ if(lat<24||lat>40||lon<44||lon>64){reportPoint=null;$("reportPoint").textContent="این نقطه خارج از محدوده ایران است.";return}
+ reportPoint={lat,lon};$("reportPoint").textContent="نقطه انتخاب‌شده: "+lat.toFixed(5)+", "+lon.toFixed(5);
+ if(reportMarker)map.removeLayer(reportMarker);
+ reportMarker=L.circleMarker([lat,lon],{radius:9,color:"#b45309",fillColor:"#f59e0b",fillOpacity:.9}).addTo(map).bindPopup("موقعیت گزارش").openPopup();
+}
+map.on("click",event=>setReportPoint(event.latlng.lat,event.latlng.lng));
+const reportLabels={traffic:"ترافیک سنگین",accident:"تصادف",road_closed:"انسداد مسیر",hazard:"خطر در مسیر",police:"حضور پلیس",roadwork:"عملیات عمرانی"};
+function renderReport(report){
+ const marker=L.circleMarker([report.lat,report.lon],{radius:8,color:"#9a3412",fillColor:"#f97316",fillOpacity:.85}).addTo(reportLayer);
+ const box=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("p"),meta=document.createElement("small");
+ title.textContent=report.label||reportLabels[report.type]||"گزارش مسیر";desc.textContent=report.description||"بدون توضیح";meta.textContent="تأیید کاربران: "+report.confirmations+" · پایان اعتبار: "+new Date(report.expiresAt).toLocaleTimeString("fa-IR");
+ box.append(title,desc,meta);
+ marker.bindPopup(box);
+}
+async function loadCommunityReports(){
+ const token=reportToken();if(!token){reportAuthMessage();return}
+ const b=map.getBounds(),params=new URLSearchParams({south:b.getSouth().toFixed(5),west:b.getWest().toFixed(5),north:b.getNorth().toFixed(5),east:b.getEast().toFixed(5)});
+ if(b.getSouth()<24||b.getNorth()>40||b.getWest()<44||b.getEast()>64)return;
+ const request=++reportRequest;
+ try{
+  const response=await fetch("/api/navigation/reports?"+params.toString(),{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+  const data=await response.json();if(request!==reportRequest)return;
+  if(response.status===401){reportAuthMessage();return}
+  if(!response.ok)throw Error(data.error||"دریافت گزارش‌ها ناموفق بود.");
+  reportLayer.clearLayers();(data.reports||[]).forEach(renderReport);
+  $("myPendingReports").textContent=(data.reports||[]).length?"گزارش‌های تأییدشده این محدوده روی نقشه نمایش داده شدند.":"در این محدوده گزارش تأییدشده و معتبری ثبت نشده است.";
+ }catch(error){reportMessage(error.message)}
+}
+function scheduleReportRefresh(){clearTimeout(reportFetchTimer);reportFetchTimer=setTimeout(loadCommunityReports,650)}
+$("submitReport").addEventListener("click",async()=>{
+ const token=reportToken();if(!token){reportAuthMessage();return}
+ if(!reportPoint){reportMessage("ابتدا با لمس نقشه، محل رویداد را انتخاب کنید.");return}
+ $("submitReport").disabled=true;reportMessage("در حال ثبت گزارش…");
+ try{
+  const response=await fetch("/api/navigation/reports",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({type:$("reportType").value,lat:reportPoint.lat,lon:reportPoint.lon,description:$("reportDescription").value})});
+  const data=await response.json();if(response.status===401){reportAuthMessage();return}
+  if(!response.ok)throw Error(data.error||"ثبت گزارش ناموفق بود.");
+  reportMessage(data.message||"گزارش ثبت شد و منتظر تأیید مستقل است.");
+  $("myPendingReports").textContent="شناسه پیگیری: "+data.report.id+" · وضعیت: در انتظار تأیید";
+  $("reportDescription").value="";
+ }catch(error){reportMessage(error.message)}finally{$("submitReport").disabled=false}
+});
+$("refreshReports").addEventListener("click",loadCommunityReports);
+map.on("moveend",scheduleReportRefresh);
+
 map.on("moveend",()=>{});
 })();
 </script></body></html>
