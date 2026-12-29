@@ -183,18 +183,33 @@ function startLiveNavigation(){
 function clearRoute(){exitDriveFocus();stopLiveNavigation();activeDestination=null;spokenManeuvers.clear();currentRouteProgress=0;$("liveSpeed").textContent="—";$("gpsAccuracy").textContent="—";$("nextManeuverDistance").textContent="—";$("nextManeuverText").textContent="پس از محاسبه مسیر، راهنمای پیچ‌ها در این قسمت نمایش داده می‌شود.";$("steps").textContent="";$("routeOptions").textContent="";routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;routeChoices=[];routeHazards=[];selectedRoute=0;recommendedRoute=0;voiceIndex=0;$("speakAll").disabled=true;$("startLiveNav").disabled=true;if("speechSynthesis" in window)window.speechSynthesis.cancel()}
 function cityChange(){const a=$("city").value.split(",").map(Number);map.setView([a[0],a[1]],a[2]);status(a[2]===5?"نمای کلی ایران؛ برای مسیریابی هر شهر یا نشانی را در مبدأ و مقصد بنویسید.":"محدوده نقشه تغییر کرد. برای مسیریابی می‌توانید هر نشانی در ایران را وارد کنید.");}
 $("city").addEventListener("change",cityChange);
-async function geocode(q){
+async function geocode(q,label="مکان"){
  const coordinate=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,، ]\s*(-?\d+(?:\.\d+)?)\s*$/);
  if(coordinate){const lat=Number(coordinate[1]),lon=Number(coordinate[2]);if(Math.abs(lat)<=90&&Math.abs(lon)<=180)return {lat,lon,name:q};}
  const response=await fetch("/api/navigation/geocode?q="+encodeURIComponent(q),{headers:{Accept:"application/json"}});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw Error(data.error||"جست‌وجوی مکان در دسترس نیست");
- const found=(data.results||[])[0];
- if(!found)throw Error("مکان پیدا نشد؛ نام شهر، روستا یا نشانی را دقیق‌تر بنویسید");
- return {lat:found.lat,lon:found.lon,name:found.name||q};
+ const unique=[],seen=new Set();
+ (data.results||[]).forEach(item=>{const key=Number(item.lat).toFixed(4)+","+Number(item.lon).toFixed(4);if(Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lon))&&!seen.has(key)){seen.add(key);unique.push({lat:Number(item.lat),lon:Number(item.lon),name:item.name||q})}});
+ if(!unique.length)throw Error("مکان پیدا نشد؛ نام شهر، روستا یا نشانی را دقیق‌تر بنویسید");
+ if(unique.length===1)return unique[0];
+ return await new Promise((resolve,reject)=>{
+  const panel=$("routeOptions");panel.textContent="";
+  const wrap=document.createElement("div");wrap.className="status";
+  const title=document.createElement("strong");title.textContent="چند نتیجه برای "+label+" پیدا شد؛ مکان درست را انتخاب کن:";
+  const select=document.createElement("select");select.style.width="100%";select.style.margin="8px 0";select.style.padding="10px";
+  unique.forEach((item,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(index+1)+". "+item.name+" · "+item.lat.toFixed(4)+", "+item.lon.toFixed(4);select.appendChild(option)});
+  const actions=document.createElement("div");actions.className="actions";
+  const confirm=document.createElement("button");confirm.type="button";confirm.textContent="تأیید مکان انتخاب‌شده";
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="alt";cancel.textContent="لغو";
+  confirm.addEventListener("click",()=>{const chosen=unique[Number(select.value)];panel.textContent="";resolve(chosen)});
+  cancel.addEventListener("click",()=>{panel.textContent="";reject(new Error("انتخاب مکان لغو شد."))});
+  actions.append(confirm,cancel);wrap.append(title,select,actions);panel.appendChild(wrap);
+  status("برای جلوگیری از انتخاب نشانی اشتباه، یکی از نتایج مکان‌یابی را تأیید کن.");
+ });
 }
 function markerAt(p,label){const m=L.marker([p.lat,p.lon]).addTo(map).bindPopup(label);markers.push(m);return m}
-$("find").addEventListener("click",async()=>{const q=$("search").value.trim();if(!q)return;status("در حال جست‌وجوی مکان…");try{const p=await geocode(q);map.setView([p.lat,p.lon],16);markerAt(p,p.name||q).openPopup();status("مکان پیدا شد: "+(p.name||q))}catch(e){status(e.message)}});
+$("find").addEventListener("click",async()=>{const q=$("search").value.trim();if(!q)return;status("در حال جست‌وجوی مکان…");try{const p=await geocode(q,"جست‌وجو");map.setView([p.lat,p.lon],16);markerAt(p,p.name||q).openPopup();status("مکان پیدا شد: "+(p.name||q))}catch(e){status(e.message)}});
 $("locate").addEventListener("click",()=>{if(!navigator.geolocation){status("موقعیت‌یابی در این مرورگر پشتیبانی نمی‌شود.");return}status("در حال دریافت موقعیت شما…");navigator.geolocation.getCurrentPosition(pos=>{const p={lat:pos.coords.latitude,lon:pos.coords.longitude};if(userMarker)map.removeLayer(userMarker);userMarker=L.marker([p.lat,p.lon]).addTo(map).bindPopup("موقعیت فعلی شما").openPopup();map.setView([p.lat,p.lon],16);$("from").value=p.lat.toFixed(6)+","+p.lon.toFixed(6);status("موقعیت دریافت شد. مبدأ مسیر روی مختصات فعلی تنظیم شد.")},e=>status("دریافت موقعیت ناموفق بود: "+e.message),{enableHighAccuracy:true,timeout:12000})});
 function persianInstruction(m){
  const actions={1:"حرکت را آغاز کنید",2:"از سمت راست حرکت را آغاز کنید",3:"از سمت چپ حرکت را آغاز کنید",4:"به مقصد رسیدید",5:"به مقصد، در سمت راست رسیدید",6:"به مقصد، در سمت چپ رسیدید",7:"وارد مسیر جدید شوید",8:"به مسیر ادامه دهید",9:"کمی به راست متمایل شوید",10:"به راست بپیچید",11:"به‌شدت به راست بپیچید",12:"دور بزنید و به راست برگردید",13:"دور بزنید و به چپ برگردید",14:"به‌شدت به چپ بپیچید",15:"به چپ بپیچید",16:"کمی به چپ متمایل شوید",17:"از رمپ مستقیم بروید",18:"از رمپ سمت راست بروید",19:"از رمپ سمت چپ بروید",20:"از خروجی سمت راست خارج شوید",21:"از خروجی سمت چپ خارج شوید",22:"مستقیم ادامه دهید",23:"در سمت راست مسیر بمانید",24:"در سمت چپ مسیر بمانید",25:"به مسیر ادغام شوید",26:"وارد میدان شوید",27:"از میدان خارج شوید",28:"وارد مسیر کشتی شوید",29:"از مسیر کشتی خارج شوید"};
@@ -229,7 +244,7 @@ $("route").addEventListener("click",async()=>{
  const a=$("from").value.trim(),b=$("to").value.trim();if(!a||!b){status("لطفاً مبدأ و مقصد را وارد کنید.");return}
  $("route").disabled=true;stopLiveNavigation();status("در حال یافتن مبدأ و مقصد…");
  try{
-  const [o,d]=await Promise.all([geocode(a),geocode(b)]);
+  const o=await geocode(a,"مبدأ");const d=await geocode(b,"مقصد");
   activeDestination=d;
   status("در حال محاسبه مسیر…");
   const payload={locations:[{lat:o.lat,lon:o.lon},{lat:d.lat,lon:d.lon}],costing:$("mode").value,units:"kilometers",language:"en-US",alternates:2};
