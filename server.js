@@ -2570,6 +2570,14 @@ app.post("/api/navigation/traffic-route", async (req, res) => {
   const apiKey = String(process.env.NAVVO_API_KEY || "").trim();
   if (!apiKey) return res.status(503).json({ available: false, reason: "not_configured",
     message: "سرویس ترافیک هنوز با کلید معتبر پیکربندی نشده است." });
+  const clientIp = String(req.ip || "unknown");
+  const now = Date.now();
+  const recent = (hadithTranslationRateLimits.get("navigation-traffic:" + clientIp) || []).filter(time => now - time < 60000);
+  if (recent.length >= 15) return res.status(429).json({ available: false, reason: "rate_limited",
+    message: "درخواست‌های ترافیک بیش از حد مجاز است؛ کمی بعد دوباره تلاش کنید." });
+  recent.push(now);
+  hadithTranslationRateLimits.set("navigation-traffic:" + clientIp, recent);
+
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const locations = Array.isArray(body.locations) ? body.locations : [];
   const shape = Array.isArray(body.shape) ? body.shape : [];
