@@ -1,5 +1,5 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v96";
+const SHELL_CACHE = "noor-shell-v97";
 const DATA_CACHE = "noor-data-v8";
 const SHELL_FILES = ["/", "/app.js?v=79", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/prayer-times.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js", "/ayat-al-kursi.html", "/market-rates.html", "/travel-tickets.html", "/navigation.html", "/city-codes.html", "/financial-tools.html"];
 
@@ -20,7 +20,8 @@ const OFFLINE_ASSETS = [
   { url: "/data/hadith.json", label: "بانک روایات" },
   { url: "/data/hadith-sources.json", label: "فهرست منابع روایی" },
   { url: "/data/rijal-sources.json", label: "کتابخانه منابع رجال" },
-  { url: "/data/islamic-calendar.json", label: "تقویم اسلامی و مناسبت‌ها" },
+  { url: "/data/islamic-calendar.json",
+  { url: "/data/national-id-prefixes.json", label: "پیش‌شماره‌های کد ملی شهرهای ایران" }, label: "تقویم اسلامی و مناسبت‌ها" },
   { url: "/data/knowledge-graph.json", label: "شبکه دانش نورالقرآن" },
   { url: "/data/encyclopedia-atlas.json", label: "اطلس دانشنامه جامع اسلامی" },
   { url: "/data/historical-routes.json", label: "نقشه مسیر رویدادهای تاریخی" },
