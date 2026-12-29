@@ -2227,7 +2227,8 @@ app.post("/api/assistant/chat", async (req, res) => {
   res.set("Cache-Control", "no-store");
   const question = String(req.body?.question || "").trim();
   const history = Array.isArray(req.body?.history) ? req.body.history.slice(-8) : [];
-  if (!question || question.length > 4000) return res.status(400).json({ error: "پرسش باید بین ۱ تا ۴۰۰۰ نویسه باشد." });
+  const imageData = typeof req.body?.imageData === "string" ? req.body.imageData : "";
+  if ((!question && !imageData) || question.length > 4000) return res.status(400).json({ error: "پرسش یا تصویر لازم است؛ پرسش حداکثر ۴۰۰۰ نویسه باشد." });
   const ip = String(req.ip || "unknown"), now = Date.now(), key = "general-chat:" + ip;
   const recent = (hadithTranslationRateLimits.get(key) || []).filter(t => now - t < 60000);
   if (recent.length >= 8) return res.status(429).json({ error: "برای جلوگیری از مصرف بی‌رویه، حداکثر ۸ پرسش در هر دقیقه مجاز است." });
@@ -2240,7 +2241,6 @@ app.post("/api/assistant/chat", async (req, res) => {
       .map(m => ({role:m.role,content:m.content.slice(0,2000)}));
     const instructions = "تو دستیار عمومی فارسی نورالقرآن هستی. به زبان فارسی معیار، روشن، محترمانه و کاربردی پاسخ بده؛ اگر کاربر زبان دیگری خواست همان زبان را به‌کار ببر. برای موضوعات علمی، پزشکی، حقوقی، مالی و ایمنی، محدودیت دانسته‌ها را روشن کن و قطعیت بی‌پایه نده. اگر اطلاعات به‌روز لازم است و دسترسی وب نداری، صریح بگو که نمی‌توانی زنده بررسی کنی. در مسائل دینی میان متن قطعی منبع، دیدگاه عالمان و برداشت خودت تفاوت بگذار؛ حدیث، آیه، منبع، فتوا یا نقل‌قول جعل نکن. اگر مطمئن نیستی بگو مطمئن نیستی. اطلاعات محرمانه، رمز، کد یک‌بارمصرف یا شماره کامل کارت/حساب را درخواست نکن.";
     const conversation = safeHistory.map(m => (m.role === "user" ? "کاربر: " : "دستیار: ") + m.content).join("\n");
-    const imageData = typeof req.body?.imageData === "string" ? req.body.imageData : "";
     if (imageData && imageData.length > 7 * 1024 * 1024) return res.status(413).json({error:"حجم تصویر بیش از حد مجاز است."});
     const prompt=(conversation ? conversation+"\n" : "")+"پرسش تازه کاربر: "+(question || "لطفاً تصویر پیوست‌شده را توصیف و بررسی کن.");
     const result = imageData ? await askGroqWithImage({apiKey,instructions,input:prompt,imageData}) : {answer:await askGroq({apiKey,model,instructions,input:prompt}),model};
