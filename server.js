@@ -2557,6 +2557,51 @@ app.post("/api/research", async (req, res) => {
 });
 
 
+// Route proxy: keep routing requests same-origin so mobile browsers do not depend on
+// third-party CORS behavior. Validate inputs and bound upstream time.
+app.post("/api/navigation/route", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const locations = Array.isArray(body.locations) ? body.locations : [];
+  const validPoint = point => point && Number.isFinite(Number(point.lat)) &&
+    Number.isFinite(Number(point.lon)) && Math.abs(Number(point.lat)) <= 90 &&
+    Math.abs(Number(point.lon)) <= 180;
+  const costing = ["auto", "pedestrian", "bicycle"].includes(String(body.costing))
+    ? String(body.costing) : "auto";
+  if (locations.length !== 2 || !locations.every(validPoint)) {
+    return res.status(400).json({ error: "مبدأ و مقصد معتبر برای محاسبه مسیر لازم است." });
+  }
+  const payload = {
+    locations: locations.map(point => ({ lat: Number(point.lat), lon: Number(point.lon) })),
+    costing,
+    units: "kilometers",
+    language: "en-US",
+    alternates: 2
+  };
+  try {
+    const upstream = await fetch("https://valhalla1.openstreetmap.de/route", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(20000)
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      console.error("Navigation route provider returned HTTP", upstream.status);
+      return res.status(502).json({ error: "سرویس محاسبه مسیر موقتاً پاسخ‌گو نیست؛ کمی بعد دوباره تلاش کنید." });
+    }
+    if (!data.trip?.legs?.[0]?.shape) {
+      return res.status(422).json({ error: "برای این مبدأ و مقصد مسیر قابل استفاده‌ای پیدا نشد." });
+    }
+    return res.json(data);
+  } catch (error) {
+    console.error("Navigation route provider unavailable:", error.message);
+    return res.status(503).json({
+      error: "ارتباط با موتور مسیریابی برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید."
+    });
+  }
+});
+
 let nextNominatimRequestAt = 0;
 let nominatimQueue = Promise.resolve();
 async function searchNominatim(query) {
