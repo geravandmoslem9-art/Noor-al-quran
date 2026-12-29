@@ -54,4 +54,24 @@ for(const page of ["translation.html","assistant.html","vehicle-fines.html"]){
 }
 const finePage=fs.readFileSync("public/vehicle-fines.html","utf8");
 for(const domain of ["rahvar120.ir","service.rahvar120.ir","sakha.epolice.ir"])if(!finePage.includes(domain))throw new Error("Official traffic fine portal missing "+domain);
+
+const workbench=fs.readFileSync("public/research-workbench.html","utf8");
+const workbenchScript=[...workbench.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+if(workbenchScript.length!==1)throw new Error("Research workbench must contain one inline script");
+new vm.Script(workbenchScript[0][1],{filename:"public/research-workbench.html:inline-script"});
+for(const section of ["lexicon","related","fiqh","usul","law","civilization","institutions","search","notes"])if(!workbench.includes('data-pane="'+section+'"'))throw new Error("Research workbench section missing: "+section);
+const encyclopedia=fs.readFileSync("public/encyclopedia.html","utf8");
+for(const title of ["لغت، ریشه و صرف و نحو","آیات مرتبط و موضوعات قرآنی","احکام و مسائل فقهی","اصول فقه و قواعد فقهی","حقوق اسلامی","تمدن، علم و هنر اسلامی","مراکز و مؤسسات علمی","جست‌وجوی یکپارچه","یادداشت و پرونده شخصی"]){
+ const at=encyclopedia.indexOf("<h3>"+title+"</h3>");
+ if(at<0||!encyclopedia.slice(at,at+1200).includes("/research-workbench.html"))throw new Error("Encyclopedia section is not linked: "+title);
+}
+const serverSource=fs.readFileSync("server.js","utf8");
+if(!serverSource.includes('express.json({ limit: "18mb" })'))throw new Error("12 MB image request body limit missing");
+if(!serverSource.includes("imageBytes.length > 12 * 1024 * 1024"))throw new Error("12 MB decoded image limit missing");
+if((serverSource.match(/imageData.length > 17 \\* 1024 \\* 1024/g)||[]).length!==2)throw new Error("Both image endpoints must enforce 12 MB upload limit");
+for(const page of ["translation.html","assistant.html"]){
+ const source=fs.readFileSync("public/"+page,"utf8");
+ if(!source.includes("file.size>12*1024*1024"))throw new Error(page+" does not enforce 12 MB client upload limit");
+}
+if(!sw.includes('"/research-workbench.html"')||!sw.includes("noor-shell-v104"))throw new Error("Research workbench offline shell cache missing");
 console.log("Navigation features, reports API, live rerouting/guidance, road-safety overlay, and expanded city-code data validated.");
