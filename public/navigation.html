@@ -210,7 +210,7 @@ function drawChoice(index){
   routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},count=(routeHazards[i]||[]).length,button=document.createElement("button");button.type="button";button.className=i===recommendedRoute?"":"alt";button.textContent=(i===recommendedRoute?"⭐ پیشنهاد نور":"مسیر جایگزین "+(i+1))+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه"+(count?" · ⚠ "+count:" · بدون گزارش نزدیک");button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
   drawChoice(recommendedRoute);$("startLiveNav").disabled=false;
   if(rerouteInProgress){rerouteInProgress=false;status("مسیر تازه با موفقیت محاسبه شد؛ ناوبری زنده ادامه پیدا می‌کند.");startLiveNavigation()}
- }catch(e){status(e.message);if(rerouteInProgress){rerouteInProgress=false;if(routeChoices.length)startLiveNavigation()}}finally{$("route").disabled=false}
+ }catch(e){const failure=e.message;if(rerouteInProgress){rerouteInProgress=false;if(routeChoices.length){startLiveNavigation();status("محاسبه مسیر تازه ناموفق بود؛ مسیر قبلی حفظ شد و پایش ادامه دارد. "+failure)}else status(failure)}else status(failure)}finally{$("route").disabled=false}
 });
 $("clear").addEventListener("click",()=>{clearRoute();markers.forEach(m=>map.removeLayer(m));markers=[];status("مسیر پاک شد.")});
 async function loadTransit(kind,append=false){
