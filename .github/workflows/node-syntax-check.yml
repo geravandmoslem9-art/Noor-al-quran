@@ -38,5 +38,7 @@ jobs:
         run: node scripts/check-market-travel.js
       - name: Validate navigation and transit map
         run: node scripts/check-navigation.js
+      - name: Validate nationwide navigation coverage
+        run: node scripts/check-navigation-coverage.js
       - name: Check hadith importer syntax
         run: node --check lib/primary-hadith-importer.js
