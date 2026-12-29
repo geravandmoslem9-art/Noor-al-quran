@@ -61,16 +61,16 @@ $("route").addEventListener("click",async()=>{
  }catch(e){status(e.message)}finally{$("route").disabled=false}
 });
 $("clear").addEventListener("click",()=>{clearRoute();markers.forEach(m=>map.removeLayer(m));markers=[];status("مسیر پاک شد.")});
-async function loadTransit(kind){
+async function loadTransit(kind,append=false){
  const b=map.getBounds(),s=b.getSouth(),w=b.getWest(),n=b.getNorth(),e=b.getEast();
  if((n-s)*(e-w)>1.2){status("برای دریافت خطوط، ابتدا روی محدوده کوچک‌تری زوم کنید.");return}
  const q='[out:json][timeout:25];(relation["route"="subway"]('+s+','+w+','+n+','+e+');way["railway"="subway"]('+s+','+w+','+n+','+e+');node["railway"~"station|subway_entrance"]('+s+','+w+','+n+','+e+'););out body geom;';
  const qb='[out:json][timeout:25];(relation["route"="bus"]('+s+','+w+','+n+','+e+');way["highway"="busway"]('+s+','+w+','+n+','+e+');node["highway"="bus_stop"]('+s+','+w+','+n+','+e+'););out body geom;';
- status("در حال دریافت اطلاعات حمل‌ونقل عمومی از نقشه باز…");
+ if(!append)transitLayer.clearLayers();status("در حال دریافت اطلاعات حمل‌ونقل عمومی از نقشه باز…");
  try{
   const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(kind==="metro"?q:qb)});
   if(!r.ok)throw Error("منبع داده حمل‌ونقل موقتاً پاسخ نداد ("+r.status+").");
-  const data=await r.json();transitLayer.clearLayers();let lines=0,stops=0;
+  const data=await r.json();let lines=0,stops=0;
   data.elements.forEach(el=>{
    const isLine=(el.type==="way"&&el.geometry)||(el.type==="relation"&&el.members);
    if(isLine){
@@ -85,7 +85,7 @@ async function loadTransit(kind){
 }
 $("metro").addEventListener("click",()=>loadTransit("metro"));
 $("brt").addEventListener("click",()=>loadTransit("bus"));
-$("both").addEventListener("click",async()=>{await loadTransit("metro");await loadTransit("bus")});
+$("both").addEventListener("click",async()=>{await loadTransit("metro");await loadTransit("bus",true)});
 map.on("moveend",()=>{});
 })();
 </script></body></html>
