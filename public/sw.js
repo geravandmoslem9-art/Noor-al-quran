@@ -10,6 +10,7 @@ const OFFLINE_ASSETS = [
   { url: "/api/quran/full?edition=fa.makarem", label: "ترجمه فارسی مکارم شیرازی" },
   { url: "/api/quran/full?edition=quran-simple", label: "متن ساده قرآن برای جست‌وجو" },
   { url: "/api/quran/ayah?reference=2%3A255&edition=quran-uthmani", label: "متن عربی آیت‌الکرسی" },
+  { url: "/api/quran/surah?number=2&edition=quran-uthmani", label: "متن کامل سوره بقره برای بازیابی آیت‌الکرسی" },
   { url: "/api/quran/ayah?reference=2%3A255&edition=fa.fooladvand", label: "ترجمه فولادوند آیت‌الکرسی" },
   { url: "/api/quran/ayah?reference=2%3A255&edition=fa.makarem", label: "ترجمه مکارم آیت‌الکرسی" },
   { url: "/api/quran/ayah?reference=2%3A255&edition=fa.ghomshei", label: "ترجمه الهی قمشه‌ای آیت‌الکرسی" },
