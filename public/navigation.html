@@ -125,6 +125,7 @@ $("driveRecenter").addEventListener("click",()=>{
 });
 document.addEventListener("fullscreenchange",()=>setTimeout(()=>map.invalidateSize(),150));
 function stopLiveNavigation(){
+ showDriveOverlay(false);
  if(liveWatchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(liveWatchId);
  liveWatchId=null;
  if(liveWakeLock){liveWakeLock.release().catch(()=>{});liveWakeLock=null}
