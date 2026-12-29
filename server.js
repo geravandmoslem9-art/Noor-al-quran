@@ -171,12 +171,13 @@ async function appendBucket(clientId, bucket, record) {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "18mb" }));
 app.use(express.static(path.join(__dirname, "public")));
-
 // International phone-number OTP login for the Noor Al-Quran messenger.
 const messengerAuth = require("./lib/messenger-auth").registerMessengerAuth(app, DATA_ROOT);
 require("./lib/messenger-chat").registerMessengerChat(app, DATA_ROOT, messengerAuth);
+require("./lib/financial-services").registerFinancialServiceRoutes(app, messengerAuth);
+require("./lib/navigation-reports").registerNavigationReportRoutes(app, messengerAuth);
 
 // Mafatih al-Janan corpus: Arabic text with the published Persian translation blocks.
 // Source project is Apache-2.0 licensed; the upstream corpus credits Ustad Hossein Ansarian.
@@ -997,6 +998,27 @@ async function askGroq({ apiKey, model, instructions, input }) {
   }
   throw lastError || new Error("ارتباط با سرویس‌های هوش مصنوعی ناموفق بود.");
 }
+async function askGroqWithImage({ apiKey, instructions, input, imageData }) {
+  const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(imageData || "");
+  if (!match) throw new Error("تصویر باید JPEG، PNG یا WebP معتبر باشد.");
+  const imageBytes = Buffer.from(match[2], "base64");
+  if (!imageBytes.length || imageBytes.length > 12 * 1024 * 1024) throw new Error("حجم تصویر باید حداکثر ۱۲ مگابایت باشد.");
+  const providers = [];
+  if (process.env.GROQ_API_KEY || apiKey) providers.push({name:"Groq",key:process.env.GROQ_API_KEY || apiKey,url:"https://api.groq.com/openai/v1/chat/completions",model:process.env.GROQ_VISION_MODEL || "meta-llama/llama-4-scout-17b-16e-instruct"});
+  if (process.env.OPENROUTER_API_KEY) providers.push({name:"OpenRouter",key:process.env.OPENROUTER_API_KEY,url:"https://openrouter.ai/api/v1/chat/completions",model:process.env.OPENROUTER_VISION_MODEL || "google/gemini-2.0-flash-001"});
+  let lastError;
+  for (const p of providers) {
+    try {
+      const response = await fetch(p.url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+p.key,...(p.name==="OpenRouter"?{"HTTP-Referer":"https://noor-al-quran.sakooapps.ir","X-Title":"Noor Al-Quran"}:{})},body:JSON.stringify({model:p.model,messages:[...(instructions?[{role:"system",content:instructions}]:[]),{role:"user",content:[{type:"text",text:input || "تصویر را بررسی کن و به فارسی پاسخ بده."},{type:"image_url",image_url:{url:"data:"+match[1]+";base64,"+match[2]}}]}],max_tokens:3000,temperature:0.2}),signal:AbortSignal.timeout(60000)});
+      const data = await response.json().catch(()=>({}));
+      if (!response.ok) { const e=new Error(p.name+" HTTP "+response.status+": "+(data.error?.message||"خطای نامشخص"));e.status=response.status;e.provider=p.name;lastError=e;continue; }
+      const answer=String(data.choices?.[0]?.message?.content||"").trim();
+      if(answer) return {answer,model:p.model,provider:p.name};
+      lastError=new Error(p.name+" پاسخ متنی معتبری برای تصویر نداد.");
+    } catch(e) { lastError=e; }
+  }
+  throw lastError || new Error("مدل بینایی تصویری روی سرور تنظیم نشده است.");
+}
 function aiErrorResponse(res, error, label) {
   const status = 502;
   const detail = String(error.message || "خطای نامشخص").slice(0, 700);
@@ -1017,14 +1039,20 @@ function aiErrorResponse(res, error, label) {
 app.post("/api/translate/text", async (req, res) => {
   res.set("Cache-Control", "no-store");
   const sourceText = String(req.body?.text || "").trim();
+  const imageData = typeof req.body?.imageData === "string" ? req.body.imageData : "";
   const sourceLanguage = String(req.body?.sourceLanguage || "auto").slice(0, 40);
   const targetLanguage = String(req.body?.targetLanguage || "Persian").slice(0, 40);
-  if (!sourceText || sourceText.length > 12000) {
-    return res.status(400).json({ error: "متن برای ترجمه خالی است یا از سقف ۱۲ هزار نویسه بیشتر است." });
+  const supportedLanguages = {
+    Persian: "فارسی", English: "انگلیسی", Arabic: "عربی", Spanish: "اسپانیایی",
+    French: "فرانسوی", German: "آلمانی", Chinese: "چینی ساده‌شده",
+    Russian: "روسی", Hindi: "هندی", Japanese: "ژاپنی", Portuguese: "پرتغالی"
+  };
+  const targetName = supportedLanguages[targetLanguage];
+  if ((!sourceText && !imageData) || sourceText.length > 12000) {
+    return res.status(400).json({ error: "متن یا تصویر برای ترجمه وارد کن؛ متن حداکثر ۱۲ هزار نویسه باشد." });
   }
-  if (targetLanguage.toLowerCase() !== "persian" && targetLanguage.toLowerCase() !== "fa") {
-    return res.status(400).json({ error: "در این نسخه زبان مقصد باید فارسی باشد." });
-  }
+  if (imageData && imageData.length > 17 * 1024 * 1024) return res.status(413).json({error:"حجم تصویر بیش از حد مجاز است."});
+  if (!targetName) return res.status(400).json({ error: "زبان مقصد پشتیبانی نمی‌شود." });
   const clientIp = String(req.ip || "unknown");
   const now = Date.now();
   const recent = (hadithTranslationRateLimits.get("generic:" + clientIp) || []).filter(time => now - time < 60000);
@@ -1032,12 +1060,12 @@ app.post("/api/translate/text", async (req, res) => {
   recent.push(now);
   hadithTranslationRateLimits.set("generic:" + clientIp, recent);
   try {
-    const sourceHash = crypto.createHash("sha256").update(sourceText).digest("hex");
+    const sourceHash = crypto.createHash("sha256").update(sourceText + "|" + (imageData ? crypto.createHash("sha256").update(imageData).digest("hex") : "")).digest("hex");
     const cacheKey = "generic:" + sourceLanguage + ":" + targetLanguage + ":" + sourceHash;
     const bank = await readHadithTranslationBank();
     const cached = bank.records[cacheKey];
-    if (cached?.text && cached.translationVersion === 1) {
-      return res.json({ translation: cached.text, cached: true, notice: cached.notice });
+    if (cached?.text && cached.translationVersion === 2) {
+      return res.json({ translation: cached.text, cached: true, notice: cached.notice, imageAnalyzed: Boolean(imageData) });
     }
     const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
     const model = process.env.GROQ_MODEL || (process.env.GROQ_API_KEY ? "llama-3.3-70b-versatile" : (process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b"));
@@ -1047,21 +1075,19 @@ app.post("/api/translate/text", async (req, res) => {
     });
     const instructions = `
 تو مترجم حرفه‌ای و امانت‌دار به زبان فارسی معیار هستی.
-متن ورودی را از زبان ${sourceLanguage === "auto" ? "تشخیص‌داده‌شده از روی متن" : sourceLanguage} به فارسی روان و دقیق ترجمه کن.
+متن ورودی را از زبان ${sourceLanguage === "auto" ? "تشخیص‌داده‌شده از روی متن" : sourceLanguage} به زبان ${targetName} روان و دقیق ترجمه کن.
 همه جمله‌ها، عنوان‌ها، پاورقی‌های قابل مشاهده و جزئیات معنادار را کامل ترجمه کن؛ چیزی را حذف، خلاصه یا تفسیر نکن.
 نام اشخاص، کتاب‌ها، آیات، اصطلاحات علمی و دینی را دقیق حفظ کن و در صورت نیاز معادل فارسی را کنار آن بیاور.
 اگر متن شامل قرآن، حدیث یا متن دینی است، ترجمه امانت‌دارانه بده؛ هیچ حکم، شأن نزول، منبع، توضیح یا انتسابی جعل نکن.
 اگر متن بخشی ناخوانا یا مبهم دارد، فقط همان بخش را با [نامشخص] مشخص کن و حدس نزن.
-فقط ترجمه فارسی را برگردان؛ بدون مقدمه و توضیح درباره فرایند ترجمه.
+فقط ترجمه به زبان مقصد را برگردان؛ بدون مقدمه و توضیح درباره فرایند ترجمه.
 `;
-    const translated = await askGroq({
-      apiKey, model, instructions,
-      input: "متن برای ترجمه کامل به فارسی:\n" + sourceText
-    });
+    const translationPrompt = "متن یا نوشته‌های قابل مشاهده در تصویر را کامل و دقیق به " + targetName + " ترجمه کن. ترتیب و ساختار متن را حفظ کن؛ اگر بخشی ناخواناست آن را حدس نزن و [ناخوانا] بنویس. " + (sourceText ? "متن همراه تصویر: " + sourceText : "");
+    const translated = imageData ? (await askGroqWithImage({apiKey,instructions,input:translationPrompt,imageData})).answer : await askGroq({apiKey,model,instructions,input:"متن برای ترجمه کامل به "+targetName+":\n"+sourceText});
     if (!translated) throw new Error("ترجمه خالی از سرویس هوش مصنوعی دریافت شد.");
     const notice = "ترجمه کمکی هوش مصنوعی است؛ ترجمه انسانی یا نسخه چاپی معتبر نیست و در متون دینی باید بازبینی شود.";
     bank.records[cacheKey] = {
-      text: translated, translationVersion: 1, language: "fa",
+      text: translated, translationVersion: 2, language: targetLanguage,
       status: "machine_translation_unreviewed", provider: process.env.GROQ_API_KEY ? "Groq" : "OpenRouter",
       model, createdAt: new Date().toISOString(), sourceLanguage, targetLanguage,
       sourceTextSha256: sourceHash, notice
@@ -1071,7 +1097,7 @@ app.post("/api/translate/text", async (req, res) => {
     await fs.writeFile(temp, JSON.stringify(bank, null, 2), "utf8");
     await fs.rename(temp, HADITH_TRANSLATIONS_FILE);
     hadithTranslationCache = bank;
-    return res.json({ translation: translated, cached: false, notice });
+    return res.json({ translation: translated, cached: false, notice, imageAnalyzed: Boolean(imageData) });
   } catch (error) {
     return aiErrorResponse(res, error, "Universal text translation error");
   }
@@ -2195,6 +2221,32 @@ app.post("/api/chat", async (req, res) => {
   } catch (error) {
     return aiErrorResponse(res, error, "Chat error");
   }
+});
+
+app.post("/api/assistant/chat", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const question = String(req.body?.question || "").trim();
+  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-8) : [];
+  const imageData = typeof req.body?.imageData === "string" ? req.body.imageData : "";
+  if ((!question && !imageData) || question.length > 4000) return res.status(400).json({ error: "پرسش یا تصویر لازم است؛ پرسش حداکثر ۴۰۰۰ نویسه باشد." });
+  const ip = String(req.ip || "unknown"), now = Date.now(), key = "general-chat:" + ip;
+  const recent = (hadithTranslationRateLimits.get(key) || []).filter(t => now - t < 60000);
+  if (recent.length >= 8) return res.status(429).json({ error: "برای جلوگیری از مصرف بی‌رویه، حداکثر ۸ پرسش در هر دقیقه مجاز است." });
+  recent.push(now); hadithTranslationRateLimits.set(key, recent);
+  const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: "کلید هوش مصنوعی روی سرور تنظیم نشده است؛ گفت‌وگوی هوشمند هنوز فعال نیست.", aiConfigured: false });
+  try {
+    const model = process.env.GROQ_MODEL || process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b";
+    const safeHistory = history.filter(m => m && ["user","assistant"].includes(m.role) && typeof m.content === "string")
+      .map(m => ({role:m.role,content:m.content.slice(0,2000)}));
+    const instructions = "تو دستیار عمومی فارسی نورالقرآن هستی. به زبان فارسی معیار، روشن، محترمانه و کاربردی پاسخ بده؛ اگر کاربر زبان دیگری خواست همان زبان را به‌کار ببر. برای موضوعات علمی، پزشکی، حقوقی، مالی و ایمنی، محدودیت دانسته‌ها را روشن کن و قطعیت بی‌پایه نده. اگر اطلاعات به‌روز لازم است و دسترسی وب نداری، صریح بگو که نمی‌توانی زنده بررسی کنی. در مسائل دینی میان متن قطعی منبع، دیدگاه عالمان و برداشت خودت تفاوت بگذار؛ حدیث، آیه، منبع، فتوا یا نقل‌قول جعل نکن. اگر مطمئن نیستی بگو مطمئن نیستی. اطلاعات محرمانه، رمز، کد یک‌بارمصرف یا شماره کامل کارت/حساب را درخواست نکن.";
+    const conversation = safeHistory.map(m => (m.role === "user" ? "کاربر: " : "دستیار: ") + m.content).join("\n");
+    if (imageData && imageData.length > 17 * 1024 * 1024) return res.status(413).json({error:"حجم تصویر بیش از حد مجاز است."});
+    const prompt=(conversation ? conversation+"\n" : "")+"پرسش تازه کاربر: "+(question || "لطفاً تصویر پیوست‌شده را توصیف و بررسی کن.");
+    const result = imageData ? await askGroqWithImage({apiKey,instructions,input:prompt,imageData}) : {answer:await askGroq({apiKey,model,instructions,input:prompt}),model};
+    if (!result.answer) throw new Error("پاسخ خالی از سرویس هوش مصنوعی دریافت شد.");
+    return res.json({answer:result.answer,model:result.model||model,notice:"پاسخ تولیدشده با هوش مصنوعی است؛ اطلاعات حساس یا تصمیم‌های تخصصی را مستقل بررسی کنید.",imageAnalyzed:Boolean(imageData)});
+  } catch(error) { return aiErrorResponse(res,error,"General Persian assistant error"); }
 });
 
 app.post("/api/compare", async (req, res) => {

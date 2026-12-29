@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b37"><title>آیت‌الکرسی | نورالقرآن</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f2;color:#20382c;font-family:Tahoma,Arial,sans-serif;line-height:2}
+header{background:#174b37;color:#fff;padding:22px max(18px,calc((100% - 900px)/2))}header a{color:#fff;text-decoration:none}
+.wrap{max-width:900px;margin:26px auto;padding:0 16px}.card{background:#fff;border:1px solid #e1e9de;border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 8px 26px #173b2510}
+h1{font-size:23px;margin:0}h2{font-size:18px;color:#174b37;margin-top:0}.muted{color:#718075;font-size:13px}
+.verse{font-family:Tahoma,serif;font-size:27px;line-height:2.5;text-align:justify;color:#173f2d;background:#fbfcf8;border:1px solid #e6ecdf;border-radius:15px;padding:20px}
+.translations{display:grid;gap:12px}.translation{border:1px solid #e5ecdf;border-radius:13px;padding:14px;background:#fbfcf8}.translation strong{color:#66804e;font-size:13px;display:block;margin-bottom:5px}
+label{display:block;font-weight:bold;margin:10px 0 5px}select,button{font:inherit;border-radius:10px;padding:11px 14px}select{width:100%;border:1px solid #cbd8ca;background:#fff}button{border:0;background:#176344;color:#fff;font-weight:bold;cursor:pointer}button.secondary{background:#edf3eb;color:#24513e}button:disabled{opacity:.55;cursor:not-allowed}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}audio{width:100%;margin-top:12px}.status{background:#f2f6ef;padding:11px;border-radius:10px;margin-top:10px;white-space:pre-wrap}.back{display:inline-block;background:#174b37;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px}
+@media(max-width:560px){.controls{grid-template-columns:1fr}.card{padding:16px}.verse{font-size:22px}}
+</style>
+</head>
+<body>
+<header><a href="/"><strong>۞ نورالقرآن</strong></a><h1>آیت‌الکرسی</h1><span>سوره بقره · آیه ۲۵۵</span></header>
+<main class="wrap">
+<section class="card">
+<h2>متن آیه</h2>
+<p class="muted">متن عربی از منبع قرآن نورالقرآن دریافت می‌شود.</p>
+<div id="arabic" class="verse" lang="ar" aria-live="polite">در حال دریافت متن آیه…</div>
+</section>
+<section class="card">
+<h2>ترجمه فارسی</h2>
+<p class="muted">ترجمه‌ها جداگانه نام‌گذاری شده‌اند تا منبع هر متن روشن باشد.</p>
+<div id="translations" class="translations"><div class="translation">در حال دریافت ترجمه‌ها…</div></div>
+</section>
+<section class="card">
+<h2>🎧 پخش صوت آیت‌الکرسی</h2>
+<div class="controls">
+<div><label for="reciter">انتخاب قاری</label><select id="reciter"><option value="abdulbasit">عبدالباسط عبدالصمد</option><option value="parhizgar">شهریار پرهیزگار (ترتیل)</option></select></div>
+<div><label for="translationMode">نمایش ترجمه</label><select id="translationMode"><option value="all">نمایش هر سه ترجمه</option><option value="fa.fooladvand">فولادوند</option><option value="fa.makarem">مکارم شیرازی</option><option value="fa.ghomshei">الهی قمشه‌ای</option></select></div>
+</div>
+<div class="actions"><button id="play" type="button">▶ پخش آیت‌الکرسی</button><button id="stop" class="secondary" type="button">■ توقف</button></div>
+<audio id="player" controls preload="none"></audio>
+<div id="status" class="status" role="status" aria-live="polite">برای شنیدن آیه، قاری را انتخاب و پخش را بزنید.</div>
+</section>
+<p><a class="back" href="/">بازگشت به نورالقرآن</a></p>
+</main>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const editions=[
+  {id:"fa.fooladvand",label:"ترجمه محمدمهدی فولادوند"},
+  {id:"fa.makarem",label:"ترجمه آیت‌الله مکارم شیرازی"},
+  {id:"fa.ghomshei",label:"ترجمه الهی قمشه‌ای"}
+ ];
+ const cache=new Map();
+ async function getAyah(edition){
+  if(cache.has(edition))return cache.get(edition);
+  const response=await fetch("/api/quran/ayah?reference=2%3A255&edition="+encodeURIComponent(edition));
+  const payload=await response.json();
+  if(!response.ok||payload.code!==200||!payload.data)throw new Error(payload.message||"دریافت آیه ممکن نشد.");
+  cache.set(edition,payload.data);return payload.data;
+ }
+ function textOf(data){return data.text||data.data?.text||""}
+ async function load(){
+  try{
+   const arabic=await getAyah("quran-uthmani");
+   $("arabic").textContent=textOf(arabic)||"متن عربی دریافت نشد.";
+  }catch(e){$("arabic").textContent="دریافت متن عربی ممکن نشد: "+e.message}
+  const results=await Promise.allSettled(editions.map(async item=>({item,data:await getAyah(item.id)})));
+  const box=$("translations");box.textContent="";
+  results.forEach((result,index)=>{
+   const card=document.createElement("div");card.className="translation";
+   const title=document.createElement("strong");title.textContent=editions[index].label;card.appendChild(title);
+   const p=document.createElement("div");
+   p.textContent=result.status==="fulfilled"?(textOf(result.value.data)||"ترجمه خالی است."):"ترجمه در حال حاضر دریافت نشد.";
+   card.appendChild(p);box.appendChild(card);
+  });
+  applyTranslationMode();
+ }
+ function applyTranslationMode(){
+  const mode=$("translationMode").value;
+  document.querySelectorAll(".translation").forEach((el,i)=>{el.hidden=mode!=="all"&&editions[i]?.id!==mode});
+ }
+ const fileName="002255.mp3",player=$("player");
+ function sources(){
+  if($("reciter").value==="parhizgar")return [
+   "https://huggingface.co/datasets/maqra-project/parhizgar-48kbps/resolve/main/"+fileName,
+   "https://everyayah.com/data/Parhizgar_48kbps/"+fileName
+  ];
+  return [
+   "https://huggingface.co/datasets/maqra-project/abdul-basit-murattal-192kbps/resolve/main/"+fileName,
+   "https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/262.mp3",
+   "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/"+fileName
+  ];
+ }
+ let attempt=0,urls=[];
+ async function playSource(index){
+  if(index>=urls.length)throw new Error("منابع صوت در دسترس نبودند؛ اتصال اینترنت را بررسی کنید.");
+  attempt=index;$("status").textContent="در حال تلاش برای پخش از منبع "+(index+1)+"…";
+  player.src=urls[index];player.load();
+  try{await player.play();$("status").textContent="در حال پخش آیت‌الکرسی با صدای "+$("reciter").selectedOptions[0].textContent+"."}
+  catch(e){if(index+1<urls.length)return playSource(index+1);throw e}
+ }
+ player.addEventListener("error",()=>{if(!player.paused&&attempt+1<urls.length)playSource(attempt+1).catch(e=>$("status").textContent=e.message)});
+ $("play").addEventListener("click",()=>{urls=sources();playSource(0).catch(e=>$("status").textContent="پخش انجام نشد: "+e.message)});
+ $("stop").addEventListener("click",()=>{player.pause();player.removeAttribute("src");player.load();$("status").textContent="پخش متوقف شد."});
+ $("reciter").addEventListener("change",()=>{player.pause();player.removeAttribute("src");player.load();$("status").textContent="قاری تغییر کرد؛ برای پخش دوباره دکمه پخش را بزنید."});
+ $("translationMode").addEventListener("change",applyTranslationMode);
+ load();
+})();
+</script>
+</body></html>

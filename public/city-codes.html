@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b37"><title>کد پلاک و پیش‌شماره کد ملی شهرها | نورالقرآن</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f1;color:#20382c;font-family:Tahoma,Arial;line-height:1.9}
+header{background:#174b37;padding:14px 18px;color:white}header a{color:white;text-decoration:none}
+.wrap{max-width:980px;margin:18px auto;padding:0 12px}.card{background:white;border:1px solid #e0e9dd;border-radius:15px;padding:16px;margin:12px 0}
+h1{font-size:20px;margin:5px 0}h2{font-size:16px;color:#174b37;margin-top:0}p,.note{font-size:12px;line-height:2;color:#68776c}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs button,button{border:0;border-radius:9px;padding:10px 14px;background:#176344;color:white;font:inherit;cursor:pointer}
+.tabs .alt,.alt{background:#edf3eb;color:#24513e}.hidden{display:none!important}
+input,select{width:100%;padding:12px;border:1px solid #cad7c8;border-radius:9px;font:inherit;margin:7px 0;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.table{overflow:auto;max-height:490px;border:1px solid #edf1e9;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:420px}td,th{text-align:right;padding:9px;border-bottom:1px solid #edf1e9}th{background:#f5f8f3;position:sticky;top:0}
+.result{padding:12px;border-radius:10px;background:#f3f7f1;margin:10px 0;min-height:44px}.count{font-size:12px;color:#8a7041;font-weight:bold}.tag{display:inline-block;background:#eef3e9;border-radius:7px;padding:2px 7px;margin:2px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.card{padding:13px}}
+</style></head>
+<body><header><a href="/">← بازگشت به نورالقرآن</a></header>
+<main class="wrap">
+<section class="card"><h1>🚘 راهنمای کد پلاک و پیش‌شماره کد ملی شهرهای ایران</h1>
+<p>جست‌وجوی کد استان روی پلاک خودرو و بیش از ۶۰۰ پیش‌شمارهٔ حوزه صدور کد ملی. این ابزار استعلام مالک خودرو یا هویت اشخاص نیست.</p></section>
+<div class="tabs"><button id="pt">کد پلاک خودرو</button><button id="nt" class="alt">پیش‌شماره کد ملی شهرها</button></div>
+<section id="pp" class="card">
+<h2>کد پلاک خودرو</h2>
+<p>دو رقم کنار واژهٔ «ایران» را وارد کن. در کدهای مشترک، استان از روی عدد به‌تنهایی قطعی نیست و برای تشخیص شهرستان معمولاً حرف پلاک هم لازم است.</p>
+<div class="row"><label>کد دو رقمی پلاک<input id="plateCode" inputmode="numeric" maxlength="2" placeholder="مثلاً ۱۳ یا ۲۱"></label><label>حرف پلاک (اختیاری)<input id="plateLetter" maxlength="1" placeholder="مثلاً ب"></label></div>
+<div id="plateResult" class="result" aria-live="polite">کد پلاک را وارد کن.</div>
+<h2>فهرست کدهای استانی</h2><input id="ps" placeholder="جست‌وجوی استان یا کد دو رقمی">
+<div class="table"><table><thead><tr><th>استان / محدوده</th><th>کدها</th><th>وضعیت</th></tr></thead><tbody id="pr"></tbody></table></div>
+<p class="note">کدهای ۲۱، ۳۰، ۳۸ و ۷۸ بین تهران و البرز و کدهای ۳۲ و ۴۲ بین سه استان خراسان مشترک‌اند. کد ۷۰ تهران نیز در فهرست جدید آمده است. شهرهای شهرستانی به ترکیب کد و حرف وابسته‌اند؛ نمونه‌های تأییدشدهٔ محدود در نتیجه نمایش داده می‌شوند و برای بقیه، شهر حدس زده نمی‌شود.</p>
+</section>
+<section id="np" class="card hidden">
+<h2>جست‌وجوی پیش‌شماره کد ملی</h2>
+<p>نام شهر، استان یا سه رقم اول را جست‌وجو کن. اگر کد کامل ده‌رقمی را در کادر وارد کنی، فقط سه رقم اول در همین مرورگر خوانده می‌شود و هیچ‌گاه به سرور ارسال نمی‌شود؛ بهتر است فقط سه رقم اول را وارد کنی.</p>
+<input id="ns" inputmode="numeric" placeholder="مثلاً ۱۳۶، تبریز یا آذربایجان شرقی">
+<div class="count" id="nationalCount">در حال بارگذاری فهرست…</div>
+<div class="table"><table><thead><tr><th>استان</th><th>حوزه صدور</th><th>پیش‌شماره</th></tr></thead><tbody id="nr"><tr><td colspan="3">در حال دریافت داده‌ها…</td></tr></tbody></table></div>
+<p class="note">پیش‌شماره فقط حوزهٔ صدور را نشان می‌دهد، نه لزوماً محل تولد یا سکونت فعلی. اگر یک کد در چند حوزه ثبت شده باشد، همهٔ نتیجه‌ها نمایش داده می‌شوند. نبودن یک کد در این فهرست به معنی نامعتبر بودن کد ملی نیست.</p>
+</section>
+<section class="card"><h2>حریم خصوصی و منابع</h2>
+<p class="note">هیچ اطلاعاتی دربارهٔ مالک خودرو یا صاحب کد ملی دریافت نمی‌شود. دادهٔ پیش‌شماره‌ها از منابع عمومی و پروژهٔ متن‌باز MIT گردآوری شده و جایگزین استعلام رسمی ثبت احوال یا پلیس راهور نیست. برای کدهای حساس اداری، مرجع رسمی را ملاک قرار بده.</p>
+<p class="note">منابع: <a href="https://github.com/OkhtayMp/iran-national-id" target="_blank" rel="noopener">مجموعه‌داده کد ملی (MIT)</a> · <a href="https://abzarjibi.ir/validation/national-code-city-list" target="_blank" rel="noopener">جدول تکمیلی پیش‌شماره‌ها</a> · <a href="https://abzarjibi.ir/validation/car-plate-finder" target="_blank" rel="noopener">راهنمای پلاک و حرف شهرستان</a></p>
+</section></main>
+<script>
+"use strict";
+const plateRows=[
+["تهران","۱۰، ۱۱، ۲۰، ۲۲، ۳۳، ۴۰، ۴۴، ۵۰، ۵۵، ۶۰، ۶۶، ۷۰، ۷۷، ۸۸، ۹۹","ویژه شهر تهران"],
+["البرز","۶۸","کد مستقل استان"],
+["تهران و البرز","۲۱، ۳۰، ۳۸، ۷۸","کدهای مشترک؛ حرف پلاک برای شهرستان لازم است"],
+["خراسان رضوی","۱۲، ۳۶، ۷۴","کدهای مستقل استان"],
+["خراسان شمالی","۲۶","کد مستقل استان"],
+["خراسان جنوبی","۵۲","کد مستقل استان"],
+["سه استان خراسان","۳۲، ۴۲","کدهای مشترک خراسان رضوی، شمالی و جنوبی"],
+["اصفهان","۱۳، ۲۳، ۴۳، ۵۳، ۶۷","استان اصفهان"],
+["فارس","۶۳، ۷۳، ۸۳، ۹۳","استان فارس"],
+["مازندران","۶۲، ۷۲، ۸۲، ۹۲","استان مازندران"],
+["خوزستان","۱۴، ۲۴، ۳۴","استان خوزستان"],
+["آذربایجان شرقی","۱۵، ۲۵، ۳۵","استان آذربایجان شرقی"],
+["آذربایجان غربی","۱۷، ۲۷، ۳۷","استان آذربایجان غربی"],
+["گیلان","۴۶، ۵۶، ۷۶","استان گیلان"],
+["همدان","۱۸، ۲۸","استان همدان"],
+["کرمانشاه","۱۹، ۲۹","استان کرمانشاه"],
+["لرستان","۳۱، ۴۱","استان لرستان"],
+["یزد","۵۴، ۶۴","استان یزد"],
+["مرکزی","۴۷، ۵۷","استان مرکزی"],
+["بوشهر","۴۸، ۵۸","استان بوشهر"],
+["کردستان","۵۱، ۶۱","استان کردستان"],
+["گلستان","۵۹، ۶۹","استان گلستان"],
+["کرمان","۴۵، ۶۵، ۷۵","استان کرمان"],
+["چهارمحال و بختیاری","۷۱، ۸۱","استان چهارمحال و بختیاری"],
+["قزوین","۷۹، ۸۹","استان قزوین"],
+["هرمزگان","۸۴، ۹۴","استان هرمزگان"],
+["سیستان و بلوچستان","۸۵، ۹۵","استان سیستان و بلوچستان"],
+["سمنان","۸۶، ۹۶","استان سمنان"],
+["زنجان","۸۷، ۹۷","استان زنجان"],
+["قم","۱۶","استان قم"],
+["کهگیلویه و بویراحمد","۴۹","استان کهگیلویه و بویراحمد"],
+["اردبیل","۹۱","استان اردبیل"],
+["ایلام","۹۸","استان ایلام"]
+];
+let plateMappings=[];
+const norm=s=>String(s??"").toLocaleLowerCase("fa").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌ـ]/g,"");
+function drawPlates(){const q=norm(document.getElementById("ps").value);document.getElementById("pr").innerHTML=plateRows.filter(r=>!q||norm(r.join(" ")).includes(q)).map(r=>"<tr><td>"+r[0]+"</td><td><b>"+r[1]+"</b></td><td>"+r[2]+"</td></tr>").join("")||'<tr><td colspan="3">موردی پیدا نشد</td></tr>';const raw=document.getElementById("plateCode").value.trim();if(!raw){document.getElementById("plateResult").textContent="کد پلاک را وارد کن.";return}const code=digits(raw).slice(0,2).padStart(2,"0"),letter=norm(document.getElementById("plateLetter").value).slice(0,1);const record=plateMappings.find(x=>x.code===code);if(!record){document.getElementById("plateResult").textContent="این کد در فهرست داخلی پیدا نشد؛ کد را بررسی کن.";return}const province=record.province;const letters=record.letters||[];let result="<b>"+province+"</b>";if(letter){const matched=letters.filter(x=>norm(x.letter)===letter);if(matched.length){const counties=[...new Set(matched.map(x=>x.county))];result+="<br>شهرستان/محدوده: <b>"+counties.join("؛ ")+"</b>"}else{result+="<br>برای حرف «"+letter+"» در دادهٔ داخلی تخصیص قابل اتکایی ثبت نشده است؛ از حدس خودداری می‌کنیم."}}else{const all=letters.filter(x=>norm(x.letter)==="همه");if(all.length){result+="<br>شهر/محدوده: <b>"+[...new Set(all.map(x=>x.county))].join("؛ ")+"</b>"}else{const available=[...new Set(letters.map(x=>x.letter))].join("، ");result+="<br>برای تعیین شهرستان، حرف وسط پلاک را هم وارد کن.<br><span class='muted'>حروف ثبت‌شده: "+(available||"نامشخص")+"</span>"}}document.getElementById("plateResult").innerHTML=result}
+async function loadPlateMappings(){try{const response=await fetch("/data/plate-city-codes.json");if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();plateMappings=Array.isArray(data.records)?data.records:[];drawPlates()}catch(error){document.getElementById("plateResult").textContent="فهرست شهرستان‌های پلاک بارگذاری نشد؛ فقط جدول کدهای استانی در دسترس است."}}
+let nationalRows=[];
+function digits(s){return String(s??"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))}
+function drawNational(){const raw=document.getElementById("ns").value;let q=norm(raw);if(/^\d{10}$/.test(digits(raw)))q=digits(raw).slice(0,3);const filtered=nationalRows.filter(r=>!q||norm(r.province+" "+r.city+" "+r.code).includes(q));document.getElementById("nationalCount").textContent=filtered.length+" ردیف از "+nationalRows.length+" رکورد حوزه صدور";document.getElementById("nr").innerHTML=filtered.slice(0,250).map(r=>"<tr><td>"+r.province+"</td><td>"+r.city+"</td><td><b>"+r.code.replace(/[0-9]/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)])+"</b></td></tr>").join("")||'<tr><td colspan="3">موردی پیدا نشد؛ نبودن در این فهرست به معنی نامعتبر بودن کد نیست.</td></tr>';if(filtered.length>250)document.getElementById("nationalCount").textContent+="؛ برای سبک ماندن صفحه فقط ۲۵۰ نتیجهٔ اول نمایش داده می‌شود."}
+async function loadNational(){try{const res=await fetch("/data/national-id-prefixes.json");if(!res.ok)throw new Error("HTTP "+res.status);const data=await res.json();nationalRows=Array.isArray(data.records)?data.records:[];document.getElementById("nationalCount").textContent=data.count.distinctPrefixes+" پیش‌شمارهٔ یکتا، "+nationalRows.length+" انتساب حوزه‌ای از "+data.count.provinces+" استان و نمایندگی‌های خارج از کشور";drawNational()}catch(e){document.getElementById("nationalCount").textContent="بارگذاری فهرست ناموفق بود؛ اتصال اینترنت یا نسخه آفلاین را بررسی کن.";document.getElementById("nr").innerHTML='<tr><td colspan="3">داده در دسترس نیست. پس از اتصال دوباره تلاش کن.</td></tr>'}}
+function tab(which){const plate=which==="p";document.getElementById("pp").classList.toggle("hidden",!plate);document.getElementById("np").classList.toggle("hidden",plate);document.getElementById("pt").classList.toggle("alt",!plate);document.getElementById("nt").classList.toggle("alt",plate)}
+document.getElementById("pt").addEventListener("click",()=>tab("p"));document.getElementById("nt").addEventListener("click",()=>tab("n"));document.getElementById("ps").addEventListener("input",drawPlates);document.getElementById("plateCode").addEventListener("input",drawPlates);document.getElementById("plateLetter").addEventListener("input",drawPlates);document.getElementById("ns").addEventListener("input",drawNational);drawPlates();loadPlateMappings();loadNational();
+</script></body></html>

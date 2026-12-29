@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b37"><meta name="description" content="محاسبه‌گر وام، سود سپرده و راهنمای امن پرداخت قبض در نورالقرآن">
+<title>محاسبه‌گرهای مالی | نورالقرآن</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f2;color:#20382c;font-family:Tahoma,Arial,sans-serif;line-height:2}
+header{background:linear-gradient(135deg,#0b241e,#174b37 58%,#28664c);color:#fff;padding:22px max(16px,calc((100% - 980px)/2))}
+header a{color:#fff;text-decoration:none}.wrap{max-width:980px;margin:24px auto;padding:0 15px}
+h1{font-size:23px;margin:8px 0}h2{font-size:18px;color:#174b37;margin:0 0 10px}
+.card{background:#fff;border:1px solid #e1e9de;border-radius:17px;padding:18px;margin:14px 0;box-shadow:0 7px 22px #173b2510}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:13px}
+label{display:block;font-size:13px;font-weight:bold;margin-top:9px}
+input,select{width:100%;padding:11px;border:1px solid #d6dfd3;border-radius:10px;font:inherit;background:#fff;margin-top:4px}
+button{border:0;border-radius:10px;background:#176344;color:#fff;padding:10px 15px;font:inherit;cursor:pointer;margin-top:13px}
+.result{background:#eff6ed;border:1px solid #dce9d8;border-radius:12px;padding:12px;margin-top:13px;white-space:pre-line}
+.muted{color:#718075;font-size:12px}.notice{background:#fff8e9;border:1px solid #eadfbe;border-radius:13px;padding:13px;color:#65522b;font-size:13px}
+.tag{display:inline-block;background:#eaf3e9;color:#24513e;border-radius:30px;padding:2px 9px;font-size:11px}
+@media(max-width:520px){.card{padding:14px}.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><a href="/"><strong>۞ نورالقرآن</strong></a><h1>🧮 محاسبه‌گرهای مالی و پرداخت قبض</h1><div>محاسبه شفاف؛ بدون دریافت اطلاعات محرمانه بانکی</div></header>
+<main class="wrap">
+<section class="card">
+<h2>محاسبه‌گر وام</h2>
+<p class="muted">قسط ماهانه و مجموع بازپرداخت را با روش اقساط مساوی (مانده‌کاه) برآورد می‌کند. کارمزد، بیمه و هزینه‌های جانبی بانک در این برآورد نیست.</p>
+<div class="grid">
+<div><label for="loanAmount">مبلغ وام (تومان)</label><input id="loanAmount" type="number" min="1" step="100000" value="100000000"></div>
+<div><label for="loanRate">نرخ سود سالانه (درصد)</label><input id="loanRate" type="number" min="0" max="100" step="0.1" value="23"></div>
+<div><label for="loanMonths">مدت بازپرداخت (ماه)</label><input id="loanMonths" type="number" min="1" max="600" step="1" value="36"></div>
+</div>
+<button id="calcLoan" type="button">محاسبه اقساط وام</button>
+<div class="result" id="loanResult" aria-live="polite">نتیجه محاسبه اینجا نمایش داده می‌شود.</div>
+</section>
+<section class="card">
+<h2>محاسبه‌گر سود سپرده</h2>
+<p class="muted">سود ساده یا مرکب را بر اساس نرخ و دوره انتخابی تخمین می‌زند؛ نرخ واقعی بانک، مالیات احتمالی و شرایط برداشت ممکن است متفاوت باشد.</p>
+<div class="grid">
+<div><label for="depositAmount">مبلغ سپرده (تومان)</label><input id="depositAmount" type="number" min="1" step="100000" value="100000000"></div>
+<div><label for="depositRate">نرخ سود سالانه (درصد)</label><input id="depositRate" type="number" min="0" max="100" step="0.1" value="20.5"></div>
+<div><label for="depositMonths">مدت سپرده (ماه)</label><input id="depositMonths" type="number" min="1" max="600" value="12"></div>
+<div><label for="depositMethod">روش محاسبه</label><select id="depositMethod"><option value="simple">سود ساده (پرداخت دوره‌ای)</option><option value="compound">سود مرکب ماهانه (فرضی)</option></select></div>
+</div>
+<button id="calcDeposit" type="button">محاسبه سود سپرده</button>
+<div class="result" id="depositResult" aria-live="polite">نتیجه محاسبه اینجا نمایش داده می‌شود.</div>
+</section>
+<section class="card">
+<h2>پرداخت قبوض خدماتی</h2>
+<span class="tag">آماده‌سازی بخش پرداخت</span>
+<p>این بخش برای قبض آب، برق، گاز، تلفن و سایر قبوض در نظر گرفته شده است. برای پرداخت واقعی باید درگاه یا API رسمی یک ارائه‌دهنده مجاز متصل و نتیجه تراکنش از همان ارائه‌دهنده تأیید شود.</p>
+<div class="notice">در حال حاضر پرداخت مستقیم قبض در نورالقرآن فعال نیست. برای جلوگیری از پرداخت اشتباه، شماره قبض یا شناسه پرداخت را از شما دریافت و در سرور ذخیره نمی‌کنیم و هیچ رسید یا پرداخت موفقی را شبیه‌سازی نمی‌کنیم. پس از اتصال رسمی، پرداخت در صفحه امن ارائه‌دهنده انجام خواهد شد.</div>
+<p class="muted">هیچ رمز کارت، CVV2، رمز پویا یا اطلاعات ورود بانکی را در این برنامه وارد نکنید.</p>
+</section>
+<section class="card">
+<h2>بازگشت به خدمات بانکی</h2>
+<p><a href="/banking.html">مشاهده خدمات بانکی، چک صیادی، سفته و پرونده مالی</a></p>
+</section>
+</main>
+<script>
+"use strict";
+(function(){
+ const number=id=>Number(document.getElementById(id).value);
+ const money=value=>new Intl.NumberFormat("fa-IR",{maximumFractionDigits:0}).format(Math.round(value))+" تومان";
+ function calculateLoan(){
+  const principal=number("loanAmount"),annual=number("loanRate"),months=number("loanMonths");
+  const out=document.getElementById("loanResult");
+  if(!(principal>0)||!(months>0)||months>600||annual<0||annual>100){out.textContent="لطفاً مبلغ، نرخ و مدت معتبر وارد کنید.";return;}
+  const r=annual/1200;
+  const payment=r===0?principal/months:principal*r/(1-Math.pow(1+r,-months));
+  const total=payment*months;
+  out.textContent="قسط ماهانه: "+money(payment)+"\nمجموع بازپرداخت: "+money(total)+"\nمجموع سود تقریبی: "+money(total-principal);
+ }
+ function calculateDeposit(){
+  const principal=number("depositAmount"),annual=number("depositRate"),months=number("depositMonths");
+  const out=document.getElementById("depositResult");
+  if(!(principal>0)||!(months>0)||months>600||annual<0||annual>100){out.textContent="لطفاً مبلغ، نرخ و مدت معتبر وارد کنید.";return;}
+  const rate=annual/100,method=document.getElementById("depositMethod").value;
+  const finalValue=method==="compound"?principal*Math.pow(1+rate/12,months):principal*(1+rate*months/12);
+  const profit=finalValue-principal;
+  out.textContent="سود کل تقریبی: "+money(profit)+"\nارزش نهایی سپرده: "+money(finalValue)+"\nمیانگین سود ماهانه: "+money(profit/months);
+ }
+ document.getElementById("calcLoan").addEventListener("click",calculateLoan);
+ document.getElementById("calcDeposit").addEventListener("click",calculateDeposit);
+ calculateLoan();calculateDeposit();
+})();
+</script>
+</body></html>

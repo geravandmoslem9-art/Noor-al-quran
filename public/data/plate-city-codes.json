@@ -1,0 +1,2685 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-29",
+  "count": 87,
+  "source": {
+    "name": "SamadiPour/IranVehicleNumberPlates",
+    "url": "https://github.com/SamadiPour/IranVehicleNumberPlates",
+    "license": "MIT"
+  },
+  "excludedCodes": [
+    {
+      "code": "39",
+      "reason": "در فهرست به‌روز عمومی به‌عنوان رزرو/غیرفعال گزارش شده"
+    },
+    {
+      "code": "80",
+      "reason": "حرف A در دیتاست قدیمی؛ در فهرست جاری کد فعال تأیید نشده"
+    },
+    {
+      "code": "90",
+      "reason": "حرف A در دیتاست قدیمی؛ در فهرست جاری کد فعال تأیید نشده"
+    }
+  ],
+  "notes": [
+    "این دادهٔ عمومی و غیررسمی است؛ تطبیق شهرستان‌ها ممکن است با تغییرات تقسیمات و سری‌های جدید پلاک نیازمند بازبینی باشد.",
+    "کدهای ۲۱، ۳۰، ۳۸ و ۷۸ بین تهران و البرز و کدهای ۳۲ و ۴۲ بین سه استان خراسان مشترک‌اند.",
+    "کد پلاک محل شماره‌گذاری را نشان می‌دهد، نه هویت یا محل سکونت فعلی مالک."
+  ],
+  "records": [
+    {
+      "code": "10",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "تهران"
+        }
+      ]
+    },
+    {
+      "code": "11",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "شمال تهران"
+        }
+      ]
+    },
+    {
+      "code": "12",
+      "province": "خراسان رضوی",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "مشهد"
+        }
+      ]
+    },
+    {
+      "code": "13",
+      "province": "اصفهان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "اصفهان"
+        }
+      ]
+    },
+    {
+      "code": "14",
+      "province": "خوزستان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "اهواز"
+        }
+      ]
+    },
+    {
+      "code": "15",
+      "province": "آذربایجان شرقی",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "تبریز"
+        }
+      ]
+    },
+    {
+      "code": "16",
+      "province": "قم",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "قم"
+        }
+      ]
+    },
+    {
+      "code": "17",
+      "province": "آذربایجان غربی",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "ارومیه"
+        }
+      ]
+    },
+    {
+      "code": "18",
+      "province": "همدان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "همدان"
+        }
+      ]
+    },
+    {
+      "code": "19",
+      "province": "کرمانشاه",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "کرمانشاه"
+        }
+      ]
+    },
+    {
+      "code": "20",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "تهران"
+        }
+      ]
+    },
+    {
+      "code": "21",
+      "province": "تهران و البرز (کد مشترک)",
+      "letters": [
+        {
+          "letter": "ص",
+          "county": "کرج، فردیس، اشتهارد، ساوجبلاغ، طالقان، نظرآباد"
+        },
+        {
+          "letter": "و",
+          "county": "کرج، فردیس، اشتهارد"
+        },
+        {
+          "letter": "ب",
+          "county": "اسلامشهر"
+        },
+        {
+          "letter": "ج",
+          "county": "رباط کریم، بهارستان"
+        },
+        {
+          "letter": "ق",
+          "county": "رباط کریم، بهارستان"
+        },
+        {
+          "letter": "د",
+          "county": "قدس، شهریار، ملارد"
+        },
+        {
+          "letter": "ط",
+          "county": "قدس، شهریار، ملارد"
+        },
+        {
+          "letter": "ل",
+          "county": "قدس، شهریار، ملارد"
+        },
+        {
+          "letter": "ه",
+          "county": "قدس، شهریار، ملارد"
+        },
+        {
+          "letter": "س",
+          "county": "ورامین، پیشوا، قرچک"
+        },
+        {
+          "letter": "م",
+          "county": "ورامین، پیشوا، قرچک"
+        },
+        {
+          "letter": "ی",
+          "county": "دماوند، پردیس"
+        },
+        {
+          "letter": "ن",
+          "county": "پاکدشت"
+        }
+      ]
+    },
+    {
+      "code": "22",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "مرکز تهران"
+        }
+      ]
+    },
+    {
+      "code": "23",
+      "province": "اصفهان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "کاشان"
+        },
+        {
+          "letter": "ج",
+          "county": "نجف آباد"
+        },
+        {
+          "letter": "د",
+          "county": "شهرضا"
+        },
+        {
+          "letter": "س",
+          "county": "خمینی شهر"
+        },
+        {
+          "letter": "ص",
+          "county": "گلپایگان"
+        },
+        {
+          "letter": "ط",
+          "county": "نطنز"
+        },
+        {
+          "letter": "ق",
+          "county": "اردستان"
+        },
+        {
+          "letter": "ل",
+          "county": "خوانسار"
+        },
+        {
+          "letter": "م",
+          "county": "نائین، خور، بیابانک"
+        },
+        {
+          "letter": "ن",
+          "county": "سمیرم"
+        },
+        {
+          "letter": "و",
+          "county": "فریدون شهر"
+        },
+        {
+          "letter": "ه",
+          "county": "فلاورجان"
+        },
+        {
+          "letter": "ی",
+          "county": "لنجان (زرین شهر)"
+        }
+      ]
+    },
+    {
+      "code": "24",
+      "province": "خوزستان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "آبادان"
+        },
+        {
+          "letter": "ج",
+          "county": "خرمشهر"
+        },
+        {
+          "letter": "د",
+          "county": "دزفول"
+        },
+        {
+          "letter": "س",
+          "county": "بهبهان، آغاجاری"
+        },
+        {
+          "letter": "ص",
+          "county": "مسجد سلیمان، اندیکا"
+        },
+        {
+          "letter": "ط",
+          "county": "بندرماهشهر"
+        },
+        {
+          "letter": "ق",
+          "county": "دشت آزادگان، هویزه"
+        },
+        {
+          "letter": "ل",
+          "county": "رامهرمز، رامشیر، هفتکل"
+        },
+        {
+          "letter": "م",
+          "county": "اندیمشک"
+        },
+        {
+          "letter": "ن",
+          "county": "شوشتر، گُتوند"
+        },
+        {
+          "letter": "و",
+          "county": "شوش"
+        },
+        {
+          "letter": "ه",
+          "county": "شادگان"
+        },
+        {
+          "letter": "ی",
+          "county": "ایذه"
+        }
+      ]
+    },
+    {
+      "code": "25",
+      "province": "آذربایجان شرقی",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "مراغه"
+        },
+        {
+          "letter": "ج",
+          "county": "مرند"
+        },
+        {
+          "letter": "د",
+          "county": "میانه"
+        },
+        {
+          "letter": "س",
+          "county": "اهر، هوراند"
+        },
+        {
+          "letter": "ص",
+          "county": "سراب"
+        },
+        {
+          "letter": "ط",
+          "county": "جلفا"
+        },
+        {
+          "letter": "ق",
+          "county": "هشترود"
+        },
+        {
+          "letter": "ل",
+          "county": "بناب"
+        },
+        {
+          "letter": "م",
+          "county": "بستان آباد"
+        },
+        {
+          "letter": "ن",
+          "county": "شبستر"
+        },
+        {
+          "letter": "و",
+          "county": "کلیبر، خداآفرین"
+        },
+        {
+          "letter": "ه",
+          "county": "هریس"
+        },
+        {
+          "letter": "ی",
+          "county": "آذرشهر"
+        }
+      ]
+    },
+    {
+      "code": "26",
+      "province": "خراسان شمالی",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "بجنورد، راز، جرگلان"
+        },
+        {
+          "letter": "ج",
+          "county": "بجنورد، راز، جرگلان"
+        },
+        {
+          "letter": "د",
+          "county": "بجنورد"
+        },
+        {
+          "letter": "س",
+          "county": "بجنورد"
+        },
+        {
+          "letter": "ص",
+          "county": "شیروان"
+        },
+        {
+          "letter": "ط",
+          "county": "اسفراین"
+        },
+        {
+          "letter": "ق",
+          "county": "جاجرم، گرمه"
+        },
+        {
+          "letter": "ل",
+          "county": "مانه، سملقان(آشخانه)"
+        },
+        {
+          "letter": "م",
+          "county": "فاروج"
+        }
+      ]
+    },
+    {
+      "code": "27",
+      "province": "آذربایجان غربی",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "خوی، چایپاره"
+        },
+        {
+          "letter": "ج",
+          "county": "مهاباد"
+        },
+        {
+          "letter": "د",
+          "county": "ماکو، شوط، پلدشت"
+        },
+        {
+          "letter": "س",
+          "county": "سلماس"
+        },
+        {
+          "letter": "ص",
+          "county": "نقده"
+        },
+        {
+          "letter": "ط",
+          "county": "میاندوآب"
+        },
+        {
+          "letter": "ق",
+          "county": "تکاب"
+        },
+        {
+          "letter": "ل",
+          "county": "شاهین دژ"
+        },
+        {
+          "letter": "م",
+          "county": "سردشت"
+        },
+        {
+          "letter": "ن",
+          "county": "بوکان"
+        },
+        {
+          "letter": "و",
+          "county": "پیرانشهر"
+        },
+        {
+          "letter": "ه",
+          "county": "چالدران"
+        },
+        {
+          "letter": "ی",
+          "county": "اشنویه"
+        }
+      ]
+    },
+    {
+      "code": "28",
+      "province": "همدان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "نهاوند"
+        },
+        {
+          "letter": "ج",
+          "county": "ملایر"
+        },
+        {
+          "letter": "د",
+          "county": "تویسرکان"
+        },
+        {
+          "letter": "س",
+          "county": "کبودرآهنگ"
+        },
+        {
+          "letter": "ص",
+          "county": "رزن"
+        },
+        {
+          "letter": "ط",
+          "county": "بهار"
+        },
+        {
+          "letter": "ق",
+          "county": "اسدآباد"
+        },
+        {
+          "letter": "ل",
+          "county": "ملایر"
+        },
+        {
+          "letter": "م",
+          "county": "نهاوند"
+        }
+      ]
+    },
+    {
+      "code": "29",
+      "province": "کرمانشاه",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "اسلام آباد غرب، دالاهو"
+        },
+        {
+          "letter": "ه",
+          "county": "اسلام آباد غرب، دالاهو"
+        },
+        {
+          "letter": "ج",
+          "county": "گیلان غرب"
+        },
+        {
+          "letter": "د",
+          "county": "سرپل ذهاب"
+        },
+        {
+          "letter": "س",
+          "county": "پاوه"
+        },
+        {
+          "letter": "ص",
+          "county": "کنگاور"
+        },
+        {
+          "letter": "ط",
+          "county": "قصرشیرین"
+        },
+        {
+          "letter": "ق",
+          "county": "سنقر"
+        },
+        {
+          "letter": "ل",
+          "county": "جوانرود، روانسر"
+        },
+        {
+          "letter": "م",
+          "county": "صحنه"
+        },
+        {
+          "letter": "ن",
+          "county": "هرسین"
+        },
+        {
+          "letter": "و",
+          "county": "ثلاث باباجانی"
+        }
+      ]
+    },
+    {
+      "code": "30",
+      "province": "تهران و البرز (کد مشترک)",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "شهریار، ملارد"
+        },
+        {
+          "letter": "د",
+          "county": "رباط کریم، بهارستان"
+        }
+      ]
+    },
+    {
+      "code": "31",
+      "province": "لرستان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "خرم آباد"
+        }
+      ]
+    },
+    {
+      "code": "32",
+      "province": "سه استان خراسان (کد مشترک)",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "نیشابور، فیروزه"
+        },
+        {
+          "letter": "ی",
+          "county": "نیشابور، فیروزه"
+        },
+        {
+          "letter": "ج",
+          "county": "سبزوار، جُوین، خوشاب، داورزن، جُغَتای"
+        },
+        {
+          "letter": "د",
+          "county": "بیرجند ، درمیان ، خوسف"
+        },
+        {
+          "letter": "س",
+          "county": "بجنورد ، راز و جرگلان"
+        },
+        {
+          "letter": "ص",
+          "county": "تربت جام"
+        },
+        {
+          "letter": "ط",
+          "county": "قوچان"
+        },
+        {
+          "letter": "ق",
+          "county": "گناباد، بجستان"
+        },
+        {
+          "letter": "ل",
+          "county": "تربت حیدریه، مه ولات، زاوه"
+        },
+        {
+          "letter": "ن",
+          "county": "تربت حیدریه، مه ولات، زاوه، قائنات، زیرکوه"
+        },
+        {
+          "letter": "و",
+          "county": "فردوس، سرایان، بشرویه"
+        },
+        {
+          "letter": "م",
+          "county": "کاشمر، خلیل آباد"
+        },
+        {
+          "letter": "ه",
+          "county": "تایباد، باخرز"
+        }
+      ]
+    },
+    {
+      "code": "33",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "جنوب تهران"
+        }
+      ]
+    },
+    {
+      "code": "34",
+      "province": "خوزستان",
+      "letters": [
+        {
+          "letter": "ق",
+          "county": "آبادان"
+        },
+        {
+          "letter": "ص",
+          "county": "دزفول"
+        },
+        {
+          "letter": "و",
+          "county": "دزفول"
+        },
+        {
+          "letter": "ل",
+          "county": "ایذه"
+        },
+        {
+          "letter": "ن",
+          "county": "بهبهان، آغاجاری"
+        },
+        {
+          "letter": "ط",
+          "county": "بندرماهشهر"
+        },
+        {
+          "letter": "ه",
+          "county": "شوشتر، گتوند"
+        },
+        {
+          "letter": "ب",
+          "county": "باغملک"
+        },
+        {
+          "letter": "ج",
+          "county": "امیدیه"
+        },
+        {
+          "letter": "د",
+          "county": "هندیجان"
+        },
+        {
+          "letter": "س",
+          "county": "لالی"
+        }
+      ]
+    },
+    {
+      "code": "35",
+      "province": "آذربایجان شرقی",
+      "letters": [
+        {
+          "letter": "ل",
+          "county": "تبریز"
+        },
+        {
+          "letter": "م",
+          "county": "تبریز"
+        },
+        {
+          "letter": "ن",
+          "county": "میانه"
+        },
+        {
+          "letter": "و",
+          "county": "اهر، هوران"
+        },
+        {
+          "letter": "ه",
+          "county": "تبریز"
+        },
+        {
+          "letter": "ی",
+          "county": "مراغه"
+        },
+        {
+          "letter": "ق",
+          "county": "مراغه"
+        },
+        {
+          "letter": "ط",
+          "county": "مرند"
+        },
+        {
+          "letter": "ب",
+          "county": "اسکو"
+        },
+        {
+          "letter": "ج",
+          "county": "ورزقان"
+        },
+        {
+          "letter": "د",
+          "county": "عجب شیر"
+        },
+        {
+          "letter": "س",
+          "county": "چاراویماق(قره آغاج)"
+        },
+        {
+          "letter": "ص",
+          "county": "ملکان"
+        }
+      ]
+    },
+    {
+      "code": "36",
+      "province": "خراسان رضوی",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "مشهد"
+        },
+        {
+          "letter": "ج",
+          "county": "مشهد"
+        },
+        {
+          "letter": "د",
+          "county": "مشهد"
+        },
+        {
+          "letter": "س",
+          "county": "مشهد"
+        },
+        {
+          "letter": "ص",
+          "county": "مشهد"
+        },
+        {
+          "letter": "ط",
+          "county": "مشهد"
+        },
+        {
+          "letter": "و",
+          "county": "مشهد"
+        },
+        {
+          "letter": "ه",
+          "county": "مشهد"
+        },
+        {
+          "letter": "ل",
+          "county": "نیشابور، فیروزه"
+        },
+        {
+          "letter": "م",
+          "county": "سبزوار، جوین، خوشاب، داورزن، جُغَتای"
+        },
+        {
+          "letter": "ی",
+          "county": "تربت جام"
+        },
+        {
+          "letter": "ن",
+          "county": "تربت حیدریه، مه ولات، زاوه"
+        },
+        {
+          "letter": "ق",
+          "county": "کاشمر، خلیل آباد"
+        }
+      ]
+    },
+    {
+      "code": "37",
+      "province": "آذربایجان غربی",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "خوی، چایپاره"
+        },
+        {
+          "letter": "م",
+          "county": "خوی، چایپاره"
+        },
+        {
+          "letter": "ص",
+          "county": "مهاباد"
+        },
+        {
+          "letter": "ل",
+          "county": "ماکو، شوط، پلدشت"
+        },
+        {
+          "letter": "ق",
+          "county": "سلماس"
+        },
+        {
+          "letter": "ج",
+          "county": "میاندوآب"
+        },
+        {
+          "letter": "ط",
+          "county": "بوکان"
+        },
+        {
+          "letter": "ن",
+          "county": "نقده"
+        },
+        {
+          "letter": "د",
+          "county": "نقده"
+        }
+      ]
+    },
+    {
+      "code": "38",
+      "province": "تهران و البرز (کد مشترک)",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "کرج، فردیس، اشتهارد"
+        },
+        {
+          "letter": "د",
+          "county": "کرج، فردیس، اشتهارد"
+        },
+        {
+          "letter": "س",
+          "county": "کرج، فردیس، اشتهارد"
+        },
+        {
+          "letter": "م",
+          "county": "کرج، فردیس، اشتهارد"
+        },
+        {
+          "letter": "ق",
+          "county": "اسلامشهر"
+        },
+        {
+          "letter": "ل",
+          "county": "رباط کریم، بهارستان"
+        },
+        {
+          "letter": "ج",
+          "county": "قدس، شهریار، ملارد"
+        },
+        {
+          "letter": "ط",
+          "county": "قدس، شهریار، ملارد"
+        },
+        {
+          "letter": "ص",
+          "county": "ورامین، پیشوا، قرچک"
+        },
+        {
+          "letter": "ن",
+          "county": "کرج، فردیس، اشتهارد"
+        },
+        {
+          "letter": "و",
+          "county": "قدس، شهریار، ملارد"
+        },
+        {
+          "letter": "ی",
+          "county": "کرج"
+        },
+        {
+          "letter": "ه",
+          "county": "کرج، فردیس، اشتهارد"
+        }
+      ]
+    },
+    {
+      "code": "40",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "تهران"
+        }
+      ]
+    },
+    {
+      "code": "41",
+      "province": "لرستان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "بروجرد"
+        },
+        {
+          "letter": "م",
+          "county": "بروجرد"
+        },
+        {
+          "letter": "ج",
+          "county": "الیگودرز"
+        },
+        {
+          "letter": "د",
+          "county": "دورود"
+        },
+        {
+          "letter": "س",
+          "county": "کوهدشت، رومشگان"
+        },
+        {
+          "letter": "ص",
+          "county": "دلفان"
+        },
+        {
+          "letter": "ط",
+          "county": "ازنا"
+        },
+        {
+          "letter": "ق",
+          "county": "پل دختر"
+        },
+        {
+          "letter": "ل",
+          "county": "سلسله"
+        },
+        {
+          "letter": "ن",
+          "county": "بروجرد"
+        },
+        {
+          "letter": "و",
+          "county": "دورود"
+        }
+      ]
+    },
+    {
+      "code": "42",
+      "province": "سه استان خراسان (کد مشترک)",
+      "letters": [
+        {
+          "letter": "ج",
+          "county": "مشهد"
+        },
+        {
+          "letter": "ق",
+          "county": "مشهد"
+        },
+        {
+          "letter": "و",
+          "county": "مشهد"
+        },
+        {
+          "letter": "ه",
+          "county": "مشهد"
+        },
+        {
+          "letter": "ن",
+          "county": "سبزوار، جوین، خوشاب، داورزن، جُغَتای"
+        },
+        {
+          "letter": "ب",
+          "county": "فریمان"
+        },
+        {
+          "letter": "د",
+          "county": "سرخس"
+        },
+        {
+          "letter": "س",
+          "county": "درگز"
+        },
+        {
+          "letter": "ص",
+          "county": "خواف"
+        },
+        {
+          "letter": "ط",
+          "county": "چناران"
+        },
+        {
+          "letter": "ل",
+          "county": "بردسکن"
+        },
+        {
+          "letter": "م",
+          "county": "رشتخوار"
+        },
+        {
+          "letter": "ی",
+          "county": "کلات"
+        }
+      ]
+    },
+    {
+      "code": "43",
+      "province": "اصفهان",
+      "letters": [
+        {
+          "letter": "و",
+          "county": "کاشان"
+        },
+        {
+          "letter": "م",
+          "county": "نجف آباد"
+        },
+        {
+          "letter": "ن",
+          "county": "خمینی شهر"
+        },
+        {
+          "letter": "ی",
+          "county": "فلاورجان"
+        },
+        {
+          "letter": "ه",
+          "county": "لنجان (زرین شهر)"
+        },
+        {
+          "letter": "ب",
+          "county": "فریدن، بوئین، میاندشت، چادگان"
+        },
+        {
+          "letter": "ج",
+          "county": "مبارکه"
+        },
+        {
+          "letter": "ط",
+          "county": "مبارکه"
+        },
+        {
+          "letter": "د",
+          "county": "برخوار، شاهین شهر، میمه"
+        },
+        {
+          "letter": "ل",
+          "county": "برخوار، شاهین شهر، میمه"
+        },
+        {
+          "letter": "س",
+          "county": "آران و بیدگل"
+        },
+        {
+          "letter": "ص",
+          "county": "تیران و کرون"
+        },
+        {
+          "letter": "ق",
+          "county": "دهاقان"
+        }
+      ]
+    },
+    {
+      "code": "44",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "شمال تهران"
+        }
+      ]
+    },
+    {
+      "code": "45",
+      "province": "کرمان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "کرمان"
+        }
+      ]
+    },
+    {
+      "code": "46",
+      "province": "گیلان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "رشت"
+        }
+      ]
+    },
+    {
+      "code": "47",
+      "province": "مرکزی",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "اراک"
+        }
+      ]
+    },
+    {
+      "code": "48",
+      "province": "بوشهر",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "بوشهر"
+        }
+      ]
+    },
+    {
+      "code": "49",
+      "province": "کهکلویه و بویراحمد",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "یاسوج(بویراحمد)"
+        },
+        {
+          "letter": "ج",
+          "county": "یاسوج(بویراحمد)"
+        },
+        {
+          "letter": "د",
+          "county": "یاسوج(بویراحمد)"
+        },
+        {
+          "letter": "س",
+          "county": "یاسوج(بویراحمد)"
+        },
+        {
+          "letter": "ص",
+          "county": "گچساران(دوگنبدان)، باشت"
+        },
+        {
+          "letter": "ط",
+          "county": "دهدشت(کهگیلویه)، بهمئی(لیکک)، لنده، چرام"
+        },
+        {
+          "letter": "ق",
+          "county": "دنا(سی سخت)"
+        }
+      ]
+    },
+    {
+      "code": "50",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "تهران"
+        }
+      ]
+    },
+    {
+      "code": "51",
+      "province": "کردستان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "سنندج"
+        }
+      ]
+    },
+    {
+      "code": "52",
+      "province": "خراسان جنوبی",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "بیرجند، درمیان، خوسف"
+        },
+        {
+          "letter": "ج",
+          "county": "بیرجند، درمیان، خوسف"
+        },
+        {
+          "letter": "د",
+          "county": "بیرجند"
+        },
+        {
+          "letter": "س",
+          "county": "بیرجند"
+        },
+        {
+          "letter": "ص",
+          "county": "قائنات، زیرکوه"
+        },
+        {
+          "letter": "ط",
+          "county": "فردوس، سرایان، بشرویه"
+        },
+        {
+          "letter": "ق",
+          "county": "نهبندان"
+        },
+        {
+          "letter": "ل",
+          "county": "سربیشه"
+        }
+      ]
+    },
+    {
+      "code": "53",
+      "province": "اصفهان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "ج",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "د",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "س",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "ص",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "ق",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "ل",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "و",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "ه",
+          "county": "کاشان"
+        },
+        {
+          "letter": "ن",
+          "county": "نجف آباد"
+        },
+        {
+          "letter": "ط",
+          "county": "شهرضا"
+        },
+        {
+          "letter": "ی",
+          "county": "خمینی شهر"
+        },
+        {
+          "letter": "م",
+          "county": "برخوار، شاهین شهر، میمه"
+        }
+      ]
+    },
+    {
+      "code": "54",
+      "province": "یزد",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "یزد"
+        }
+      ]
+    },
+    {
+      "code": "55",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "مرکز تهران"
+        }
+      ]
+    },
+    {
+      "code": "56",
+      "province": "گیلان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "بندرانزلی، سیاهکل"
+        },
+        {
+          "letter": "ج",
+          "county": "لاهیجان، آستانه اشرفیه"
+        },
+        {
+          "letter": "د",
+          "county": "آستارا"
+        },
+        {
+          "letter": "س",
+          "county": "طالش"
+        },
+        {
+          "letter": "ص",
+          "county": "رودسر"
+        },
+        {
+          "letter": "ط",
+          "county": "رودبار"
+        },
+        {
+          "letter": "ق",
+          "county": "صومعه سرا"
+        },
+        {
+          "letter": "ل",
+          "county": "فومن"
+        },
+        {
+          "letter": "م",
+          "county": "لنگرود"
+        },
+        {
+          "letter": "ن",
+          "county": "رضوانشهر"
+        },
+        {
+          "letter": "و",
+          "county": "املش"
+        },
+        {
+          "letter": "ه",
+          "county": "ماسال"
+        },
+        {
+          "letter": "ی",
+          "county": "شفت"
+        }
+      ]
+    },
+    {
+      "code": "57",
+      "province": "مرکزی",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "ساوه"
+        },
+        {
+          "letter": "و",
+          "county": "ساوه"
+        },
+        {
+          "letter": "ج",
+          "county": "خمین"
+        },
+        {
+          "letter": "د",
+          "county": "محلات"
+        },
+        {
+          "letter": "س",
+          "county": "تفرش، فراهان"
+        },
+        {
+          "letter": "ص",
+          "county": "دلیجان"
+        },
+        {
+          "letter": "ط",
+          "county": "آشتیان"
+        },
+        {
+          "letter": "ق",
+          "county": "شازند"
+        },
+        {
+          "letter": "ل",
+          "county": "زرندیه"
+        },
+        {
+          "letter": "ن",
+          "county": "کمیجان"
+        },
+        {
+          "letter": "ی",
+          "county": "خمین"
+        }
+      ]
+    },
+    {
+      "code": "58",
+      "province": "بوشهر",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "دشتستان(برازجان)"
+        },
+        {
+          "letter": "م",
+          "county": "دشتستان(برازجان)"
+        },
+        {
+          "letter": "ج",
+          "county": "گناوه"
+        },
+        {
+          "letter": "د",
+          "county": "کنگان، عسلویه"
+        },
+        {
+          "letter": "س",
+          "county": "تنگستان(اهرم)"
+        },
+        {
+          "letter": "ص",
+          "county": "دشتی(خورموج)"
+        },
+        {
+          "letter": "ط",
+          "county": "دیر"
+        },
+        {
+          "letter": "ق",
+          "county": "دیلم"
+        },
+        {
+          "letter": "ل",
+          "county": "جم"
+        }
+      ]
+    },
+    {
+      "code": "59",
+      "province": "گلستان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "گرگان"
+        }
+      ]
+    },
+    {
+      "code": "60",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "تهران"
+        }
+      ]
+    },
+    {
+      "code": "61",
+      "province": "کردستان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "سقز"
+        },
+        {
+          "letter": "م",
+          "county": "سقز"
+        },
+        {
+          "letter": "ج",
+          "county": "بیجار"
+        },
+        {
+          "letter": "د",
+          "county": "بانه"
+        },
+        {
+          "letter": "س",
+          "county": "قروه، دهگلان"
+        },
+        {
+          "letter": "ص",
+          "county": "مریوان"
+        },
+        {
+          "letter": "ط",
+          "county": "دیواندره"
+        },
+        {
+          "letter": "ق",
+          "county": "کامیاران"
+        },
+        {
+          "letter": "ل",
+          "county": "سروآباد"
+        },
+        {
+          "letter": "ن",
+          "county": "قروه، دهگلان"
+        },
+        {
+          "letter": "و",
+          "county": "مریوان"
+        },
+        {
+          "letter": "ه",
+          "county": "بانه"
+        }
+      ]
+    },
+    {
+      "code": "62",
+      "province": "مازندران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "ساری"
+        }
+      ]
+    },
+    {
+      "code": "63",
+      "province": "فارس",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "شیراز، سروستان، کوار، خرامه"
+        }
+      ]
+    },
+    {
+      "code": "64",
+      "province": "یزد",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "اردکان"
+        },
+        {
+          "letter": "ج",
+          "county": "تفت"
+        },
+        {
+          "letter": "د",
+          "county": "میبد"
+        },
+        {
+          "letter": "س",
+          "county": "بافق، بهاباد"
+        },
+        {
+          "letter": "ص",
+          "county": "مهریز"
+        },
+        {
+          "letter": "ط",
+          "county": "ابرکوه"
+        },
+        {
+          "letter": "ق",
+          "county": "طبس"
+        },
+        {
+          "letter": "ل",
+          "county": "خاتم"
+        },
+        {
+          "letter": "م",
+          "county": "صدوق(اشکذر)"
+        }
+      ]
+    },
+    {
+      "code": "65",
+      "province": "کرمان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "رفسنجان، انار"
+        },
+        {
+          "letter": "ی",
+          "county": "رفسنجان، انار"
+        },
+        {
+          "letter": "ج",
+          "county": "بم، فهرج، ریگان، نرماشیر"
+        },
+        {
+          "letter": "د",
+          "county": "سیرجان"
+        },
+        {
+          "letter": "س",
+          "county": "بافت، ارزوئیه، رابر"
+        },
+        {
+          "letter": "ص",
+          "county": "جیرفت"
+        },
+        {
+          "letter": "ط",
+          "county": "زرند، کوهبنان"
+        },
+        {
+          "letter": "ق",
+          "county": "کهنوج، رودبار، قلعه گنج، فاریاب"
+        },
+        {
+          "letter": "ل",
+          "county": "شهربابک"
+        },
+        {
+          "letter": "م",
+          "county": "بردسیر"
+        },
+        {
+          "letter": "ن",
+          "county": "منوجان"
+        },
+        {
+          "letter": "و",
+          "county": "عنبرآباد"
+        },
+        {
+          "letter": "ه",
+          "county": "راور"
+        }
+      ]
+    },
+    {
+      "code": "66",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "تهران"
+        }
+      ]
+    },
+    {
+      "code": "67",
+      "province": "اصفهان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "ج",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "د",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "س",
+          "county": "اصفهان"
+        },
+        {
+          "letter": "ص",
+          "county": "لنجان(زرین شهر)"
+        },
+        {
+          "letter": "ط",
+          "county": "اصفهان، فلاورجان"
+        },
+        {
+          "letter": "ق",
+          "county": "شاهین شهر و میمه، برخوار"
+        },
+        {
+          "letter": "ل",
+          "county": "اصفهان، فلاورجان"
+        }
+      ]
+    },
+    {
+      "code": "68",
+      "province": "البرز",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "کرج، فردیس، اشتهارد"
+        }
+      ]
+    },
+    {
+      "code": "69",
+      "province": "گلستان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "گنبدکاووس"
+        },
+        {
+          "letter": "و",
+          "county": "گنبدکاووس"
+        },
+        {
+          "letter": "ج",
+          "county": "بندرترکمن، گمیشان"
+        },
+        {
+          "letter": "د",
+          "county": "کردکوی"
+        },
+        {
+          "letter": "س",
+          "county": "علی آباد"
+        },
+        {
+          "letter": "ص",
+          "county": "آزادشهر"
+        },
+        {
+          "letter": "ط",
+          "county": "مینودشت، گالیکش"
+        },
+        {
+          "letter": "ق",
+          "county": "بندرگز"
+        },
+        {
+          "letter": "ل",
+          "county": "رامیان"
+        },
+        {
+          "letter": "م",
+          "county": "آق قلا"
+        },
+        {
+          "letter": "ن",
+          "county": "کلاله، مراوه تپه"
+        },
+        {
+          "letter": "ه",
+          "county": "گنبد کاووس"
+        }
+      ]
+    },
+    {
+      "code": "70",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "تهران"
+        }
+      ]
+    },
+    {
+      "code": "71",
+      "province": "چهارمحال و بختیاری",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "شهرکرد، سامان، بن، کیار"
+        }
+      ]
+    },
+    {
+      "code": "72",
+      "province": "مازندران",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "آمل"
+        },
+        {
+          "letter": "ج",
+          "county": "بابل"
+        },
+        {
+          "letter": "د",
+          "county": "تنکابن، عباس آباد"
+        },
+        {
+          "letter": "س",
+          "county": "رامسر"
+        },
+        {
+          "letter": "ص",
+          "county": "نوشهر"
+        },
+        {
+          "letter": "ط",
+          "county": "نور"
+        },
+        {
+          "letter": "ق",
+          "county": "بهشهر، گلوگاه"
+        },
+        {
+          "letter": "ل",
+          "county": "قائم شهر، سیمرغ"
+        },
+        {
+          "letter": "م",
+          "county": "بابلسر، فریدون کنار"
+        },
+        {
+          "letter": "ن",
+          "county": "چالوس، کلاردشت"
+        },
+        {
+          "letter": "و",
+          "county": "محمودآباد"
+        },
+        {
+          "letter": "ه",
+          "county": "نکا"
+        },
+        {
+          "letter": "ی",
+          "county": "جویبار"
+        }
+      ]
+    },
+    {
+      "code": "73",
+      "province": "فارس",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "جهرم"
+        },
+        {
+          "letter": "ج",
+          "county": "لارستان، خنج، گراش"
+        },
+        {
+          "letter": "د",
+          "county": "داراب"
+        },
+        {
+          "letter": "س",
+          "county": "فسا"
+        },
+        {
+          "letter": "ص",
+          "county": "کازرون"
+        },
+        {
+          "letter": "ط",
+          "county": "فیروزآباد"
+        },
+        {
+          "letter": "ق",
+          "county": "آباده"
+        },
+        {
+          "letter": "ل",
+          "county": "مرودشت، پاسارگاد"
+        },
+        {
+          "letter": "م",
+          "county": "لامرد"
+        },
+        {
+          "letter": "ن",
+          "county": "نیریز"
+        },
+        {
+          "letter": "و",
+          "county": "استهبان"
+        },
+        {
+          "letter": "ه",
+          "county": "اقلید"
+        },
+        {
+          "letter": "ی",
+          "county": "سپیدان"
+        }
+      ]
+    },
+    {
+      "code": "74",
+      "province": "خراسان رضوی",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "مشهد، بینالود"
+        },
+        {
+          "letter": "ص",
+          "county": "مشهد، بینالود"
+        },
+        {
+          "letter": "ج",
+          "county": "قوچان"
+        },
+        {
+          "letter": "د",
+          "county": "مشهد، بینالود"
+        },
+        {
+          "letter": "س",
+          "county": "مشهد، بینالود"
+        },
+        {
+          "letter": "ط",
+          "county": "نیشابور، فیروزه"
+        },
+        {
+          "letter": "ق",
+          "county": "مشهد، بینالود"
+        },
+        {
+          "letter": "م",
+          "county": "مشهد، بینالود"
+        },
+        {
+          "letter": "ل",
+          "county": "سبزوار، جُوین، خوشاب، داورزن، جُغتای"
+        },
+        {
+          "letter": "ن",
+          "county": "مشهد، گناباد، بجستان"
+        }
+      ]
+    },
+    {
+      "code": "75",
+      "province": "کرمان",
+      "letters": [
+        {
+          "letter": "س",
+          "county": "رفسنجان، انار"
+        },
+        {
+          "letter": "ج",
+          "county": "بم، فهرج، ریگان، نرماشیر"
+        },
+        {
+          "letter": "ب",
+          "county": "سیرجان"
+        },
+        {
+          "letter": "ص",
+          "county": "سیرجان"
+        },
+        {
+          "letter": "د",
+          "county": "جیرفت"
+        },
+        {
+          "letter": "ط",
+          "county": "زرند، کوهبنان"
+        },
+        {
+          "letter": "ق",
+          "county": "کهنوج، رودبار، قلعه گنج، فاریاب"
+        }
+      ]
+    },
+    {
+      "code": "76",
+      "province": "گیلان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "سیاهکل"
+        },
+        {
+          "letter": "ج",
+          "county": "آستانه اشرفیه"
+        },
+        {
+          "letter": "س",
+          "county": "بندرانزلی"
+        },
+        {
+          "letter": "د",
+          "county": "لاهیجان"
+        },
+        {
+          "letter": "ص",
+          "county": "لنگرود"
+        },
+        {
+          "letter": "ط",
+          "county": "تالش"
+        },
+        {
+          "letter": "ق",
+          "county": "رودسر"
+        }
+      ]
+    },
+    {
+      "code": "77",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "شمال تهران"
+        }
+      ]
+    },
+    {
+      "code": "78",
+      "province": "تهران و البرز (کد مشترک)",
+      "letters": [
+        {
+          "letter": "ط",
+          "county": "ساوجبلاغ، طالقان، نظرآباد"
+        },
+        {
+          "letter": "ب",
+          "county": "اسلامشهر"
+        },
+        {
+          "letter": "ی",
+          "county": "اسلامشهر"
+        },
+        {
+          "letter": "ج",
+          "county": "رباط کریم، بهارستان"
+        },
+        {
+          "letter": "م",
+          "county": "رباط کریم، بهارستان"
+        },
+        {
+          "letter": "د",
+          "county": "قدس، شهریار، ملارد"
+        },
+        {
+          "letter": "ه",
+          "county": "قدس، شهریار، ملارد"
+        },
+        {
+          "letter": "س",
+          "county": "ورامین، پیشوا، قرچک"
+        },
+        {
+          "letter": "ص",
+          "county": "دماوند، پردیس"
+        },
+        {
+          "letter": "ق",
+          "county": "فیروزکوه"
+        },
+        {
+          "letter": "ل",
+          "county": "پاکدشت"
+        },
+        {
+          "letter": "ن",
+          "county": "ری"
+        },
+        {
+          "letter": "و",
+          "county": "شمیرانات"
+        }
+      ]
+    },
+    {
+      "code": "79",
+      "province": "قزوین",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "قزوین"
+        }
+      ]
+    },
+    {
+      "code": "81",
+      "province": "چهارمحال و بختیاری",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "بروجن"
+        },
+        {
+          "letter": "ج",
+          "county": "اردل"
+        },
+        {
+          "letter": "د",
+          "county": "فارسان"
+        },
+        {
+          "letter": "س",
+          "county": "لردگان"
+        },
+        {
+          "letter": "ص",
+          "county": "کوهرنگ"
+        },
+        {
+          "letter": "ط",
+          "county": "بروجن"
+        },
+        {
+          "letter": "ق",
+          "county": "بروجن"
+        }
+      ]
+    },
+    {
+      "code": "82",
+      "province": "مازندران",
+      "letters": [
+        {
+          "letter": "د",
+          "county": "آمل"
+        },
+        {
+          "letter": "ق",
+          "county": "آمل"
+        },
+        {
+          "letter": "ج",
+          "county": "بابل"
+        },
+        {
+          "letter": "ص",
+          "county": "بابل"
+        },
+        {
+          "letter": "م",
+          "county": "بابل"
+        },
+        {
+          "letter": "ط",
+          "county": "تنکابن، عباس آباد"
+        },
+        {
+          "letter": "س",
+          "county": "قائم شهر، سیمرغ"
+        },
+        {
+          "letter": "ن",
+          "county": "قائم شهر، سیمرغ"
+        },
+        {
+          "letter": "ل",
+          "county": "بابلسر، فریدون کنار"
+        },
+        {
+          "letter": "ب",
+          "county": "سوادکوه(پل سفید)"
+        },
+        {
+          "letter": "و",
+          "county": "چالوس، کلاردشت"
+        },
+        {
+          "letter": "ه",
+          "county": "بهشهر، گلوگاه"
+        },
+        {
+          "letter": "ی",
+          "county": "نوشهر"
+        }
+      ]
+    },
+    {
+      "code": "83",
+      "province": "فارس",
+      "letters": [
+        {
+          "letter": "ه",
+          "county": "جهرم"
+        },
+        {
+          "letter": "م",
+          "county": "لارستان، خنج، گراش"
+        },
+        {
+          "letter": "ن",
+          "county": "کازرون"
+        },
+        {
+          "letter": "و",
+          "county": "مرودشت، پاسارگاد"
+        },
+        {
+          "letter": "ب",
+          "county": "ممسنی، رستم"
+        },
+        {
+          "letter": "ج",
+          "county": "زرین دشت"
+        },
+        {
+          "letter": "د",
+          "county": "قیر و کارزین"
+        },
+        {
+          "letter": "س",
+          "county": "مهر"
+        },
+        {
+          "letter": "ص",
+          "county": "ارسنجان"
+        },
+        {
+          "letter": "ط",
+          "county": "خرمبید"
+        },
+        {
+          "letter": "ق",
+          "county": "بوانات"
+        },
+        {
+          "letter": "ی",
+          "county": "فسا"
+        },
+        {
+          "letter": "ل",
+          "county": "فراشبند"
+        }
+      ]
+    },
+    {
+      "code": "84",
+      "province": "هرمزگان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "بندرعباس"
+        }
+      ]
+    },
+    {
+      "code": "85",
+      "province": "سیستان و بلوچستان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "زاهدان"
+        }
+      ]
+    },
+    {
+      "code": "86",
+      "province": "سمنان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "سمنان"
+        }
+      ]
+    },
+    {
+      "code": "87",
+      "province": "زنجان",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "زنجان"
+        }
+      ]
+    },
+    {
+      "code": "88",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "مرکز تهران"
+        }
+      ]
+    },
+    {
+      "code": "89",
+      "province": "قزوین",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "تاکستان"
+        },
+        {
+          "letter": "ج",
+          "county": "بوئین زهرا، آوج"
+        },
+        {
+          "letter": "د",
+          "county": "آبیک"
+        },
+        {
+          "letter": "س",
+          "county": "تاکستان"
+        }
+      ]
+    },
+    {
+      "code": "91",
+      "province": "اردبیل",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "اردبیل، سرعین"
+        },
+        {
+          "letter": "ج",
+          "county": "اردبیل، سرعین"
+        },
+        {
+          "letter": "د",
+          "county": "اردبیل، سرعین"
+        },
+        {
+          "letter": "ه",
+          "county": "اردبیل، سرعین"
+        },
+        {
+          "letter": "ی",
+          "county": "اردبیل، سرعین"
+        },
+        {
+          "letter": "س",
+          "county": "پارس آباد"
+        },
+        {
+          "letter": "ص",
+          "county": "خلخال"
+        },
+        {
+          "letter": "ط",
+          "county": "گرمی"
+        },
+        {
+          "letter": "ق",
+          "county": "مشگین شهر"
+        },
+        {
+          "letter": "ل",
+          "county": "بیله سوار"
+        },
+        {
+          "letter": "م",
+          "county": "نیر"
+        },
+        {
+          "letter": "ن",
+          "county": "نمین"
+        },
+        {
+          "letter": "و",
+          "county": "کوثر"
+        }
+      ]
+    },
+    {
+      "code": "92",
+      "province": "مازندران",
+      "letters": [
+        {
+          "letter": "ج",
+          "county": "بابل"
+        },
+        {
+          "letter": "ب",
+          "county": "آمل"
+        },
+        {
+          "letter": "د",
+          "county": "نور"
+        }
+      ]
+    },
+    {
+      "code": "93",
+      "province": "فارس",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "شیراز، سروستان، کوار، خرامه"
+        },
+        {
+          "letter": "ج",
+          "county": "شیراز، سروستان، کوار، خرامه"
+        },
+        {
+          "letter": "د",
+          "county": "شیراز، سروستان، کوار، خرامه"
+        },
+        {
+          "letter": "س",
+          "county": "شیراز، سروستان، کوار، خرامه"
+        },
+        {
+          "letter": "ص",
+          "county": "شیراز، سروستان، کوار، خرامه"
+        },
+        {
+          "letter": "ط",
+          "county": "شیراز، سروستان، کوار، خرامه"
+        },
+        {
+          "letter": "ق",
+          "county": "شیراز، سروستان، کوار، خرامه"
+        },
+        {
+          "letter": "ل",
+          "county": "لارستان، خنج، گراش"
+        },
+        {
+          "letter": "م",
+          "county": "شیراز، سروستان، کوار، خرامه"
+        },
+        {
+          "letter": "و",
+          "county": "مرودشت، پاسارگاد"
+        },
+        {
+          "letter": "ه",
+          "county": "شیراز، داراب"
+        },
+        {
+          "letter": "ن",
+          "county": "شیراز"
+        },
+        {
+          "letter": "ی",
+          "county": "شیراز، سروستان، کوار، خرامه، داراب"
+        }
+      ]
+    },
+    {
+      "code": "94",
+      "province": "هرمزگان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "میناب، سیریک"
+        },
+        {
+          "letter": "ج",
+          "county": "بندرلنگه، پارسیان"
+        },
+        {
+          "letter": "د",
+          "county": "رودان"
+        },
+        {
+          "letter": "س",
+          "county": "ابوموسی"
+        },
+        {
+          "letter": "ص",
+          "county": "جاسک، بشاگرد"
+        },
+        {
+          "letter": "ط",
+          "county": "بستک"
+        },
+        {
+          "letter": "ق",
+          "county": "حاجی آباد"
+        },
+        {
+          "letter": "ل",
+          "county": "قشم"
+        },
+        {
+          "letter": "م",
+          "county": "میناب، سیریک"
+        },
+        {
+          "letter": "ن",
+          "county": "بندر لنگه، پارسیان"
+        }
+      ]
+    },
+    {
+      "code": "95",
+      "province": "سیستان و بلوچستان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "زابل، نیمروز، هامون، هیرمند، زهک"
+        },
+        {
+          "letter": "ل",
+          "county": "زابل، نیمروز، هامون، هیرمند، زهک"
+        },
+        {
+          "letter": "ج",
+          "county": "ایرانشهر، دلگان"
+        },
+        {
+          "letter": "م",
+          "county": "ایرانشهر، دلگان"
+        },
+        {
+          "letter": "د",
+          "county": "خاش"
+        },
+        {
+          "letter": "س",
+          "county": "سراوان، مهرستان، سیب و سوران"
+        },
+        {
+          "letter": "ص",
+          "county": "نیکشهر، فنوج، قصرقند"
+        },
+        {
+          "letter": "ط",
+          "county": "سرباز"
+        },
+        {
+          "letter": "ق",
+          "county": "چابهار، کنارک"
+        },
+        {
+          "letter": "ن",
+          "county": "سراوان، مهرستان، سیب و سوران"
+        }
+      ]
+    },
+    {
+      "code": "96",
+      "province": "سمنان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "دامغان"
+        },
+        {
+          "letter": "ج",
+          "county": "شاهرود، میامی"
+        },
+        {
+          "letter": "ص",
+          "county": "شاهرود، میامی"
+        },
+        {
+          "letter": "د",
+          "county": "گرمسار، آرادان"
+        },
+        {
+          "letter": "س",
+          "county": "مهدیشهر"
+        },
+        {
+          "letter": "ط",
+          "county": "شاهرود، میامی"
+        }
+      ]
+    },
+    {
+      "code": "97",
+      "province": "زنجان",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "ابهر"
+        },
+        {
+          "letter": "ج",
+          "county": "خدابنده"
+        },
+        {
+          "letter": "د",
+          "county": "خرم دره"
+        },
+        {
+          "letter": "س",
+          "county": "ایجرود"
+        },
+        {
+          "letter": "ص",
+          "county": "طارم"
+        },
+        {
+          "letter": "ط",
+          "county": "ماه نشان"
+        },
+        {
+          "letter": "ق",
+          "county": "ابهر، سلطانیه"
+        }
+      ]
+    },
+    {
+      "code": "98",
+      "province": "ایلام",
+      "letters": [
+        {
+          "letter": "ب",
+          "county": "ایلام"
+        },
+        {
+          "letter": "ج",
+          "county": "ایلام"
+        },
+        {
+          "letter": "ص",
+          "county": "مهران، ملکشاهی"
+        },
+        {
+          "letter": "ط",
+          "county": "دره شهر، بدره"
+        },
+        {
+          "letter": "ق",
+          "county": "دهلران"
+        },
+        {
+          "letter": "ل",
+          "county": "شیروان، چرداول"
+        },
+        {
+          "letter": "م",
+          "county": "ایوان"
+        },
+        {
+          "letter": "ن",
+          "county": "آبدانان"
+        },
+        {
+          "letter": "س",
+          "county": "ایلام"
+        },
+        {
+          "letter": "د",
+          "county": "ایلام"
+        }
+      ]
+    },
+    {
+      "code": "99",
+      "province": "تهران",
+      "letters": [
+        {
+          "letter": "همه",
+          "county": "جنوب تهران"
+        }
+      ]
+    }
+  ]
+}

@@ -43,6 +43,20 @@ for (const id of imamIds) {
   }
 }
 
+
+const activeRoadmapLinks = [
+  'href="/dua-ziyarat.html"',
+  'href="/alphabetical-index.html"',
+  'href="/islamic-calendar.html"',
+  'href="/knowledge-graph.html"',
+  'href="/research-library.html"',
+  'href="/historical-routes.html"',
+  'href="/#offline-center"'
+];
+for (const link of activeRoadmapLinks) if (!encyclopedia.includes(link)) {
+  throw new Error("Existing encyclopedia feature is not linked from the roadmap: " + link);
+}
+
 const knowledge = JSON.parse(fs.readFileSync("public/data/islamic-knowledge.json", "utf8"));
 if (!Array.isArray(knowledge.entries) || !knowledge.entries.length ||
     !Array.isArray(knowledge.categories) || !knowledge.categories.length) {

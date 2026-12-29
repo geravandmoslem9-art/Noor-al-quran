@@ -371,6 +371,7 @@
     <div class="menu-panel-grid">
       <section class="menu-category"><h3>قرآن و تفسیر</h3>
         <a href="/#quran">📖 قرآن کریم و فهرست ۱۱۴ سوره</a>
+        <a href="/ayat-al-kursi.html">✨ آیت‌الکرسی؛ متن، ترجمه و صوت</a>
         <a href="/#tafsir">📚 کتابخانه تفاسیر</a>
         <a href="/encyclopedia.html#quran">🔤 علوم قرآنی و واژگان</a>
         <a href="/#history">🕊 شأن نزول و پژوهش آیات</a>
@@ -407,12 +408,28 @@
         <a href="/islamic-calendar.html">🌙 تقویم و تبدیل سه‌گانه تاریخ</a>
         <a href="/prayer-times.html">🕌 اوقات شرعی، انتخاب شهر و آب‌وهوا</a>
         <a href="/research-library.html">🔠 نمایه جست‌وجوی موضوعات و منابع</a>
-        <a href="/encyclopedia.html#calendar">🌙 تقویم و مناسبت‌ها (در حال تکمیل)</a>
+        <a href="/islamic-calendar.html">🌙 تقویم و مناسبت‌ها</a>
         <a href="/heritage-library.html#sahifa">🤲 صحیفه سجادیه و میراث دعا</a>
         <a href="/research-library.html">🔎 درگاه ابزارهای پژوهش</a>
       </section>
+      <section class="menu-category"><h3>نقشه و حمل‌ونقل</h3>
+        <a href="/navigation.html">🧭 نقشه و مسیریاب هوشمند نور</a>
+        <a href="/city-codes.html">🚘 جست‌وجوی کد پلاک و پیش‌شماره کد ملی شهرها</a>
+        <a href="/vehicle-fines.html">🚔 استعلام و پیگیری خلافی خودرو</a>
+      </section>
+      <section class="menu-category"><h3>هوش مصنوعی و زبان‌ها</h3>
+        <a href="/assistant.html">🤖 چت‌بات هوشمند فارسی نورالقرآن</a>
+        <a href="/translation.html">🌐 ترجمه هوشمند ۱۱ زبان دنیا</a>
+      </section>
+      <section class="menu-category"><h3>بازار و سفر</h3>
+        <a href="/market-rates.html">💱 قیمت آنلاین ارز، طلا و سکه</a>
+        <a href="/travel-tickets.html">🎫 خرید بلیت هواپیما، قطار و اتوبوس</a>
+      </section>
       <section class="menu-category"><h3>ارتباط و اجتماع</h3>
         <a href="/messenger.html">💬 پیام‌رسان نورالقرآن (گفت‌وگو، گروه و تماس)</a>
+        <a href="/charity.html">💚 مرکز نیکوکاری و کمک‌های مردمی</a>
+        <a href="/banking.html">🏦 خدمات بانکی، چک صیادی و سفته الکترونیکی</a>
+        <a href="/financial-tools.html">🧮 محاسبه وام، سود سپرده و پرداخت قبوض</a>
       </section>
       <section class="menu-category menu-category-featured"><h3>دستیار هوشمند</h3>
         <a href="/beliefs-qa.html">✦ پرسشگر اعتقادی و پاسخ به شبهات</a>
@@ -544,12 +561,6 @@
         <button data-action="tafsir-mizan">مطالعه المیزان</button>
       </div>
 
-      <div class="tafsir-card">
-        <h3>📗 تفسیر مجمع‌البیان</h3>
-        <p>امین‌الاسلام فضل بن حسن طبرسی</p>
-        <p class="muted">تفسیر جامع و ادبی شیعه؛ ترجمه فارسی محمد بیستونی.</p>
-        <button type="button" class="secondary" disabled>به‌زودی؛ پس از آماده‌سازی متن و بررسی مجوز</button>
-      </div>
     </div>
 
     <p class="muted">متن تفاسیر از پایگاه فارسی قرآن دریافت و در پنجره مطالعه همین برنامه نمایش داده می‌شود. نام مفسر، مترجم و منبع هر تفسیر مشخص شده است. در صورت محدودیت نمایش داخلی مرورگر، پیوند منبع نیز در دسترس خواهد بود.</p>
@@ -615,10 +626,8 @@
       <textarea id="compareNemuneh" rows="3" maxlength="8000" placeholder="متن مرتبط از تفسیر نمونه..."></textarea>
       <label for="compareMizan">۳. تفسیر المیزان — بخش مربوط به آیه</label>
       <textarea id="compareMizan" rows="3" maxlength="8000" placeholder="متن مرتبط از تفسیر المیزان..."></textarea>
-      <label for="compareMajma">مجمع‌البیان — بخش مربوط به آیه</label>
-      <textarea id="compareMajma" rows="3" maxlength="8000" placeholder="متن مرتبط از مجمع‌البیان..."></textarea>
       <button id="runCompareButton" type="button" data-action="run-comparison">تحلیل تطبیقی آیه</button>
-      <p class="muted">سامانه ابتدا متن آیه را به‌صورت خودکار از بانک‌های آماده‌شده المیزان، نمونه و نور بازیابی می‌کند. در صورت نبود متن کافی، می‌توانید متن منبع را دستی وارد کنید. مجمع‌البیان در بانک داخلی این نسخه موجود نیست.</p>
+      <p class="muted">سامانه ابتدا متن آیه را به‌صورت خودکار از بانک‌های آماده‌شده المیزان، نمونه و نور بازیابی می‌کند. در صورت نبود متن کافی، می‌توانید متن سه تفسیر را دستی وارد کنید.</p>
       <div id="smartCompareResult" class="chat-box" aria-live="polite">نتیجه تحلیل در این قسمت نمایش داده می‌شود.</div>
     </div>
   </div>

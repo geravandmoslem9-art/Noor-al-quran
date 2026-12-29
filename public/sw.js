@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v87";
-const DATA_CACHE = "noor-data-v7";
-const SHELL_FILES = ["/", "/app.js?v=79", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/prayer-times.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js"];
+const SHELL_CACHE = "noor-shell-v104";
+const DATA_CACHE = "noor-data-v10";
+const SHELL_FILES = ["/", "/app.js?v=79", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/research-workbench.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/prayer-times.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js", "/ayat-al-kursi.html", "/market-rates.html", "/travel-tickets.html", "/navigation.html", "/city-codes.html", "/vehicle-fines.html", "/assistant.html", "/translation.html", "/financial-tools.html"];
 
 
 const OFFLINE_ASSETS = [
@@ -9,6 +9,10 @@ const OFFLINE_ASSETS = [
   { url: "/api/quran/full?edition=fa.fooladvand", label: "ترجمه فارسی فولادوند" },
   { url: "/api/quran/full?edition=fa.makarem", label: "ترجمه فارسی مکارم شیرازی" },
   { url: "/api/quran/full?edition=quran-simple", label: "متن ساده قرآن برای جست‌وجو" },
+  { url: "/api/quran/ayah?reference=2%3A255&edition=quran-uthmani", label: "متن عربی آیت‌الکرسی" },
+  { url: "/api/quran/ayah?reference=2%3A255&edition=fa.fooladvand", label: "ترجمه فولادوند آیت‌الکرسی" },
+  { url: "/api/quran/ayah?reference=2%3A255&edition=fa.makarem", label: "ترجمه مکارم آیت‌الکرسی" },
+  { url: "/api/quran/ayah?reference=2%3A255&edition=fa.ghomshei", label: "ترجمه الهی قمشه‌ای آیت‌الکرسی" },
   { url: "/api/research/coverage", label: "دفتر پوشش پژوهش" },
   { url: "/api/banks/asbab", label: "بانک شأن نزول" },
   { url: "/api/duas/catalog?limit=1500", label: "فهرست کامل مفاتیح‌الجنان" },
@@ -17,6 +21,8 @@ const OFFLINE_ASSETS = [
   { url: "/data/hadith-sources.json", label: "فهرست منابع روایی" },
   { url: "/data/rijal-sources.json", label: "کتابخانه منابع رجال" },
   { url: "/data/islamic-calendar.json", label: "تقویم اسلامی و مناسبت‌ها" },
+  { url: "/data/national-id-prefixes.json", label: "پیش‌شماره‌های کد ملی شهرهای ایران" },
+  { url: "/data/plate-city-codes.json", label: "کد پلاک شهرها و حروف شهرستان" },
   { url: "/data/knowledge-graph.json", label: "شبکه دانش نورالقرآن" },
   { url: "/data/encyclopedia-atlas.json", label: "اطلس دانشنامه جامع اسلامی" },
   { url: "/data/historical-routes.json", label: "نقشه مسیر رویدادهای تاریخی" },

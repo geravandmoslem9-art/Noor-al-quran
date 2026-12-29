@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b37"><title>بازار آنلاین ارز و طلا | نورالقرآن</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f2;color:#20382c;font-family:Tahoma,Arial,sans-serif;line-height:1.9}header{background:#174b37;color:#fff;padding:22px max(18px,calc((100% - 980px)/2))}header a{color:#fff;text-decoration:none}.wrap{max-width:980px;margin:24px auto;padding:0 16px}.card{background:#fff;border:1px solid #e1e9de;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 8px 26px #173b2510}h1{font-size:22px;margin:0}h2{font-size:18px;color:#174b37;margin:0 0 10px}.muted{color:#718075;font-size:13px}label{display:block;font-weight:bold;margin:8px 0}input,button{font:inherit;border-radius:10px;padding:11px 13px}input{width:100%;border:1px solid #cbd8ca}button{border:0;background:#176344;color:#fff;font-weight:bold;cursor:pointer}.secondary{background:#edf3eb;color:#24513e}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.group{margin:18px 0}.group h3{font-size:16px;color:#315b43}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:500px}th,td{text-align:right;padding:10px;border-bottom:1px solid #edf1e9;font-size:14px}th{color:#65776a;background:#f7faf5}.status{background:#f2f6ef;border-radius:10px;padding:10px;white-space:pre-wrap}.up{color:#16834b}.down{color:#b44738}.back{display:inline-block;background:#174b37;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px}
+</style></head><body>
+<header><a href="/"><strong>۞ نورالقرآن</strong></a><h1>💱 بازار آنلاین ارز و طلا</h1><span>نرخ‌های بازار ایران به تومان</span></header>
+<main class="wrap">
+<section class="card"><h2>اتصال رایگان به منبع قیمت</h2><p class="muted">برای نمایش قیمت‌های به‌روز، یک کلید رایگان از سرویس Boodje Rates بسازید. کلید فقط در مرورگر همین دستگاه ذخیره می‌شود و به سرور نورالقرآن ارسال نمی‌شود.</p>
+<p><a href="https://rates.boodje.com/en" target="_blank" rel="noopener">ساخت کلید API رایگان در Boodje Rates</a> · <a href="https://rates.boodje.com/en/docs" target="_blank" rel="noopener">راهنمای API</a></p>
+<label for="apiKey">کلید API</label><input id="apiKey" type="password" autocomplete="off" placeholder="کلید دریافتی را اینجا وارد کنید">
+<div class="actions"><button id="save">ذخیره روی همین دستگاه و دریافت قیمت‌ها</button><button id="refresh" class="secondary">به‌روزرسانی</button><button id="clear" class="secondary">پاک‌کردن کلید</button></div>
+<p class="muted">قیمت‌ها شاخص بازار و صرفاً اطلاع‌رسانی‌اند؛ ممکن است با نرخ معامله صرافی یا طلافروشی تفاوت داشته باشند. پیش از خرید، نرخ نهایی را از فروشنده بررسی کنید.</p>
+</section>
+<section class="card"><div class="actions" style="justify-content:space-between"><h2>قیمت‌های بازار</h2><span id="updated" class="muted">هنوز دریافت نشده</span></div><div id="results"><p class="status">برای دریافت قیمت‌ها، کلید رایگان را وارد کنید.</p></div><p id="status" class="status" role="status" aria-live="polite">آماده دریافت اطلاعات.</p></section>
+<p><a class="back" href="/">بازگشت به نورالقرآن</a></p>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),KEY="noorMarketDataApiKey";
+const groups=[{code:"currency",title:"ارزهای مهم"},{code:"precious_metal",title:"طلا و فلزات گران‌بها"},{code:"coin",title:"سکه"}];
+$("apiKey").value=localStorage.getItem(KEY)||"";
+function fmt(v){const n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat("fa-IR").format(n):"—"}
+function safe(v){return String(v??"—")}
+function renderGroup(group,payload){
+ const section=document.createElement("section");section.className="group";
+ const h=document.createElement("h3");h.textContent=group.title;section.appendChild(h);
+ const wrap=document.createElement("div");wrap.className="tablewrap";
+ const table=document.createElement("table"),thead=document.createElement("thead"),tr=document.createElement("tr");
+ ["دارایی","قیمت (تومان)","تغییر","درصد تغییر","زمان ثبت"].forEach(x=>{const th=document.createElement("th");th.textContent=x;tr.appendChild(th)});
+ thead.appendChild(tr);table.appendChild(thead);
+ const body=document.createElement("tbody");
+ const items=payload?.data?.[group.code]?.indicators||[];
+ items.forEach(item=>{const row=document.createElement("tr");
+  [item.name||item.code,fmt(item.value),fmt(item.change),item.change_percent==null?"—":fmt(item.change_percent)+"٪",item.as_of?new Date(item.as_of).toLocaleString("fa-IR"):"—"].forEach((value,i)=>{const td=document.createElement("td");td.textContent=value;if(i===3&&Number(item.change_percent)>0)td.className="up";if(i===3&&Number(item.change_percent)<0)td.className="down";row.appendChild(td)});
+  body.appendChild(row);
+ });
+ if(!items.length){const row=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="برای این گروه داده‌ای از منبع دریافت نشد.";row.appendChild(td);body.appendChild(row)}
+ table.appendChild(body);wrap.appendChild(table);section.appendChild(wrap);return section;
+}
+async function load(){
+ const key=$("apiKey").value.trim();if(!key){$("status").textContent="ابتدا کلید رایگان API را وارد کنید.";return}
+ $("status").textContent="در حال دریافت قیمت‌ها از منبع آنلاین…";$("refresh").disabled=true;
+ try{
+  const results=await Promise.all(groups.map(async group=>{
+   const url="https://rates.boodje.com/api/prices?currency=IRT&category="+encodeURIComponent(group.code)+"&locale=fa";
+   const response=await fetch(url,{headers:{"X-Api-Key":key}});
+   if(!response.ok)throw new Error("خطای منبع قیمت ("+response.status+"). کلید یا محدودیت درخواست را بررسی کنید.");
+   return {group,payload:await response.json()};
+  }));
+  const root=$("results");root.textContent="";results.forEach(x=>root.appendChild(renderGroup(x.group,x.payload)));
+  const dates=results.map(x=>x.payload.date).filter(Boolean);$("updated").textContent="تاریخ داده: "+(dates[0]||"نامشخص");
+  $("status").textContent="قیمت‌ها از Boodje Rates دریافت شدند. زمان ثبت هر دارایی در جدول آمده است.";
+  localStorage.setItem(KEY,key);
+ }catch(error){$("status").textContent="دریافت قیمت‌ها ناموفق بود: "+error.message+"\nاگر این خطا ادامه داشت، اتصال اینترنت یا اعتبار کلید را بررسی کنید."}
+ finally{$("refresh").disabled=false}
+}
+$("save").addEventListener("click",load);$("refresh").addEventListener("click",load);
+$("clear").addEventListener("click",()=>{localStorage.removeItem(KEY);$("apiKey").value="";$("results").textContent="";$("status").textContent="کلید از این دستگاه پاک شد."});
+if($("apiKey").value)load();
+})();
+</script></body></html>
