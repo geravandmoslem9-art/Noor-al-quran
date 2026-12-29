@@ -46,7 +46,7 @@ for(const term of ['"/api/assistant/chat"','"/api/translate/text"','targetName',
 for(const language of ["Persian","English","Arabic","Spanish","French","German","Chinese","Russian","Hindi","Japanese","Portuguese"])if(!assistantServer.includes(language))throw new Error("Translation language missing "+language);
 for(const page of ["translation.html","assistant.html","vehicle-fines.html"]){
  const html=fs.readFileSync("public/"+page,"utf8");
- const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+ const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\/script>/g)];
  for(const script of scripts)new vm.Script(script[1],{filename:"public/"+page+":inline-script"});
  if(!menu.includes("/"+page)||!sw.includes('"/'+page+'"'))throw new Error("Page is missing from menu or offline shell: "+page);
 }
