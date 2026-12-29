@@ -44,7 +44,7 @@ const assistantServer=fs.readFileSync("server.js","utf8");
 new vm.Script(assistantServer,{filename:"server.js"});
 for(const term of ['"/api/assistant/chat"','"/api/translate/text"','targetName','translationVersion: 2','general-chat:'])if(!assistantServer.includes(term))throw new Error("AI API missing "+term);
 for(const term of ["async function askGroqWithImage","imageData","GROQ_VISION_MODEL","OPENROUTER_VISION_MODEL","imageAnalyzed"])if(!assistantServer.includes(term))throw new Error("Image AI support missing "+term);
-if(!assistantServer.includes('express.json({ limit: "8mb" })'))throw new Error("JSON image upload limit missing");
+if(!assistantServer.includes('express.json({ limit: "18mb" })'))throw new Error("18 MB JSON body limit for 12 MB image uploads missing");
 for(const language of ["Persian","English","Arabic","Spanish","French","German","Chinese","Russian","Hindi","Japanese","Portuguese"])if(!assistantServer.includes(language))throw new Error("Translation language missing "+language);
 for(const page of ["translation.html","assistant.html","vehicle-fines.html"]){
  const html=fs.readFileSync("public/"+page,"utf8");
