@@ -61,7 +61,7 @@ label{display:block;font-weight:bold;margin:10px 0 5px}select,button{font:inheri
  function normalizeArabic(value){return String(value||"").normalize("NFKC").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/[^\u0621-\u064A\s]/g," ").replace(/\s+/g," ").trim()}
  function isCompleteAyatAlKursi(value){
   const normalized=normalizeArabic(value);
-  return normalized.startsWith("الله لا اله الا هو الحي القيوم")&&normalized.endsWith("وهو العلي العظيم")&&normalized.length>=300;
+  return normalized.startsWith("الله لا اله الا هو الحي القيوم")&&normalized.endsWith("وهو العلي العظيم")&&normalized.length>=200;
  }
  async function recoverArabicFromSurah(){
   const response=await fetch("/api/quran/surah?number=2&edition=quran-uthmani");
