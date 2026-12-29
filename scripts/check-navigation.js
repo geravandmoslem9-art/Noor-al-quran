@@ -5,7 +5,7 @@ const file="public/navigation.html",html=fs.readFileSync(file,"utf8");
 const start=html.indexOf("<script>"),end=html.indexOf("</script>",start);
 if(start<0||end<0||html.indexOf("<script>",start+1)>=0)throw new Error("Expected one inline navigation script");
 new vm.Script(html.slice(start+8,end),{filename:file+":inline-script"});
-for(const term of ["leaflet@1.9.4","valhalla1.openstreetmap.de/route","photon.komoot.io/api","overpass-api.de/api/interpreter","تهران","مشهد","اصفهان","alternates:2","routeOptions","persianInstruction","SpeechSynthesisUtterance","speakAll","stopVoice","نمای کلی سراسر ایران"])if(!html.includes(term))throw new Error("Navigation page missing "+term);
+for(const term of ["leaflet@1.9.4","valhalla1.openstreetmap.de/route","/api/navigation/geocode","overpass-api.de/api/interpreter","تهران","مشهد","اصفهان","alternates:2","routeOptions","persianInstruction","SpeechSynthesisUtterance","speakAll","stopVoice","نمای کلی سراسر ایران"])if(!html.includes(term))throw new Error("Navigation page missing "+term);
 if(!html.includes('const coordinate=q.match(/^\\s*'))throw new Error("Coordinate input regex is not whitespace-safe");
 if(html.includes("directions_options:{language"))throw new Error("Valhalla language options must be top-level");
 const reports=fs.readFileSync("lib/navigation-reports.js","utf8");
@@ -18,6 +18,7 @@ for(const term of ["OFF_ROUTE_METERS","OFF_ROUTE_READINGS_REQUIRED","REROUTE_COO
 for(const term of ["liveGuidance","liveSpeed","gpsAccuracy","nextManeuverDistance","nextManeuverText","nearestRouteIndex","routeDistanceBetween","updateLiveManeuver","spokenManeuvers","begin_shape_index","۵۰۰ متر دیگر","۱۵۰ متر دیگر","اکنون،"])if(!html.includes(term))throw new Error("Live turn-by-turn guidance missing "+term);
 for(const term of ["roadSafety","loadRoadSafety","speedCameraPoints",'highway\"=\"speed_camera',"maxspeed","موقعیت دوربین‌های ثبت‌شده","تابلوهای رسمی"])if(!html.includes(term))throw new Error("Road safety overlay missing "+term);
 const server=fs.readFileSync("server.js","utf8");
+if(!server.includes("photon.komoot.io/api")||!server.includes("nominatim.openstreetmap.org/search"))throw new Error("Server-side Photon/Nominatim geocoding fallback missing");
 if(!server.includes('registerNavigationReportRoutes(app, messengerAuth)'))throw new Error("Navigation report routes are not registered");
 const menu=fs.readFileSync("public/index.html","utf8");
 const idxHtml=menu;
