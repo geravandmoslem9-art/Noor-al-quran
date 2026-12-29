@@ -32,5 +32,7 @@ jobs:
           node --check public/hadith-record.js
       - name: Validate atlas profiles and embedded page scripts
         run: node scripts/check-encyclopedia.js
+      - name: Validate Ayat al-Kursi page
+        run: node scripts/check-ayat-al-kursi.js
       - name: Check hadith importer syntax
         run: node --check lib/primary-hadith-importer.js
