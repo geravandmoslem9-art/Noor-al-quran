@@ -46,7 +46,7 @@
 <div class="actions"><button id="route">محاسبه مسیر</button><button id="locate" class="alt">موقعیت من</button><button id="clear" class="alt">پاک‌کردن مسیر</button></div>
 <div class="field"><strong style="font-size:13px">نمایش حمل‌ونقل عمومی در محدوده نقشه</strong><div class="actions"><button id="metro" class="alt">نمایش مترو</button><button id="brt" class="alt">نمایش اتوبوس / BRT</button><button id="both" class="alt">هر دو لایه</button></div><p class="notice"><span class="dot metro"></span>مترو <span class="dot bus"></span>اتوبوس و BRT</p></div>
 <div id="status" class="status" role="status" aria-live="polite">برای شروع، شهر را انتخاب یا مبدأ و مقصد را وارد کنید.</div>
-<ol id="steps" class="route-steps"></ol>
+<div id="routeOptions" class="field" aria-live="polite"></div><div class="actions"><button id="speakAll" class="alt" type="button" disabled>🔊 راهنمای صوتی فارسی</button><button id="stopVoice" class="alt" type="button">توقف صدا</button></div><ol id="steps" class="route-steps"></ol>
 <p class="notice">مسیریابی برای تمام نقاط ایران که داده راه قابل استفاده داشته باشند قابل درخواست است؛ پوشش و کیفیت مسیر به داده نقشه هر منطقه بستگی دارد. دقت خطوط مترو و اتوبوس به میزان ثبت اطلاعات در OpenStreetMap بستگی دارد؛ به‌ویژه مسیرهای BRT ممکن است در بعضی شهرها ناقص یا ثبت‌نشده باشند. زمان مسیر تخمینی است و ترافیک زنده، تصادف و انسداد لحظه‌ای را تضمین نمی‌کند. برای ناوبری ایمن، تابلوها و مقررات محلی را رعایت کنید.</p>
 <p class="notice">نقشه: © OpenStreetMap contributors. مسیریابی: Valhalla. جست‌وجو: Photon. سرویس‌های عمومی ممکن است محدودیت نرخ یا قطعی داشته باشند.</p>
 </aside><main class="map-wrap"><div id="map" aria-label="نقشه ایران"></div></main></div>
@@ -56,15 +56,16 @@
 const $=id=>document.getElementById(id);
 const map=L.map("map").setView([32.4279,53.6880],5);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.85}}).addTo(map);
+const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).addTo(map);
+const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0;
 const transitLayer=L.layerGroup().addTo(map);
 let markers=[],userMarker=null,activeTransit={metro:true,bus:true};
 function status(s){$("status").textContent=s}
-function clearRoute(){$("steps").textContent="";routeLayer.clearLayers()}
+function clearRoute(){$("steps").textContent="";$("routeOptions").textContent="";routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;routeChoices=[];selectedRoute=0;voiceIndex=0;$("speakAll").disabled=true;if("speechSynthesis" in window)window.speechSynthesis.cancel()}
 function cityChange(){const a=$("city").value.split(",").map(Number);map.setView([a[0],a[1]],a[2]);status(a[2]===5?"نمای کلی ایران؛ برای مسیریابی هر شهر یا نشانی را در مبدأ و مقصد بنویسید.":"محدوده نقشه تغییر کرد. برای مسیریابی می‌توانید هر نشانی در ایران را وارد کنید.");}
 $("city").addEventListener("change",cityChange);
 async function geocode(q){
- const coordinate=q.match(/^\\s*(-?\\d+(?:\\.\\d+)?)\\s*[,، ]\\s*(-?\\d+(?:\\.\\d+)?)\\s*$/);
+ const coordinate=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,، ]\s*(-?\d+(?:\.\d+)?)\s*$/);
  if(coordinate){const lat=Number(coordinate[1]),lon=Number(coordinate[2]);if(Math.abs(lat)<=90&&Math.abs(lon)<=180)return {lat,lon,name:q};}
  const queries=[q+", Iran",q];let f=null;
  for(const term of queries){
@@ -78,6 +79,16 @@ async function geocode(q){
 function markerAt(p,label){const m=L.marker([p.lat,p.lon]).addTo(map).bindPopup(label);markers.push(m);return m}
 $("find").addEventListener("click",async()=>{const q=$("search").value.trim();if(!q)return;status("در حال جست‌وجوی مکان…");try{const p=await geocode(q);map.setView([p.lat,p.lon],16);markerAt(p,p.name||q).openPopup();status("مکان پیدا شد: "+(p.name||q))}catch(e){status(e.message)}});
 $("locate").addEventListener("click",()=>{if(!navigator.geolocation){status("موقعیت‌یابی در این مرورگر پشتیبانی نمی‌شود.");return}status("در حال دریافت موقعیت شما…");navigator.geolocation.getCurrentPosition(pos=>{const p={lat:pos.coords.latitude,lon:pos.coords.longitude};if(userMarker)map.removeLayer(userMarker);userMarker=L.marker([p.lat,p.lon]).addTo(map).bindPopup("موقعیت فعلی شما").openPopup();map.setView([p.lat,p.lon],16);$("from").value=p.lat.toFixed(6)+","+p.lon.toFixed(6);status("موقعیت دریافت شد. مبدأ مسیر روی مختصات فعلی تنظیم شد.")},e=>status("دریافت موقعیت ناموفق بود: "+e.message),{enableHighAccuracy:true,timeout:12000})});
+function persianInstruction(m){
+ const actions={1:"حرکت را آغاز کنید",2:"از سمت راست حرکت را آغاز کنید",3:"از سمت چپ حرکت را آغاز کنید",4:"به مقصد رسیدید",5:"به مقصد، در سمت راست رسیدید",6:"به مقصد، در سمت چپ رسیدید",7:"وارد مسیر جدید شوید",8:"به مسیر ادامه دهید",9:"کمی به راست متمایل شوید",10:"به راست بپیچید",11:"به‌شدت به راست بپیچید",12:"دور بزنید و به راست برگردید",13:"دور بزنید و به چپ برگردید",14:"به‌شدت به چپ بپیچید",15:"به چپ بپیچید",16:"کمی به چپ متمایل شوید",17:"از رمپ مستقیم بروید",18:"از رمپ سمت راست بروید",19:"از رمپ سمت چپ بروید",20:"از خروجی سمت راست خارج شوید",21:"از خروجی سمت چپ خارج شوید",22:"مستقیم ادامه دهید",23:"در سمت راست مسیر بمانید",24:"در سمت چپ مسیر بمانید",25:"به مسیر ادغام شوید",26:"وارد میدان شوید",27:"از میدان خارج شوید",28:"وارد مسیر کشتی شوید",29:"از مسیر کشتی خارج شوید"};
+ let text=actions[m.type]||"به مسیر ادامه دهید";const distance=Number(m.length||0);
+ if(distance>=0.1&&![4,5,6].includes(m.type))text="پس از "+(distance<1?Math.round(distance*1000)+" متر":distance.toFixed(1)+" کیلومتر")+"، "+text;
+ const road=(m.street_names||[]).join(" و ");if(road)text+=" به سمت "+road;return text;
+}
+function speakInstruction(text){
+ if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){status("قابلیت گفتار در این مرورگر پشتیبانی نمی‌شود.");return}
+ window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="fa-IR";utterance.rate=.92;utterance.pitch=1;window.speechSynthesis.speak(utterance);
+}
 function decode6(str){let index=0,lat=0,lng=0,coords=[];while(index<str.length){let result=0,shift=0,b;do{b=str.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5}while(b>=32);lat+=(result&1)?~(result>>1):(result>>1);result=0;shift=0;do{b=str.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5}while(b>=32);lng+=(result&1)?~(result>>1):(result>>1);coords.push([lng/1e6,lat/1e6])}return coords}
 $("route").addEventListener("click",async()=>{
  const a=$("from").value.trim(),b=$("to").value.trim();if(!a||!b){status("لطفاً مبدأ و مقصد را وارد کنید.");return}
@@ -85,16 +96,26 @@ $("route").addEventListener("click",async()=>{
  try{
   const [o,d]=await Promise.all([geocode(a),geocode(b)]);
   status("در حال محاسبه مسیر…");
-  const payload={locations:[{lat:o.lat,lon:o.lon},{lat:d.lat,lon:d.lon}],costing:$("mode").value,units:"kilometers",directions_options:{language:"fa-IR"}};
+  const payload={locations:[{lat:o.lat,lon:o.lon},{lat:d.lat,lon:d.lon}],costing:$("#mode").value,units:"kilometers",language:"en-US",alternates:2};
   let res=await fetch("https://valhalla1.openstreetmap.de/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   if(!res.ok)throw Error("سرویس مسیریابی پاسخ نداد ("+res.status+"). کمی بعد دوباره تلاش کنید.");
-  let data=await res.json();const leg=data.trip?.legs?.[0],summary=data.trip?.summary;if(!leg)throw Error("برای این مبدأ و مقصد مسیر قابل محاسبه پیدا نشد.");
-  const coords=decode6(leg.shape);routeLayer.addData({type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}});
-  markerAt(o,"مبدأ: "+(o.name||a));markerAt(d,"مقصد: "+(d.name||b));map.fitBounds(routeLayer.getBounds(),{padding:[30,30]});
-  const mins=Math.round((summary.time||0)/60),km=Number(summary.length||0).toFixed(1);
-  status("مسافت تقریبی: "+km+" کیلومتر\nزمان تخمینی: "+mins+" دقیقه\nاین زمان ترافیک زنده را لحاظ نمی‌کند.");
-  const list=$("steps");list.textContent="";
-  (leg.maneuvers||[]).forEach(m=>{const li=document.createElement("li");li.textContent=m.instruction||m.verbal_transition_alert||"ادامه مسیر";list.appendChild(li)});
+  let data=await res.json();if(!data.trip?.legs?.[0])throw Error("برای این مبدأ و مقصد مسیر قابل محاسبه پیدا نشد.");
+  routeChoices=[data.trip,...(Array.isArray(data.alternates)?data.alternates.map(x=>x.trip||x):[])].filter(t=>t?.legs?.[0]?.shape);
+  markerAt(o,"مبدأ: "+(o.name||a));markerAt(d,"مقصد: "+(d.name||b));
+  function drawChoice(index){
+   selectedRoute=index;routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;
+   routeChoices.forEach((trip,i)=>{const coords=decode6(trip.legs[0].shape);if(i===index)routeLayer.addData({type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}});else{const layer=L.geoJSON({type:"Feature",geometry:{type:"LineString",coordinates:coords},properties:{}},{style:{color:"#78928a",weight:4,opacity:.55,dashArray:"7 8"}}).addTo(map);alternativeLayers.push(layer)}});
+   const trip=routeChoices[index],leg=trip.legs[0],summary=trip.summary||leg.summary||{};
+   const bounds=L.featureGroup([routeLayer,...alternativeLayers]).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30]});
+   const mins=Math.round((summary.time||0)/60),km=Number(summary.length||0).toFixed(1);
+   status("مسیر "+(index+1)+" از "+routeChoices.length+"\nمسافت تقریبی: "+km+" کیلومتر\nزمان تخمینی: "+mins+" دقیقه\nاین زمان ترافیک زنده را لحاظ نمی‌کند.");
+   const list=$("#steps");list.textContent="";voiceIndex=0;
+   (leg.maneuvers||[]).forEach(m=>{const li=document.createElement("li"),label=document.createElement("span"),play=document.createElement("button");label.textContent=persianInstruction(m);play.type="button";play.className="alt";play.textContent="پخش";play.style.marginInlineStart="8px";play.addEventListener("click",()=>speakInstruction(persianInstruction(m)));li.append(label,play);list.appendChild(li)});
+   $("#speakAll").disabled=!(leg.maneuvers||[]).length;
+  }
+  const options=$("#routeOptions");options.textContent="";
+  routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},button=document.createElement("button");button.type="button";button.className=i===0?"":"alt";button.textContent=(i===0?"مسیر پیشنهادی":"مسیر جایگزین "+i)+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه";button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
+  drawChoice(0);
  }catch(e){status(e.message)}finally{$("route").disabled=false}
 });
 $("clear").addEventListener("click",()=>{clearRoute();markers.forEach(m=>map.removeLayer(m));markers=[];status("مسیر پاک شد.")});
@@ -123,6 +144,14 @@ async function loadTransit(kind,append=false){
 $("metro").addEventListener("click",()=>loadTransit("metro"));
 $("brt").addEventListener("click",()=>loadTransit("bus"));
 $("both").addEventListener("click",async()=>{await loadTransit("metro");await loadTransit("bus",true)});
+$("#speakAll").addEventListener("click",()=>{
+ const maneuvers=routeChoices[selectedRoute]?.legs?.[0]?.maneuvers||[];if(!maneuvers.length)return;
+ if(!("speechSynthesis" in window)){status("قابلیت گفتار در این مرورگر پشتیبانی نمی‌شود.");return}
+ window.speechSynthesis.cancel();voiceIndex=0;
+ const speakNext=()=>{if(voiceIndex>=maneuvers.length){status("راهنمای صوتی این مسیر به پایان رسید.");return}const utterance=new SpeechSynthesisUtterance(persianInstruction(maneuvers[voiceIndex++]));utterance.lang="fa-IR";utterance.rate=.92;utterance.onend=()=>{if(voiceIndex<maneuvers.length)speakNext()};window.speechSynthesis.speak(utterance)};
+ speakNext();status("راهنمای صوتی فارسی در حال پخش است. برای توقف، دکمه توقف صدا را بزنید.");
+});
+$("#stopVoice").addEventListener("click",()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();status("راهنمای صوتی متوقف شد.")});
 map.on("moveend",()=>{});
 })();
 </script></body></html>
