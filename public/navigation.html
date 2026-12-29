@@ -67,7 +67,8 @@ const map=L.map("map").setView([32.4279,53.6880],5);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).addTo(map);
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0,recommendedRoute=0;
-let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set();
+let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),activeDestination=null,offRouteReadings=0,lastAutoRerouteAt=0,rerouteInProgress=false;
+const OFF_ROUTE_METERS=65,OFF_ROUTE_READINGS_REQUIRED=3,REROUTE_COOLDOWN_MS=20000;
 const transitLayer=L.layerGroup().addTo(map);
 let markers=[],userMarker=null,activeTransit={metro:true,bus:true};
 function status(s){$("status").textContent=s}
@@ -96,6 +97,16 @@ function startLiveNavigation(){
  liveWatchId=navigator.geolocation.watchPosition(position=>{
   if(document.visibilityState!=="visible")return;
   const p={lat:position.coords.latitude,lon:position.coords.longitude};
+  const activeCoords=decode6(routeChoices[selectedRoute]?.legs?.[0]?.shape||"");
+  const distanceFromRoute=activeCoords.length>1?distanceToRouteMeters(p,activeCoords):0;
+  if(position.coords.accuracy<=50&&distanceFromRoute>OFF_ROUTE_METERS)offRouteReadings++;
+  else if(distanceFromRoute<OFF_ROUTE_METERS*.65||position.coords.accuracy>50)offRouteReadings=0;
+  if(offRouteReadings>=OFF_ROUTE_READINGS_REQUIRED&&activeDestination&&!rerouteInProgress&&Date.now()-lastAutoRerouteAt>REROUTE_COOLDOWN_MS){
+   offRouteReadings=0;lastAutoRerouteAt=Date.now();rerouteInProgress=true;
+   $("from").value=p.lat.toFixed(6)+","+p.lon.toFixed(6);
+   status("از مسیر پیشنهادی خارج شده‌اید؛ نور در حال محاسبه مسیر تازه از موقعیت فعلی شماست…");
+   $("route").click();return;
+  }
   const hazards=routeHazards[selectedRoute]||[];
   const close=hazards.find(r=>!spokenHazards.has(r.id)&&Math.hypot((r.lat-p.lat)*110540,(r.lon-p.lon)*111320*Math.cos(p.lat*Math.PI/180))<=250);
   if(close){spokenHazards.add(close.id);speakInstruction("هشدار مسیر. "+(close.label||reportLabels[close.type]||"گزارش خطر")+" در فاصله نزدیک شما ثبت شده است. با احتیاط حرکت کنید.");status("⚠ هشدار نزدیک‌شدن به "+(close.label||"گزارش خطر")+"؛ با احتیاط حرکت کنید.");}
@@ -133,15 +144,17 @@ function speakInstruction(text){
 function decode6(str){let index=0,lat=0,lng=0,coords=[];while(index<str.length){let result=0,shift=0,b;do{b=str.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5}while(b>=32);lat+=(result&1)?~(result>>1):(result>>1);result=0;shift=0;do{b=str.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5}while(b>=32);lng+=(result&1)?~(result>>1):(result>>1);coords.push([lng/1e6,lat/1e6])}return coords}
 $("route").addEventListener("click",async()=>{
  const a=$("from").value.trim(),b=$("to").value.trim();if(!a||!b){status("لطفاً مبدأ و مقصد را وارد کنید.");return}
- $("route").disabled=true;status("در حال یافتن مبدأ و مقصد…");clearRoute();
+ $("route").disabled=true;stopLiveNavigation();status("در حال یافتن مبدأ و مقصد…");
  try{
   const [o,d]=await Promise.all([geocode(a),geocode(b)]);
+  activeDestination=d;
   status("در حال محاسبه مسیر…");
   const payload={locations:[{lat:o.lat,lon:o.lon},{lat:d.lat,lon:d.lon}],costing:$("mode").value,units:"kilometers",language:"en-US",alternates:2};
   let res=await fetch("https://valhalla1.openstreetmap.de/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   if(!res.ok)throw Error("سرویس مسیریابی پاسخ نداد ("+res.status+"). کمی بعد دوباره تلاش کنید.");
   let data=await res.json();if(!data.trip?.legs?.[0])throw Error("برای این مبدأ و مقصد مسیر قابل محاسبه پیدا نشد.");
   routeChoices=[data.trip,...(Array.isArray(data.alternates)?data.alternates.map(x=>x.trip||x):[])].filter(t=>t?.legs?.[0]?.shape);
+  markers.forEach(m=>map.removeLayer(m));markers=[];
   markerAt(o,"مبدأ: "+(o.name||a));markerAt(d,"مقصد: "+(d.name||b));
   function pointToRouteMeters(report,coords){
  const cos=Math.cos(report.lat*Math.PI/180),px=0,py=0;
@@ -196,7 +209,8 @@ function drawChoice(index){
   const risk=document.createElement("p");risk.className="notice";risk.textContent=routeRiskNote+" پیشنهاد نور بر پایه زمان تخمینی سرویس مسیر‌یابی و تعداد گزارش‌های تأییدشده نزدیک مسیر محاسبه شده است؛ ترافیک زنده و کیفیت سطح جاده در این امتیاز لحاظ نمی‌شوند.";options.appendChild(risk);
   routeChoices.forEach((trip,i)=>{const summary=trip.summary||trip.legs[0].summary||{},count=(routeHazards[i]||[]).length,button=document.createElement("button");button.type="button";button.className=i===recommendedRoute?"":"alt";button.textContent=(i===recommendedRoute?"⭐ پیشنهاد نور":"مسیر جایگزین "+(i+1))+" · "+Number(summary.length||0).toFixed(1)+" کیلومتر · "+Math.round((summary.time||0)/60)+" دقیقه"+(count?" · ⚠ "+count:" · بدون گزارش نزدیک");button.addEventListener("click",()=>drawChoice(i));button.style.margin="4px";options.appendChild(button)});
   drawChoice(recommendedRoute);$("startLiveNav").disabled=false;
- }catch(e){status(e.message)}finally{$("route").disabled=false}
+  if(rerouteInProgress){rerouteInProgress=false;status("مسیر تازه با موفقیت محاسبه شد؛ ناوبری زنده ادامه پیدا می‌کند.");startLiveNavigation()}
+ }catch(e){status(e.message);if(rerouteInProgress){rerouteInProgress=false;if(routeChoices.length)startLiveNavigation()}}finally{$("route").disabled=false}
 });
 $("clear").addEventListener("click",()=>{clearRoute();markers.forEach(m=>map.removeLayer(m));markers=[];status("مسیر پاک شد.")});
 async function loadTransit(kind,append=false){
