@@ -1,32 +1,94 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b37">
-<title>تلویزیون نور | شبکه‌های رسمی ایران</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d31">
+<title>تلویزیون نور | پخش درون‌برنامه‌ای</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f0;color:#20342c;font:16px/1.9 Tahoma,Arial,sans-serif}
-header{background:linear-gradient(135deg,#102b25,#1e6145);color:white;padding:25px 16px;text-align:center}header h1{margin:0;font-size:26px}header p{margin:5px;color:#d9e8dd}
-main{max-width:980px;margin:auto;padding:16px}.panel{background:#fff;border:1px solid #e1e9dd;border-radius:16px;padding:16px;margin:14px 0}
-.notice{background:#eef6ec;border:1px solid #d5e6d1;border-radius:12px;padding:12px;color:#315b3c}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.channel{display:block;text-decoration:none;background:#f8faf6;border:1px solid #e2eade;border-radius:12px;padding:12px;color:#174b37;font-weight:bold}
-.channel small{display:block;color:#718075;font-weight:normal}.channel:hover{background:#edf5eb;border-color:#b9d1b6}
-.btn{display:inline-block;background:#174b37;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;margin:5px 4px 5px 0}
-h2{font-size:19px;color:#174b37;margin:0 0 10px}.muted{color:#69776d;font-size:13px}
-a:focus-visible{outline:3px solid #c6ae70;outline-offset:3px}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f0;color:#19382b;font:15px/1.9 Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102b25,#1e6849);color:#fff;padding:22px 16px;text-align:center}header h1{margin:0;font-size:25px}header p{margin:5px 0 0;color:#d9e8dd}
+main{max-width:1050px;margin:auto;padding:14px}.panel{background:#fff;border:1px solid #dfe9df;border-radius:17px;padding:15px;margin:13px 0;box-shadow:0 6px 22px #19382b0a}
+h2{font-size:18px;margin:0 0 10px;color:#174b37}.notice{background:#fff7e7;border:1px solid #ead8aa;color:#6b5422;padding:12px;border-radius:12px;font-size:13px}
+.player{background:#101a16;border-radius:14px;overflow:hidden;color:white}.player video{display:block;width:100%;aspect-ratio:16/9;background:#080d0b}.playerInfo{padding:10px 12px;font-size:13px;color:#dbe9df}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.controls label{font-size:13px;display:flex;align-items:center;gap:7px}.controls select,.controls button{font:inherit;border:1px solid #cbd9cc;border-radius:9px;padding:8px 10px;background:white;color:#174b37}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.channel{border:1px solid #dce8dc;background:#f8fbf7;border-radius:12px;padding:10px;text-align:right;color:#174b37;cursor:pointer;font:inherit}.channel strong{display:block}.channel small{display:block;color:#718075;font-size:11px}.channel[aria-pressed=true]{border:2px solid #176344;background:#edf6ed}.channel:disabled{opacity:.55;cursor:not-allowed}
+.muted{font-size:12px;color:#718075}.pill{display:inline-block;background:#eaf3e9;color:#315b40;padding:3px 8px;border-radius:20px;font-size:11px}
+a{color:#176344}button:focus-visible,a:focus-visible{outline:3px solid #c6ae70;outline-offset:3px}
 </style></head>
 <body>
-<header><h1>📺 تلویزیون نور</h1><p>فقط شبکه‌های رسمی صداوسیمای جمهوری اسلامی ایران</p></header>
+<header><h1>📺 تلویزیون نور</h1><p>محیط پخش داخلی شبکه‌های رسمی صداوسیمای ایران</p></header>
 <main>
 <section class="panel">
-<div class="notice"><strong>سیاست محتوای تلویزیون نور:</strong> این بخش فقط شبکه‌های رسمی سازمان صداوسیما را معرفی می‌کند. لینک پخش از بستر رسمی تلوبیون ارائه می‌شود؛ هیچ شبکه ماهواره‌ای، خارجی یا پخش‌کننده متفرقه‌ای در فهرست قرار ندارد.</div>
-<p>برای تماشای شبکه، آن را انتخاب کنید. صفحه رسمی پخش زنده تلوبیون باز می‌شود و می‌توانید همان‌جا شبکه موردنظر را انتخاب کنید.</p>
-<a class="btn" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">ورود به پخش زنده رسمی تلوبیون</a>
+<div class="notice"><strong>وضعیت منابع پخش:</strong> وابستگی به تلوبیون حذف شده است. برای پخش تصویر داخل همین صفحه، باید نشانی HLS/DASH مستقیم و مجازِ منتشرشده از خود صداوسیما برای هر شبکه تأیید شود. در بررسی فعلی، چنین نشانی‌هایی برای شبکه‌ها قابل تأیید نبود؛ بنابراین هیچ لینک ساختگی یا پخش‌کنندهٔ واسطه‌ای به‌عنوان پخش مستقیم معرفی نمی‌شود.</div>
 </section>
-<section class="panel"><h2>شبکه‌های سراسری رسمی</h2><div class="grid">
-<a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه یک<small>عمومی · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه دو<small>خانواده و اجتماعی · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه سه<small>ورزش و سرگرمی · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه چهار<small>علم و فرهنگ · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه تهران<small>استان تهران · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه خبر<small>خبر و رویدادها · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه خبر ۲<small>خبر · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه آموزش<small>آموزش · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه قرآن و معارف<small>قرآن و معارف · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه مستند<small>مستند · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه ورزش<small>ورزش · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه کودک پویا<small>کودک · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه نهال<small>کودک و نوجوان · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه امید<small>نوجوان · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه نسیم<small>سرگرمی · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه نمایش<small>فیلم · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه تماشا<small>سریال · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه آی‌فیلم<small>فیلم و سریال · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه افق<small>فرهنگی · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه سلامت<small>سلامت · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه فراتر<small>فناوری و تصویر 4K · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه سحر<small>بین‌المللی · پخش رسمی</small></a><a class="channel" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">شبکه جام‌جم<small>ایرانیان خارج از کشور · پخش رسمی</small></a>
-</div></section>
-<section class="panel"><h2>شبکه‌های استانی صداوسیما</h2><p>شبکه‌های استانی رسمی نیز از طریق فهرست شبکه‌های زنده تلوبیون قابل انتخاب‌اند.</p><a class="btn" href="https://telewebion.com/live/" target="_blank" rel="noopener noreferrer">مشاهده شبکه‌های استانی در تلوبیون</a></section>
-<section class="panel" id="low-data"><h2>📶 تماشای بهتر با اینترنت ضعیف</h2><ul><li>در پخش‌کننده، پایین‌ترین کیفیت موجود را انتخاب کنید.</li><li>فقط یک شبکه را هم‌زمان باز نگه دارید.</li><li>در صورت توقف تصویر، چند ثانیه صبر کنید و پخش را دوباره آغاز کنید.</li><li>پخش زنده به اینترنت نیاز دارد و کیفیت کم‌مصرف به امکانات پخش‌کننده بستگی دارد.</li></ul></section>
+<section class="panel">
+<h2 id="selectedTitle">پخش‌کنندهٔ داخلی نور</h2>
+<div class="player">
+<video id="tvPlayer" controls playsinline preload="none" controlslist="nodownload" aria-label="پخش زنده شبکه انتخاب‌شده"></video>
+<div class="playerInfo" id="playerStatus" role="status" aria-live="polite">ابتدا یک شبکه را انتخاب کنید. پس از تأیید منبع رسمی، پخش در همین کادر انجام می‌شود.</div>
+</div>
+<div class="controls">
+<label>کیفیت
+<select id="quality"><option value="240">کم‌مصرف ۲۴۰p</option><option value="360" selected>۳۶۰p</option><option value="480">۴۸۰p</option><option value="720">۷۲۰p</option><option value="auto">خودکار</option></select></label>
+<label><input id="dataSaver" type="checkbox" checked> حالت صرفه‌جویی</label>
+<button id="stopPlayback" type="button">توقف پخش</button>
+</div>
+<p class="muted">تا زمان تأیید منبع مستقیم، کیفیت انتخابی فقط ترجیح کاربر را نگه می‌دارد و جریان ویدیویی دریافت نمی‌شود. پخش زنده از اینترنت، حتی در پخش‌کنندهٔ داخلی، حجم مصرف می‌کند.</p>
+</section>
+<section class="panel">
+<h2>شبکه‌های سراسری صداوسیما</h2>
+<div class="grid" id="channels">
+<button class="channel" type="button" data-channel="شبکه یک"><strong>شبکه یک</strong><small>عمومی</small></button>
+<button class="channel" type="button" data-channel="شبکه دو"><strong>شبکه دو</strong><small>خانواده و اجتماعی</small></button>
+<button class="channel" type="button" data-channel="شبکه سه"><strong>شبکه سه</strong><small>ورزش و سرگرمی</small></button>
+<button class="channel" type="button" data-channel="شبکه چهار"><strong>شبکه چهار</strong><small>علم و فرهنگ</small></button>
+<button class="channel" type="button" data-channel="شبکه تهران"><strong>شبکه تهران</strong><small>استان تهران</small></button>
+<button class="channel" type="button" data-channel="شبکه خبر"><strong>شبکه خبر</strong><small>خبر و رویدادها</small></button>
+<button class="channel" type="button" data-channel="شبکه خبر ۲"><strong>شبکه خبر ۲</strong><small>خبر</small></button>
+<button class="channel" type="button" data-channel="شبکه آموزش"><strong>شبکه آموزش</strong><small>آموزشی</small></button>
+<button class="channel" type="button" data-channel="شبکه قرآن و معارف"><strong>شبکه قرآن و معارف</strong><small>قرآن و معارف</small></button>
+<button class="channel" type="button" data-channel="شبکه مستند"><strong>شبکه مستند</strong><small>مستند</small></button>
+<button class="channel" type="button" data-channel="شبکه ورزش"><strong>شبکه ورزش</strong><small>ورزشی</small></button>
+<button class="channel" type="button" data-channel="شبکه کودک پویا"><strong>شبکه کودک پویا</strong><small>کودک</small></button>
+<button class="channel" type="button" data-channel="شبکه نهال"><strong>شبکه نهال</strong><small>کودک و نوجوان</small></button>
+<button class="channel" type="button" data-channel="شبکه امید"><strong>شبکه امید</strong><small>نوجوان</small></button>
+<button class="channel" type="button" data-channel="شبکه نسیم"><strong>شبکه نسیم</strong><small>سرگرمی</small></button>
+<button class="channel" type="button" data-channel="شبکه نمایش"><strong>شبکه نمایش</strong><small>فیلم</small></button>
+<button class="channel" type="button" data-channel="شبکه تماشا"><strong>شبکه تماشا</strong><small>سریال</small></button>
+<button class="channel" type="button" data-channel="شبکه آی‌فیلم"><strong>شبکه آی‌فیلم</strong><small>فیلم و سریال</small></button>
+<button class="channel" type="button" data-channel="شبکه افق"><strong>شبکه افق</strong><small>فرهنگی</small></button>
+<button class="channel" type="button" data-channel="شبکه سلامت"><strong>شبکه سلامت</strong><small>سلامت</small></button>
+<button class="channel" type="button" data-channel="شبکه فراتر"><strong>شبکه فراتر</strong><small>کیفیت تصویر بالا</small></button>
+<button class="channel" type="button" data-channel="شبکه سحر"><strong>شبکه سحر</strong><small>بین‌المللی</small></button>
+<button class="channel" type="button" data-channel="شبکه جام‌جم"><strong>شبکه جام‌جم</strong><small>ایرانیان خارج از کشور</small></button>
+</div>
+</section>
+<section class="panel">
+<h2>شبکه‌های استانی</h2>
+<p>فهرست شبکه‌های استانی نیز در ساختار نور پیش‌بینی شده است؛ پخش هرکدام پس از تأیید نشانی مستقیم و مجاز در همین صفحه فعال می‌شود.</p>
+<p class="muted">دریافت ماهواره‌ای واقعی بدون دیش/گیرنده یا سخت‌افزار سازگار ممکن نیست. این صفحه مسیر پخش اینترنتی داخلی را آماده می‌کند، نه دریافت رادیویی ماهواره.</p>
+</section>
 <p><a href="/">بازگشت به نورالقرآن</a></p>
-</main></body></html>
+</main>
+<script>
+(()=>{
+ const player=document.getElementById("tvPlayer"),status=document.getElementById("playerStatus"),title=document.getElementById("selectedTitle");
+ const quality=document.getElementById("quality"),saver=document.getElementById("dataSaver");
+ // Only verified broadcaster-owned stream URLs may be added here.
+ const officialStreams=Object.freeze({});
+ function stop(){player.pause();player.removeAttribute("src");player.load();status.textContent="پخش متوقف شد."}
+ document.querySelectorAll("[data-channel]").forEach(button=>button.addEventListener("click",()=>{
+  const name=button.dataset.channel;title.textContent=name;document.querySelectorAll("[data-channel]").forEach(x=>x.setAttribute("aria-pressed",String(x===button)));
+  const source=officialStreams[name];
+  if(!source){stop();status.textContent="برای "+name+" هنوز نشانی پخش مستقیمِ رسمی و قابل‌تأیید در نور ثبت نشده است؛ به تلوبیون یا سایت واسطه هدایت نمی‌شوید.";return}
+  player.src=source[saver.checked?"low":quality.value]||source.auto||"";
+  if(!player.src){status.textContent="منبع مستقیم برای کیفیت انتخابی موجود نیست.";return}
+  status.textContent="در حال بارگذاری "+name+" در پخش‌کنندهٔ داخلی نور…";
+  player.play().then(()=>{status.textContent="در حال پخش "+name+" در نور."}).catch(()=>{status.textContent="پخش خودکار انجام نشد؛ دکمهٔ پخش را لمس کنید."});
+ }));
+ document.getElementById("stopPlayback").addEventListener("click",stop);
+ quality.addEventListener("change",()=>{if(!player.paused){const current=document.querySelector('[aria-pressed="true"]');if(current)current.click()}});
+ saver.addEventListener("change",()=>{if(saver.checked)quality.value="240";});
+ player.addEventListener("error",()=>{status.textContent="منبع پخش در دسترس نیست یا قالب آن توسط مرورگر پشتیبانی نمی‌شود."});
+})();
+</script>
+</body></html>
