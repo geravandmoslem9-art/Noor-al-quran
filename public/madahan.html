@@ -25,7 +25,7 @@ audio{width:100%;margin-top:6px}a{color:#24513e} .pager{display:flex;justify-con
 <div class="row"><input id="searchInput" type="search" placeholder="نام مداح یا عنوان مداحی را بنویس..." style="flex:1;min-width:180px"><button id="searchBtn">جست‌وجو</button></div>
 <p class="muted">جست‌وجو در عنوان مداحی‌ها و نام ذاکران؛ نتایج صفحه‌بندی می‌شوند.</p>
 <div class="tabs" id="tabs">
-<button class="active" data-action="newest">تازه‌ترین آثار</button><button data-action="popular">محبوب‌ترین‌ها</button><button data-action="persons">همه مداحان</button><button data-action="videos">نماهنگ‌ها</button><button data-action="playlists">فهرست‌های پخش</button>
+<button class="active" data-action="newest">تازه‌ترین آثار</button><button data-action="popular">محبوب‌ترین‌ها</button><button data-action="persons">همه مداحان</button><button data-action="playlists">فهرست‌های پخش</button>
 </div>
 </section>
 <section class="panel"><div class="row" style="justify-content:space-between"><h2 id="sectionTitle">تازه‌ترین آثار</h2><span class="pill" id="pageLabel">صفحه ۱</span></div><div id="status" class="status" role="status">در حال دریافت آرشیو...</div><div id="results"></div><div class="pager"><button class="secondary" id="prevBtn" disabled>صفحه قبل</button><button id="nextBtn">صفحه بعد</button></div></section>
@@ -33,7 +33,7 @@ audio{width:100%;margin-top:6px}a{color:#24513e} .pager{display:flex;justify-con
 <div class="row" style="justify-content:space-between"><h2 id="artistTitle">صفحه اختصاصی مداح</h2><button class="secondary" id="backBtn">بازگشت به فهرست</button></div>
 <div id="artistBio" class="muted">اطلاعات و آثار منتشرشده این ذاکر</div>
 <div class="artist-stats"><div class="artist-stat"><strong id="artistCount">—</strong><span>مجموع آثار ثبت‌شده</span></div><div class="artist-stat"><strong id="artistViews">—</strong><span>مجموع بازدید</span></div></div>
-<div class="row artist-actions"><button id="playAllBtn">▶ پخش همه آثار این صفحه</button><span class="muted" id="artistPageCount"></span></div>
+<div class="row artist-actions"><button id="playAllBtn">▶ پخش همه مداحی‌های این ذاکر</button><span class="muted" id="artistPageCount"></span></div>
 <div class="year-filters" id="yearFilters"><button class="secondary active" data-year="">همه سال‌ها</button><button class="secondary" data-year="1405">۱۴۰۵</button><button class="secondary" data-year="1404">۱۴۰۴</button><button class="secondary" data-year="1403">۱۴۰۳</button><button class="secondary" data-year="1402">۱۴۰۲</button><button class="secondary" data-year="1401">۱۴۰۱</button><button class="secondary" data-year="1400">۱۴۰۰</button><button class="secondary" data-year="1399">۱۳۹۹</button></div>
 <div id="artistResults"></div><div class="pager"><button class="secondary" id="artistPrev" disabled>صفحه قبل</button><button id="artistNext">صفحه بعد</button></div>
 <p class="muted">فیلتر سال روی اطلاعات تاریخ‌دار دریافتی اعمال می‌شود. تعداد کل و بازدید فقط در صورت ارائه از سوی منبع نمایش داده می‌شود.</p>
@@ -44,7 +44,7 @@ audio{width:100%;margin-top:6px}a{color:#24513e} .pager{display:flex;justify-con
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let mode="newest",page=1,artistId=null,artistPage=1,searchTerm="",lastItems=[],artistItems=[],artistYear="",artistQueue=[],artistQueueIndex=0;
+let mode="newest",page=1,artistId=null,artistPage=1,searchTerm="",lastItems=[],artistItems=[],artistYear="",artistQueue=[],artistQueueIndex=0,queueLoading=false;
 const titles={newest:"تازه‌ترین آثار",popular:"محبوب‌ترین آثار",persons:"همه مداحان",videos:"نماهنگ‌ها",playlists:"فهرست‌های پخش",search:"نتایج جست‌وجو"};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function objList(data){
@@ -62,7 +62,12 @@ function latinDigits(value){return String(value??"").replace(/[۰-۹٠-٩]/g,ch=
 function idOf(o){return val(o,["id","uid","slug","code","person_id","madah_id","track_id","personId","artist_id"])}
 function titleOf(o){return val(o,["title","name","title_fa","name_fa","caption","subject","text","full_name","display_name","person_name"])||"اثر بدون عنوان"}
 function artistOf(o){const p=val(o,["person","madah","artist","singer","person_name","madah_name","author","reciter","name_person"]);return p&&typeof p==="object"?titleOf(p):p}
-function mediaOf(o){const v=val(o,["audio","audio_url","file","file_url","download","download_url","url","src","link","music","voice","media_url","audio_link","stream_url"]);return v&&typeof v==="object"?val(v,["url","src","file","link"]):v}
+function mediaOf(o){
+ const keys=["audio","audio_url","audioUrl","file","file_url","download","download_url","url","src","link","music","voice","media_url","audio_link","stream_url","mp3","mp3_url","play_url"];
+ for(const k of keys){const v=o?.[k];if(typeof v==="string"&&/^https?:\/\//i.test(v))return v;if(v&&typeof v==="object"){const nested=mediaOf(v);if(nested)return nested;}}
+ for(const k of ["data","track","audio_file","media","download_info"])if(o?.[k]&&typeof o[k]==="object"){const nested=mediaOf(o[k]);if(nested)return nested;}
+ return "";
+}
 function isPerson(o){return !!(val(o,["person_id","madah_id","full_name","person_name","artist_id","personId"])||(!mediaOf(o)&&idOf(o)&&val(o,["name","title","display_name"])))}
 function render(items,target,kind){
  lastItems=items;
@@ -123,16 +128,20 @@ async function loadArtistPage(){
   const bio=artistMetaValue(meta,["description","bio","about","summary"]);
   $("artistCount").textContent=total!==""?String(total):artistItems.length?artistItems.length.toLocaleString("fa-IR"):"در منبع ثبت نشده";
   $("artistViews").textContent=views!==""?String(views):"در منبع ثبت نشده";
-  $("artistBio").textContent=bio||"آرشیو آثار منتشرشده این ذاکر از منبع دریافت می‌شود.";
+  $("artistBio").textContent=bio||"آرشیو صوتی مداحی‌های این ذاکر؛ برای پخش هر اثر، پیوند صوتی آن از منبع دریافت می‌شود.";
   artistPage=1;showArtistItems();
   if(!artistItems.length)$("artistResults").innerHTML='<p class="muted">منبع برای این مداح هنوز اثری برنگردانده است.</p>';
  }catch(e){$("artistResults").innerHTML='<p class="status">'+esc(e.message)+'</p>';$("artistNext").disabled=true;}
 }
+async function resolveTrack(o){
+ if(mediaOf(o))return o;
+ const id=idOf(o);if(!id)return o;
+ try{const d=await api({action:"details",id});const list=objList(d);return {...o,...(list[0]||d)};}catch{return o;}
+}
 async function trackDetails(o){
- const id=idOf(o);if(!id){playTrack(o);return;}
- try{const d=await api({action:"details",id});const list=objList(d);const detail=list[0]||d;playTrack({...o,...detail});}
- catch(e){playTrack(o);$("playerHint").textContent=e.message+"؛ تلاش برای پخش پیوند فهرست.";
- }
+ const detail=await resolveTrack(o);
+ if(!mediaOf(detail)){$("playerBox").hidden=false;$("nowPlaying").textContent=titleOf(o);$("playerHint").textContent="منبع برای این اثر پیوند صوتی مستقیم ارائه نکرده است.";return;}
+ playTrack(detail);
 }
 function playTrack(o){
  const url=mediaOf(o);$("playerBox").hidden=false;$("nowPlaying").textContent=titleOf(o);
@@ -148,9 +157,24 @@ $("prevBtn").onclick=()=>{if(page>1){page--;loadList();}};$("nextBtn").onclick=(
 $("artistPrev").onclick=()=>{if(artistPage>1){artistPage--;showArtistItems();}};
 $("artistNext").onclick=()=>{artistPage++;showArtistItems();};
 $("yearFilters").addEventListener("click",e=>{const b=e.target.closest("button[data-year]");if(!b)return;artistYear=b.dataset.year;artistPage=1;$("yearFilters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));showArtistItems();});
-$("playAllBtn").onclick=()=>{artistQueue=artistItems.filter(o=>!!mediaOf(o));artistQueueIndex=0;if(!artistQueue.length){$("playerBox").hidden=false;$("playerHint").textContent="برای آثار این صفحه پیوند پخش مستقیم دریافت نشده است.";return;}playTrack(artistQueue[0]);};
+async function playQueueItem(){
+ if(queueLoading||artistQueueIndex>=artistQueue.length)return;
+ queueLoading=true;
+ const original=artistQueue[artistQueueIndex];
+ $("playerBox").hidden=false;$("nowPlaying").textContent=titleOf(original);
+ $("playerHint").textContent="در حال دریافت نشانی صوتی اثر "+(artistQueueIndex+1)+" از "+artistQueue.length+"…";
+ const track=await resolveTrack(original);
+ queueLoading=false;
+ if(!mediaOf(track)){
+  if(artistQueueIndex<artistQueue.length-1){artistQueueIndex++;playQueueItem();}
+  else $("playerHint").textContent="برای آثار باقی‌مانده پیوند صوتی قابل پخش از منبع دریافت نشد.";
+  return;
+ }
+ playTrack(track);
+}
+$("playAllBtn").onclick=()=>{artistQueue=artistItems.slice();artistQueueIndex=0;if(!artistQueue.length){$("playerBox").hidden=false;$("playerHint").textContent="هنوز اثری از منبع دریافت نشده است.";return;}playQueueItem();};
 $("backBtn").onclick=()=>{$("artistPanel").hidden=true;};
-$("audioPlayer").addEventListener("ended",()=>{if(artistQueue.length&&artistQueueIndex<artistQueue.length-1){artistQueueIndex++;playTrack(artistQueue[artistQueueIndex]);}});
+$("audioPlayer").addEventListener("ended",()=>{if(artistQueue.length&&artistQueueIndex<artistQueue.length-1){artistQueueIndex++;playQueueItem();}});
 $("closePlayer").onclick=()=>{$("audioPlayer").pause();$("audioPlayer").removeAttribute("src");$("playerBox").hidden=true;artistQueue=[];};
 loadList();
 })();
