@@ -1,7 +1,7 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v120";
+const SHELL_CACHE = "noor-shell-v121";
 const DATA_CACHE = "noor-data-v10";
-const SHELL_FILES = ["/", "/app.js?v=79", "/marketplace.html", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/research-workbench.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/prayer-times.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js", "/ayat-al-kursi.html", "/market-rates.html", "/travel-tickets.html", "/navigation.html", "/tools.html", "/television.html", "/istikhara-aviny.html", "/data/iran-cities.json", "/city-codes.html", "/vehicle-fines.html", "/assistant.html", "/neighbor.html", "/kindness.html", "/neighborhood-board.html", "/kindness.html", "/neighborhood-board.html", "/safe.html", "/truth.html", "/child.html", "/translation.html", "/financial-tools.html", "/banking-tools.html"];
+const SHELL_FILES = ["/", "/app.js?v=79", "/marketplace.html", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/research-workbench.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html", "/prayer-times.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js", "/ayat-al-kursi.html", "/market-rates.html", "/travel-tickets.html", "/navigation.html", "/metro-guide.html", "/tools.html", "/television.html", "/istikhara-aviny.html", "/data/iran-cities.json", "/city-codes.html", "/vehicle-fines.html", "/assistant.html", "/neighbor.html", "/kindness.html", "/neighborhood-board.html", "/kindness.html", "/neighborhood-board.html", "/safe.html", "/truth.html", "/child.html", "/translation.html", "/financial-tools.html", "/banking-tools.html"];
 
 
 const OFFLINE_ASSETS = [
@@ -22,6 +22,7 @@ const OFFLINE_ASSETS = [
   { url: "/data/hadith-sources.json", label: "فهرست منابع روایی" },
   { url: "/data/rijal-sources.json", label: "کتابخانه منابع رجال" },
   { url: "/data/islamic-calendar.json", label: "تقویم اسلامی و مناسبت‌ها" },
+  { url: "/data/transit-atlas.json", label: "اطلس آفلاین مترو و BRT شهرهای ایران" },
   { url: "/data/national-id-prefixes.json", label: "پیش‌شماره‌های کد ملی شهرهای ایران" },
   { url: "/data/plate-city-codes.json", label: "کد پلاک شهرها و حروف شهرستان" },
   { url: "/data/knowledge-graph.json", label: "شبکه دانش نورالقرآن" },
@@ -43,6 +44,12 @@ for (let surah = 1; surah <= 114; surah++) {
 
 self.addEventListener("message", event => {
   const message = event.data || {};
+  if (message.type === "CACHE_TRANSIT_ATLAS") {
+    event.waitUntil((async () => {
+      const cache = await caches.open(DATA_CACHE);
+      try { const response = await fetch("/data/transit-atlas.json", { cache: "no-store" }); if (response.ok) await cache.put("/data/transit-atlas.json", response.clone()); } catch (_) {}
+    })());
+  }
   if (message.type === "CHECK_OFFLINE") {
     event.waitUntil((async () => {
       const cache = await caches.open(DATA_CACHE);

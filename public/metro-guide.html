@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174b37"><title>اطلس آفلاین مترو و BRT | نور</title>
+<style>
+:root{--green:#174b37;--deep:#0b241e;--bg:#f2f5ef;--ink:#20342c;--muted:#718075;--line:#dfe8dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.9 Tahoma,Arial,sans-serif}
+header{background:linear-gradient(125deg,var(--deep),var(--green));color:white;padding:16px max(16px,calc((100% - 1050px)/2)) 24px}
+header a{color:#e2eee3;text-decoration:none;font-size:12px}header h1{font-size:22px;margin:8px 0 2px}header p{margin:0;color:#d4e5d7;font-size:12px}
+.wrap{width:min(1050px,calc(100% - 22px));margin:14px auto 30px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;margin:10px 0;box-shadow:0 5px 18px #183e2608}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select,input{width:100%;padding:11px;border:1px solid #d5e0d3;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+input:focus,select:focus{outline:3px solid #2c80502b;border-color:#24734e}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+button{border:0;border-radius:10px;padding:9px 13px;background:#eaf1e8;color:var(--green);font:inherit;font-weight:bold;cursor:pointer}
+button.active{background:var(--green);color:white}
+.line-list{display:flex;gap:7px;overflow:auto;padding:2px 0 8px}
+.line-list button{white-space:nowrap;border:1px solid var(--line);background:#fff}
+.line-list button.active{background:#edf5ed;border:2px solid var(--green);color:var(--green)}
+.status{font-size:11px;color:var(--muted);background:#f7f9f5;padding:8px 10px;border-radius:9px}
+.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.swatch{width:10px;height:10px;border-radius:50%;display:inline-block}
+.route{margin:12px 0 6px;padding:12px;border-radius:13px;background:#f8faf7;border:1px solid var(--line)}
+.route-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.route-head h2{font-size:17px;margin:0}
+.endpoints{display:flex;align-items:center;gap:7px;font-size:12px;color:#4d6153;margin:8px 0}
+.endpoints b{color:var(--green)}
+.station-list{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.station-list li{display:flex;align-items:center;gap:8px;border:1px solid #e6ece3;border-radius:9px;padding:7px 8px;background:#fff;min-width:0}
+.station-list .num{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;color:white;font-size:10px;flex:none}
+.station-list li strong{font-size:12px;font-weight:600}
+.badge{font-size:10px;border-radius:99px;background:#f2f1e8;color:#78602c;padding:2px 7px}
+.notice{font-size:11px;color:#775d2c;background:#fff8e9;border:1px solid #efe1bd;border-radius:11px;padding:10px;margin:10px 0}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(max-width:540px){.toolbar{grid-template-columns:1fr}.station-list{grid-template-columns:1fr}.panel{padding:11px}.route-head h2{font-size:15px}}
+</style></head>
+<body>
+<header><div class="wrap" style="margin:0 auto"><a href="/">← بازگشت به نور</a><h1>🚇 اطلس راهنمای مترو و BRT</h1><p>نقشه شماتیک خطوط و فهرست ایستگاه‌ها؛ قابل استفاده پس از ذخیره آفلاین</p></div></header>
+<main class="wrap">
+<section class="panel">
+ <div class="toolbar">
+  <label>شهر را انتخاب کن<select id="citySelect" aria-label="انتخاب شهر"></select></label>
+  <label>جست‌وجوی ایستگاه یا خط<input id="stationSearch" type="search" placeholder="نام ایستگاه، خط یا پایانه…"></label>
+ </div>
+ <div class="tabs" role="group" aria-label="نوع حمل‌ونقل">
+  <button type="button" class="active" data-kind="metro">مترو و قطار شهری</button>
+  <button type="button" data-kind="brt">اتوبوس تندرو BRT</button>
+ </div>
+ <div id="citySummary" class="status" aria-live="polite">در حال بارگذاری اطلس…</div>
+ <div id="lineSelect" class="line-list" aria-label="انتخاب خط"></div>
+</section>
+<section class="panel" id="routePanel" aria-live="polite"><div id="routeContent" class="empty">یک شهر و خط را انتخاب کن.</div></section>
+<section class="panel">
+ <strong>راهنمای استفاده</strong>
+ <p class="status">رنگ هر خط در کنار نام آن مشخص شده است. ایستگاه‌های ابتدا و انتهای خط در بالای فهرست آمده‌اند. ایستگاه‌های دارای اتصال به خطوط دیگر در توضیحات خط معرفی می‌شوند.</p>
+ <div class="notice">این بخش فقط نقشه و راهنمای ثابت خطوط است؛ موقعیت‌یابی، مسیریابی، زمان رسیدن وسیله، ترافیک و اطلاعات زنده ندارد. بعضی فهرست‌های BRT یا خطوط در حال توسعه هنوز به تأیید اپراتور شهری نیاز دارند و با برچسب مشخص شده‌اند.</div>
+ <p id="offlineStatus" class="status">وضعیت ذخیره‌سازی: بررسی نشده</p>
+ <button type="button" id="saveOffline">ذخیره اطلس برای استفاده آفلاین</button>
+</section>
+<footer>نور — راهنمای حمل‌ونقل عمومی ایران</footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+let atlas=null,cityId="",kind="metro",lineId="";
+const CACHE_KEY="noor-transit-atlas-v1";
+function safeText(value){return String(value==null?"":value)}
+function loadCached(){try{const raw=localStorage.getItem(CACHE_KEY);return raw?JSON.parse(raw):null}catch(_){return null}}
+function saveCached(data){try{localStorage.setItem(CACHE_KEY,JSON.stringify(data));$("offlineStatus").textContent="اطلس در حافظه همین دستگاه ذخیره شد؛ در بازدیدهای بعدی بدون اینترنت هم قابل استفاده است."}catch(_){$("offlineStatus").textContent="حافظه دستگاه برای ذخیره اطلس کافی نیست؛ فضای خالی مرورگر را بررسی کن."}}
+async function load(){try{const r=await fetch("/data/transit-atlas.json",{cache:"no-store"});if(!r.ok)throw Error("network");atlas=await r.json();saveCached(atlas)}catch(_){atlas=loadCached();if(!atlas){$("citySummary").textContent="اطلس هنوز روی این دستگاه ذخیره نشده است. یک‌بار با اینترنت صفحه را باز کن.";return}$("offlineStatus").textContent="اطلس از حافظه محلی بارگذاری شد؛ حالت آفلاین فعال است."}populateCities()}
+function populateCities(){const sel=$("citySelect");sel.replaceChildren();atlas.cities.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name;sel.append(o)});cityId=atlas.cities[0]?.id||"";sel.value=cityId;render()}
+function currentCity(){return atlas.cities.find(c=>c.id===cityId)}
+function lines(){const c=currentCity();return c?(c[kind]||[]):[]}
+function render(){const c=currentCity();if(!c)return;$("citySummary").textContent=c.name+"، استان "+c.province+" — "+c.summary;const arr=lines();if(!arr.some(x=>x.id===lineId))lineId=arr[0]?.id||"";const root=$("lineSelect");root.replaceChildren();arr.forEach(l=>{const b=document.createElement("button");b.type="button";b.textContent=l.name;b.className=l.id===lineId?"active":"";b.style.borderBottom="4px solid "+l.color;b.addEventListener("click",()=>{lineId=l.id;render()});root.append(b)});renderRoute()}
+function renderRoute(){const l=lines().find(x=>x.id===lineId),root=$("routeContent");root.replaceChildren();if(!l){root.className="empty";root.textContent=kind==="metro"?"برای این شهر داده مترو ثبت نشده است.":"برای این شهر داده BRT ثبت نشده است.";return}root.className="";const card=document.createElement("article");card.className="route";const head=document.createElement("div");head.className="route-head";const title=document.createElement("h2");title.textContent=l.name;head.append(title);const badge=document.createElement("span");badge.className="badge";badge.textContent=l.status||"اطلاعات ثبت‌شده";head.append(badge);card.append(head);const ends=document.createElement("div");ends.className="endpoints";const from=document.createElement("b");from.textContent=l.from||"—";const arrow=document.createElement("span");arrow.textContent="←";const to=document.createElement("b");to.textContent=l.to||"—";ends.append(from,arrow,to);card.append(ends);const legend=document.createElement("div");legend.className="legend";const dot=document.createElement("span");dot.className="swatch";dot.style.background=l.color;legend.append(dot,document.createTextNode("رنگ خط"));card.append(legend);
+if(l.stations&&l.stations.length){const list=document.createElement("ol");list.className="station-list";l.stations.forEach((name,i)=>{const li=document.createElement("li");const n=document.createElement("span");n.className="num";n.style.background=l.color;n.textContent=(i+1).toLocaleString("fa-IR");const text=document.createElement("strong");text.textContent=name;li.append(n,text);list.append(li)});card.append(list)}else{const p=document.createElement("p");p.className="notice";p.textContent="فهرست ایستگاه‌های این خط هنوز با منبع رسمی قابل اتکا تکمیل نشده است؛ فعلاً فقط نام خط و پایانه‌های گزارش‌شده نمایش داده می‌شود.";card.append(p)}
+if(l.note){const note=document.createElement("p");note.className="status";note.textContent=l.note;card.append(note)}root.append(card)}
+function search(){const q=$("stationSearch").value.trim().toLocaleLowerCase("fa");if(!q){render();return}const all=lines();const hit=all.find(l=>(l.name+" "+l.from+" "+l.to+" "+(l.stations||[]).join(" ")).toLocaleLowerCase("fa").includes(q));if(hit){lineId=hit.id;render();const stations=$("routeContent").querySelectorAll(".station-list li");stations.forEach(li=>{if(li.textContent.toLocaleLowerCase("fa").includes(q)){li.style.borderColor="#d29a35";li.style.background="#fff8e9"}})}else{$("routeContent").innerHTML='<div class="empty">در این شهر و این نوع شبکه، موردی با این عبارت پیدا نشد.</div>'}}
+$("citySelect").addEventListener("change",e=>{cityId=e.target.value;lineId="";render()});
+document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));lineId="";render()}));
+$("stationSearch").addEventListener("input",search);
+$("saveOffline").addEventListener("click",async()=>{if(atlas)saveCached(atlas);if("serviceWorker" in navigator){try{const reg=await navigator.serviceWorker.ready;reg.active?.postMessage({type:"CACHE_TRANSIT_ATLAS"})}catch(_){}}});
+load();
+})();
+</script></body></html>
