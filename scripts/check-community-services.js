@@ -17,7 +17,7 @@ assert.ok(validateNeighborhoodPost({...post,body:"کوتاه"}).error);
 assert.ok(validateNeighborhoodPost({...post,type:"unknown"}).error);
 console.log("Community food rescue and neighborhood input validation passed.");
 
-const fs=require("node:fs"),vm=require("node:vm");
+
 for(const file of ["public/kindness.html","public/neighborhood-board.html"]){
  const html=fs.readFileSync(file,"utf8");
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
@@ -29,10 +29,3 @@ const shell=fs.readFileSync("public/sw.js","utf8");
 for(const href of ["/kindness.html","/neighborhood-board.html"]){assert.ok(home.includes(href),"home menu link missing "+href);assert.ok(shell.includes('"'+href+'"'),"offline shell missing "+href);}
 console.log("Community pages, menu entries, and offline shell validated.");
 
-for (const file of ["public/kindness.html","public/neighborhood-board.html"]) {
-  const html=fs.readFileSync(file,"utf8");
-  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
-  assert.ok(scripts.length>0,file+" should contain its client script");
-  for (const [index,match] of scripts.entries()) new vm.Script(match[1],{filename:file+"#script"+index});
-}
-console.log("Community page inline JavaScript syntax passed.");
