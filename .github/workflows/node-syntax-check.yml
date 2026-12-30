@@ -40,6 +40,8 @@ jobs:
         run: node scripts/check-financial-tools.js
       - name: Validate navigation and transit map
         run: node scripts/check-navigation.js
+      - name: Validate community food and neighborhood services
+        run: node scripts/check-community-services.js
       - name: Validate Noor super-app feature pages
         run: node scripts/check-superapp.js
       - name: Validate nationwide navigation coverage
