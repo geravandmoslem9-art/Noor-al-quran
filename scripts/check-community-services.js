@@ -1,5 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
 const {validateFoodOffer,validateNeighborhoodPost}=require("../lib/community-services");
 const now=Date.now();
 const base={title:"نان و غذای اضافه",city:"تهران",area:"مرکز شهر",portions:12,pickupUntil:new Date(now+3*3600000).toISOString(),offerType:"free",allergens:"گلوتن",storage:"در یخچال نگهداری شود"};
@@ -26,3 +28,11 @@ const home=fs.readFileSync("public/index.html","utf8");
 const shell=fs.readFileSync("public/sw.js","utf8");
 for(const href of ["/kindness.html","/neighborhood-board.html"]){assert.ok(home.includes(href),"home menu link missing "+href);assert.ok(shell.includes('"'+href+'"'),"offline shell missing "+href);}
 console.log("Community pages, menu entries, and offline shell validated.");
+
+for (const file of ["public/kindness.html","public/neighborhood-board.html"]) {
+  const html=fs.readFileSync(file,"utf8");
+  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+  assert.ok(scripts.length>0,file+" should contain its client script");
+  for (const [index,match] of scripts.entries()) new vm.Script(match[1],{filename:file+"#script"+index});
+}
+console.log("Community page inline JavaScript syntax passed.");
