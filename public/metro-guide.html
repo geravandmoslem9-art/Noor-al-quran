@@ -53,8 +53,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <div id="lineSelect" class="line-list" aria-label="انتخاب خط"></div>
 </section>
 <section class="panel" id="tripPlanner">
- <strong>🧭 راهنمای مرحله‌به‌مرحله مسیر مترو</strong>
- <p class="status">مبدأ و مقصد را انتخاب کن تا نور ایستگاه سوارشدن، جهت قطار، محل تعویض خط و ایستگاه پیاده‌شدن را نشان دهد. محاسبه مسیر به‌صورت آفلاین و فقط بر اساس خطوط ثبت‌شده انجام می‌شود.</p>
+ <strong id="plannerTitle">🧭 راهنمای مرحله‌به‌مرحله مسیر مترو</strong>
+ <p class="status">مبدأ و مقصد را انتخاب کن تا نور ایستگاه سوارشدن، جهت حرکت، محل تعویض خط و ایستگاه پیاده‌شدن را نشان دهد. محاسبه مسیر به‌صورت آفلاین و فقط بر اساس خطوط ثبت‌شده انجام می‌شود.</p>
  <div class="planner-grid">
   <label>از ایستگاه<select id="tripFrom"></select></label>
   <label>به ایستگاه<select id="tripTo"></select></label>
@@ -105,7 +105,7 @@ function findTransitPath(from,to){
  lines.forEach(line=>line.stations.forEach((station,index)=>{const id=line.id+"::"+index,node={id,line,index,station};nodes.push(node);edges.set(id,[]);const key=normStation(station);if(!byStation.has(key))byStation.set(key,[]);byStation.get(key).push(node)}));
  const connect=(a,b)=>{if(!edges.get(a.id).includes(b.id))edges.get(a.id).push(b.id)};
  lines.forEach(line=>line.stations.forEach((_,i)=>{const a=nodes.find(n=>n.line.id===line.id&&n.index===i);if(i>0)connect(a,nodes.find(n=>n.line.id===line.id&&n.index===i-1));if(i<line.stations.length-1)connect(a,nodes.find(n=>n.line.id===line.id&&n.index===i+1))}));
- byStation.forEach(group=>group.forEach(a=>group.forEach(b=>{if(a.line.id!==b.line.id)connect(a,b)})));
+ const brtTransfers=new Set(["پایانه آزادی","میدان آزادی","نواب","مولوی","چهارراه ولیعصر","پایانه خاوران","پایانه جنوب","پایانه علم و صنعت","آیت"]);\n byStation.forEach((group,key)=>group.forEach(a=>group.forEach(b=>{if(a.line.id!==b.line.id&&(kind!=="brt"||brtTransfers.has(key)))connect(a,b)})));
  const starts=byStation.get(normStation(from))||[],targets=new Set((byStation.get(normStation(to))||[]).map(n=>n.id));
  if(!starts.length||!targets.size)return null;
  const best=new Map(),prev=new Map(),queue=[];starts.forEach(n=>{best.set(n.id,{transfers:0,hops:0});prev.set(n.id,null);queue.push(n.id)});let end=null;
@@ -132,7 +132,7 @@ function renderTrip(){
 function search(){const q=$("stationSearch").value.trim().toLocaleLowerCase("fa");if(!q){render();return}const all=lines();const hit=all.find(l=>(l.name+" "+l.from+" "+l.to+" "+(l.stations||[]).join(" ")).toLocaleLowerCase("fa").includes(q));if(hit){lineId=hit.id;render();const stations=$("routeContent").querySelectorAll(".station-list li");stations.forEach(li=>{if(li.textContent.toLocaleLowerCase("fa").includes(q)){li.style.borderColor="#d29a35";li.style.background="#fff8e9"}})}else{$("routeContent").innerHTML='<div class="empty">در این شهر و این نوع شبکه، موردی با این عبارت پیدا نشد.</div>'}}
 $("citySelect").addEventListener("change",e=>{cityId=e.target.value;lineId="";render();fillTripStations()});
 $("findTrip").addEventListener("click",renderTrip);
-document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));lineId="";render()}));
+document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));lineId="";render();fillTripStations()}));
 $("stationSearch").addEventListener("input",search);
 $("saveOffline").addEventListener("click",async()=>{if(atlas)saveCached(atlas);if("serviceWorker" in navigator){try{const reg=await navigator.serviceWorker.ready;reg.active?.postMessage({type:"CACHE_TRANSIT_ATLAS"})}catch(_){}}});
 load();
