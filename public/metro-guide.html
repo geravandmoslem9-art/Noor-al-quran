@@ -100,18 +100,56 @@ function fillTripStations(){ $("plannerTitle").textContent=kind==="metro"?"🧭 
  $("tripResult").innerHTML='<div class="empty">مبدأ و مقصد را انتخاب کن و «نمایش مسیر» را بزن.</div>';
 }
 function findTransitPath(from,to){
- const city=currentCity(),lines=(city?.[kind]||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید|اتوبوس عادی/.test(l.status||""));
- const nodes=[],byStation=new Map(),edges=new Map();
- lines.forEach(line=>line.stations.forEach((station,index)=>{const id=line.id+"::"+index,node={id,line,index,station};nodes.push(node);edges.set(id,[]);const key=normStation(station);if(!byStation.has(key))byStation.set(key,[]);byStation.get(key).push(node)}));
- const connect=(a,b)=>{if(!edges.get(a.id).includes(b.id))edges.get(a.id).push(b.id)};
- lines.forEach(line=>line.stations.forEach((_,i)=>{const a=nodes.find(n=>n.line.id===line.id&&n.index===i);if(i>0)connect(a,nodes.find(n=>n.line.id===line.id&&n.index===i-1));if(i<line.stations.length-1)connect(a,nodes.find(n=>n.line.id===line.id&&n.index===i+1))}));
- const interchangeKeys=new Set([...byStation.entries()].filter(([key,group])=>new Set(group.map(n=>n.line.id)).size>1).map(([key])=>key));
- byStation.forEach((group,key)=>{if(interchangeKeys.has(key))group.forEach(a=>group.forEach(b=>{if(a.line.id!==b.line.id)connect(a,b)}))});
+ const city=currentCity(),lines=(city?.[kind]||[]).filter(l=>Array.isArray(l.stations)&&l.stations.length>1&&!/نیازمند تأیید|اتوبوس عادی/.test(l.status||""));
+ const nodes=[],byStation=new Map(),edges=new Map(),byId=new Map();
+ lines.forEach((line,lineIndex)=>{
+  line.stations.forEach((station,index)=>{
+   const id=lineIndex+":"+index,node={id,line,lineIndex,index,station};
+   nodes.push(node);byId.set(id,node);edges.set(id,[]);
+   const key=normStation(station);if(!byStation.has(key))byStation.set(key,[]);byStation.get(key).push(node);
+  });
+ });
+ const connect=(a,b)=>{if(a&&b&&!edges.get(a.id).includes(b.id))edges.get(a.id).push(b.id)};
+ lines.forEach((line,lineIndex)=>line.stations.forEach((_,index)=>{
+  const here=byId.get(lineIndex+":"+index);
+  if(index>0)connect(here,byId.get(lineIndex+":"+(index-1)));
+  if(index<line.stations.length-1)connect(here,byId.get(lineIndex+":"+(index+1)));
+ }));
+ // Cross-line links are allowed only where the dataset records the same normalized stop name.
+ byStation.forEach(group=>{
+  const lineGroups=new Map();
+  group.forEach(node=>{if(!lineGroups.has(node.lineIndex))lineGroups.set(node.lineIndex,[]);lineGroups.get(node.lineIndex).push(node)});
+  if(lineGroups.size>1)group.forEach(a=>group.forEach(b=>{if(a.lineIndex!==b.lineIndex)connect(a,b)}));
+ });
  const starts=byStation.get(normStation(from))||[],targets=new Set((byStation.get(normStation(to))||[]).map(n=>n.id));
  if(!starts.length||!targets.size)return null;
- const best=new Map(),prev=new Map(),queue=[];starts.forEach(n=>{best.set(n.id,{transfers:0,hops:0});prev.set(n.id,null);queue.push(n.id)});let end=null;
- while(queue.length){queue.sort((a,b)=>{const x=best.get(a),y=best.get(b);return x.transfers-y.transfers||x.hops-y.hops});const id=queue.shift(),cost=best.get(id);if(targets.has(id)){end=id;break}const here=nodes.find(n=>n.id===id);for(const next of edges.get(id)||[]){const there=nodes.find(n=>n.id===next),candidate={transfers:cost.transfers+(here.line.id===there.line.id?0:1),hops:cost.hops+1},known=best.get(next);if(!known||candidate.transfers<known.transfers||(candidate.transfers===known.transfers&&candidate.hops<known.hops)){best.set(next,candidate);prev.set(next,id);if(!queue.includes(next))queue.push(next)}}}
- if(!end)return null;const path=[];for(let id=end;id;id=prev.get(id))path.push(nodes.find(n=>n.id===id));return path.reverse();
+ // Dijkstra with lexicographic cost: fewest transfers first, then fewest stops.
+ const best=new Map(),prev=new Map(),pending=new Set();
+ starts.forEach(n=>{best.set(n.id,{transfers:0,hops:0});prev.set(n.id,null);pending.add(n.id)});
+ let end=null;
+ while(pending.size){
+  let id=null;
+  pending.forEach(candidate=>{if(id===null){id=candidate;return}const a=best.get(candidate),b=best.get(id);if(a.transfers<b.transfers||(a.transfers===b.transfers&&a.hops<b.hops))id=candidate});
+  pending.delete(id);
+  if(targets.has(id)){end=id;break}
+  const here=byId.get(id),cost=best.get(id);
+  (edges.get(id)||[]).forEach(next=>{
+   const there=byId.get(next),candidate={transfers:cost.transfers+(here.lineIndex===there.lineIndex?0:1),hops:cost.hops+1},known=best.get(next);
+   if(!known||candidate.transfers<known.transfers||(candidate.transfers===known.transfers&&candidate.hops<known.hops)){
+    best.set(next,candidate);prev.set(next,id);pending.add(next);
+   }
+  });
+ }
+ if(end===null)return null;
+ const path=[];for(let id=end;id!==null;id=prev.get(id)){const node=byId.get(id);if(!node)return null;path.push(node)}
+ path.reverse();
+ // Guard against accidental gaps: each step must be adjacent on a line or an exact-name interchange.
+ for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i];
+  if(a.lineIndex===b.lineIndex){if(Math.abs(a.index-b.index)!==1)return null}
+  else if(normStation(a.station)!==normStation(b.station))return null;
+ }
+ return path;
 }
 function renderTrip(){
  const from=$("tripFrom").value,to=$("tripTo").value,root=$("tripResult");root.replaceChildren();
