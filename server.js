@@ -174,6 +174,52 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: "18mb" }));
 app.use(express.static(path.join(__dirname, "public")));
  
+// Kashoob madahi catalogue proxy: paginated reciters, tracks, search, playlists and track details.
+const KASHOOB_API_BASE = "https://api.majidapi.ir/kashoob";
+const kashoobCache = new Map();
+const KASHOOB_ACTIONS = new Set(["home","newest","popular","videos","persons","person","search","playlists","playlist","details"]);
+app.get("/api/madahan", async (req, res) => {
+  const action = String(req.query.action || "home").trim();
+  if (!KASHOOB_ACTIONS.has(action)) return res.status(400).json({ error: "درخواست آرشیو معتبر نیست." });
+  const params = new URLSearchParams({ action });
+  const page = Math.max(1, Math.min(500, Number.parseInt(req.query.page, 10) || 1));
+  if (["newest","popular","videos","persons","search","playlists","playlist"].includes(action)) params.set("page", String(page));
+  if (["person","playlist","details"].includes(action)) {
+    const id = String(req.query.id || "").trim();
+    if (!id || id.length > 100 || !/^[a-zA-Z0-9_-]+$/.test(id)) return res.status(400).json({ error: "شناسه مداح، فهرست یا اثر معتبر نیست." });
+    params.set("id", id);
+  }
+  if (action === "search") {
+    const query = String(req.query.s || "").trim();
+    if (!query || query.length > 160) return res.status(400).json({ error: "عبارت جست‌وجو را وارد کنید." });
+    params.set("s", query);
+  }
+  const key = params.toString();
+  const cached = kashoobCache.get(key);
+  if (cached && Date.now() - cached.at < 5 * 60 * 1000) {
+    res.set("Cache-Control", "public, max-age=60");
+    return res.json({ ...cached.data, _noorCache: "hit" });
+  }
+  try {
+    const upstream = await fetch(KASHOOB_API_BASE + "?" + key, {
+      headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
+      signal: AbortSignal.timeout(18000)
+    });
+    if (!upstream.ok) throw new Error("منبع آرشیو پاسخ HTTP " + upstream.status);
+    const raw = await upstream.text();
+    if (Buffer.byteLength(raw, "utf8") > 8 * 1024 * 1024) throw new Error("پاسخ آرشیو بیش از اندازه بزرگ است.");
+    let data;
+    try { data = JSON.parse(raw); } catch { throw new Error("پاسخ منبع آرشیو JSON معتبر نیست."); }
+    kashoobCache.set(key, { data, at: Date.now() });
+    res.set("Cache-Control", "public, max-age=60");
+    return res.json({ ...data, _noorCache: "fresh" });
+  } catch (error) {
+    console.error("Kashoob archive provider unavailable:", error.message);
+    if (cached) return res.status(200).json({ ...cached.data, _noorCache: "stale", _noorWarning: "اتصال تازه برقرار نشد؛ آخرین پاسخ ذخیره‌شده نمایش داده می‌شود." });
+    return res.status(502).json({ error: "در حال حاضر ارتباط با آرشیو مداحی برقرار نشد. کمی بعد دوباره تلاش کن.", detail: error.message });
+  }
+});
+
 // Public Iranian market rates proxy: no visitor API key or third-party browser CORS.
 const MARKET_RATES_URL = "https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/popular.json";
 let marketRatesCache = null;
