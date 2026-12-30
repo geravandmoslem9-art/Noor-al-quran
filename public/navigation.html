@@ -552,7 +552,7 @@ function drawChoice(index){
     const response=await fetch("/api/navigation/ai-advice",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({mode:$("mode").value,candidates}),signal:AbortSignal.timeout(25000)});
     const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.error||"تحلیل هوشمند در دسترس نیست");
     box.textContent=result.advice||"پیشنهاد هوشمند دریافت نشد.";
-    if(Number.isInteger(result.recommendedIndex)&&routeChoices[result.recommendedIndex]){recommendedRoute=result.recommendedIndex;box.textContent+="\\n\\nمسیر پیشنهادی هوش مصنوعی: "+(recommendedRoute+1)+". انتخاب مسیر با شماست."}
+    if(Number.isInteger(result.recommendedIndex)&&routeChoices[result.recommendedIndex]){recommendedRoute=result.recommendedIndex;compare.querySelectorAll(".route-card").forEach((card,index)=>{const heading=card.querySelector("h3");if(heading)heading.textContent=index===recommendedRoute?"⭐ پیشنهاد هوش مصنوعی نور":"مسیر "+(index+1);const tags=card.querySelector(".route-tags");if(tags){[...tags.querySelectorAll(".ai-recommendation-tag")].forEach(tag=>tag.remove());if(index===recommendedRoute){const tag=document.createElement("span");tag.className="route-tag ai-recommendation-tag";tag.textContent="پیشنهاد هوش مصنوعی";tags.appendChild(tag)}}});box.textContent+="\\n\\nمسیر پیشنهادی هوش مصنوعی: "+(recommendedRoute+1)+". برای تغییر مسیر، دکمه انتخاب همان کارت را بزنید."}
    }catch(error){box.textContent="تحلیل هوشمند انجام نشد: "+error.message+"؛ پیشنهاد معمول نور همچنان بر اساس زمان، مسافت و گزارش‌های تأییدشده نمایش داده می‌شود."}
    finally{button.disabled=false}
   };
