@@ -48,7 +48,7 @@ if(plateData.records.length<80||!plateData.records.some(x=>x.code==="72"&&x.lett
 if(plateData.records.some(x=>["39","80","90"].includes(x.code)))throw new Error("Inactive or unverified plate codes should not be shown as active");
 if(idxHtml.includes("compareMajma")||appJs.includes("compareMajma"))throw new Error("Unrequested Majma al-Bayan comparison field remains");
 if(!national.records.some(x=>x.code==="337"&&x.city==="قصرشیرین")||!national.records.some(x=>x.code==="347"&&x.city==="حاجی‌آباد"))throw new Error("National ID conflicting codes 337/347 were not reconciled");
-if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v118")||!sw.includes("noor-data-v10"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
+if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v119")||!sw.includes("noor-data-v10"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
 const iranCities=JSON.parse(fs.readFileSync("public/data/iran-cities.json","utf8"));
 const allCities=iranCities.provinces.flatMap(p=>p.cities);
 if(iranCities.provinces.length!==31||allCities.length!==1252||allCities.filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)).length!==1152)throw new Error("Iran city directory must contain 1252 cities across 31 provinces with 1152 coordinates");
@@ -91,7 +91,7 @@ for(const page of ["translation.html","assistant.html"]){
  const source=fs.readFileSync("public/"+page,"utf8");
  if(!source.includes("file.size>12*1024*1024"))throw new Error(page+" does not enforce 12 MB client upload limit");
 }
-if(!sw.includes('"/research-workbench.html"')||!sw.includes("noor-shell-v118"))throw new Error("Research workbench offline shell cache missing");
+if(!sw.includes('"/research-workbench.html"')||!sw.includes("noor-shell-v119"))throw new Error("Research workbench offline shell cache missing");
 for(const term of ["routeLock","noorRouteLock","routeLocked=true","قفل مسیر انتخابی؛ تغییر مسیر فقط با تأیید من","rerouteNow","reroutePrompted","مسیر فعلی حفظ شد؛ برای محاسبه مسیر جایگزین","String(routeLocked)"])if(!html.includes(term))throw new Error("User-controlled route lock/approval missing "+term);
 for(const term of ["route-compare","route-card","سریع‌ترین","کوتاه‌ترین","وزن گزارش خطر","اختلاف با سریع‌ترین","اختلاف با کوتاه‌ترین","امتیاز مقایسه نور","انتخاب این مسیر","گزارش تأییدشده"])if(!html.includes(term))throw new Error("Route comparison UI missing "+term);
 console.log("Navigation features, reports API, live rerouting/guidance, road-safety overlay, and expanded city-code data validated.");
