@@ -92,26 +92,68 @@ if(l.note){const note=document.createElement("p");note.className="status";note.t
 
 function normStation(v){return String(v||"").normalize("NFC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[ۀة]/g,"ه").replace(/[\u064B-\u065F\u0670ـ]/g,"").replace(/[\u200c\u200f\u200e]/g,"").replace(/\s+/g," ").trim().toLocaleLowerCase("fa")}
 function fillTripStations(){ $("plannerTitle").textContent=kind==="metro"?"🧭 راهنمای مرحله‌به‌مرحله مسیر مترو":"🚌 راهنمای مرحله‌به‌مرحله مسیر BRT";
- const city=currentCity(),selects=[$("tripFrom"),$("tripTo")],names=[];
- (city?.[kind]||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید|اتوبوس عادی/.test(l.status||"")).forEach(l=>l.stations.forEach(s=>{if(!names.some(x=>normStation(x)===normStation(s)))names.push(s)}));
+ const city=currentCity(),selects=[$("tripFrom"),$("tripTo")],names=[],activeLines=(city?.[kind]||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید|اتوبوس عادی/.test(l.status||"")),occurrences=new Map(),interchanges=new Set((city?.interchanges?.[kind]||[]).map(normStation));
+ activeLines.forEach((line,lineIndex)=>line.stations.forEach(station=>{const key=normStation(station);if(!occurrences.has(key))occurrences.set(key,new Set());occurrences.get(key).add(lineIndex)}));
+ activeLines.forEach(line=>line.stations.forEach(station=>{const key=normStation(station);if((occurrences.get(key)?.size||0)===1||interchanges.has(key)){if(!names.some(x=>normStation(x)===key))names.push(station)}}));
  names.sort((a,b)=>a.localeCompare(b,"fa"));
  selects.forEach(sel=>{const old=sel.value;sel.replaceChildren();names.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.append(o)});if(names.includes(old))sel.value=old});
  if(city?.id==="tehran"){if(kind==="metro"){if(names.includes("تهرانپارس"))selects[0].value="تهرانپارس";if(names.includes("تجریش"))selects[1].value="تجریش"}else{if(names.includes("چهارراه تهرانپارس"))selects[0].value="چهارراه تهرانپارس";if(names.includes("پایانه آزادی"))selects[1].value="پایانه آزادی"}}
  $("tripResult").innerHTML='<div class="empty">مبدأ و مقصد را انتخاب کن و «نمایش مسیر» را بزن.</div>';
 }
 function findTransitPath(from,to){
- const city=currentCity(),lines=(city?.[kind]||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید|اتوبوس عادی/.test(l.status||""));
- const nodes=[],byStation=new Map(),edges=new Map();
- lines.forEach(line=>line.stations.forEach((station,index)=>{const id=line.id+"::"+index,node={id,line,index,station};nodes.push(node);edges.set(id,[]);const key=normStation(station);if(!byStation.has(key))byStation.set(key,[]);byStation.get(key).push(node)}));
- const connect=(a,b)=>{if(!edges.get(a.id).includes(b.id))edges.get(a.id).push(b.id)};
- lines.forEach(line=>line.stations.forEach((_,i)=>{const a=nodes.find(n=>n.line.id===line.id&&n.index===i);if(i>0)connect(a,nodes.find(n=>n.line.id===line.id&&n.index===i-1));if(i<line.stations.length-1)connect(a,nodes.find(n=>n.line.id===line.id&&n.index===i+1))}));
- const brtTransfers=new Set(["پایانه آزادی","میدان آزادی","نواب","مولوی","چهارراه ولیعصر","پایانه خاوران","پایانه جنوب","پایانه علم و صنعت","آیت"]);
- byStation.forEach((group,key)=>group.forEach(a=>group.forEach(b=>{if(a.line.id!==b.line.id&&(kind!=="brt"||brtTransfers.has(key)))connect(a,b)})));
- const starts=byStation.get(normStation(from))||[],targets=new Set((byStation.get(normStation(to))||[]).map(n=>n.id));
+ const city=currentCity(),lines=(city?.[kind]||[]).filter(l=>Array.isArray(l.stations)&&l.stations.length>1&&!/نیازمند تأیید|اتوبوس عادی/.test(l.status||""));
+ const nodes=[],byStation=new Map(),edges=new Map(),byId=new Map();
+ lines.forEach((line,lineIndex)=>{
+  line.stations.forEach((station,index)=>{
+   const id=lineIndex+":"+index,node={id,line,lineIndex,index,station};
+   nodes.push(node);byId.set(id,node);edges.set(id,[]);
+   const key=normStation(station);if(!byStation.has(key))byStation.set(key,[]);byStation.get(key).push(node);
+  });
+ });
+ const connect=(a,b)=>{if(a&&b&&!edges.get(a.id).includes(b.id))edges.get(a.id).push(b.id)};
+ lines.forEach((line,lineIndex)=>line.stations.forEach((_,index)=>{
+  const here=byId.get(lineIndex+":"+index);
+  if(index>0)connect(here,byId.get(lineIndex+":"+(index-1)));
+  if(index<line.stations.length-1)connect(here,byId.get(lineIndex+":"+(index+1)));
+ }));
+ // Transfers are allowed only at interchange stops explicitly verified in the city dataset.
+ const interchangeKeys=new Set((city?.interchanges?.[kind]||[]).map(normStation));
+ byStation.forEach((group,key)=>{
+  if(!interchangeKeys.has(key))return;
+  group.forEach(a=>group.forEach(b=>{if(a.lineIndex!==b.lineIndex)connect(a,b)}));
+ });
+ const fromKey=normStation(from),toKey=normStation(to),starts=byStation.get(fromKey)||[],targetNodes=byStation.get(toKey)||[],targets=new Set(targetNodes.map(n=>n.id));
  if(!starts.length||!targets.size)return null;
- const best=new Map(),prev=new Map(),queue=[];starts.forEach(n=>{best.set(n.id,{transfers:0,hops:0});prev.set(n.id,null);queue.push(n.id)});let end=null;
- while(queue.length){queue.sort((a,b)=>{const x=best.get(a),y=best.get(b);return x.transfers-y.transfers||x.hops-y.hops});const id=queue.shift(),cost=best.get(id);if(targets.has(id)){end=id;break}const here=nodes.find(n=>n.id===id);for(const next of edges.get(id)||[]){const there=nodes.find(n=>n.id===next),candidate={transfers:cost.transfers+(here.line.id===there.line.id?0:1),hops:cost.hops+1},known=best.get(next);if(!known||candidate.transfers<known.transfers||(candidate.transfers===known.transfers&&candidate.hops<known.hops)){best.set(next,candidate);prev.set(next,id);if(!queue.includes(next))queue.push(next)}}}
- if(!end)return null;const path=[];for(let id=end;id;id=prev.get(id))path.push(nodes.find(n=>n.id===id));return path.reverse();
+ const isVerifiedTransfer=key=>interchangeKeys.has(key);
+ if(new Set(starts.map(n=>n.lineIndex)).size>1&&!isVerifiedTransfer(fromKey))return null;
+ if(new Set(targetNodes.map(n=>n.lineIndex)).size>1&&!isVerifiedTransfer(toKey))return null;
+ // Dijkstra with lexicographic cost: fewest transfers first, then fewest stops.
+ const best=new Map(),prev=new Map(),pending=new Set();
+ starts.forEach(n=>{best.set(n.id,{transfers:0,hops:0});prev.set(n.id,null);pending.add(n.id)});
+ let end=null;
+ while(pending.size){
+  let id=null;
+  pending.forEach(candidate=>{if(id===null){id=candidate;return}const a=best.get(candidate),b=best.get(id);if(a.transfers<b.transfers||(a.transfers===b.transfers&&a.hops<b.hops))id=candidate});
+  pending.delete(id);
+  if(targets.has(id)){end=id;break}
+  const here=byId.get(id),cost=best.get(id);
+  (edges.get(id)||[]).forEach(next=>{
+   const there=byId.get(next),candidate={transfers:cost.transfers+(here.lineIndex===there.lineIndex?0:1),hops:cost.hops+1},known=best.get(next);
+   if(!known||candidate.transfers<known.transfers||(candidate.transfers===known.transfers&&candidate.hops<known.hops)){
+    best.set(next,candidate);prev.set(next,id);pending.add(next);
+   }
+  });
+ }
+ if(end===null)return null;
+ const path=[];for(let id=end;id!==null;id=prev.get(id)){const node=byId.get(id);if(!node)return null;path.push(node)}
+ path.reverse();
+ // Guard against accidental gaps: each step must be adjacent on a line or an exact-name interchange.
+ for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i];
+  if(a.lineIndex===b.lineIndex){if(Math.abs(a.index-b.index)!==1)return null}
+  else if(normStation(a.station)!==normStation(b.station))return null;
+ }
+ return path;
 }
 function renderTrip(){
  const from=$("tripFrom").value,to=$("tripTo").value,root=$("tripResult");root.replaceChildren();
@@ -125,7 +167,7 @@ function renderTrip(){
  const meta=document.createElement("div");meta.className="status";meta.textContent=legs.length===1?"بدون تعویض خط":("تعداد تعویض خط: "+(legs.length-1).toLocaleString("fa-IR"));root.append(meta);
  const first=path[0],last=path[path.length-1];
  function step(no,title,detail){const row=document.createElement("div");row.className="trip-step";const num=document.createElement("span");num.className="step-no";num.textContent=no.toLocaleString("fa-IR");const body=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=title;small.textContent=detail;body.append(strong,small);row.append(num,body);root.append(row)}
- let stepNo=0;legs.forEach((leg,i)=>{const a=leg.nodes[0],b=leg.nodes[leg.nodes.length-1],direction=b.index>a.index?leg.line.to:leg.line.from,stations=leg.nodes.map(n=>n.station);step(++stepNo,"در ایستگاه "+a.station+" سوار "+(kind==="metro"?"قطار ":"اتوبوس ")+leg.line.name+" به سمت "+direction+" شو.","پس از عبور از "+Math.max(0,leg.nodes.length-1).toLocaleString("fa-IR")+" ایستگاه، در "+b.station+" پیاده شو. مسیر این بخش: "+stations.join(" ← "));if(i<legs.length-1)step(++stepNo,"در ایستگاه "+b.station+" خط را عوض کن.","به "+legs[i+1].line.name+" برو و "+(kind==="metro"?"قطار":"اتوبوس")+" به سمت "+(legs[i+1].nodes[legs[i+1].nodes.length-1].index>legs[i+1].nodes[0].index?legs[i+1].line.to:legs[i+1].line.from)+" را سوار شو.")});
+ let stepNo=0;legs.forEach((leg,i)=>{const a=leg.nodes[0],b=leg.nodes[leg.nodes.length-1],direction=b.index>a.index?leg.line.stations[leg.line.stations.length-1]:leg.line.stations[0],stations=leg.nodes.map(n=>n.station);step(++stepNo,"در ایستگاه "+a.station+" سوار "+(kind==="metro"?"قطار ":"اتوبوس ")+leg.line.name+" به سمت "+direction+" شو.","پس از عبور از "+Math.max(0,leg.nodes.length-1).toLocaleString("fa-IR")+" ایستگاه، در "+b.station+" پیاده شو. مسیر این بخش: "+stations.join(" ← "));if(i<legs.length-1)step(++stepNo,"در ایستگاه "+b.station+" خط را عوض کن.","به "+legs[i+1].line.name+" برو و "+(kind==="metro"?"قطار":"اتوبوس")+" به سمت "+(legs[i+1].nodes[legs[i+1].nodes.length-1].index>legs[i+1].nodes[0].index?legs[i+1].line.stations[legs[i+1].line.stations.length-1]:legs[i+1].line.stations[0])+" را سوار شو.")});
  step(++stepNo,"در ایستگاه "+last.station+" پیاده شو.","به مقصد انتخاب‌شده رسیدی.");
  const note=document.createElement("p");note.className="notice";note.textContent="این مسیر بر اساس داده آفلاین خطوط ثبت‌شده محاسبه شده است. پیش از حرکت، تابلوهای داخل ایستگاه و اطلاعیه‌های بهره‌بردار را بررسی کن؛ زمان سفر و اختلال لحظه‌ای نمایش داده نمی‌شود.";root.append(note);
 }
