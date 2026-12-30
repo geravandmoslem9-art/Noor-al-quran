@@ -55,6 +55,7 @@ function objList(data){
  return [];
 }
 function val(o,keys){for(const k of keys){const v=o?.[k];if(v!==undefined&&v!==null&&String(v).trim())return v;}return ""}
+function latinDigits(value){return String(value??"").replace(/[۰-۹٠-٩]/g,ch=>"۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(ch)>=0?String("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(ch)%10):ch);}
 function idOf(o){return val(o,["id","uid","slug","code","person_id","track_id"])}
 function titleOf(o){return val(o,["title","name","title_fa","name_fa","caption","subject","text"])||"اثر بدون عنوان"}
 function artistOf(o){return val(o,["person","madah","artist","singer","person_name","madah_name","author","reciter","name_person"])}
@@ -87,11 +88,11 @@ async function loadList(){
  catch(e){setStatus(e.message);$("results").innerHTML='<p class="muted">اتصال به منبع آرشیو برقرار نشد. دوباره تلاش کن.</p>';$("nextBtn").disabled=true;}
 }
 async function loadArtist(id,name){
- artistId=id;artistPage=1;$("artistPanel").hidden=false;$("artistTitle").textContent="آثار "+name;$("artistResults").innerHTML='<p class="muted">در حال دریافت همه آثار این مداح...</p>';$("artistPanel").scrollIntoView({behavior:"smooth"});
+ artistId=id;artistPage=1;artistYear="";$("yearFilters").querySelectorAll("button").forEach((x,i)=>x.classList.toggle("active",i===0));$("artistPanel").hidden=false;$("artistTitle").textContent="آثار "+name;$("artistResults").innerHTML='<p class="muted">در حال دریافت همه آثار این مداح...</p>';$("artistPanel").scrollIntoView({behavior:"smooth"});
  await loadArtistPage();
 }
 function showArtistItems(){
- const filtered=artistYear?artistItems.filter(o=>String(val(o,["year","date","created_at","published_at","release_date"])).includes(artistYear)):artistItems;
+ const filtered=artistYear?artistItems.filter(o=>latinDigits(val(o,["year","date","created_at","published_at","release_date"])).includes(artistYear)):artistItems;
  render(filtered,"artistResults","person-tracks");
  $("artistPageCount").textContent="نمایش "+filtered.length+" اثر در این صفحه";
 }
