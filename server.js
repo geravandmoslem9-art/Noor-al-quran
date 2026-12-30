@@ -2694,6 +2694,37 @@ app.post("/api/research", async (req, res) => {
 
 // Route proxy: keep routing requests same-origin so mobile browsers do not depend on
 // third-party CORS behavior. Validate inputs and bound upstream time.
+app.post("/api/navigation/ai-advice", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const candidates = Array.isArray(req.body?.candidates) ? req.body.candidates.slice(0, 3) : [];
+  if (!candidates.length || candidates.some(item => !Number.isFinite(Number(item.minutes)) || !Number.isFinite(Number(item.kilometers)))) {
+    return res.status(400).json({ error: "اطلاعات مقایسه مسیرها معتبر نیست." });
+  }
+  const apiKey = process.env.GROQ_API_KEY || process.env.OPENROUTER_API_KEY;
+  const model = process.env.GROQ_MODEL || (process.env.GROQ_API_KEY ? "llama-3.3-70b-versatile" : (process.env.OPENROUTER_MODEL || "openai/gpt-oss-20b"));
+  if (!apiKey) return res.status(503).json({ error: "هوش مصنوعی سرور برای تحلیل مسیر تنظیم نشده است." });
+  const safeCandidates = candidates.map((item, index) => ({
+    index,
+    minutes: Math.max(0, Math.min(100000, Number(item.minutes))),
+    kilometers: Math.max(0, Math.min(100000, Number(item.kilometers))),
+    verifiedReports: (Array.isArray(item.verifiedReports) ? item.verifiedReports : []).slice(0, 30).map(report => ({
+      type: String(report.type || "unknown").slice(0, 30),
+      label: String(report.label || "").slice(0, 100),
+      ageMinutes: Math.max(0, Math.min(100000, Number(report.ageMinutes) || 0))
+    }))
+  }));
+  const instructions = "تو دستیار تحلیل مسیر نور هستی. فقط داده‌های ارائه‌شده را تحلیل کن؛ هرگز ترافیک زنده، آب‌وهوا، کیفیت آسفالت، دوربین یا حادثه‌ای را که در ورودی نیست ادعا نکن. گزارش‌ها مردمی و فقط در صورت تأیید ثبت شده‌اند، اما همچنان ممکن است ناقص باشند. ایمنی را بر کوتاهی جزئی مسیر مقدم بدان. خروجی فقط JSON معتبر با کلیدهای recommendedIndex (عدد صفرمبنا)، advice (متن فارسی کوتاه با توضیح مقایسه و محدودیت داده‌ها)، confidence (low|medium|high) باشد. اگر تفاوت معناداری نیست، مسیر کم‌خطرتر و سپس سریع‌تر را پیشنهاد کن.";
+  try {
+    const answer = await askGroq({ apiKey, model, instructions, input: JSON.stringify({ mode: String(req.body?.mode || "auto"), candidates: safeCandidates }) });
+    const raw = String(answer || "").replace(/^`{3}(?:json)?/i, "").replace(/`{3}$/i, "").trim();
+    const parsed = JSON.parse(raw);
+    const recommendedIndex = Math.max(0, Math.min(candidates.length - 1, Math.trunc(Number(parsed.recommendedIndex) || 0)));
+    return res.json({ recommendedIndex, advice: String(parsed.advice || "مقایسه بر اساس داده‌های موجود انجام شد.").slice(0, 1800), confidence: ["low","medium","high"].includes(parsed.confidence) ? parsed.confidence : "low" });
+  } catch (error) {
+    return aiErrorResponse(res, error, "Navigation AI advice error");
+  }
+});
+
 app.post("/api/navigation/route", async (req, res) => {
   res.set("Cache-Control", "no-store");
   const body = req.body && typeof req.body === "object" ? req.body : {};
