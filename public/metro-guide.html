@@ -128,9 +128,11 @@ function renderTrip(){
  step(++stepNo,"در ایستگاه "+last.station+" پیاده شو.","به مقصد انتخاب‌شده رسیدی.");
  const note=document.createElement("p");note.className="notice";note.textContent="این مسیر بر اساس داده آفلاین خطوط ثبت‌شده محاسبه شده است. پیش از حرکت، تابلوهای داخل ایستگاه و اطلاعیه‌های بهره‌بردار را بررسی کن؛ زمان سفر و اختلال لحظه‌ای نمایش داده نمی‌شود.";root.append(note);
 }
-\nfunction search(){const q=$("stationSearch").value.trim().toLocaleLowerCase("fa");if(!q){render();return}const all=lines();const hit=all.find(l=>(l.name+" "+l.from+" "+l.to+" "+(l.stations||[]).join(" ")).toLocaleLowerCase("fa").includes(q));if(hit){lineId=hit.id;render();const stations=$("routeContent").querySelectorAll(".station-list li");stations.forEach(li=>{if(li.textContent.toLocaleLowerCase("fa").includes(q)){li.style.borderColor="#d29a35";li.style.background="#fff8e9"}})}else{$("routeContent").innerHTML='<div class="empty">در این شهر و این نوع شبکه، موردی با این عبارت پیدا نشد.</div>'}}
+
+function search(){const q=$("stationSearch").value.trim().toLocaleLowerCase("fa");if(!q){render();return}const all=lines();const hit=all.find(l=>(l.name+" "+l.from+" "+l.to+" "+(l.stations||[]).join(" ")).toLocaleLowerCase("fa").includes(q));if(hit){lineId=hit.id;render();const stations=$("routeContent").querySelectorAll(".station-list li");stations.forEach(li=>{if(li.textContent.toLocaleLowerCase("fa").includes(q)){li.style.borderColor="#d29a35";li.style.background="#fff8e9"}})}else{$("routeContent").innerHTML='<div class="empty">در این شهر و این نوع شبکه، موردی با این عبارت پیدا نشد.</div>'}}
 $("citySelect").addEventListener("change",e=>{cityId=e.target.value;lineId="";render();fillTripStations()});
-$("findTrip").addEventListener("click",renderTrip);\ndocument.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));lineId="";render()}));
+$("findTrip").addEventListener("click",renderTrip);
+document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));lineId="";render()}));
 $("stationSearch").addEventListener("input",search);
 $("saveOffline").addEventListener("click",async()=>{if(atlas)saveCached(atlas);if("serviceWorker" in navigator){try{const reg=await navigator.serviceWorker.ready;reg.active?.postMessage({type:"CACHE_TRANSIT_ATLAS"})}catch(_){}}});
 load();
