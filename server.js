@@ -173,6 +173,80 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "18mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+ 
+// Public Iranian market rates proxy: no visitor API key or third-party browser CORS.
+const MARKET_RATES_URL = "https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/popular.json";
+let marketRatesCache = null;
+let marketRatesFetchedAt = 0;
+let marketRatesInFlight = null;
+app.get("/api/market-rates", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const now = Date.now();
+  if (marketRatesCache && now - marketRatesFetchedAt < 2 * 60 * 1000) {
+    return res.json({ ...marketRatesCache, cache: "fresh", fetchedAt: new Date(marketRatesFetchedAt).toISOString() });
+  }
+  try {
+    if (!marketRatesInFlight) {
+      marketRatesInFlight = (async () => {
+        const upstream = await fetch(MARKET_RATES_URL, {
+          headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0 market-rates" },
+          signal: AbortSignal.timeout(10000)
+        });
+        if (!upstream.ok) throw new Error("منبع قیمت HTTP " + upstream.status);
+        const payload = await upstream.json();
+        const items = payload?.data;
+        if (!Array.isArray(items) || !items.length) throw new Error("ساختار داده‌های قیمت معتبر نیست.");
+        const normalized = items.filter(item =>
+          item && typeof item.name_fa === "string" &&
+          Number.isFinite(Number(item.price)) && Number(item.price) > 0 &&
+          ["USD_IRR_FREE", "EUR_IRR_FREE", "GBP_IRR_FREE", "GOLD_18K_IRR", "COIN_EMAMI_IRR", "USDT_IRR"].includes(item.symbol)
+        ).map(item => ({
+          symbol: item.symbol,
+          name: item.name_fa,
+          category: item.category,
+          price: Number(item.price),
+          currency: item.currency || "IRT",
+          unit: item.unit || "unit",
+          change: Number.isFinite(Number(item.change)) ? Number(item.change) : null,
+          changePct: Number.isFinite(Number(item.change_pct)) ? Number(item.change_pct) : null,
+          updatedAt: item.timestamp_tehran || item.timestamp || null,
+          source: item.source || "نامشخص",
+          stale: item.stale === true
+        }));
+        if (!normalized.length) throw new Error("هیچ نماد معتبر قیمتی دریافت نشد.");
+        return {
+          items: normalized,
+          updatedAt: payload.meta?.updated_at || payload.meta?.published_at || null,
+          updateFrequencyMinutes: Number(payload.meta?.update_frequency_minutes) || 30,
+          sources: Array.isArray(payload.meta?.sources) ? payload.meta.sources : [],
+          unit: "تومان",
+          sourceName: "داده عمومی بازار ایران (منابع اعلام‌شده: TGJU و Nobitex)",
+          stale: payload.meta?.stale === true
+        };
+      })();
+    }
+    const data = await marketRatesInFlight;
+    marketRatesCache = data;
+    marketRatesFetchedAt = Date.now();
+    return res.json({ ...data, cache: "fresh", fetchedAt: new Date(marketRatesFetchedAt).toISOString() });
+  } catch (error) {
+    console.error("Market rates provider unavailable:", error.message);
+    if (marketRatesCache) {
+      return res.status(200).json({
+        ...marketRatesCache, cache: "stale-fallback", stale: true,
+        warning: "اتصال به منبع تازه برقرار نشد؛ آخرین داده ذخیره‌شده نمایش داده می‌شود.",
+        fetchedAt: new Date(marketRatesFetchedAt).toISOString()
+      });
+    }
+    return res.status(503).json({
+      error: "منبع قیمت در حال حاضر پاسخ‌گو نیست. کمی بعد دوباره تلاش کنید.",
+      sourceName: "داده عمومی بازار ایران"
+    });
+  } finally {
+    marketRatesInFlight = null;
+  }
+});
+
 
 // Explicit page routes keep these newly added tools reachable on deployments
 // where a stale/static-file layer has cached the previous public directory.
