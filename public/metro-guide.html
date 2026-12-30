@@ -108,8 +108,8 @@ function findMetroPath(from,to){
  byStation.forEach(group=>group.forEach(a=>group.forEach(b=>{if(a.line.id!==b.line.id)connect(a,b)})));
  const starts=byStation.get(normStation(from))||[],targets=new Set((byStation.get(normStation(to))||[]).map(n=>n.id));
  if(!starts.length||!targets.size)return null;
- const queue=starts.map(n=>n.id),prev=new Map();starts.forEach(n=>prev.set(n.id,null));let end=null;
- for(let p=0;p<queue.length;p++){const id=queue[p];if(targets.has(id)){end=id;break}for(const next of edges.get(id)||[]){if(!prev.has(next)){prev.set(next,id);queue.push(next)}}}
+ const best=new Map(),prev=new Map(),queue=[];starts.forEach(n=>{best.set(n.id,{transfers:0,hops:0});prev.set(n.id,null);queue.push(n.id)});let end=null;
+ while(queue.length){queue.sort((a,b)=>{const x=best.get(a),y=best.get(b);return x.transfers-y.transfers||x.hops-y.hops});const id=queue.shift(),cost=best.get(id);if(targets.has(id)){end=id;break}const here=nodes.find(n=>n.id===id);for(const next of edges.get(id)||[]){const there=nodes.find(n=>n.id===next),candidate={transfers:cost.transfers+(here.line.id===there.line.id?0:1),hops:cost.hops+1},known=best.get(next);if(!known||candidate.transfers<known.transfers||(candidate.transfers===known.transfers&&candidate.hops<known.hops)){best.set(next,candidate);prev.set(next,id);if(!queue.includes(next))queue.push(next)}}}
  if(!end)return null;const path=[];for(let id=end;id;id=prev.get(id))path.push(nodes.find(n=>n.id===id));return path.reverse();
 }
 function renderTrip(){
