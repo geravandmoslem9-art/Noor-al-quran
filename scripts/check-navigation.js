@@ -93,4 +93,5 @@ for(const page of ["translation.html","assistant.html"]){
 }
 if(!sw.includes('"/research-workbench.html"')||!sw.includes("noor-shell-v116"))throw new Error("Research workbench offline shell cache missing");
 for(const term of ["routeLock","noorRouteLock","routeLocked=true","قفل مسیر انتخابی؛ تغییر مسیر فقط با تأیید من","rerouteNow","reroutePrompted","مسیر فعلی حفظ شد؛ برای محاسبه مسیر جایگزین","String(routeLocked)"])if(!html.includes(term))throw new Error("User-controlled route lock/approval missing "+term);
+for(const term of ["route-compare","route-card","سریع‌ترین","کوتاه‌ترین","وزن گزارش خطر","اختلاف با سریع‌ترین","اختلاف با کوتاه‌ترین","امتیاز مقایسه نور","انتخاب این مسیر","گزارش تأییدشده"])if(!html.includes(term))throw new Error("Route comparison UI missing "+term);
 console.log("Navigation features, reports API, live rerouting/guidance, road-safety overlay, and expanded city-code data validated.");
