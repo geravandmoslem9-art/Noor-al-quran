@@ -183,7 +183,7 @@ app.get("/api/madahan", async (req, res) => {
   if (!KASHOOB_ACTIONS.has(action)) return res.status(400).json({ error: "درخواست آرشیو معتبر نیست." });
   const params = new URLSearchParams({ action });
   const page = Math.max(1, Math.min(500, Number.parseInt(req.query.page, 10) || 1));
-  if (["newest","popular","videos","persons","search","playlists","playlist","person"].includes(action)) params.set("page", String(page));
+  if (["newest","popular","videos","persons","search","playlists","playlist"].includes(action)) params.set("page", String(page));
   if (["person","playlist","details"].includes(action)) {
     const id = String(req.query.id || "").trim();
     if (!id || id.length > 100 || !/^[a-zA-Z0-9_-]+$/.test(id)) return res.status(400).json({ error: "شناسه مداح، فهرست یا اثر معتبر نیست." });
