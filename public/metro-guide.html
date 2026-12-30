@@ -92,8 +92,9 @@ if(l.note){const note=document.createElement("p");note.className="status";note.t
 
 function normStation(v){return String(v||"").normalize("NFC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[ۀة]/g,"ه").replace(/[\u064B-\u065F\u0670ـ]/g,"").replace(/[\u200c\u200f\u200e]/g,"").replace(/\s+/g," ").trim().toLocaleLowerCase("fa")}
 function fillTripStations(){ $("plannerTitle").textContent=kind==="metro"?"🧭 راهنمای مرحله‌به‌مرحله مسیر مترو":"🚌 راهنمای مرحله‌به‌مرحله مسیر BRT";
- const city=currentCity(),selects=[$("tripFrom"),$("tripTo")],names=[];
- (city?.[kind]||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید|اتوبوس عادی/.test(l.status||"")).forEach(l=>l.stations.forEach(s=>{if(!names.some(x=>normStation(x)===normStation(s)))names.push(s)}));
+ const city=currentCity(),selects=[$("tripFrom"),$("tripTo")],names=[],activeLines=(city?.[kind]||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید|اتوبوس عادی/.test(l.status||"")),occurrences=new Map(),interchanges=new Set((city?.interchanges?.[kind]||[]).map(normStation));
+ activeLines.forEach((line,lineIndex)=>line.stations.forEach(station=>{const key=normStation(station);if(!occurrences.has(key))occurrences.set(key,new Set());occurrences.get(key).add(lineIndex)}));
+ activeLines.forEach(line=>line.stations.forEach(station=>{const key=normStation(station);if((occurrences.get(key)?.size||0)===1||interchanges.has(key)){if(!names.some(x=>normStation(x)===key))names.push(station)}}));
  names.sort((a,b)=>a.localeCompare(b,"fa"));
  selects.forEach(sel=>{const old=sel.value;sel.replaceChildren();names.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.append(o)});if(names.includes(old))sel.value=old});
  if(city?.id==="tehran"){if(kind==="metro"){if(names.includes("تهرانپارس"))selects[0].value="تهرانپارس";if(names.includes("تجریش"))selects[1].value="تجریش"}else{if(names.includes("چهارراه تهرانپارس"))selects[0].value="چهارراه تهرانپارس";if(names.includes("پایانه آزادی"))selects[1].value="پایانه آزادی"}}
@@ -121,8 +122,11 @@ function findTransitPath(from,to){
   if(!interchangeKeys.has(key))return;
   group.forEach(a=>group.forEach(b=>{if(a.lineIndex!==b.lineIndex)connect(a,b)}));
  });
- const starts=byStation.get(normStation(from))||[],targets=new Set((byStation.get(normStation(to))||[]).map(n=>n.id));
+ const fromKey=normStation(from),toKey=normStation(to),starts=byStation.get(fromKey)||[],targetNodes=byStation.get(toKey)||[],targets=new Set(targetNodes.map(n=>n.id));
  if(!starts.length||!targets.size)return null;
+ const isVerifiedTransfer=key=>interchangeKeys.has(key);
+ if(new Set(starts.map(n=>n.lineIndex)).size>1&&!isVerifiedTransfer(fromKey))return null;
+ if(new Set(targetNodes.map(n=>n.lineIndex)).size>1&&!isVerifiedTransfer(toKey))return null;
  // Dijkstra with lexicographic cost: fewest transfers first, then fewest stops.
  const best=new Map(),prev=new Map(),pending=new Set();
  starts.forEach(n=>{best.set(n.id,{transfers:0,hops:0});prev.set(n.id,null);pending.add(n.id)});
