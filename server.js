@@ -173,6 +173,16 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "18mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+// Explicit page routes keep these newly added tools reachable on deployments
+// where a stale/static-file layer has cached the previous public directory.
+for (const page of ["television.html", "istikhara-aviny.html"]) {
+  app.get("/" + page, (req, res, next) => {
+    res.sendFile(path.join(__dirname, "public", page), (error) => {
+      if (error) next(error);
+    });
+  });
+}
 // International phone-number OTP login for the Noor Al-Quran messenger.
 const messengerAuth = require("./lib/messenger-auth").registerMessengerAuth(app, DATA_ROOT);
 require("./lib/messenger-chat").registerMessengerChat(app, DATA_ROOT, messengerAuth);
