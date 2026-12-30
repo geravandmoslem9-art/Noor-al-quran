@@ -162,12 +162,12 @@ const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).a
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0,recommendedRoute=0;
 let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),activeDestination=null,offRouteReadings=0,lastAutoRerouteAt=0,rerouteInProgress=false,spokenManeuvers=new Set(),currentRouteProgress=0;
  const roadSafetyLayer=L.layerGroup().addTo(map);let roadSafetyVisible=false,speedCameraPoints=[],spokenSpeedCameras=new Set();
-const OFF_ROUTE_METERS=65,OFF_ROUTE_READINGS_REQUIRED=3,REROUTE_COOLDOWN_MS=20000;let routeLocked=true,reroutePrompted=false;try{routeLocked=localStorage.getItem("noorRouteLock")!=="false"}catch(error){}
+const OFF_ROUTE_METERS=45,OFF_ROUTE_READINGS_REQUIRED=2,REROUTE_COOLDOWN_MS=12000;let routeLocked=false,reroutePrompted=false;try{routeLocked=localStorage.getItem("noorRouteLock")!=="false"}catch(error){}
 const transitLayer=L.layerGroup().addTo(map);
 let markers=[],userMarker=null,activeTransit={metro:true,bus:true},followUser=true,lastGpsPoint=null,smoothedGpsPoint=null;let navigationViewMode="close";
 let speechQueue=[],speechQueueBusy=false,persianSpeechVoice=null;
 function status(s){$("status").textContent=s}
-$("routeLock").checked=routeLocked;$("routeLock").addEventListener("change",()=>{routeLocked=$("routeLock").checked;try{localStorage.setItem("noorRouteLock",String(routeLocked))}catch(error){}$("rerouteNow").hidden=true;reroutePrompted=false;status(routeLocked?"قفل مسیر فعال شد؛ نور بدون تأیید شما مسیر را عوض نمی‌کند.":"قفل مسیر غیرفعال شد؛ در صورت خروج از مسیر، نور می‌تواند مسیر تازه را خودکار محاسبه کند.")});
+$("routeLock").checked=false;$("routeLock").disabled=true;$("routeLock").parentElement.textContent="مسیریابی خودکار هنگام انحراف فعال است؛ مقصد ثابت می‌ماند.";
 $("rerouteNow").addEventListener("click",()=>{if(!activeDestination||!lastGpsPoint)return;reroutePrompted=false;$("rerouteNow").hidden=true;rerouteInProgress=true;$("from").value=lastGpsPoint.lat.toFixed(6)+","+lastGpsPoint.lon.toFixed(6);$("to").value=activeDestination.name||$("to").value;status("درخواست شما ثبت شد؛ در حال محاسبه مسیر جایگزین…");$("route").click()});
 function distanceToRouteMeters(point,coords){
  const cos=Math.cos(point.lat*Math.PI/180);let best=Infinity;
@@ -239,7 +239,7 @@ $("driveFullscreen").addEventListener("click",async()=>{
 });
 $("driveExit").addEventListener("click",exitDriveFocus);
 $("driveRecenter").addEventListener("click",()=>{if(!userMarker){status("هنوز موقعیت GPS دریافت نشده است.");return;}setNavigationView("close")});
-function setNavigationView(mode){navigationViewMode=mode;if(mode==="overview"){followUser=false;const bounds=routeLayer.getBounds();if(bounds&&bounds.isValid())map.fitBounds(bounds,{padding:[35,35],maxZoom:15,animate:true});status("نمای کامل مسیر فعال شد؛ کل مسیر تا مقصد دیده می‌شود.");}else{followUser=true;if(userMarker)map.setView(userMarker.getLatLng(),18,{animate:true});status("نمای نزدیک خیابان فعال شد؛ نقشه موقعیت شما را دنبال می‌کند.");}}
+function setNavigationView(mode){navigationViewMode=mode;if(mode==="overview"){followUser=false;const bounds=routeLayer.getBounds();if(bounds&&bounds.isValid())map.fitBounds(bounds,{padding:[35,35],maxZoom:15,animate:true});status("نمای کامل مسیر فعال شد؛ کل مسیر تا مقصد دیده می‌شود.");}else{followUser=true;if(userMarker){map.setView(userMarker.getLatLng(),19,{animate:true});map.panTo(userMarker.getLatLng(),{animate:true,duration:.25})}status("نمای نزدیک خیابان فعال شد؛ بزرگ‌نمایی ۱۹ و دنبال‌کردن موقعیت شما فعال است.");}}
 $("driveOverview").addEventListener("click",()=>setNavigationView("overview"));
 $("driveCloseView").addEventListener("click",()=>setNavigationView("close"));
 document.addEventListener("fullscreenchange",()=>setTimeout(()=>map.invalidateSize(),150));
@@ -288,7 +288,7 @@ function startLiveNavigation(){
    if(navigationViewMode==="close"&&followUser){if(map.getZoom()<17)map.setZoom(18,{animate:false});map.panTo([p.lat,p.lon],{animate:true,duration:.25});}
    if(offRouteReadings>=OFF_ROUTE_READINGS_REQUIRED&&activeDestination&&!rerouteInProgress&&Date.now()-lastAutoRerouteAt>REROUTE_COOLDOWN_MS){
     offRouteReadings=0;lastAutoRerouteAt=Date.now();
-    if(routeLocked){if(!reroutePrompted){reroutePrompted=true;$("rerouteNow").hidden=false;status("از مسیر انتخابی خارج شده‌اید. مسیر فعلی حفظ شد؛ برای محاسبه مسیر جایگزین، دکمه زیر را بزنید. مقصد تغییر نمی‌کند.");}return;}
+    reroutePrompted=true;$("rerouteNow").hidden=false;speakInstruction("از مسیر خارج شدید؛ مسیر جدید در حال محاسبه است.");
     rerouteInProgress=true;$("from").value=p.lat.toFixed(6)+","+p.lon.toFixed(6);
     status("از مسیر خارج شده‌اید؛ نور در حال محاسبه مسیر تازه از موقعیت فعلی شماست…");$("route").click();return;
    }
@@ -442,10 +442,10 @@ function pumpSpeechQueue(){
 function speakInstruction(text){
  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){status("این مرورگر گفتار صوتی را پشتیبانی نمی‌کند؛ از Chrome به‌روز استفاده کنید.");return}
  const message=String(text||"").trim();if(!message)return;
- if(speechQueue.length>=4)speechQueue.shift();
+ if(speechQueue.length>=60)speechQueue.shift();
  speechQueue.push(message);pumpSpeechQueue();
 }
-function nearestRouteIndex(point,coords){let best=Infinity,index=0;const cos=Math.cos(point.lat*Math.PI/180);for(let i=0;i<coords.length;i++){const d=Math.hypot((coords[i][0]-point.lon)*111320*cos,(coords[i][1]-point.lat)*110540);if(d<best){best=d;index=i}}return {index,distance:best}}
+function nearestRouteIndex(point,coords){let best=Infinity,index=0;const cos=Math.cos(point.lat*Math.PI/180),start=Math.max(0,currentRouteProgress-8),end=Math.min(coords.length-1,currentRouteProgress+260);for(let i=start;i<=end;i++){const d=Math.hypot((coords[i][0]-point.lon)*111320*cos,(coords[i][1]-point.lat)*110540);if(d<best){best=d;index=i}}if(best>120){for(let i=0;i<coords.length;i++){const d=Math.hypot((coords[i][0]-point.lon)*111320*cos,(coords[i][1]-point.lat)*110540);if(d<best){best=d;index=i}}}return {index,distance:best}}
 function routeDistanceBetween(coords,from,to){let total=0;const end=Math.min(coords.length-1,Math.max(0,to)),start=Math.min(end,Math.max(0,from));for(let i=start+1;i<=end;i++){const a=coords[i-1],b=coords[i],lat=(a[1]+b[1])/2,dx=(b[0]-a[0])*111320*Math.cos(lat*Math.PI/180),dy=(b[1]-a[1])*110540;total+=Math.hypot(dx,dy)}return total}
 function updateLiveManeuver(point,coords,maneuvers){
  if(!maneuvers.length||coords.length<2)return;
@@ -552,7 +552,7 @@ function drawChoice(index){
   recommendedRoute=routeChoices.reduce((best,trip,index)=>routeScore(index)<routeScore(best)-0.001?index:best,0);
   const options=$("routeOptions");options.textContent="";
   const risk=document.createElement("p");risk.className="notice";risk.textContent=routeRiskNote+" پیشنهاد نور یک برآورد کمکی است: زمان تخمینی مسیر به‌علاوه جریمه وزن‌دار خطرها؛ ترافیک زنده، شدت واقعی حادثه و کیفیت سطح جاده از این امتیاز قابل استنتاج نیستند.";options.appendChild(risk);
-  selectedRoute=recommendedRoute;
+  selectedRoute=routeMetrics.reduce((best,m,i)=>m.minutes<routeMetrics[best].minutes?i:best,0);
    const fastestRoute=routeMetrics.reduce((best,m,i)=>m.minutes<routeMetrics[best].minutes?i:best,0);
    const shortestRoute=routeMetrics.reduce((best,m,i)=>m.kilometers<routeMetrics[best].kilometers?i:best,0);
    const compare=document.createElement("div");compare.className="route-compare";
@@ -576,7 +576,7 @@ function drawChoice(index){
     if(i===selectedRoute)card.classList.add("selected");compare.appendChild(card);
    });
    options.appendChild(compare);
-  drawChoice(recommendedRoute);$("startLiveNav").disabled=false;
+  drawChoice(selectedRoute);$("startLiveNav").disabled=false;
   if(rerouteInProgress){rerouteInProgress=false;status("مسیر تازه با موفقیت محاسبه شد؛ ناوبری زنده ادامه پیدا می‌کند.");startLiveNavigation()}
  }catch(e){const failure=e.message;if(rerouteInProgress){rerouteInProgress=false;if(routeChoices.length){startLiveNavigation();status("محاسبه مسیر تازه ناموفق بود؛ مسیر قبلی حفظ شد و پایش ادامه دارد. "+failure)}else status(failure)}else status(failure)}finally{$("route").disabled=false}
 });
@@ -611,9 +611,10 @@ $("both").addEventListener("click",async()=>{await loadTransit("metro");await lo
 $("speakAll").addEventListener("click",()=>{
  const maneuvers=routeChoices[selectedRoute]?.legs?.[0]?.maneuvers||[];if(!maneuvers.length)return;
  if(!("speechSynthesis" in window)){status("قابلیت گفتار در این مرورگر پشتیبانی نمی‌شود.");return}
- window.speechSynthesis.cancel();voiceIndex=0;
- const speakNext=()=>{if(voiceIndex>=maneuvers.length){status("راهنمای صوتی این مسیر به پایان رسید.");return}const utterance=new SpeechSynthesisUtterance(persianInstruction(maneuvers[voiceIndex++]));utterance.lang="fa-IR";utterance.rate=.92;utterance.onend=()=>{if(voiceIndex<maneuvers.length)speakNext()};window.speechSynthesis.speak(utterance)};
- speakNext();status("راهنمای صوتی فارسی در حال پخش است. برای توقف، دکمه توقف صدا را بزنید.");
+ clearSpeechQueue();voiceIndex=0;
+ if(!persianSpeechVoice&&!refreshPersianSpeechVoice())status("صدای فارسی روی گوشی شناسایی نشد؛ موتور گفتار فارسی Android را نصب/فعال کنید.");
+ maneuvers.slice(0,60).forEach(m=>speakInstruction(persianInstruction(m)));
+ status("راهنمای مسیر به صف گفتار فرستاده شد؛ برای توقف از دکمه توقف صدا استفاده کنید.");
 });
 $("stopVoice").addEventListener("click",()=>{clearSpeechQueue();status("راهنمای صوتی متوقف شد.")});
 $("startLiveNav").addEventListener("click",startLiveNavigation);
