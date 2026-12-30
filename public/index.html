@@ -72,6 +72,18 @@
     .menu-category a{display:block;padding:7px 8px;border-radius:8px;color:#344b3d;font-size:13px;white-space:normal}
     .menu-category a:hover,.menu-category a:focus{background:#e8f1e8;color:#123d2c}
     .menu-category-featured{background:#f5f2e8;border-color:#e8dfc7}
+
+    .menu-search-label{display:block;margin:12px 2px 4px;color:#526457;font-size:12px;font-weight:700}
+    .menu-search{width:100%;padding:11px 13px;border:1px solid #dce5d9;border-radius:11px;font:inherit;background:#fbfcf8;outline-offset:2px}
+    .menu-category{display:block;padding:0;overflow:hidden}
+    .menu-category summary{cursor:pointer;list-style:none;padding:11px 13px;font-weight:700;color:#174b37;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .menu-category summary::-webkit-details-marker{display:none}
+    .menu-category summary:after{content:'＋';color:#8a7041;font-size:17px}
+    .menu-category[open] summary:after{content:'−'}
+    .menu-category>a{margin:0 7px 4px}
+    .menu-category[hidden]{display:none}
+    .menu-category-featured{background:#f5f2e8;border-color:#e8dfc7}
+
     .menu-panel-note{margin:12px 3px 0}
     @media(max-width:600px){.main-nav{padding:9px 12px}.main-menu-panel{right:8px;left:8px;padding:12px}.menu-panel-heading{align-items:flex-start;flex-direction:column}.menu-panel-grid{grid-template-columns:1fr 1fr;gap:8px}.menu-category{padding:9px}.menu-category a{font-size:12px;padding:6px 4px}}
     @media(max-width:380px){.menu-panel-grid{grid-template-columns:1fr}}
@@ -367,25 +379,33 @@
     <span></span><span></span><span></span><b>فهرست بخش‌ها</b>
   </button>
   <div class="main-menu-panel" id="mainMenuPanel" hidden>
-    <div class="menu-panel-heading"><strong>فهرست جامع نورالقرآن</strong><span>بخش موردنظر را انتخاب کنید</span></div>
-    <div class="menu-panel-grid">
-      <section class="menu-category menu-category-featured"><h3>📖 قرآن کریم و مطالعه</h3>
+    <div class="menu-panel-heading"><strong>همه امکانات نور، مرتب و یکجا</strong><span>برای دیدن هر دسته، آن را باز کن یا جست‌وجو کن</span></div>
+    <label class="menu-search-label" for="menuSearch">جست‌وجو در همه امکانات</label>
+    <input id="menuSearch" class="menu-search" type="search" placeholder="مثلاً قرآن، شبا، مسیریاب، کودک..." autocomplete="off">
+    <div class="menu-panel-grid"><details class="menu-category menu-category-featured"><summary>✨ سوپر اپ نور؛ قابلیت‌های تازه</summary>
+        <a href="/assistant.html">مغز متفکر نور؛ دستیار هوشمند</a>
+        <a href="/neighbor.html">نور همسایه؛ کمک‌رسانی محله‌ای</a>
+        <a href="/safe.html">نور امن؛ درخواست کمک اضطراری</a>
+        <a href="/truth.html">حقیقت‌یاب نور؛ ارزیابی ادعاها</a>
+        <a href="/child.html">نور کودک؛ قصه و آموزش</a>
+      </details>
+      <details class="menu-category menu-category-featured"><summary>📖 قرآن کریم و مطالعه</summary>
         <a href="/#quran">قرآن کریم و فهرست ۱۱۴ سوره</a>
         <a href="/ayat-al-kursi.html">آیت‌الکرسی؛ متن، ترجمه و صوت</a>
         <a href="/#tafsir">کتابخانه تفاسیر نور، نمونه و المیزان</a>
         <a href="/encyclopedia.html#quran">علوم قرآنی، واژگان و ریشه‌شناسی</a>
         <a href="/#history">شأن نزول و پرونده پژوهشی آیات</a>
         <a href="/#smartCompareResult">مقایسه و جمع‌بندی تفاسیر</a>
-      </section>
-      <section class="menu-category"><h3>📜 حدیث و میراث اهل‌بیت(ع)</h3>
+      </details>
+      <details class="menu-category"><summary>📜 حدیث و میراث اهل‌بیت(ع)</summary>
         <a href="/hadith-library.html">جست‌وجو در روایات و کتب اربعه</a>
         <a href="/encyclopedia.html#ahl-bayt">زندگی پیامبران و امامان و اهل‌بیت(ع)</a>
         <a href="/encyclopedia.html#hadith">کتب اربعه و کتابخانه حدیث</a>
         <a href="/encyclopedia.html#nahj">نهج‌البلاغه و صحیفه سجادیه</a>
         <a href="/encyclopedia.html#rijal">راویان و علم رجال</a>
         <a href="/heritage-library.html">کتابخانه میراث اسلامی</a>
-      </section>
-      <section class="menu-category"><h3>🤲 عبادت، دعا و زمان</h3>
+      </details>
+      <details class="menu-category"><summary>🤲 عبادت، دعا و زمان</summary>
         <a href="/istikhara-aviny.html">استخاره با قرآن؛ منبع سایت شهید آوینی</a>
         <a href="/dua-ziyarat.html">گنجینه دعاها و زیارت‌ها</a>
         <a href="/dua-ziyarat.html?q=رزق">دعاهای رزق و گشایش</a>
@@ -393,8 +413,8 @@
         <a href="/dua-ziyarat.html?kind=زیارت">فهرست زیارت‌ها</a>
         <a href="/prayer-times.html">اوقات شرعی و انتخاب شهر</a>
         <a href="/islamic-calendar.html">تقویم قمری، شمسی و مناسبت‌ها</a>
-      </section>
-      <section class="menu-category"><h3>🕌 دانشنامه و علوم اسلامی</h3>
+      </details>
+      <details class="menu-category"><summary>🕌 دانشنامه و علوم اسلامی</summary>
         <a href="/knowledge-hub.html">مرکز جامع معارف اسلامی</a>
         <a href="/islamic-encyclopedia.html">دانشنامه الفبایی و موضوعی</a>
         <a href="/beliefs-qa.html">اعتقادات، کلام و پاسخ شبهات</a>
@@ -402,27 +422,27 @@
         <a href="/encyclopedia.html#fiqh">فقه، احکام و حقوق</a>
         <a href="/encyclopedia.html#ethics">اخلاق، تربیت و خانواده</a>
         <a href="/encyclopedia.html#history">تاریخ، تمدن و علوم اسلامی</a>
-      </section>
-      <section class="menu-category"><h3>🔎 پژوهش و کتابخانه</h3>
+      </details>
+      <details class="menu-category"><summary>🔎 پژوهش و کتابخانه</summary>
         <a href="/research-workbench.html">کارگاه پژوهش تخصصی اسلامی</a>
         <a href="/research-library.html">کتابخانه و منابع پژوهشی</a>
         <a href="/knowledge-graph.html">شبکه دانش و ارتباط مفاهیم</a>
         <a href="/historical-routes.html">نقشه رویدادها و مسیرهای تاریخی</a>
         <a href="/alphabetical-index.html">نمایه الفبایی موضوعات و اشخاص</a>
         <a href="/encyclopedia.html">پرونده اشخاص، عالمان و رویدادها</a>
-      </section>
-      <section class="menu-category"><h3>📺 رسانه و تلویزیون</h3>
+      </details>
+      <details class="menu-category"><summary>📺 رسانه و تلویزیون</summary>
         <a href="/television.html">تلویزیون نور؛ شبکه‌های زنده ایران</a>
         <a href="/television.html#low-data">راهنمای پخش با اینترنت ضعیف</a>
-      </section>
-      <section class="menu-category"><h3>🧭 نقشه، مسیریاب و سفر</h3>
+      </details>
+      <details class="menu-category"><summary>🧭 نقشه، مسیریاب و سفر</summary>
         <a href="/navigation.html">مسیریاب هوشمند سراسری ایران</a>
         <a href="/navigation.html">لایه‌های نقشه مترو و BRT</a>
         <a href="/travel-tickets.html">اطلاعات و خدمات بلیت سفر</a>
         <a href="/city-codes.html">کد پلاک و پیش‌شماره شهرها</a>
         <a href="/vehicle-fines.html">خلافی و خدمات خودرو</a>
-      </section>
-      <section class="menu-category"><h3>🧰 ابزارهای روزمره</h3>
+      </details>
+      <details class="menu-category"><summary>🧰 ابزارهای روزمره</summary>
         <a href="/banking-tools.html#barcode">بارکدخوان و QRخوان</a>
         <a href="/banking-tools.html#document">اسکنر اسناد و مدارک</a>
         <a href="/tools.html#hafez">فال حافظ</a>
@@ -430,7 +450,27 @@
         <a href="/tools.html#distance">فاصله شهرهای ایران</a>
         <a href="/tools.html#transit">نقشه‌های مترو و BRT</a>
         <a href="/market-rates.html">قیمت آنلاین ارز، طلا و سکه</a>
-      </section>
+      </details>
+      <details class="menu-category"><summary>🤖 هوش مصنوعی و زبان</summary>
+        <a href="/assistant.html">دستیار هوشمند فارسی نورالقرآن</a>
+        <a href="/#ai">پرسشگر قرآن، حدیث و معارف</a>
+        <a href="/translation.html">ترجمه هوشمند چندزبانه</a>
+        <a href="/#smartCompareResult">تحلیل تطبیقی و پاسخ پژوهشی</a>
+      </details>
+      <details class="menu-category"><summary>💬 ارتباط و خدمات اجتماعی</summary>
+        <a href="/messenger.html">پیام‌رسان، گفت‌وگو و گروه‌ها</a>
+        <a href="/charity.html">نیکوکاری و کمک‌های مردمی</a>
+      </details>
+      <details class="menu-category"><summary>💳 خدمات مالی و اقتصادی</summary>
+        <a href="/financial.html">خدمات مالی</a>
+        <a href="/banking.html">خدمات بانکی، چک صیادی و سفته</a>
+        <a href="/banking-tools.html#iban">شماره شبا، تشخیص بانک و تبدیل‌ها</a>
+        <a href="/banking-tools.html#inquiries">استعلام شاهکار و رتبه اعتباری</a>
+        <a href="/financial-tools.html">محاسبه وام، سود و قبوض</a>
+        <a href="/market-rates.html">نرخ‌های بازار و ارز</a>
+      </details>
+    </div>
+    tion>
       <section class="menu-category"><h3>🤖 هوش مصنوعی و زبان</h3>
         <a href="/assistant.html">دستیار هوشمند فارسی نورالقرآن</a>
         <a href="/#ai">پرسشگر قرآن، حدیث و معارف</a>
@@ -464,6 +504,17 @@
       <a href="/istikhara-aviny.html" style="display:inline-block;background:#f4f0e4;color:#775d2c;text-decoration:none;padding:9px 16px;border-radius:10px;font-weight:bold">🤲 استخاره آوینی</a>
     </div>
   </section>
+  <section class="card" aria-label="دسترسی سریع به بخش‌های تازه" style="margin-top:14px">
+    <h2>✨ تجربه‌های تازه نور</h2><p class="muted">پنج ابزار جدید در یک ردیف ساده؛ همه امکانات قبلی همچنان در فهرست دسته‌بندی‌شده باقی مانده‌اند.</p>
+    <div class="grid">
+      <a class="tafsir-card" href="/assistant.html">🤖 <strong>مغز متفکر نور</strong><p class="muted">دستیار هوشمند</p></a>
+      <a class="tafsir-card" href="/neighbor.html">🤝 <strong>نور همسایه</strong><p class="muted">درخواست و پیشنهاد کمک</p></a>
+      <a class="tafsir-card" href="/safe.html">🛟 <strong>نور امن</strong><p class="muted">آماده‌سازی پیام کمک</p></a>
+      <a class="tafsir-card" href="/truth.html">🔎 <strong>حقیقت‌یاب</strong><p class="muted">ارزیابی انتقادی ادعا</p></a>
+      <a class="tafsir-card" href="/child.html">🧸 <strong>نور کودک</strong><p class="muted">قصه و بازی آموزشی</p></a>
+    </div>
+  </section>
+
 
 
 
@@ -762,5 +813,9 @@
 </script>
 
 <script src="/translation-widget.js" defer></script>
+
+<script>
+(function(){const panel=document.getElementById('mainMenuPanel'),search=document.getElementById('menuSearch');if(!panel||!search)return;const groups=[...panel.querySelectorAll('.menu-category')];search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('fa');groups.forEach(g=>{const match=g.textContent.toLocaleLowerCase('fa').includes(q);g.hidden=!match;g.open=!!q&&match;});});panel.addEventListener('click',e=>{if(e.target.closest('a')){search.value='';groups.forEach(g=>{g.hidden=false;g.open=false;});}});})();
+</script>
 </body>
 </html>
