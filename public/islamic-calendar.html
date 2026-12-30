@@ -17,8 +17,101 @@
 .note{font-size:11px;color:var(--muted);line-height:1.9}.notice{padding:10px;border-radius:11px;background:#fff8e9;color:#695a34;border:1px solid #eee1bd;font-size:11px}
 .converter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.converter label{font-size:11px;color:var(--green)}.converter input{width:100%;margin-top:5px;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;direction:ltr;text-align:center}
 @media(max-width:520px){.daycell{min-height:57px}.daycell .solar{font-size:15px}.daycell .lunar{font-size:8px}.times{grid-template-columns:repeat(2,minmax(0,1fr))}.converter{grid-template-columns:1fr}.today .dateBig{font-size:23px}.wrap{padding:9px}}
+
+.main-nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px max(12px,calc((100% - 980px)/2));background:rgba(255,255,255,.97);border-bottom:1px solid #e3e9df;box-shadow:0 7px 22px #102b2510;backdrop-filter:blur(14px);overflow:visible}
+.menu-toggle{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;position:relative;padding:9px 13px 9px 42px;border:1px solid #dce5d9;background:#f8fbf6;color:#174b37;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.menu-toggle span{display:block;width:17px;height:2px;background:#174b37;border-radius:2px;position:absolute;right:13px}.menu-toggle span:nth-child(1){top:13px}.menu-toggle span:nth-child(2){top:19px}.menu-toggle span:nth-child(3){top:25px}
+.main-nav .nav-brand{display:inline-flex;align-items:center;gap:7px;background:#174b37;color:#fff;border:1px solid #174b37;border-radius:12px;padding:9px 15px;text-decoration:none;font-weight:bold;white-space:nowrap}.nav-brand-mark{color:#d9c58d;font-size:19px}
+.main-menu-panel{position:absolute;top:calc(100% + 6px);right:max(8px,calc((100% - 980px)/2));left:max(8px,calc((100% - 980px)/2));max-height:min(78vh,720px);overflow:auto;background:#fff;border:1px solid #dfe8dc;border-radius:18px;padding:15px;box-shadow:0 18px 50px #102b2530}.main-menu-panel[hidden]{display:none}
+.menu-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 3px 14px;border-bottom:1px solid #edf1e9;color:#174b37}.menu-panel-heading span,.menu-panel-note{font-size:12px;color:#718075}.menu-search-label{display:block;margin:12px 2px 4px;color:#526457;font-size:12px;font-weight:700}.menu-search{width:100%;padding:11px 13px;border:1px solid #dce5d9;border-radius:11px;font:inherit;background:#fbfcf8}
+.menu-panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding-top:14px}.menu-category{display:block;padding:0;overflow:hidden;background:#f8faf6;border:1px solid #e8eee4;border-radius:13px}.menu-category[hidden]{display:none}.menu-category summary{cursor:pointer;list-style:none;padding:11px 13px;font-weight:700;color:#174b37;display:flex;align-items:center;justify-content:space-between;gap:8px}.menu-category summary::-webkit-details-marker{display:none}.menu-category summary:after{content:'＋';color:#8a7041;font-size:17px}.menu-category[open] summary:after{content:'−'}.menu-category>a{display:block;margin:0 7px 4px;padding:7px 8px;border-radius:8px;color:#344b3d;font-size:13px;text-decoration:none;white-space:normal}.menu-category>a:hover,.menu-category>a:focus{background:#e8f1e8;color:#123d2c}.menu-category-featured{background:#f5f2e8;border-color:#e8dfc7}.menu-panel-note{margin:12px 3px 0}
+@media(max-width:600px){.main-nav{padding:9px 10px}.main-menu-panel{right:7px;left:7px;padding:11px}.menu-panel-heading{align-items:flex-start;flex-direction:column}.menu-panel-grid{grid-template-columns:1fr 1fr;gap:7px}.menu-category>a{font-size:11px;padding:6px 5px}}@media(max-width:380px){.menu-panel-grid{grid-template-columns:1fr}}
 </style></head><body>
 <header class="top"><div class="topline"><div><div class="brand">☪ تقویم هوشمند نور</div><div style="font-size:11px;color:#d9e8dd">تقویم روزانه، مناسبت‌ها و اوقات شرعی</div></div><a href="/index.html?welcome=0">ورود به نورالقرآن</a></div></header>
+<nav class="main-nav" aria-label="منوی اصلی نورالقرآن">
+  <button class="menu-toggle" id="mainMenuToggle" type="button" aria-expanded="false" aria-controls="mainMenuPanel" aria-label="باز کردن منوی نورالقرآن">
+    <span></span><span></span><span></span><b>منو</b>
+  </button>
+  <a class="nav-brand" href="/"><span class="nav-brand-mark">۞</span> نورالقرآن</a>
+  <div class="main-menu-panel" id="mainMenuPanel" hidden>
+    <div class="menu-panel-heading"><strong>منوی جامع نورالقرآن</strong><span>برای دیدن زیرمجموعه‌ها، عنوان هر بخش را لمس کن.</span></div>
+    <label class="menu-search-label" for="menuSearch">جست‌وجو در امکانات نور</label>
+    <input id="menuSearch" class="menu-search" type="search" placeholder="نام قابلیت موردنظر را بنویس..." autocomplete="off">
+    <div class="menu-panel-grid">
+      <details class="menu-category menu-category-featured">
+        <summary>📖 قرآن و تفسیر</summary>
+        <a href="/quran-home.html#quran">۱. قرآن کریم و فهرست ۱۱۴ سوره</a>
+        <a href="/ayat-al-kursi.html">۲. آیت‌الکرسی؛ متن، ترجمه و صوت</a>
+        <a href="/quran-home.html#quranSearch">۳. جست‌وجوی آیات قرآن</a>
+        <a href="/quran-home.html#translationEdition">۴. ترجمه‌های فارسی قرآن</a>
+        <a href="/quran-home.html#tafsir">۵. تفاسیر نور، نمونه و المیزان</a>
+        <a href="/quran-home.html#history">۶. شأن نزول و پرونده پژوهشی آیات</a>
+      </details>
+      <details class="menu-category menu-category-featured">
+        <summary>✨ قابلیت‌های تازه نور</summary>
+        <a href="/assistant.html">دستیار هوشمند نور</a>
+        <a href="/neighbor.html">نور همسایه؛ کمک‌رسانی محله‌ای</a>
+        <a href="/kindness.html">نور مهربانی؛ نجات غذا و اهدای مازاد</a>
+        <a href="/safe.html">نور امن؛ درخواست کمک اضطراری</a>
+        <a href="/truth.html">حقیقت‌یاب نور</a>
+        <a href="/child.html">نور کودک؛ قصه و آموزش</a>
+        <a href="/marketplace.html">بازار نور؛ خرید، فروش و خدمات</a>
+        <a href="/neighborhood-board.html">تابلوی نور محله</a>
+      </details>
+      <details class="menu-category">
+        <summary>📜 حدیث و مجموعه اهل‌بیت(ع)</summary>
+        <a href="/hadith-library.html">جست‌وجو در روایات و کتب اربعه</a>
+        <a href="/madahan.html">🎙️ مداحان و ذاکرین اهل‌بیت (ع) و آرشیو مداحی‌ها</a>
+        <a href="/encyclopedia.html#ahl-bayt">پیامبران، پیامبر اسلام و زندگی امامان</a>
+        <a href="/encyclopedia.html#hadith">کتب اربعه و کتابخانه حدیث</a>
+        <a href="/encyclopedia.html#nahj">نهج‌البلاغه و صحیفه سجادیه</a>
+        <a href="/encyclopedia.html#rijal">راویان و علم رجال</a>
+        <a href="/heritage-library.html">کتابخانه میراث اسلامی</a>
+      </details>
+      <details class="menu-category">
+        <summary>🕌 معارف اسلامی</summary>
+        <a href="/knowledge-hub.html">مرکز جامع معارف اسلامی</a>
+        <a href="/beliefs-qa.html">اعتقادات، کلام و پاسخ شبهات</a>
+        <a href="/encyclopedia.html#fiqh">فقه، احکام و حقوق</a>
+        <a href="/encyclopedia.html#ethics">اخلاق، تربیت و خانواده</a>
+        <a href="/encyclopedia.html#history">تاریخ، تمدن و علوم اسلامی</a>
+        <a href="/islamic-encyclopedia.html#compare">مقایسه دیدگاه‌های شیعه و اهل‌سنت</a>
+      </details>
+      <details class="menu-category">
+        <summary>📚 کتابخانه و پژوهش</summary>
+        <a href="/research-workbench.html">کارگاه پژوهش تخصصی</a>
+        <a href="/research-library.html">کتابخانه و منابع پژوهشی</a>
+        <a href="/islamic-encyclopedia.html">دانشنامه الفبایی و موضوعی</a>
+        <a href="/alphabetical-index.html">نمایه الفبایی اشخاص و موضوعات</a>
+        <a href="/knowledge-graph.html">شبکه دانش و ارتباط مفاهیم</a>
+        <a href="/historical-routes.html">نقشه رویدادها و مسیرهای تاریخی</a>
+        <a href="/encyclopedia.html">پرونده اشخاص، عالمان و رویدادها</a>
+      </details>
+      <details class="menu-category">
+        <summary>🧭 سایر خدمات و ابزارهای نور</summary>
+        <a href="/istikhara-aviny.html">استخاره با قرآن؛ آوینی</a>
+        <a href="/dua-ziyarat.html">دعاها و زیارت‌ها</a>
+        <a href="/prayer-times.html">اوقات شرعی</a>
+        <a href="/">تقویم و صفحه اصلی نور</a>
+        <a href="/television.html">تلویزیون نور</a>
+        <a href="/navigation.html">نقشه و مسیریاب نور</a>\n        <a href="/metro-guide.html">نقشه راهنمای آفلاین مترو و BRT شهرهای ایران</a>
+        <a href="/travel-tickets.html">خدمات بلیت سفر</a>
+        <a href="/market-rates.html">قیمت آنلاین ارز، طلا و سکه</a>
+        <a href="/messenger.html">پیام‌رسان نور</a>
+        <a href="/charity.html">نیکوکاری و کمک‌های مردمی</a>
+        <a href="/financial.html">خدمات مالی و بانکی</a>
+        <a href="/banking-tools.html">ابزارهای بانکی، QR و اسکن اسناد</a>
+        <a href="/financial-tools.html">محاسبه‌گر وام، سود سپرده و قبوض</a>
+        <a href="/translation.html">ترجمه هوشمند چندزبانه</a>
+        <a href="/tools.html">ابزارهای روزمره نور</a>
+        <a href="/city-codes.html">کد پلاک و پیش‌شماره شهرها</a>
+        <a href="/vehicle-fines.html">استعلام و راهنمای خلافی خودرو</a>
+      </details>
+    </div>
+    <p class="menu-panel-note">هر بخش تا زمان لمس عنوان بسته می‌ماند. امکانات وابسته به سرویس بیرونی یا مجوز رسمی، فقط در صورت فعال بودن سرویس قابل استفاده‌اند.</p>
+  </div>
+</nav>
+
 <main class="wrap">
 <section class="today"><div class="dateBig" id="todaySolar">در حال دریافت تاریخ…</div><div class="triple"><span id="todayHijri">قمری: —</span><span id="todayGreg">میلادی: —</span><span id="locationLabel">موقعیت: در حال بررسی…</span></div></section>
 <section class="panel">
@@ -67,4 +160,6 @@ $("convertButton").onclick=()=>{const fields=[["solarInput","persian"],["gregInp
 $("todaySolar").textContent=fmt(todayUTC,"persian",{dateStyle:"full"});$("todayHijri").textContent="قمری: "+fmt(todayUTC,"islamic-umalqura",{dateStyle:"long"});$("todayGreg").textContent="میلادی: "+fmt(todayUTC,"gregory",{dateStyle:"long"});
 (async()=>{try{const r=await fetch("/data/islamic-calendar.json");if(r.ok)eventsData=await r.json()}catch(e){}renderMonth();renderDayDetail(todayUTC);locate()})();
 })();
-</script></body></html>
+</script>
+<script>(function(){const toggle=document.getElementById('mainMenuToggle'),panel=document.getElementById('mainMenuPanel'),search=document.getElementById('menuSearch');if(!toggle||!panel)return;function closeMenu(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','باز کردن منوی نورالقرآن')}toggle.addEventListener('click',()=>{const opening=panel.hidden;panel.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));toggle.setAttribute('aria-label',opening?'بستن منوی نورالقرآن':'باز کردن منوی نورالقرآن')});panel.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target))closeMenu()});if(search){const groups=[...panel.querySelectorAll('.menu-category')];search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('fa');groups.forEach(g=>{const match=g.textContent.toLocaleLowerCase('fa').includes(q);g.hidden=!!q&&!match;g.open=!!q&&match})});panel.addEventListener('click',e=>{if(e.target.closest('a')){search.value='';groups.forEach(g=>{g.hidden=false;g.open=false})}})}})();</script>
+</body></html>
