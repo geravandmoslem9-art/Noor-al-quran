@@ -261,9 +261,12 @@ function startLiveNavigation(){
    if(accuracy>80)status("GPS دریافت شد اما دقت آن پایین است ("+Math.round(accuracy)+" متر). برای راهنمایی دقیق‌تر، مکان‌یابی دقیق گوشی را روشن کنید.");
    else if($("nextManeuverText").textContent.includes("پس از محاسبه مسیر"))status("GPS فعال است؛ در حال آماده‌سازی راهنمای پیچ‌ها…");
   },error=>{
-   const messages={1:"مجوز مکان‌یابی رد شده است. در تنظیمات سایت/مرورگر، دسترسی مکان را روی مجاز قرار دهید.",2:"موقعیت GPS پیدا نشد. GPS گوشی و دقت مکان‌یابی را روشن کنید و کنار پنجره یا فضای باز امتحان کنید.",3:"دریافت موقعیت GPS بیش از حد طول کشید. دوباره تلاش کنید."};
-   status(messages[error.code]||("خطای GPS: "+error.message));stopLiveNavigation();
-  },{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+   const messages={1:"مجوز مکان‌یابی رد شده است. دسترسی مکان را برای نور/مرورگر فعال کنید؛ ناوبری متوقف شد.",2:"سیگنال GPS موقتاً در دسترس نیست؛ ناوبری فعال می‌ماند و دوباره برای دریافت موقعیت تلاش می‌کند.",3:"دریافت GPS کمی طول کشید؛ ناوبری فعال می‌ماند و منتظر موقعیت بعدی هستیم."};
+   status(messages[error.code]||("خطای موقت GPS: "+(error.message||"نامشخص")));
+   // A permission denial is terminal. Position-unavailable and timeout can be transient;
+   // keep the watcher alive so the next valid GPS fix can resume guidance automatically.
+   if(error.code===1)stopLiveNavigation();
+  },{enableHighAccuracy:true,maximumAge:1000,timeout:45000});
   map.setView(map.getCenter(),Math.max(map.getZoom(),17));
   status("در انتظار اولین موقعیت GPS… صفحه را باز نگه دارید؛ در صورت پشتیبانی گوشی، نور صفحه را روشن نگه می‌دارد.");
  }catch(error){
