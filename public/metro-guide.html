@@ -36,7 +36,7 @@ button.active{background:var(--green);color:white}
 .empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @media(max-width:540px){.toolbar{grid-template-columns:1fr}.station-list{grid-template-columns:1fr}.panel{padding:11px}.route-head h2{font-size:15px}}
-</style></head>
+.planner-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.planner-grid label{display:block;font-weight:bold;font-size:12px}.planner-grid button{background:var(--green);color:white;min-height:44px}.trip-step{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}.trip-step:last-child{border-bottom:0}.step-no{width:28px;height:28px;border-radius:50%;background:#e8f1e8;color:var(--green);display:grid;place-items:center;flex:none;font-weight:bold}.trip-step strong{display:block}.trip-step small{color:var(--muted)}.trip-result{background:#f8faf7;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}.trip-result h3{margin:0 0 8px;font-size:16px}@media(max-width:600px){.planner-grid{grid-template-columns:1fr}.planner-grid button{width:100%}}</style></head>
 <body>
 <header><div class="wrap" style="margin:0 auto"><a href="/">← بازگشت به نور</a><h1>🚇 اطلس راهنمای مترو و BRT</h1><p>نقشه شماتیک خطوط و فهرست ایستگاه‌ها؛ قابل استفاده پس از ذخیره آفلاین</p></div></header>
 <main class="wrap">
@@ -51,6 +51,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  </div>
  <div id="citySummary" class="status" aria-live="polite">در حال بارگذاری اطلس…</div>
  <div id="lineSelect" class="line-list" aria-label="انتخاب خط"></div>
+</section>
+<section class="panel" id="tripPlanner">
+ <strong>🧭 راهنمای مرحله‌به‌مرحله مسیر مترو</strong>
+ <p class="status">مبدأ و مقصد را انتخاب کن تا نور ایستگاه سوارشدن، جهت قطار، محل تعویض خط و ایستگاه پیاده‌شدن را نشان دهد. محاسبه مسیر به‌صورت آفلاین و فقط بر اساس خطوط ثبت‌شده انجام می‌شود.</p>
+ <div class="planner-grid">
+  <label>از ایستگاه<select id="tripFrom"></select></label>
+  <label>به ایستگاه<select id="tripTo"></select></label>
+  <button type="button" id="findTrip">نمایش مسیر</button>
+ </div>
+ <div id="tripResult" aria-live="polite" class="trip-result"><div class="empty">مبدأ و مقصد را انتخاب کن.</div></div>
 </section>
 <section class="panel" id="routePanel" aria-live="polite"><div id="routeContent" class="empty">یک شهر و خط را انتخاب کن.</div></section>
 <section class="panel">
@@ -71,7 +81,7 @@ const CACHE_KEY="noor-transit-atlas-v1";
 function safeText(value){return String(value==null?"":value)}
 function loadCached(){try{const raw=localStorage.getItem(CACHE_KEY);return raw?JSON.parse(raw):null}catch(_){return null}}
 function saveCached(data){try{localStorage.setItem(CACHE_KEY,JSON.stringify(data));$("offlineStatus").textContent="اطلس در حافظه همین دستگاه ذخیره شد؛ در بازدیدهای بعدی بدون اینترنت هم قابل استفاده است."}catch(_){$("offlineStatus").textContent="حافظه دستگاه برای ذخیره اطلس کافی نیست؛ فضای خالی مرورگر را بررسی کن."}}
-async function load(){try{const r=await fetch("/data/transit-atlas.json",{cache:"no-store"});if(!r.ok)throw Error("network");atlas=await r.json();saveCached(atlas)}catch(_){atlas=loadCached();if(!atlas){$("citySummary").textContent="اطلس هنوز روی این دستگاه ذخیره نشده است. یک‌بار با اینترنت صفحه را باز کن.";return}$("offlineStatus").textContent="اطلس از حافظه محلی بارگذاری شد؛ حالت آفلاین فعال است."}populateCities()}
+async function load(){try{const r=await fetch("/data/transit-atlas.json",{cache:"no-store"});if(!r.ok)throw Error("network");atlas=await r.json();saveCached(atlas)}catch(_){atlas=loadCached();if(!atlas){$("citySummary").textContent="اطلس هنوز روی این دستگاه ذخیره نشده است. یک‌بار با اینترنت صفحه را باز کن.";return}$("offlineStatus").textContent="اطلس از حافظه محلی بارگذاری شد؛ حالت آفلاین فعال است."}populateCities();fillTripStations()}
 function populateCities(){const sel=$("citySelect");sel.replaceChildren();atlas.cities.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name;sel.append(o)});cityId=atlas.cities[0]?.id||"";sel.value=cityId;render()}
 function currentCity(){return atlas.cities.find(c=>c.id===cityId)}
 function lines(){const c=currentCity();return c?(c[kind]||[]):[]}
@@ -79,8 +89,49 @@ function render(){const c=currentCity();if(!c)return;$("citySummary").textConten
 function renderRoute(){const l=lines().find(x=>x.id===lineId),root=$("routeContent");root.replaceChildren();if(!l){root.className="empty";root.textContent=kind==="metro"?"برای این شهر داده مترو ثبت نشده است.":"برای این شهر داده BRT ثبت نشده است.";return}root.className="";const card=document.createElement("article");card.className="route";const head=document.createElement("div");head.className="route-head";const title=document.createElement("h2");title.textContent=l.name;head.append(title);const badge=document.createElement("span");badge.className="badge";badge.textContent=l.status||"اطلاعات ثبت‌شده";head.append(badge);card.append(head);const ends=document.createElement("div");ends.className="endpoints";const from=document.createElement("b");from.textContent=l.from||"—";const arrow=document.createElement("span");arrow.textContent="←";const to=document.createElement("b");to.textContent=l.to||"—";ends.append(from,arrow,to);card.append(ends);const legend=document.createElement("div");legend.className="legend";const dot=document.createElement("span");dot.className="swatch";dot.style.background=l.color;legend.append(dot,document.createTextNode("رنگ خط"));card.append(legend);
 if(l.stations&&l.stations.length){const list=document.createElement("ol");list.className="station-list";l.stations.forEach((name,i)=>{const li=document.createElement("li");const n=document.createElement("span");n.className="num";n.style.background=l.color;n.textContent=(i+1).toLocaleString("fa-IR");const text=document.createElement("strong");text.textContent=name;li.append(n,text);list.append(li)});card.append(list)}else{const p=document.createElement("p");p.className="notice";p.textContent="فهرست ایستگاه‌های این خط هنوز با منبع رسمی قابل اتکا تکمیل نشده است؛ فعلاً فقط نام خط و پایانه‌های گزارش‌شده نمایش داده می‌شود.";card.append(p)}
 if(l.note){const note=document.createElement("p");note.className="status";note.textContent=l.note;card.append(note)}root.append(card)}
+
+function normStation(v){return String(v||"").normalize("NFC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[ۀة]/g,"ه").replace(/[\u064B-\u065F\u0670ـ]/g,"").replace(/[\u200c\u200f\u200e]/g,"").replace(/\s+/g," ").trim().toLocaleLowerCase("fa")}
+function fillTripStations(){
+ const city=currentCity(),selects=[$("tripFrom"),$("tripTo")],names=[];
+ (city?.metro||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید/.test(l.status||"")).forEach(l=>l.stations.forEach(s=>{if(!names.some(x=>normStation(x)===normStation(s)))names.push(s)}));
+ names.sort((a,b)=>a.localeCompare(b,"fa"));
+ selects.forEach(sel=>{const old=sel.value;sel.replaceChildren();names.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.append(o)});if(names.includes(old))sel.value=old});
+ if(city?.id==="tehran"){if(names.includes("تهرانپارس"))selects[0].value="تهرانپارس";if(names.includes("تجریش"))selects[1].value="تجریش"}
+ $("tripResult").innerHTML='<div class="empty">مبدأ و مقصد را انتخاب کن و «نمایش مسیر» را بزن.</div>';
+}
+function findMetroPath(from,to){
+ const city=currentCity(),lines=(city?.metro||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید/.test(l.status||""));
+ const nodes=[],byStation=new Map(),edges=new Map();
+ lines.forEach(line=>line.stations.forEach((station,index)=>{const id=line.id+"::"+index,node={id,line,index,station};nodes.push(node);edges.set(id,[]);const key=normStation(station);if(!byStation.has(key))byStation.set(key,[]);byStation.get(key).push(node)}));
+ const connect=(a,b)=>{if(!edges.get(a.id).includes(b.id))edges.get(a.id).push(b.id)};
+ lines.forEach(line=>line.stations.forEach((_,i)=>{const a=nodes.find(n=>n.line.id===line.id&&n.index===i);if(i>0)connect(a,nodes.find(n=>n.line.id===line.id&&n.index===i-1));if(i<line.stations.length-1)connect(a,nodes.find(n=>n.line.id===line.id&&n.index===i+1))}));
+ byStation.forEach(group=>group.forEach(a=>group.forEach(b=>{if(a.line.id!==b.line.id)connect(a,b)})));
+ const starts=byStation.get(normStation(from))||[],targets=new Set((byStation.get(normStation(to))||[]).map(n=>n.id));
+ if(!starts.length||!targets.size)return null;
+ const best=new Map(),prev=new Map(),queue=[];starts.forEach(n=>{best.set(n.id,{transfers:0,hops:0});prev.set(n.id,null);queue.push(n.id)});let end=null;
+ while(queue.length){queue.sort((a,b)=>{const x=best.get(a),y=best.get(b);return x.transfers-y.transfers||x.hops-y.hops});const id=queue.shift(),cost=best.get(id);if(targets.has(id)){end=id;break}const here=nodes.find(n=>n.id===id);for(const next of edges.get(id)||[]){const there=nodes.find(n=>n.id===next),candidate={transfers:cost.transfers+(here.line.id===there.line.id?0:1),hops:cost.hops+1},known=best.get(next);if(!known||candidate.transfers<known.transfers||(candidate.transfers===known.transfers&&candidate.hops<known.hops)){best.set(next,candidate);prev.set(next,id);if(!queue.includes(next))queue.push(next)}}}
+ if(!end)return null;const path=[];for(let id=end;id;id=prev.get(id))path.push(nodes.find(n=>n.id===id));return path.reverse();
+}
+function renderTrip(){
+ const from=$("tripFrom").value,to=$("tripTo").value,root=$("tripResult");root.replaceChildren();
+ if(!from||!to){root.textContent="برای این شهر داده کافی از ایستگاه‌های مترو وجود ندارد.";return}
+ if(normStation(from)===normStation(to)){root.textContent="مبدأ و مقصد یک ایستگاه هستند.";return}
+ const path=findMetroPath(from,to);if(!path){root.textContent="برای این دو ایستگاه در داده‌های فعلی مسیر پیوسته‌ای پیدا نشد؛ ممکن است اطلاعات خطوط ناقص باشد.";return}
+ const legs=[];let current={line:path[0].line,nodes:[path[0]]};
+ for(let i=1;i<path.length;i++){const prev=path[i-1],node=path[i];if(node.line.id===current.line.id){current.nodes.push(node)}else{legs.push(current);current={line:node.line,nodes:[node]}}}
+ legs.push(current);
+ const heading=document.createElement("h3");heading.textContent="مسیر پیشنهادی: "+from+" ← "+to;root.append(heading);
+ const meta=document.createElement("div");meta.className="status";meta.textContent=legs.length===1?"بدون تعویض خط":("تعداد تعویض خط: "+(legs.length-1).toLocaleString("fa-IR"));root.append(meta);
+ const first=path[0],last=path[path.length-1];
+ function step(no,title,detail){const row=document.createElement("div");row.className="trip-step";const num=document.createElement("span");num.className="step-no";num.textContent=no.toLocaleString("fa-IR");const body=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=title;small.textContent=detail;body.append(strong,small);row.append(num,body);root.append(row)}
+ let stepNo=0;legs.forEach((leg,i)=>{const a=leg.nodes[0],b=leg.nodes[leg.nodes.length-1],direction=b.index>a.index?leg.line.to:leg.line.from,stations=leg.nodes.map(n=>n.station);step(++stepNo,"در ایستگاه "+a.station+" سوار "+leg.line.name+" به سمت "+direction+" شو.","پس از عبور از "+Math.max(0,leg.nodes.length-1).toLocaleString("fa-IR")+" ایستگاه، در "+b.station+" پیاده شو. مسیر این بخش: "+stations.join(" ← "));if(i<legs.length-1)step(++stepNo,"در ایستگاه "+b.station+" خط را عوض کن.","به "+legs[i+1].line.name+" برو و قطار به سمت "+(legs[i+1].nodes[legs[i+1].nodes.length-1].index>legs[i+1].nodes[0].index?legs[i+1].line.to:legs[i+1].line.from)+" را سوار شو.")});
+ step(++stepNo,"در ایستگاه "+last.station+" پیاده شو.","به مقصد انتخاب‌شده رسیدی.");
+ const note=document.createElement("p");note.className="notice";note.textContent="این مسیر بر اساس داده آفلاین خطوط ثبت‌شده محاسبه شده است. پیش از حرکت، تابلوهای داخل ایستگاه و اطلاعیه‌های بهره‌بردار را بررسی کن؛ زمان سفر و اختلال لحظه‌ای نمایش داده نمی‌شود.";root.append(note);
+}
+
 function search(){const q=$("stationSearch").value.trim().toLocaleLowerCase("fa");if(!q){render();return}const all=lines();const hit=all.find(l=>(l.name+" "+l.from+" "+l.to+" "+(l.stations||[]).join(" ")).toLocaleLowerCase("fa").includes(q));if(hit){lineId=hit.id;render();const stations=$("routeContent").querySelectorAll(".station-list li");stations.forEach(li=>{if(li.textContent.toLocaleLowerCase("fa").includes(q)){li.style.borderColor="#d29a35";li.style.background="#fff8e9"}})}else{$("routeContent").innerHTML='<div class="empty">در این شهر و این نوع شبکه، موردی با این عبارت پیدا نشد.</div>'}}
-$("citySelect").addEventListener("change",e=>{cityId=e.target.value;lineId="";render()});
+$("citySelect").addEventListener("change",e=>{cityId=e.target.value;lineId="";render();fillTripStations()});
+$("findTrip").addEventListener("click",renderTrip);
 document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));lineId="";render()}));
 $("stationSearch").addEventListener("input",search);
 $("saveOffline").addEventListener("click",async()=>{if(atlas)saveCached(atlas);if("serviceWorker" in navigator){try{const reg=await navigator.serviceWorker.ready;reg.active?.postMessage({type:"CACHE_TRANSIT_ATLAS"})}catch(_){}}});
