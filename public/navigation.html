@@ -164,7 +164,7 @@ let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),ac
  const roadSafetyLayer=L.layerGroup().addTo(map);let roadSafetyVisible=false,speedCameraPoints=[],spokenSpeedCameras=new Set();
 const OFF_ROUTE_METERS=65,OFF_ROUTE_READINGS_REQUIRED=3,REROUTE_COOLDOWN_MS=20000;let routeLocked=true,reroutePrompted=false;try{routeLocked=localStorage.getItem("noorRouteLock")!=="false"}catch(error){}
 const transitLayer=L.layerGroup().addTo(map);
-let markers=[],userMarker=null,activeTransit={metro:true,bus:true},followUser=true,lastGpsPoint=null;
+let markers=[],userMarker=null,activeTransit={metro:true,bus:true},followUser=true,lastGpsPoint=null,smoothedGpsPoint=null;
 function status(s){$("status").textContent=s}
 $("routeLock").checked=routeLocked;$("routeLock").addEventListener("change",()=>{routeLocked=$("routeLock").checked;try{localStorage.setItem("noorRouteLock",String(routeLocked))}catch(error){}$("rerouteNow").hidden=true;reroutePrompted=false;status(routeLocked?"قفل مسیر فعال شد؛ نور بدون تأیید شما مسیر را عوض نمی‌کند.":"قفل مسیر غیرفعال شد؛ در صورت خروج از مسیر، نور می‌تواند مسیر تازه را خودکار محاسبه کند.")});
 $("rerouteNow").addEventListener("click",()=>{if(!activeDestination||!lastGpsPoint)return;reroutePrompted=false;$("rerouteNow").hidden=true;rerouteInProgress=true;$("from").value=lastGpsPoint.lat.toFixed(6)+","+lastGpsPoint.lon.toFixed(6);$("to").value=activeDestination.name||$("to").value;status("درخواست شما ثبت شد؛ در حال محاسبه مسیر جایگزین…");$("route").click()});
@@ -184,6 +184,14 @@ async function requestScreenWakeLock(){
  if(!("wakeLock" in navigator)||document.visibilityState!=="visible")return;
  try{if(!liveWakeLock||liveWakeLock.released)liveWakeLock=await navigator.wakeLock.request("screen");}
  catch(error){/* Screen wake lock is optional; GPS guidance remains available. */}
+}
+function smoothGpsPoint(raw,accuracy){
+ const previous=smoothedGpsPoint;
+ if(!previous){smoothedGpsPoint={lat:raw.lat,lon:raw.lon};return smoothedGpsPoint}
+ const safeAccuracy=Number.isFinite(accuracy)?Math.max(5,accuracy):60;
+ const alpha=Math.max(.28,Math.min(.72,55/(safeAccuracy+25)));
+ smoothedGpsPoint={lat:previous.lat+(raw.lat-previous.lat)*alpha,lon:previous.lon+(raw.lon-previous.lon)*alpha};
+ return smoothedGpsPoint;
 }
 function bearingBetween(a,b){const rad=Math.PI/180,lat1=a.lat*rad,lat2=b.lat*rad,dlon=(b.lon-a.lon)*rad,y=Math.sin(dlon)*Math.cos(lat2),x=Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(dlon);return (Math.atan2(y,x)/rad+360)%360}
 function rotateCarMarker(degrees){const element=userMarker?.getElement()?.querySelector(".noor-car-arrow");if(element&&Number.isFinite(degrees))element.style.transform="rotate("+degrees+"deg)"}
@@ -222,15 +230,15 @@ function startLiveNavigation(){
  if(!navigator.geolocation){status("موقعیت‌یابی این دستگاه در دسترس نیست. مجوز مکان و GPS گوشی را بررسی کنید.");return}
  if(!window.isSecureContext){status("برای ناوبری زنده، صفحه باید از اتصال امن HTTPS باز شود.");return}
  if(liveWatchId!==null){status("ناوبری زنده از قبل فعال است.");return}
- spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();offRouteReadings=0;currentRouteProgress=0;lastGpsPoint=null;followUser=true;showDriveOverlay(true);
+ spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();offRouteReadings=0;currentRouteProgress=0;lastGpsPoint=null;smoothedGpsPoint=null;followUser=true;showDriveOverlay(true);
  $("startLiveNav").disabled=true;$("stopLiveNav").disabled=false;
  status("درخواست موقعیت دقیق GPS؛ لطفاً مجوز مکان را برای نور فعال کنید…");
  requestScreenWakeLock();
  try{
   liveWatchId=navigator.geolocation.watchPosition(position=>{
-   if(document.visibilityState!=="visible")return;
-   const p={lat:position.coords.latitude,lon:position.coords.longitude};
+   const rawPoint={lat:position.coords.latitude,lon:position.coords.longitude};
    const accuracy=Number(position.coords.accuracy);
+   const p=smoothGpsPoint(rawPoint,accuracy);
    $("liveSpeed").textContent=Number.isFinite(position.coords.speed)&&position.coords.speed>=0?(position.coords.speed*3.6).toFixed(0):"—";
    $("gpsAccuracy").textContent=Number.isFinite(accuracy)?Math.round(accuracy)+" متر":"—";$("driveSpeed").textContent=$("liveSpeed").textContent;$("driveAccuracy").textContent=$("gpsAccuracy").textContent;
    const previousGpsPoint=lastGpsPoint;lastGpsPoint=p;
@@ -610,6 +618,12 @@ $("submitReport").addEventListener("click",async()=>{
 });
 $("refreshReports").addEventListener("click",loadCommunityReports);
 map.on("moveend",scheduleReportRefresh);
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"&&liveWatchId!==null){
+  requestScreenWakeLock();
+  status("مسیریابی دوباره فعال است؛ در حال دریافت تازه‌ترین موقعیت GPS…");
+ }
+});
 loadCommunityReports();
 map.on("moveend",()=>{});
 })();
