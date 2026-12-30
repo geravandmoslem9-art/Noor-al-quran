@@ -25,7 +25,7 @@ audio{width:100%;margin-top:6px}a{color:#24513e} .pager{display:flex;justify-con
 <div class="row"><input id="searchInput" type="search" placeholder="نام مداح یا عنوان مداحی را بنویس..." style="flex:1;min-width:180px"><button id="searchBtn">جست‌وجو</button></div>
 <p class="muted">جست‌وجو در عنوان مداحی‌ها و نام ذاکران؛ نتایج صفحه‌بندی می‌شوند.</p>
 <div class="tabs" id="tabs">
-<button class="active" data-action="newest">تازه‌ترین آثار</button><button data-action="popular">محبوب‌ترین‌ها</button><button data-action="persons">همه مداحان</button><button data-action="playlists">فهرست‌های پخش</button>
+<button data-action="newest">تازه‌ترین آثار</button><button data-action="popular">محبوب‌ترین‌ها</button><button class="active" data-action="persons">همه مداحان</button><button data-action="playlists">فهرست‌های پخش</button>
 </div>
 </section>
 <section class="panel"><div class="row" style="justify-content:space-between"><h2 id="sectionTitle">تازه‌ترین آثار</h2><span class="pill" id="pageLabel">صفحه ۱</span></div><div id="status" class="status" role="status">در حال دریافت آرشیو...</div><div id="results"></div><div class="pager"><button class="secondary" id="prevBtn" disabled>صفحه قبل</button><button id="nextBtn">صفحه بعد</button></div></section>
@@ -44,7 +44,7 @@ audio{width:100%;margin-top:6px}a{color:#24513e} .pager{display:flex;justify-con
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let mode="newest",page=1,artistId=null,artistPage=1,searchTerm="",lastItems=[],artistItems=[],artistYear="",artistQueue=[],artistQueueIndex=0,queueLoading=false;
+let mode="persons",page=1,artistId=null,artistPage=1,searchTerm="",lastItems=[],artistItems=[],artistYear="",artistQueue=[],artistQueueIndex=0,queueLoading=false;
 const titles={newest:"تازه‌ترین آثار",popular:"محبوب‌ترین آثار",persons:"همه مداحان",videos:"نماهنگ‌ها",playlists:"فهرست‌های پخش",search:"نتایج جست‌وجو"};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function objList(data){
@@ -84,16 +84,19 @@ function render(items,target,kind){
 }
 async function api(params){
  const url="/api/madahan?"+new URLSearchParams(params);
- const r=await fetch(url,{headers:{Accept:"application/json"}});
- const d=await r.json();if(!r.ok)throw new Error(d.error||"دریافت اطلاعات ناموفق بود");return d;
+ const r=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store"});
+ let d;try{d=await r.json();}catch{const raw=await r.text().catch(()=>"");throw new Error("پاسخ سرور JSON نیست (HTTP "+r.status+"): "+raw.slice(0,180));}
+ if(!r.ok)throw new Error((d.error||"خطای دریافت اطلاعات")+" • "+(d.detail||"HTTP "+r.status));
+ if(d&&typeof d==="object"&&(d.error||d.success===false))throw new Error((d.error||d.message||"منبع آرشیو خطا برگرداند")+(d.detail?" • "+d.detail:""));
+ return d;
 }
 function setStatus(s){$("status").textContent=s;}
 async function loadList(){
  artistId=null;$("artistPanel").hidden=true;$("results").parentElement.hidden=false;
  $("sectionTitle").textContent=titles[mode]||"آرشیو مداحی";$("pageLabel").textContent="صفحه "+page;
  $("prevBtn").disabled=page<=1;setStatus("در حال دریافت اطلاعات...");
- try{const d=await api({action:mode,page,...(mode==="search"?{s:searchTerm}:{})});const items=objList(d);render(items,"results",mode);setStatus(d._noorWarning||("تعداد موارد این صفحه: "+items.length+(d._noorCache==="hit"?" • از حافظه موقت":"")));$("nextBtn").disabled=items.length===0;$("prevBtn").disabled=page<=1;}
- catch(e){setStatus(e.message);$("results").innerHTML='<p class="muted">اتصال به منبع آرشیو برقرار نشد. دوباره تلاش کن.</p>';$("nextBtn").disabled=true;}
+ try{const d=await api({action:mode,page,...(mode==="search"?{s:searchTerm}:{})});const items=objList(d);render(items,"results",mode);setStatus(d._noorWarning||("تعداد موارد این صفحه: "+items.length+(d._noorCache==="hit"?" • از حافظه موقت":"")));if(!items.length){$("results").innerHTML='<div class="status">منبع پاسخ داده، اما فهرست قابل‌نمایشی برنگردانده است. دوباره تلاش کن.</div><button id="retryArchive">تلاش دوباره</button>';$("retryArchive").onclick=loadList;} $("nextBtn").disabled=items.length===0;$("prevBtn").disabled=page<=1;}
+ catch(e){setStatus("خطای آرشیو: "+e.message);$("results").innerHTML='<div class="status">دریافت فهرست ناموفق بود. جزئیات خطا در کادر وضعیت بالا نمایش داده شده است.</div><button id="retryArchive">تلاش دوباره</button>';$("retryArchive").onclick=loadList;$("nextBtn").disabled=true;}
 }
 async function loadArtist(id,name){
  artistId=id;artistPage=1;artistYear="";$("yearFilters").querySelectorAll("button").forEach((x,i)=>x.classList.toggle("active",i===0));$("artistPanel").hidden=false;$("artistTitle").textContent="آثار "+name;$("artistResults").innerHTML='<p class="muted">در حال دریافت همه آثار این مداح...</p>';$("artistPanel").scrollIntoView({behavior:"smooth"});
