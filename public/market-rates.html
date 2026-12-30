@@ -1,61 +1,82 @@
 <!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174b37"><title>بازار آنلاین ارز و طلا | نورالقرآن</title>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123f32">
+<title>بازار آنلاین ارز و طلا | نور</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7f2;color:#20382c;font-family:Tahoma,Arial,sans-serif;line-height:1.9}header{background:#174b37;color:#fff;padding:22px max(18px,calc((100% - 980px)/2))}header a{color:#fff;text-decoration:none}.wrap{max-width:980px;margin:24px auto;padding:0 16px}.card{background:#fff;border:1px solid #e1e9de;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 8px 26px #173b2510}h1{font-size:22px;margin:0}h2{font-size:18px;color:#174b37;margin:0 0 10px}.muted{color:#718075;font-size:13px}label{display:block;font-weight:bold;margin:8px 0}input,button{font:inherit;border-radius:10px;padding:11px 13px}input{width:100%;border:1px solid #cbd8ca}button{border:0;background:#176344;color:#fff;font-weight:bold;cursor:pointer}.secondary{background:#edf3eb;color:#24513e}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.group{margin:18px 0}.group h3{font-size:16px;color:#315b43}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:500px}th,td{text-align:right;padding:10px;border-bottom:1px solid #edf1e9;font-size:14px}th{color:#65776a;background:#f7faf5}.status{background:#f2f6ef;border-radius:10px;padding:10px;white-space:pre-wrap}.up{color:#16834b}.down{color:#b44738}.back{display:inline-block;background:#174b37;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px}
-</style></head><body>
-<header><a href="/"><strong>۞ نورالقرآن</strong></a><h1>💱 بازار آنلاین ارز و طلا</h1><span>نرخ‌های بازار ایران به تومان</span></header>
+:root{color-scheme:light;--green:#123f32;--green2:#17684d;--ink:#20352c;--muted:#738178;--line:#e4ebe5;--bg:#f3f6f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+header{background:linear-gradient(120deg,#10392e,#1b694d);color:white;padding:22px max(18px,calc((100% - 1040px)/2)) 26px}
+header a{color:white;text-decoration:none}header h1{font-size:23px;margin:12px 0 2px}header p{margin:0;color:#d9e9df;font-size:13px}
+.wrap{max-width:1040px;margin:22px auto;padding:0 15px}
+.toolbar,.panel,.rate{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 7px 25px #193b2610}
+.toolbar{padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toolbar small,.muted{color:var(--muted);font-size:12px}
+button{font:inherit;border:0;border-radius:11px;padding:10px 15px;background:var(--green2);color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#edf4ef;color:#24513d}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+.filters button{background:#e8efe9;color:#456253;padding:8px 13px;font-size:13px}
+.filters button.active{background:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rate{padding:17px;min-height:145px}.rate .name{font-size:14px;color:#66776d}.rate .price{font-size:23px;font-weight:800;letter-spacing:-.4px;margin:7px 0}.unit{font-size:12px;color:var(--muted);font-weight:normal}
+.change{font-size:12px;display:flex;gap:6px;align-items:center}.up{color:#16834b}.down{color:#b44738}.flat{color:#77847c}
+.panel{padding:15px;margin-top:15px}.status{font-size:13px;color:#5d6e63}.status.error{color:#a53d32}.status.warn{color:#8a641c}
+footer{padding:20px 2px;color:var(--muted);font-size:12px}footer a{color:#17684d}.back{display:inline-block;margin-top:12px;color:#17684d;text-decoration:none;font-weight:bold}
+@media(max-width:520px){header h1{font-size:20px}.rate .price{font-size:21px}}
+</style></head>
+<body>
+<header><a href="/"><strong>۞ نور</strong></a><h1>💱 بازار آنلاین ارز و طلا</h1><p>قیمت‌های عمومی بازار ایران؛ بدون ثبت‌نام و بدون کلید API</p></header>
 <main class="wrap">
-<section class="card"><h2>اتصال رایگان به منبع قیمت</h2><p class="muted">برای نمایش قیمت‌های به‌روز، یک کلید رایگان از سرویس Boodje Rates بسازید. کلید فقط در مرورگر همین دستگاه ذخیره می‌شود و به سرور نورالقرآن ارسال نمی‌شود.</p>
-<p><a href="https://rates.boodje.com/en" target="_blank" rel="noopener">ساخت کلید API رایگان در Boodje Rates</a> · <a href="https://rates.boodje.com/en/docs" target="_blank" rel="noopener">راهنمای API</a></p>
-<label for="apiKey">کلید API</label><input id="apiKey" type="password" autocomplete="off" placeholder="کلید دریافتی را اینجا وارد کنید">
-<div class="actions"><button id="save">ذخیره روی همین دستگاه و دریافت قیمت‌ها</button><button id="refresh" class="secondary">به‌روزرسانی</button><button id="clear" class="secondary">پاک‌کردن کلید</button></div>
-<p class="muted">قیمت‌ها شاخص بازار و صرفاً اطلاع‌رسانی‌اند؛ ممکن است با نرخ معامله صرافی یا طلافروشی تفاوت داشته باشند. پیش از خرید، نرخ نهایی را از فروشنده بررسی کنید.</p>
+<section class="toolbar">
+<div><strong>نرخ‌های بازار</strong><br><small id="updated">در انتظار دریافت اطلاعات…</small></div>
+<div><button id="refresh">به‌روزرسانی قیمت‌ها</button></div>
 </section>
-<section class="card"><div class="actions" style="justify-content:space-between"><h2>قیمت‌های بازار</h2><span id="updated" class="muted">هنوز دریافت نشده</span></div><div id="results"><p class="status">برای دریافت قیمت‌ها، کلید رایگان را وارد کنید.</p></div><p id="status" class="status" role="status" aria-live="polite">آماده دریافت اطلاعات.</p></section>
-<p><a class="back" href="/">بازگشت به نورالقرآن</a></p>
+<nav class="filters" aria-label="دسته‌بندی قیمت‌ها">
+<button class="active" data-filter="all">همه</button><button data-filter="currency">ارز</button><button data-filter="gold">طلا</button><button data-filter="coin">سکه</button><button data-filter="crypto">تتر</button>
+</nav>
+<section id="rates" class="grid" aria-live="polite"><article class="rate">در حال دریافت قیمت‌ها…</article></section>
+<section class="panel"><div id="status" class="status" role="status" aria-live="polite">در حال اتصال به منبع عمومی قیمت‌ها…</div>
+<p class="muted">منبع داده: فایل عمومی Iran Market Data با داده‌های اعلام‌شده از TGJU و Nobitex؛ به‌روزرسانی منبع معمولاً هر ۳۰ دقیقه است. قیمت‌ها شاخص اطلاع‌رسانی‌اند و ممکن است با نرخ معامله نهایی تفاوت داشته باشند.</p>
+</section>
+<a class="back" href="/">← بازگشت به نور</a>
+<footer>قیمت‌ها به تومان نمایش داده می‌شوند. اگر داده‌ای قدیمی باشد با هشدار مشخص می‌شود؛ این صفحه ابزار خریدوفروش یا تضمین قیمت معامله نیست.</footer>
 </main>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id),KEY="noorMarketDataApiKey";
-const groups=[{code:"currency",title:"ارزهای مهم"},{code:"precious_metal",title:"طلا و فلزات گران‌بها"},{code:"coin",title:"سکه"}];
-$("apiKey").value=localStorage.getItem(KEY)||"";
-function fmt(v){const n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat("fa-IR").format(n):"—"}
-function safe(v){return String(v??"—")}
-function renderGroup(group,payload){
- const section=document.createElement("section");section.className="group";
- const h=document.createElement("h3");h.textContent=group.title;section.appendChild(h);
- const wrap=document.createElement("div");wrap.className="tablewrap";
- const table=document.createElement("table"),thead=document.createElement("thead"),tr=document.createElement("tr");
- ["دارایی","قیمت (تومان)","تغییر","درصد تغییر","زمان ثبت"].forEach(x=>{const th=document.createElement("th");th.textContent=x;tr.appendChild(th)});
- thead.appendChild(tr);table.appendChild(thead);
- const body=document.createElement("tbody");
- const items=payload?.data?.[group.code]?.indicators||[];
- items.forEach(item=>{const row=document.createElement("tr");
-  [item.name||item.code,fmt(item.value),fmt(item.change),item.change_percent==null?"—":fmt(item.change_percent)+"٪",item.as_of?new Date(item.as_of).toLocaleString("fa-IR"):"—"].forEach((value,i)=>{const td=document.createElement("td");td.textContent=value;if(i===3&&Number(item.change_percent)>0)td.className="up";if(i===3&&Number(item.change_percent)<0)td.className="down";row.appendChild(td)});
-  body.appendChild(row);
+const $=id=>document.getElementById(id);let items=[],filter='all',busy=false;
+const fmt=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
+const names={USD_IRR_FREE:'دلار آمریکا',EUR_IRR_FREE:'یورو',GBP_IRR_FREE:'پوند انگلیس',GOLD_18K_IRR:'طلای ۱۸ عیار · هر گرم',COIN_EMAMI_IRR:'سکه امامی',USDT_IRR:'تتر'};
+function render(){
+ const shown=items.filter(x=>filter==='all'||x.category===filter);
+ const root=$('rates');root.textContent='';
+ if(!shown.length){root.textContent='برای این دسته فعلاً داده‌ای موجود نیست.';return}
+ shown.forEach(item=>{
+  const card=document.createElement('article');card.className='rate';
+  const name=document.createElement('div');name.className='name';name.textContent=names[item.symbol]||item.name;
+  const price=document.createElement('div');price.className='price';price.textContent=fmt(item.price)+' <escape>'.replace('<escape>','')+'';
+  price.textContent=fmt(item.price)+' تومان';
+  const change=document.createElement('div');change.className='change '+(item.changePct>0?'up':item.changePct<0?'down':'flat');
+  change.textContent=item.changePct==null?'تغییر روزانه: نامشخص':(item.changePct>0?'▲ ':item.changePct<0?'▼ ':'● ')+fmt(Math.abs(item.changePct))+'٪';
+  const time=document.createElement('div');time.className='muted';time.textContent='آخرین ثبت: '+(item.updatedAt||'نامشخص')+(item.stale?' · داده قدیمی':'');
+  card.append(name,price,change,time);root.appendChild(card);
  });
- if(!items.length){const row=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="برای این گروه داده‌ای از منبع دریافت نشد.";row.appendChild(td);body.appendChild(row)}
- table.appendChild(body);wrap.appendChild(table);section.appendChild(wrap);return section;
 }
 async function load(){
- const key=$("apiKey").value.trim();if(!key){$("status").textContent="ابتدا کلید رایگان API را وارد کنید.";return}
- $("status").textContent="در حال دریافت قیمت‌ها از منبع آنلاین…";$("refresh").disabled=true;
+ if(busy)return;busy=true;$('refresh').disabled=true;$('status').className='status';$('status').textContent='در حال دریافت آخرین اطلاعات…';
  try{
-  const results=await Promise.all(groups.map(async group=>{
-   const url="https://rates.boodje.com/api/prices?currency=IRT&category="+encodeURIComponent(group.code)+"&locale=fa";
-   const response=await fetch(url,{headers:{"X-Api-Key":key}});
-   if(!response.ok)throw new Error("خطای منبع قیمت ("+response.status+"). کلید یا محدودیت درخواست را بررسی کنید.");
-   return {group,payload:await response.json()};
-  }));
-  const root=$("results");root.textContent="";results.forEach(x=>root.appendChild(renderGroup(x.group,x.payload)));
-  const dates=results.map(x=>x.payload.date).filter(Boolean);$("updated").textContent="تاریخ داده: "+(dates[0]||"نامشخص");
-  $("status").textContent="قیمت‌ها از Boodje Rates دریافت شدند. زمان ثبت هر دارایی در جدول آمده است.";
-  localStorage.setItem(KEY,key);
- }catch(error){$("status").textContent="دریافت قیمت‌ها ناموفق بود: "+error.message+"\nاگر این خطا ادامه داشت، اتصال اینترنت یا اعتبار کلید را بررسی کنید."}
- finally{$("refresh").disabled=false}
+  const response=await fetch('/api/market-rates',{headers:{Accept:'application/json'},cache:'no-store'});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'دریافت قیمت‌ها ناموفق بود.');
+  if(!Array.isArray(data.items)||!data.items.length)throw new Error('داده معتبر از منبع دریافت نشد.');
+  items=data.items;render();
+  const isStale=data.stale===true||data.cache==='stale-fallback'||items.some(x=>x.stale);
+  $('updated').textContent='آخرین به‌روزرسانی منبع: '+(data.updatedAt||'نامشخص')+' · واحد: تومان';
+  $('status').className='status'+(isStale?' warn':'');
+  $('status').textContent=(data.warning?data.warning+' ':'')+(isStale?'هشدار: بخشی از داده‌ها ممکن است قدیمی باشند.':'قیمت‌ها با موفقیت دریافت شدند.')+' منبع: '+(data.sourceName||'داده عمومی بازار ایران')+'.';
+ }catch(error){$('status').className='status error';$('status').textContent=error.message;$('rates').textContent='فعلاً قیمت قابل تأییدی دریافت نشد. لطفاً کمی بعد دوباره تلاش کن.'}
+ finally{busy=false;$('refresh').disabled=false}
 }
-$("save").addEventListener("click",load);$("refresh").addEventListener("click",load);
-$("clear").addEventListener("click",()=>{localStorage.removeItem(KEY);$("apiKey").value="";$("results").textContent="";$("status").textContent="کلید از این دستگاه پاک شد."});
-if($("apiKey").value)load();
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===button));render()}));
+$('refresh').addEventListener('click',load);load();setInterval(load,5*60*1000);
 })();
 </script></body></html>
