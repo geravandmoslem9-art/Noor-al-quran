@@ -292,7 +292,7 @@ $("quickRoute").addEventListener("click",()=>{
  routePanel.classList.remove("mobile-collapsed");panelHandle.setAttribute("aria-expanded","true");panelHandle.textContent="⌄　جمع کردن پنل مسیر";
  $("to").focus();setTimeout(()=>map.invalidateSize(),180);
 });
-$("quickLocate").addEventListener("click",()=>$("locate").click());
+
 
 function cityChange(){const a=$("city").value.split(",").map(Number);map.setView([a[0],a[1]],a[2]);status(a[2]===5?"نمای کلی ایران؛ برای مسیریابی هر شهر یا نشانی را در مبدأ و مقصد بنویسید.":"محدوده نقشه تغییر کرد. برای مسیریابی می‌توانید هر نشانی در ایران را وارد کنید.");}
 $("city").addEventListener("change",cityChange);
