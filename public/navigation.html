@@ -360,7 +360,8 @@ function drawChoice(index){
   recommendedRoute=routeChoices.reduce((best,trip,index)=>routeScore(index)<routeScore(best)-0.001?index:best,0);
   const options=$("routeOptions");options.textContent="";
   const risk=document.createElement("p");risk.className="notice";risk.textContent=routeRiskNote+" پیشنهاد نور یک برآورد کمکی است: زمان تخمینی مسیر به‌علاوه جریمه وزن‌دار خطرها؛ ترافیک زنده، شدت واقعی حادثه و کیفیت سطح جاده از این امتیاز قابل استنتاج نیستند.";options.appendChild(risk);
-  const fastestRoute=routeMetrics.reduce((best,m,i)=>m.minutes<routeMetrics[best].minutes?i:best,0);
+  selectedRoute=recommendedRoute;
+   const fastestRoute=routeMetrics.reduce((best,m,i)=>m.minutes<routeMetrics[best].minutes?i:best,0);
    const shortestRoute=routeMetrics.reduce((best,m,i)=>m.kilometers<routeMetrics[best].kilometers?i:best,0);
    const compare=document.createElement("div");compare.className="route-compare";
    routeChoices.forEach((trip,i)=>{
