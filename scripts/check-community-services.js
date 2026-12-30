@@ -14,3 +14,15 @@ assert.equal(validateNeighborhoodPost(post).value.type,"event");
 assert.ok(validateNeighborhoodPost({...post,body:"کوتاه"}).error);
 assert.ok(validateNeighborhoodPost({...post,type:"unknown"}).error);
 console.log("Community food rescue and neighborhood input validation passed.");
+
+const fs=require("node:fs"),vm=require("node:vm");
+for(const file of ["public/kindness.html","public/neighborhood-board.html"]){
+ const html=fs.readFileSync(file,"utf8");
+ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+ assert.ok(scripts.length, file+" must contain working page logic");
+ for(const block of scripts)new vm.Script(block[1],{filename:file});
+}
+const home=fs.readFileSync("public/index.html","utf8");
+const shell=fs.readFileSync("public/sw.js","utf8");
+for(const href of ["/kindness.html","/neighborhood-board.html"]){assert.ok(home.includes(href),"home menu link missing "+href);assert.ok(shell.includes('"'+href+'"'),"offline shell missing "+href);}
+console.log("Community pages, menu entries, and offline shell validated.");
