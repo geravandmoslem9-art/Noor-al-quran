@@ -774,7 +774,13 @@
         if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
       }, 900);
     }
-    if (enter) enter.addEventListener("click", closeSplash);
+    if (new URLSearchParams(window.location.search).get("welcome") === "0") {
+      closeSplash();
+      return;
+    }
+    if (enter) enter.addEventListener("click", function () {
+      window.location.href = "/islamic-calendar.html";
+    });
     window.setTimeout(closeSplash, 3200);
   })();
 </script>
