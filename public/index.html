@@ -353,6 +353,22 @@
     nav.main-nav { overflow: visible !important; overflow-x: visible !important; overflow-y: visible !important; flex-wrap: nowrap; justify-content: space-between; }
     nav.main-nav .main-menu-panel { z-index: 1000; }
     nav.main-nav .menu-toggle { flex: 0 0 auto; }
+  
+    /* منوی کشویی جمع‌وجور و راست‌چین نورالقرآن */
+    nav.main-nav { direction:rtl; justify-content:flex-start !important; position:sticky; top:0; }
+    nav.main-nav .menu-toggle { order:0; margin:0 !important; padding:9px 42px 9px 15px; }
+    nav.main-nav .nav-brand { order:1; margin-inline-start:auto; }
+    nav.main-nav .main-menu-panel { right:10px; left:auto; width:min(760px,calc(100vw - 20px)); }
+    .menu-panel-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .menu-category { padding:0; }
+    .menu-category summary { min-height:48px; }
+    .menu-category a { display:block; }
+    @media(max-width:600px) {
+      nav.main-nav .main-menu-panel { right:8px; left:8px; width:auto; }
+      .menu-panel-grid { grid-template-columns:1fr; }
+      nav.main-nav .nav-brand { margin-inline-start:auto; }
+    }
+
   </style>
 </head>
 <body>
@@ -374,128 +390,82 @@
 </header>
 
 <nav class="main-nav" aria-label="منوی اصلی نورالقرآن">
-  <a class="nav-brand" href="#home"><span class="nav-brand-mark">۞</span> نورالقرآن</a>
-  <button class="menu-toggle" id="mainMenuToggle" type="button" aria-expanded="false" aria-controls="mainMenuPanel" aria-label="باز کردن فهرست بخش‌ها">
-    <span></span><span></span><span></span><b>فهرست بخش‌ها</b>
+  <button class="menu-toggle" id="mainMenuToggle" type="button" aria-expanded="false" aria-controls="mainMenuPanel" aria-label="باز کردن منوی نورالقرآن">
+    <span></span><span></span><span></span><b>منو</b>
   </button>
+  <a class="nav-brand" href="#home"><span class="nav-brand-mark">۞</span> نورالقرآن</a>
   <div class="main-menu-panel" id="mainMenuPanel" hidden>
-    <div class="menu-panel-heading"><strong>همه امکانات نور، مرتب و یکجا</strong><span>برای دیدن هر دسته، آن را باز کن یا جست‌وجو کن</span></div>
-    <label class="menu-search-label" for="menuSearch">جست‌وجو در همه امکانات</label>
-    <input id="menuSearch" class="menu-search" type="search" placeholder="مثلاً قرآن، شبا، مسیریاب، کودک..." autocomplete="off">
-    <div class="menu-panel-grid"><details class="menu-category menu-category-featured"><summary>✨ سوپر اپ نور؛ قابلیت‌های تازه</summary>
-        <a href="/assistant.html">مغز متفکر نور؛ دستیار هوشمند</a>
+    <div class="menu-panel-heading"><strong>منوی جامع نورالقرآن</strong><span>برای دیدن زیرمجموعه‌ها، عنوان هر بخش را لمس کن.</span></div>
+    <label class="menu-search-label" for="menuSearch">جست‌وجو در امکانات نور</label>
+    <input id="menuSearch" class="menu-search" type="search" placeholder="نام قابلیت موردنظر را بنویس..." autocomplete="off">
+    <div class="menu-panel-grid">
+      <details class="menu-category menu-category-featured">
+        <summary>📖 قرآن و تفسیر</summary>
+        <a href="/#quran">۱. قرآن کریم و فهرست ۱۱۴ سوره</a>
+        <a href="/ayat-al-kursi.html">۲. آیت‌الکرسی؛ متن، ترجمه و صوت</a>
+        <a href="/#quranSearch">۳. جست‌وجوی آیات قرآن</a>
+        <a href="/#translationEdition">۴. ترجمه‌های فارسی قرآن</a>
+        <a href="/#tafsir">۵. تفاسیر نور، نمونه و المیزان</a>
+        <a href="/#history">۶. شأن نزول و پرونده پژوهشی آیات</a>
+      </details>
+      <details class="menu-category menu-category-featured">
+        <summary>✨ قابلیت‌های تازه نور</summary>
+        <a href="/assistant.html">دستیار هوشمند نور</a>
         <a href="/neighbor.html">نور همسایه؛ کمک‌رسانی محله‌ای</a>
-        <a href="/kindness.html">نور مهربانی؛ نجات غذا و کمک به کاهش دورریز</a>
-        <a href="/marketplace.html">بازار نور؛ خرید، فروش، خدمات و مهربانی</a>
-        <a href="/neighborhood-board.html">تابلوی نور محله؛ اطلاعیه‌ها و خدمات محلی</a>
         <a href="/kindness.html">نور مهربانی؛ نجات غذا و اهدای مازاد</a>
-        <a href="/neighborhood-board.html">تابلوی نور محله؛ اطلاعیه و خدمات</a>
         <a href="/safe.html">نور امن؛ درخواست کمک اضطراری</a>
-        <a href="/truth.html">حقیقت‌یاب نور؛ ارزیابی ادعاها</a>
+        <a href="/truth.html">حقیقت‌یاب نور</a>
         <a href="/child.html">نور کودک؛ قصه و آموزش</a>
+        <a href="/marketplace.html">بازار نور؛ خرید، فروش و خدمات</a>
+        <a href="/neighborhood-board.html">تابلوی نور محله</a>
       </details>
-      <details class="menu-category menu-category-featured"><summary>📖 قرآن کریم و مطالعه</summary>
-        <a href="/#quran">قرآن کریم و فهرست ۱۱۴ سوره</a>
-        <a href="/ayat-al-kursi.html">آیت‌الکرسی؛ متن، ترجمه و صوت</a>
-        <a href="/#tafsir">کتابخانه تفاسیر نور، نمونه و المیزان</a>
-        <a href="/encyclopedia.html#quran">علوم قرآنی، واژگان و ریشه‌شناسی</a>
-        <a href="/#history">شأن نزول و پرونده پژوهشی آیات</a>
-        <a href="/#smartCompareResult">مقایسه و جمع‌بندی تفاسیر</a>
-      </details>
-      <details class="menu-category"><summary>📜 حدیث و میراث اهل‌بیت(ع)</summary>
+      <details class="menu-category">
+        <summary>📜 حدیث و مجموعه اهل‌بیت(ع)</summary>
         <a href="/hadith-library.html">جست‌وجو در روایات و کتب اربعه</a>
-        <a href="/encyclopedia.html#ahl-bayt">زندگی پیامبران و امامان و اهل‌بیت(ع)</a>
+        <a href="/encyclopedia.html#ahl-bayt">پیامبران، پیامبر اسلام و زندگی امامان</a>
         <a href="/encyclopedia.html#hadith">کتب اربعه و کتابخانه حدیث</a>
         <a href="/encyclopedia.html#nahj">نهج‌البلاغه و صحیفه سجادیه</a>
         <a href="/encyclopedia.html#rijal">راویان و علم رجال</a>
         <a href="/heritage-library.html">کتابخانه میراث اسلامی</a>
       </details>
-      <details class="menu-category"><summary>🤲 عبادت، دعا و زمان</summary>
-        <a href="/istikhara-aviny.html">استخاره با قرآن؛ منبع سایت شهید آوینی</a>
-        <a href="/dua-ziyarat.html">گنجینه دعاها و زیارت‌ها</a>
-        <a href="/dua-ziyarat.html?q=رزق">دعاهای رزق و گشایش</a>
-        <a href="/dua-ziyarat.html?q=باران">دعاهای باران و استسقاء</a>
-        <a href="/dua-ziyarat.html?kind=زیارت">فهرست زیارت‌ها</a>
-        <a href="/prayer-times.html">اوقات شرعی و انتخاب شهر</a>
-        <a href="/islamic-calendar.html">تقویم قمری، شمسی و مناسبت‌ها</a>
-      </details>
-      <details class="menu-category"><summary>🕌 دانشنامه و علوم اسلامی</summary>
+      <details class="menu-category">
+        <summary>🕌 معارف اسلامی</summary>
         <a href="/knowledge-hub.html">مرکز جامع معارف اسلامی</a>
-        <a href="/islamic-encyclopedia.html">دانشنامه الفبایی و موضوعی</a>
         <a href="/beliefs-qa.html">اعتقادات، کلام و پاسخ شبهات</a>
-        <a href="/islamic-encyclopedia.html#compare">مقایسه دیدگاه‌های شیعه و اهل‌سنت</a>
         <a href="/encyclopedia.html#fiqh">فقه، احکام و حقوق</a>
         <a href="/encyclopedia.html#ethics">اخلاق، تربیت و خانواده</a>
         <a href="/encyclopedia.html#history">تاریخ، تمدن و علوم اسلامی</a>
+        <a href="/islamic-encyclopedia.html#compare">مقایسه دیدگاه‌های شیعه و اهل‌سنت</a>
       </details>
-      <details class="menu-category"><summary>🔎 پژوهش و کتابخانه</summary>
-        <a href="/research-workbench.html">کارگاه پژوهش تخصصی اسلامی</a>
+      <details class="menu-category">
+        <summary>📚 کتابخانه و پژوهش</summary>
+        <a href="/research-workbench.html">کارگاه پژوهش تخصصی</a>
         <a href="/research-library.html">کتابخانه و منابع پژوهشی</a>
+        <a href="/islamic-encyclopedia.html">دانشنامه الفبایی و موضوعی</a>
+        <a href="/alphabetical-index.html">نمایه الفبایی اشخاص و موضوعات</a>
         <a href="/knowledge-graph.html">شبکه دانش و ارتباط مفاهیم</a>
         <a href="/historical-routes.html">نقشه رویدادها و مسیرهای تاریخی</a>
-        <a href="/alphabetical-index.html">نمایه الفبایی موضوعات و اشخاص</a>
         <a href="/encyclopedia.html">پرونده اشخاص، عالمان و رویدادها</a>
       </details>
-      <details class="menu-category"><summary>📺 رسانه و تلویزیون</summary>
-        <a href="/television.html">تلویزیون نور؛ شبکه‌های زنده ایران</a>
-        <a href="/television.html#low-data">راهنمای پخش با اینترنت ضعیف</a>
-      </details>
-      <details class="menu-category"><summary>🧭 نقشه، مسیریاب و سفر</summary>
-        <a href="/navigation.html">مسیریاب هوشمند سراسری ایران</a>
-        <a href="/navigation.html">لایه‌های نقشه مترو و BRT</a>
-        <a href="/travel-tickets.html">اطلاعات و خدمات بلیت سفر</a>
-        <a href="/city-codes.html">کد پلاک و پیش‌شماره شهرها</a>
-        <a href="/vehicle-fines.html">خلافی و خدمات خودرو</a>
-      </details>
-      <details class="menu-category"><summary>🧰 ابزارهای روزمره</summary>
-        <a href="/banking-tools.html#barcode">بارکدخوان و QRخوان</a>
-        <a href="/banking-tools.html#document">اسکنر اسناد و مدارک</a>
-        <a href="/tools.html#hafez">فال حافظ</a>
-        <a href="/tools.html#clock">کرنومتر</a>
-        <a href="/tools.html#distance">فاصله شهرهای ایران</a>
-        <a href="/tools.html#transit">نقشه‌های مترو و BRT</a>
+      <details class="menu-category">
+        <summary>🧭 سایر خدمات و ابزارهای نور</summary>
+        <a href="/istikhara-aviny.html">استخاره با قرآن؛ آوینی</a>
+        <a href="/dua-ziyarat.html">دعاها و زیارت‌ها</a>
+        <a href="/prayer-times.html">اوقات شرعی</a>
+        <a href="/islamic-calendar.html">تقویم اسلامی</a>
+        <a href="/television.html">تلویزیون نور</a>
+        <a href="/navigation.html">نقشه و مسیریاب نور؛ مترو و BRT</a>
+        <a href="/travel-tickets.html">خدمات بلیت سفر</a>
         <a href="/market-rates.html">قیمت آنلاین ارز، طلا و سکه</a>
-      </details>
-      <details class="menu-category"><summary>🤖 هوش مصنوعی و زبان</summary>
-        <a href="/assistant.html">دستیار هوشمند فارسی نورالقرآن</a>
-        <a href="/#ai">پرسشگر قرآن، حدیث و معارف</a>
-        <a href="/translation.html">ترجمه هوشمند چندزبانه</a>
-        <a href="/#smartCompareResult">تحلیل تطبیقی و پاسخ پژوهشی</a>
-      </details>
-      <details class="menu-category"><summary>💬 ارتباط و خدمات اجتماعی</summary>
-        <a href="/messenger.html">پیام‌رسان، گفت‌وگو و گروه‌ها</a>
+        <a href="/messenger.html">پیام‌رسان نور</a>
         <a href="/charity.html">نیکوکاری و کمک‌های مردمی</a>
-      </details>
-      <details class="menu-category"><summary>💳 خدمات مالی و اقتصادی</summary>
-        <a href="/financial.html">خدمات مالی</a>
-        <a href="/banking.html">خدمات بانکی، چک صیادی و سفته</a>
-        <a href="/banking-tools.html#iban">شماره شبا، تشخیص بانک و تبدیل‌ها</a>
-        <a href="/banking-tools.html#inquiries">استعلام شاهکار و رتبه اعتباری</a>
-        <a href="/financial-tools.html">محاسبه وام، سود و قبوض</a>
-        <a href="/market-rates.html">نرخ‌های بازار و ارز</a>
+        <a href="/financial.html">خدمات مالی و بانکی</a>
+        <a href="/banking-tools.html">ابزارهای بانکی، QR و اسکن اسناد</a>
+        <a href="/translation.html">ترجمه هوشمند چندزبانه</a>
+        <a href="/tools.html">ابزارهای روزمره نور</a>
       </details>
     </div>
-    tion>
-      <section class="menu-category"><h3>🤖 هوش مصنوعی و زبان</h3>
-        <a href="/assistant.html">دستیار هوشمند فارسی نورالقرآن</a>
-        <a href="/#ai">پرسشگر قرآن، حدیث و معارف</a>
-        <a href="/translation.html">ترجمه هوشمند چندزبانه</a>
-        <a href="/#smartCompareResult">تحلیل تطبیقی و پاسخ پژوهشی</a>
-      </section>
-      <section class="menu-category"><h3>💬 ارتباط و خدمات اجتماعی</h3>
-        <a href="/messenger.html">پیام‌رسان، گفت‌وگو و گروه‌ها</a>
-        <a href="/charity.html">نیکوکاری و کمک‌های مردمی</a>
-      </section>
-      <section class="menu-category"><h3>💳 خدمات مالی و اقتصادی</h3>
-        <a href="/financial.html">خدمات مالی</a>
-        <a href="/banking.html">خدمات بانکی، چک صیادی و سفته</a>
-        <a href="/banking-tools.html#iban">شماره شبا، تشخیص بانک و تبدیل‌ها</a>
-        <a href="/banking-tools.html#inquiries">استعلام شاهکار و رتبه اعتباری</a>
-        <a href="/financial-tools.html">محاسبه وام، سود و قبوض</a>
-        <a href="/market-rates.html">نرخ‌های بازار و ارز</a>
-      </section>
-    </div>
-    <p class="menu-panel-note">بخش‌ها بر اساس موضوع دسته‌بندی شده‌اند. امکانات وابسته به سرویس بیرونی یا مجوز رسمی، فقط در صورت فعال بودن سرویس قابل استفاده‌اند؛ وضعیت منابع و محدودیت هر بخش باید در همان صفحه مشخص باشد.</p>
+    <p class="menu-panel-note">هر بخش تا زمان لمس عنوان بسته می‌ماند. امکانات وابسته به سرویس بیرونی یا مجوز رسمی، فقط در صورت فعال بودن سرویس قابل استفاده‌اند.</p>
   </div>
 </nav>
 
