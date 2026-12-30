@@ -2,37 +2,111 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#174b37"><title>مداحان و ذاکرین اهل‌بیت | نورالقرآن</title>
+<meta name="theme-color" content="#174b37"><title>کتابخانه جامع مداحی | نورالقرآن</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f0;color:#263b30;font-family:Tahoma,Arial,sans-serif;line-height:2}
-header{background:linear-gradient(135deg,#102b25,#1e6044);color:#fff;padding:26px 18px;text-align:center}
-main{max-width:1100px;margin:auto;padding:16px}.panel{background:#fff;border:1px solid #e1e9dd;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #173d260a}
-h1,h2{color:#174b37}header h1{color:#fff;margin:0}p{margin:8px 0}.muted{color:#68766d;font-size:13px}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
-a.btn{display:inline-block;text-decoration:none;padding:9px 15px;border-radius:10px;background:#174b37;color:#fff;font-weight:bold}
-a.btn.alt{background:#f1f4ec;color:#24513e;border:1px solid #dce7dc}
-iframe{width:100%;height:78vh;min-height:620px;border:1px solid #dce7dc;border-radius:12px;background:#fff}
-.notice{background:#fff9ed;border:1px solid #eadfc5;border-radius:12px;padding:12px;color:#6c5932;font-size:13px}
-@media(max-width:600px){main{padding:10px}.panel{padding:12px}iframe{height:72vh;min-height:540px}}
+header{background:linear-gradient(135deg,#102b25,#1e6044);color:#fff;padding:24px 16px;text-align:center}header h1{color:#fff;margin:0;font-size:clamp(23px,5vw,34px)}
+main{max-width:1120px;margin:auto;padding:14px}.panel{background:#fff;border:1px solid #e1e9dd;border-radius:17px;padding:16px;margin:13px 0;box-shadow:0 8px 24px #173d260a}
+h2,h3{color:#174b37;margin-top:0}.muted{color:#68766d;font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;border-radius:10px;padding:10px;border:1px solid #d5e1d3;max-width:100%}input,select{background:#fff;color:#243b30}button{background:#174b37;color:#fff;border:0;cursor:pointer;font-weight:bold}button.secondary{background:#edf3eb;color:#24513e;border:1px solid #dce7dc}button:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 10px}.tabs button{white-space:nowrap}.tabs button.active{background:#8b7040}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.item{border:1px solid #e2e9dd;background:#fff;border-radius:13px;padding:12px;min-width:0}.item h3{font-size:15px;margin:4px 0}.item p{font-size:12px;color:#68766d;margin:3px 0}.item .row{margin-top:8px}.pill{display:inline-block;border-radius:20px;padding:2px 8px;background:#f4f0e4;color:#775d2c;font-size:11px}
+#results{min-height:120px}.status{background:#f7f9f3;border:1px solid #e5ecdf;border-radius:10px;padding:10px;font-size:13px;margin:8px 0}
+#playerBox{position:sticky;bottom:8px;z-index:5;background:#fff;border:1px solid #d8e5d7;box-shadow:0 5px 25px #102b2522;border-radius:14px;padding:12px;margin:12px 0}
+audio{width:100%;margin-top:6px}a{color:#24513e} .pager{display:flex;justify-content:center;gap:8px;margin:15px}
+.notice{background:#fff9ed;border:1px solid #eadfc5;border-radius:12px;padding:12px;color:#6c5932;font-size:12px}
+@media(max-width:600px){main{padding:9px}.panel{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item{padding:9px}.item h3{font-size:13px}input#searchInput{width:100%}}
 </style></head>
 <body>
-<header><h1>☪ مداحان و ذاکرین اهل‌بیت (ع)</h1><p>آرشیو آثار، نوحه‌ها، روضه‌ها و نماهنگ‌های ذاکران اهل‌بیت</p></header>
+<header><h1>🎙️ کتابخانه جامع مداحی نور</h1><p>آثار ذاکران اهل‌بیت (ع)، جست‌وجو، پخش آنلاین و فهرست‌های موضوعی</p></header>
 <main>
 <section class="panel">
-<h2>کتابخانه مداحی نور</h2>
-<p>از فهرست مداحان وارد صفحه اختصاصی هر ذاکر شو؛ آثار تازه و قدیمی، دسته‌بندی سالانه، محبوب‌ترین مداحی‌ها و ویدئوها در صفحه همان مداح قابل مشاهده است.</p>
-<div class="actions">
-<a class="btn" href="https://kashoob.com/persons/madah" target="_blank" rel="noopener noreferrer">مشاهده فهرست کامل مداحان در کاشوب</a>
-<a class="btn alt" href="https://kashoob.com/" target="_blank" rel="noopener noreferrer">ورود به رسانه کاشوب</a>
+<h2>جست‌وجو در همه آثار</h2>
+<div class="row"><input id="searchInput" type="search" placeholder="نام مداح یا عنوان مداحی را بنویس..." style="flex:1;min-width:180px"><button id="searchBtn">جست‌وجو</button></div>
+<p class="muted">جست‌وجو در عنوان مداحی‌ها و نام ذاکران؛ نتایج صفحه‌بندی می‌شوند.</p>
+<div class="tabs" id="tabs">
+<button class="active" data-action="newest">تازه‌ترین آثار</button><button data-action="popular">محبوب‌ترین‌ها</button><button data-action="persons">همه مداحان</button><button data-action="videos">نماهنگ‌ها</button><button data-action="playlists">فهرست‌های پخش</button>
 </div>
-<p class="muted">فهرست و پخش آثار از منبع اصلی بارگذاری می‌شود تا اطلاعات و پیوندها به‌روز بمانند.</p>
 </section>
-<section class="panel">
-<h2>فهرست و آثار مداحان</h2>
-<p class="muted">اگر نمایش درون‌برنامه‌ای توسط مرورگر یا سیاست امنیتی سایت مبدأ محدود شده باشد، از دکمه «مشاهده فهرست کامل» بالا استفاده کن.</p>
-<iframe title="فهرست مداحان و ذاکرین اهل‌بیت در کاشوب" src="https://kashoob.com/persons/madah" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-</section>
-<section class="notice">
-<strong>درباره حقوق آثار:</strong> نورالقرآن پیوند و پخش را از منبع منتشرکننده ارائه می‌کند و فایل‌های صوتی یا تصویری دیگران را بدون اجازه صاحب اثر کپی یا روی سرور خود بازنشر نمی‌کند. اگر مجوز رسمی یا فایل‌های دارای اجازه انتشار فراهم شود، می‌توان آرشیو داخلی مستقل نیز ساخت.
-</section>
-</main></body></html>
+<section class="panel"><div class="row" style="justify-content:space-between"><h2 id="sectionTitle">تازه‌ترین آثار</h2><span class="pill" id="pageLabel">صفحه ۱</span></div><div id="status" class="status" role="status">در حال دریافت آرشیو...</div><div id="results"></div><div class="pager"><button class="secondary" id="prevBtn" disabled>صفحه قبل</button><button id="nextBtn">صفحه بعد</button></div></section>
+<section class="panel" id="artistPanel" hidden><div class="row" style="justify-content:space-between"><h2 id="artistTitle">آثار مداح</h2><button class="secondary" id="backBtn">بازگشت به فهرست</button></div><div id="artistResults"></div><div class="pager"><button class="secondary" id="artistPrev" disabled>صفحه قبل</button><button id="artistNext">صفحه بعد</button></div></section>
+<section class="panel" id="playerBox" hidden><div class="row" style="justify-content:space-between"><strong id="nowPlaying">در حال پخش</strong><button class="secondary" id="closePlayer">بستن پخش‌کننده</button></div><audio id="audioPlayer" controls preload="none"></audio><p class="muted" id="playerHint">پخش از نشانی منتشرشده توسط منبع اثر انجام می‌شود.</p></section>
+<div class="notice">آثار از منبع آرشیو دریافت می‌شوند. پخش و دسترسی به هر فایل وابسته به فعال‌بودن پیوند اصلی و مجوز انتشار آن است؛ نورالقرآن فایل‌های دیگران را بدون اجازه بازنشر یا روی سرور خود ذخیره نمی‌کند.</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let mode="newest",page=1,artistId=null,artistPage=1,searchTerm="",lastItems=[];
+const titles={newest:"تازه‌ترین آثار",popular:"محبوب‌ترین آثار",persons:"همه مداحان",videos:"نماهنگ‌ها",playlists:"فهرست‌های پخش",search:"نتایج جست‌وجو"};
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function objList(data){
+ if(Array.isArray(data))return data;
+ if(!data||typeof data!=="object")return [];
+ for(const k of ["data","items","results","audios","tracks","persons","madah","list","posts","videos","playlists","records"])if(Array.isArray(data[k]))return data[k];
+ for(const v of Object.values(data))if(Array.isArray(v))return v;
+ return [];
+}
+function val(o,keys){for(const k of keys){const v=o?.[k];if(v!==undefined&&v!==null&&String(v).trim())return v;}return ""}
+function idOf(o){return val(o,["id","uid","slug","code","person_id","track_id"])}
+function titleOf(o){return val(o,["title","name","title_fa","name_fa","caption","subject","text"])||"اثر بدون عنوان"}
+function artistOf(o){return val(o,["person","madah","artist","singer","person_name","madah_name","author","reciter","name_person"])}
+function mediaOf(o){return val(o,["audio","audio_url","file","file_url","download","download_url","url","src","link","music","voice","media_url"])}
+function isPerson(o){return !!(val(o,["person_id","madah_id"])||val(o,["full_name","person_name"])||(!mediaOf(o)&&idOf(o)&&val(o,["name","title"])))}
+function render(items,target,kind){
+ lastItems=items;
+ if(!items.length){$(target).innerHTML='<p class="muted">در این صفحه موردی دریافت نشد.</p>';return;}
+ $(target).innerHTML='<div class="grid">'+items.map((o,i)=>{
+ const id=idOf(o),title=titleOf(o),artist=artistOf(o),date=val(o,["date","created_at","published_at","year"]),media=mediaOf(o);
+ const person=isPerson(o)||kind==="persons";
+ const action=person?'data-person="'+esc(id)+'"': 'data-track="'+i+'"';
+ return '<article class="item"><span class="pill">'+(person?'مداح و ذاکر':kind==="videos"?'نماهنگ':'مداحی / اثر')+'</span><h3>'+esc(title)+'</h3>'+(artist?'<p>🎙 '+esc(artist)+'</p>':'')+(date?'<p>📅 '+esc(date)+'</p>':'')+'<div class="row">'+(person?'<button '+action+' '+(!id?'disabled':'')+'>مشاهده همه آثار</button>': '<button data-track="'+i+'">جزئیات و پخش</button>')+(media?'<button class="secondary" data-play="'+i+'">▶ پخش</button>':'')+'</div></article>';
+ }).join('')+'</div>';
+ $(target).querySelectorAll("[data-person]").forEach(b=>b.onclick=()=>loadArtist(b.dataset.person,b.closest(".item").querySelector("h3").textContent));
+ $(target).querySelectorAll("[data-track]").forEach(b=>b.onclick=()=>trackDetails(items[Number(b.dataset.track)]));
+ $(target).querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>playTrack(items[Number(b.dataset.play)]));
+}
+async function api(params){
+ const url="/api/madahan?"+new URLSearchParams(params);
+ const r=await fetch(url,{headers:{Accept:"application/json"}});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||"دریافت اطلاعات ناموفق بود");return d;
+}
+function setStatus(s){$("status").textContent=s;}
+async function loadList(){
+ artistId=null;$("artistPanel").hidden=true;$("results").parentElement.hidden=false;
+ $("sectionTitle").textContent=titles[mode]||"آرشیو مداحی";$("pageLabel").textContent="صفحه "+page;
+ $("prevBtn").disabled=page<=1;setStatus("در حال دریافت اطلاعات...");
+ try{const d=await api({action:mode,page,...(mode==="search"?{s:searchTerm}:{})});const items=objList(d);render(items,"results",mode);setStatus(d._noorWarning||("تعداد موارد این صفحه: "+items.length+(d._noorCache==="hit"?" • از حافظه موقت":"")));$("nextBtn").disabled=items.length===0;$("prevBtn").disabled=page<=1;}
+ catch(e){setStatus(e.message);$("results").innerHTML='<p class="muted">اتصال به منبع آرشیو برقرار نشد. دوباره تلاش کن.</p>';$("nextBtn").disabled=true;}
+}
+async function loadArtist(id,name){
+ artistId=id;artistPage=1;$("artistPanel").hidden=false;$("artistTitle").textContent="آثار "+name;$("artistResults").innerHTML='<p class="muted">در حال دریافت همه آثار این مداح...</p>';$("artistPanel").scrollIntoView({behavior:"smooth"});
+ await loadArtistPage();
+}
+async function loadArtistPage(){
+ $("artistPrev").disabled=artistPage<=1;
+ try{const d=await api({action:"person",id:artistId,page:artistPage});const items=objList(d);render(items,"artistResults","person-tracks");$("artistNext").disabled=items.length===0;$("artistPrev").disabled=artistPage<=1;}
+ catch(e){$("artistResults").innerHTML='<p class="status">'+esc(e.message)+'</p>';$("artistNext").disabled=true;}
+}
+async function trackDetails(o){
+ const id=idOf(o);if(!id){playTrack(o);return;}
+ try{const d=await api({action:"details",id});const list=objList(d);const detail=list[0]||d;playTrack({...o,...detail});}
+ catch(e){playTrack(o);$("playerHint").textContent=e.message+"؛ تلاش برای پخش پیوند فهرست.";
+ }
+}
+function playTrack(o){
+ const url=mediaOf(o);$("playerBox").hidden=false;$("nowPlaying").textContent=titleOf(o);
+ if(!url){$("playerHint").textContent="نشانی پخش مستقیم در داده این اثر موجود نیست؛ جزئیات منبع را بررسی کن."; $("playerBox").scrollIntoView({behavior:"smooth"});return;}
+ const full=/^https?:\/\//i.test(String(url))?String(url):"";
+ if(!full){$("playerHint").textContent="نشانی پخش قابل تشخیص نیست؛ برای حفظ امنیت فقط پیوندهای HTTPS/HTTP پخش می‌شوند.";return;}
+ const a=$("audioPlayer");a.src=full;a.load();a.play().catch(()=>{$("playerHint").textContent="پخش خودکار توسط مرورگر محدود شد؛ دکمه پخش را لمس کن.";});$("playerHint").textContent="در حال آماده‌سازی پخش آنلاین از منبع اثر.";$("playerBox").scrollIntoView({behavior:"smooth"});
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-action]");if(!b)return;mode=b.dataset.action;page=1;searchTerm="";$("searchInput").value="";$("tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));loadList();});
+$("searchBtn").onclick=()=>{const q=$("searchInput").value.trim();if(!q){$("searchInput").focus();return;}mode="search";searchTerm=q;page=1;$("tabs").querySelectorAll("button").forEach(x=>x.classList.remove("active"));$("sectionTitle").textContent="نتایج جست‌وجو: "+q;loadList();};
+$("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("searchBtn").click();});
+$("prevBtn").onclick=()=>{if(page>1){page--;loadList();}};$("nextBtn").onclick=()=>{page++;loadList();};
+$("artistPrev").onclick=()=>{if(artistPage>1){artistPage--;loadArtistPage();}};$("artistNext").onclick=()=>{artistPage++;loadArtistPage();};
+$("backBtn").onclick=()=>{$("artistPanel").hidden=true;};
+$("closePlayer").onclick=()=>{$("audioPlayer").pause();$("audioPlayer").removeAttribute("src");$("playerBox").hidden=true;};
+loadList();
+})();
+</script></body></html>
