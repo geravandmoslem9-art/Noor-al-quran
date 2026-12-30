@@ -105,8 +105,8 @@ function findTransitPath(from,to){
  lines.forEach(line=>line.stations.forEach((station,index)=>{const id=line.id+"::"+index,node={id,line,index,station};nodes.push(node);edges.set(id,[]);const key=normStation(station);if(!byStation.has(key))byStation.set(key,[]);byStation.get(key).push(node)}));
  const connect=(a,b)=>{if(!edges.get(a.id).includes(b.id))edges.get(a.id).push(b.id)};
  lines.forEach(line=>line.stations.forEach((_,i)=>{const a=nodes.find(n=>n.line.id===line.id&&n.index===i);if(i>0)connect(a,nodes.find(n=>n.line.id===line.id&&n.index===i-1));if(i<line.stations.length-1)connect(a,nodes.find(n=>n.line.id===line.id&&n.index===i+1))}));
- const brtTransfers=new Set(["پایانه آزادی","میدان آزادی","نواب","مولوی","چهارراه ولیعصر","پایانه خاوران","پایانه جنوب","پایانه علم و صنعت","آیت"]);
- byStation.forEach((group,key)=>group.forEach(a=>group.forEach(b=>{if(a.line.id!==b.line.id&&(kind!=="brt"||brtTransfers.has(key)))connect(a,b)})));
+ const interchangeKeys=new Set([...byStation.entries()].filter(([key,group])=>new Set(group.map(n=>n.line.id)).size>1).map(([key])=>key));
+ byStation.forEach((group,key)=>{if(interchangeKeys.has(key))group.forEach(a=>group.forEach(b=>{if(a.line.id!==b.line.id)connect(a,b)}))});
  const starts=byStation.get(normStation(from))||[],targets=new Set((byStation.get(normStation(to))||[]).map(n=>n.id));
  if(!starts.length||!targets.size)return null;
  const best=new Map(),prev=new Map(),queue=[];starts.forEach(n=>{best.set(n.id,{transfers:0,hops:0});prev.set(n.id,null);queue.push(n.id)});let end=null;
