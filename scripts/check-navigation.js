@@ -26,6 +26,7 @@ if(!speechSource.includes("getVoices()")||!speechSource.includes("persianVoice")
 for(const term of ["roadSafety","loadRoadSafety","speedCameraPoints",'highway\"=\"speed_camera',"maxspeed","موقعیت دوربین‌های ثبت‌شده","تابلوهای رسمی"])if(!html.includes(term))throw new Error("Road safety overlay missing "+term);
 const server=fs.readFileSync("server.js","utf8");
 if(!server.includes("photon.komoot.io/api")||!server.includes("nominatim.openstreetmap.org/search"))throw new Error("Server-side Photon/Nominatim geocoding fallback missing");
+for(const term of ["function isIranCoordinate(lat, lon)","lat >= 24 && lat <= 40 && lon >= 44 && lon <= 64","function formatIranAddress(parts, fallback = \"\")","parts?.house_number","parts?.road","parts?.neighbourhood","properties.housenumber","properties.street","display_name: item.display_name || \"\""])if(!server.includes(term))throw new Error("Iran address normalization or house/street detail missing: "+term);
 if(!server.includes('registerNavigationReportRoutes(app, messengerAuth)'))throw new Error("Navigation report routes are not registered");
 const menu=fs.readFileSync("public/index.html","utf8");
 const idxHtml=menu;
