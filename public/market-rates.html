@@ -54,8 +54,7 @@ function render(){
  shown.forEach(item=>{
   const card=document.createElement('article');card.className='rate';
   const name=document.createElement('div');name.className='name';name.textContent=names[item.symbol]||item.name;
-  const price=document.createElement('div');price.className='price';price.textContent=fmt(item.price)+' <escape>'.replace('<escape>','')+'';
-  price.textContent=fmt(item.price)+' تومان';
+  const price=document.createElement('div');price.className='price';price.textContent=fmt(item.price)+' تومان';
   const change=document.createElement('div');change.className='change '+(item.changePct>0?'up':item.changePct<0?'down':'flat');
   change.textContent=item.changePct==null?'تغییر روزانه: نامشخص':(item.changePct>0?'▲ ':item.changePct<0?'▼ ':'● ')+fmt(Math.abs(item.changePct))+'٪';
   const time=document.createElement('div');time.className='muted';time.textContent='آخرین ثبت: '+(item.updatedAt||'نامشخص')+(item.stale?' · داده قدیمی':'');
