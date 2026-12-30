@@ -18,7 +18,7 @@ assert.ok(validateNeighborhoodPost({...post,type:"unknown"}).error);
 console.log("Community food rescue and neighborhood input validation passed.");
 
 
-for(const file of ["public/kindness.html","public/neighborhood-board.html"]){
+for(const file of ["public/kindness.html","public/neighborhood-board.html","public/community-moderation.html"]){
  const html=fs.readFileSync(file,"utf8");
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
  assert.ok(scripts.length, file+" must contain working page logic");
