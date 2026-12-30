@@ -106,7 +106,7 @@ const OFF_ROUTE_METERS=65,OFF_ROUTE_READINGS_REQUIRED=3,REROUTE_COOLDOWN_MS=2000
 const transitLayer=L.layerGroup().addTo(map);
 let markers=[],userMarker=null,activeTransit={metro:true,bus:true},followUser=true,lastGpsPoint=null;
 function status(s){$("status").textContent=s}
-$("routeLock").checked=routeLocked;$("routeLock").addEventListener("change",()=>{routeLocked=$("routeLock").checked;try{localStorage.setItem("noorRouteLock",String(!routeLocked))}catch(error){}$("rerouteNow").hidden=true;reroutePrompted=false;status(routeLocked?"قفل مسیر فعال شد؛ نور بدون تأیید شما مسیر را عوض نمی‌کند.":"قفل مسیر غیرفعال شد؛ در صورت خروج از مسیر، نور می‌تواند مسیر تازه را خودکار محاسبه کند.")});
+$("routeLock").checked=routeLocked;$("routeLock").addEventListener("change",()=>{routeLocked=$("routeLock").checked;try{localStorage.setItem("noorRouteLock",String(routeLocked))}catch(error){}$("rerouteNow").hidden=true;reroutePrompted=false;status(routeLocked?"قفل مسیر فعال شد؛ نور بدون تأیید شما مسیر را عوض نمی‌کند.":"قفل مسیر غیرفعال شد؛ در صورت خروج از مسیر، نور می‌تواند مسیر تازه را خودکار محاسبه کند.")});
 $("rerouteNow").addEventListener("click",()=>{if(!activeDestination||!lastGpsPoint)return;reroutePrompted=false;$("rerouteNow").hidden=true;rerouteInProgress=true;$("from").value=lastGpsPoint.lat.toFixed(6)+","+lastGpsPoint.lon.toFixed(6);$("to").value=activeDestination.name||$("to").value;status("درخواست شما ثبت شد؛ در حال محاسبه مسیر جایگزین…");$("route").click()});
 function distanceToRouteMeters(point,coords){
  const cos=Math.cos(point.lat*Math.PI/180);let best=Infinity;
