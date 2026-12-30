@@ -425,6 +425,7 @@ function refreshPersianSpeechVoice(){
 if("speechSynthesis" in window){refreshPersianSpeechVoice();window.speechSynthesis.addEventListener?.("voiceschanged",refreshPersianSpeechVoice);setTimeout(refreshPersianSpeechVoice,500);}
 function clearSpeechQueue(){
  speechQueue.length=0;speechQueueBusy=false;
+ if(speechWatchdogTimer!==null){clearTimeout(speechWatchdogTimer);speechWatchdogTimer=null}
  if("speechSynthesis" in window)window.speechSynthesis.cancel();
 }
 let speechWatchdogTimer=null;
