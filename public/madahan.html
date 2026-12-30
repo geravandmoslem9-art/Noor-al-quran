@@ -50,17 +50,20 @@ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function objList(data){
  if(Array.isArray(data))return data;
  if(!data||typeof data!=="object")return [];
- for(const k of ["data","items","results","audios","tracks","persons","madah","list","posts","videos","playlists","records"])if(Array.isArray(data[k]))return data[k];
+ const keys=["data","items","results","audios","tracks","persons","madah","list","posts","videos","playlists","records","content","entries"];
+ for(const k of keys)if(Array.isArray(data[k]))return data[k];
+ for(const k of keys){const nested=data[k];if(nested&&typeof nested==="object"){const found=objList(nested);if(found.length)return found;}}
  for(const v of Object.values(data))if(Array.isArray(v))return v;
+ for(const v of Object.values(data))if(v&&typeof v==="object"){const found=objList(v);if(found.length)return found;}
  return [];
 }
 function val(o,keys){for(const k of keys){const v=o?.[k];if(v!==undefined&&v!==null&&String(v).trim())return v;}return ""}
 function latinDigits(value){return String(value??"").replace(/[۰-۹٠-٩]/g,ch=>"۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(ch)>=0?String("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(ch)%10):ch);}
-function idOf(o){return val(o,["id","uid","slug","code","person_id","track_id"])}
-function titleOf(o){return val(o,["title","name","title_fa","name_fa","caption","subject","text"])||"اثر بدون عنوان"}
-function artistOf(o){return val(o,["person","madah","artist","singer","person_name","madah_name","author","reciter","name_person"])}
-function mediaOf(o){return val(o,["audio","audio_url","file","file_url","download","download_url","url","src","link","music","voice","media_url"])}
-function isPerson(o){return !!(val(o,["person_id","madah_id"])||val(o,["full_name","person_name"])||(!mediaOf(o)&&idOf(o)&&val(o,["name","title"])))}
+function idOf(o){return val(o,["id","uid","slug","code","person_id","madah_id","track_id","personId","artist_id"])}
+function titleOf(o){return val(o,["title","name","title_fa","name_fa","caption","subject","text","full_name","display_name","person_name"])||"اثر بدون عنوان"}
+function artistOf(o){const p=val(o,["person","madah","artist","singer","person_name","madah_name","author","reciter","name_person"]);return p&&typeof p==="object"?titleOf(p):p}
+function mediaOf(o){const v=val(o,["audio","audio_url","file","file_url","download","download_url","url","src","link","music","voice","media_url","audio_link","stream_url"]);return v&&typeof v==="object"?val(v,["url","src","file","link"]):v}
+function isPerson(o){return !!(val(o,["person_id","madah_id","full_name","person_name","artist_id","personId"])||(!mediaOf(o)&&idOf(o)&&val(o,["name","title","display_name"])))}
 function render(items,target,kind){
  lastItems=items;
  if(!items.length){$(target).innerHTML='<p class="muted">در این صفحه موردی دریافت نشد.</p>';return;}
@@ -93,11 +96,16 @@ async function loadArtist(id,name){
 }
 function showArtistItems(){
  const filtered=artistYear?artistItems.filter(o=>latinDigits(val(o,["year","date","created_at","published_at","release_date"])).includes(artistYear)):artistItems;
- render(filtered,"artistResults","person-tracks");
- $("artistPageCount").textContent="نمایش "+filtered.length+" اثر در این صفحه";
+ const pageSize=20,totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));
+ if(artistPage>totalPages)artistPage=totalPages;
+ const visible=filtered.slice((artistPage-1)*pageSize,artistPage*pageSize);
+ render(visible,"artistResults","person-tracks");
+ $("artistPageCount").textContent=filtered.length.toLocaleString("fa-IR")+" اثر • صفحه "+artistPage.toLocaleString("fa-IR")+" از "+totalPages.toLocaleString("fa-IR");
+ $("artistPrev").disabled=artistPage<=1;
+ $("artistNext").disabled=artistPage>=totalPages;
 }
 function artistMetaValue(obj,keys){
- for(const source of [obj,obj?.person,obj?.profile,obj?.artist,obj?.data]){
+ for(const source of [obj,obj?.person,obj?.profile,obj?.artist,obj?.data,obj?.meta]){
   const value=val(source,keys);if(value!==""&&value!==null)return value;
  }
  return "";
@@ -105,18 +113,19 @@ function artistMetaValue(obj,keys){
 async function loadArtistPage(){
  $("artistPrev").disabled=artistPage<=1;
  try{
-  const d=await api({action:"person",id:artistId,page:artistPage});
+  // The documented person endpoint accepts an ID, not a page number.
+  // Fetch the complete artist archive once, then paginate locally.
+  const d=await api({action:"person",id:artistId});
   artistItems=objList(d);
-  const meta=d?.person||d?.profile||d?.artist||d;
+  const meta=d?.person||d?.profile||d?.artist||d?.meta||d;
   const total=artistMetaValue(meta,["total","total_count","audios_count","audio_count","tracks_count","count","works_count"]);
   const views=artistMetaValue(meta,["views","total_views","visit","visits","views_count","total_visit"]);
   const bio=artistMetaValue(meta,["description","bio","about","summary"]);
-  $("artistCount").textContent=total!==""?String(total):"در منبع ثبت نشده";
+  $("artistCount").textContent=total!==""?String(total):artistItems.length?artistItems.length.toLocaleString("fa-IR"):"در منبع ثبت نشده";
   $("artistViews").textContent=views!==""?String(views):"در منبع ثبت نشده";
-  $("artistBio").textContent=bio||"آرشیو آثار این مداح از منبع کآشوب دریافت می‌شود.";
-  showArtistItems();
-  $("artistNext").disabled=artistItems.length===0;
-  $("artistPrev").disabled=artistPage<=1;
+  $("artistBio").textContent=bio||"آرشیو آثار منتشرشده این ذاکر از منبع دریافت می‌شود.";
+  artistPage=1;showArtistItems();
+  if(!artistItems.length)$("artistResults").innerHTML='<p class="muted">منبع برای این مداح هنوز اثری برنگردانده است.</p>';
  }catch(e){$("artistResults").innerHTML='<p class="status">'+esc(e.message)+'</p>';$("artistNext").disabled=true;}
 }
 async function trackDetails(o){
@@ -136,9 +145,9 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-act
 $("searchBtn").onclick=()=>{const q=$("searchInput").value.trim();if(!q){$("searchInput").focus();return;}mode="search";searchTerm=q;page=1;$("tabs").querySelectorAll("button").forEach(x=>x.classList.remove("active"));$("sectionTitle").textContent="نتایج جست‌وجو: "+q;loadList();};
 $("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("searchBtn").click();});
 $("prevBtn").onclick=()=>{if(page>1){page--;loadList();}};$("nextBtn").onclick=()=>{page++;loadList();};
-$("artistPrev").onclick=()=>{if(artistPage>1){artistPage--;loadArtistPage();}};
-$("artistNext").onclick=()=>{artistPage++;loadArtistPage();};
-$("yearFilters").addEventListener("click",e=>{const b=e.target.closest("button[data-year]");if(!b)return;artistYear=b.dataset.year;$("yearFilters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));showArtistItems();});
+$("artistPrev").onclick=()=>{if(artistPage>1){artistPage--;showArtistItems();}};
+$("artistNext").onclick=()=>{artistPage++;showArtistItems();};
+$("yearFilters").addEventListener("click",e=>{const b=e.target.closest("button[data-year]");if(!b)return;artistYear=b.dataset.year;artistPage=1;$("yearFilters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));showArtistItems();});
 $("playAllBtn").onclick=()=>{artistQueue=artistItems.filter(o=>!!mediaOf(o));artistQueueIndex=0;if(!artistQueue.length){$("playerBox").hidden=false;$("playerHint").textContent="برای آثار این صفحه پیوند پخش مستقیم دریافت نشده است.";return;}playTrack(artistQueue[0]);};
 $("backBtn").onclick=()=>{$("artistPanel").hidden=true;};
 $("audioPlayer").addEventListener("ended",()=>{if(artistQueue.length&&artistQueueIndex<artistQueue.length-1){artistQueueIndex++;playTrack(artistQueue[artistQueueIndex]);}});
