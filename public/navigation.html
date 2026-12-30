@@ -195,6 +195,23 @@ function smoothGpsPoint(raw,accuracy){
 }
 function bearingBetween(a,b){const rad=Math.PI/180,lat1=a.lat*rad,lat2=b.lat*rad,dlon=(b.lon-a.lon)*rad,y=Math.sin(dlon)*Math.cos(lat2),x=Math.cos(lat1)*Math.sin(lat2)-Math.sin(lat1)*Math.cos(lat2)*Math.cos(dlon);return (Math.atan2(y,x)/rad+360)%360}
 function rotateCarMarker(degrees){const element=userMarker?.getElement()?.querySelector(".noor-car-arrow");if(element&&Number.isFinite(degrees))element.style.transform="rotate("+degrees+"deg)"}
+let markerAnimationFrame=null,lastMarkerFixAt=0;
+function animateCarMarker(target,fixTimestamp){
+ if(!userMarker)return;
+ const start=userMarker.getLatLng(),end=L.latLng(target.lat,target.lon);
+ if(markerAnimationFrame!==null)cancelAnimationFrame(markerAnimationFrame);
+ const duration=Math.max(180,Math.min(1100,lastMarkerFixAt?fixTimestamp-lastMarkerFixAt:650));
+ lastMarkerFixAt=fixTimestamp;
+ const distance=start.distanceTo(end);
+ if(!Number.isFinite(distance)||distance<0.7){userMarker.setLatLng(end);return}
+ const started=performance.now();
+ const frame=stamp=>{
+  const t=Math.min(1,(stamp-started)/duration),eased=t*t*(3-2*t);
+  if(userMarker)userMarker.setLatLng([start.lat+(end.lat-start.lat)*eased,start.lng+(end.lng-start.lng)*eased]);
+  if(t<1)markerAnimationFrame=requestAnimationFrame(frame);else markerAnimationFrame=null;
+ };
+ markerAnimationFrame=requestAnimationFrame(frame);
+}
 function showDriveOverlay(show){
  const panel=$("driveOverlay");if(!panel)return;
  panel.classList.toggle("active",!!show);
@@ -218,6 +235,7 @@ $("driveRecenter").addEventListener("click",()=>{
 });
 document.addEventListener("fullscreenchange",()=>setTimeout(()=>map.invalidateSize(),150));
 function stopLiveNavigation(){
+ if(markerAnimationFrame!==null){cancelAnimationFrame(markerAnimationFrame);markerAnimationFrame=null}
  showDriveOverlay(false);
  if(liveWatchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(liveWatchId);
  liveWatchId=null;
@@ -244,7 +262,7 @@ function startLiveNavigation(){
    const previousGpsPoint=lastGpsPoint;lastGpsPoint=p;
    if(!userMarker){
     userMarker=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"noor-car-marker",html:'<div class="noor-car-arrow" aria-label="جهت حرکت خودرو"></div>',iconSize:[34,42],iconAnchor:[17,21]}),zIndexOffset:1000}).addTo(map).bindPopup("موقعیت زنده شما");
-   }else userMarker.setLatLng([p.lat,p.lon]);
+   }else animateCarMarker(p,Number(position.timestamp)||Date.now());
    const gpsHeading=position.coords.heading==null?NaN:Number(position.coords.heading),movementHeading=previousGpsPoint?bearingBetween(previousGpsPoint,p):NaN;
    if(Number.isFinite(gpsHeading)&&gpsHeading>=0)rotateCarMarker(gpsHeading);
    else if(Number.isFinite(movementHeading)&&Math.hypot((p.lat-previousGpsPoint.lat)*110540,(p.lon-previousGpsPoint.lon)*111320*Math.cos(p.lat*Math.PI/180))>3)rotateCarMarker(movementHeading);
