@@ -21,7 +21,8 @@ const OFFLINE_ASSETS = [
   { url: "/data/hadith.json", label: "بانک روایات" },
   { url: "/data/hadith-sources.json", label: "فهرست منابع روایی" },
   { url: "/data/rijal-sources.json", label: "کتابخانه منابع رجال" },
-  { url: "/data/islamic-calendar.json", label: "تقویم اسلامی و مناسبت‌ها" },\n  { url: "/data/transit-atlas.json", label: "اطلس آفلاین مترو و BRT شهرهای ایران" },
+  { url: "/data/islamic-calendar.json", label: "تقویم اسلامی و مناسبت‌ها" },
+  { url: "/data/transit-atlas.json", label: "اطلس آفلاین مترو و BRT شهرهای ایران" },
   { url: "/data/national-id-prefixes.json", label: "پیش‌شماره‌های کد ملی شهرهای ایران" },
   { url: "/data/plate-city-codes.json", label: "کد پلاک شهرها و حروف شهرستان" },
   { url: "/data/knowledge-graph.json", label: "شبکه دانش نورالقرآن" },
@@ -43,7 +44,13 @@ for (let surah = 1; surah <= 114; surah++) {
 
 self.addEventListener("message", event => {
   const message = event.data || {};
-  if (message.type === "CACHE_TRANSIT_ATLAS") {\n    event.waitUntil((async () => {\n      const cache = await caches.open(DATA_CACHE);\n      try { const response = await fetch("/data/transit-atlas.json", { cache: "no-store" }); if (response.ok) await cache.put("/data/transit-atlas.json", response.clone()); } catch (_) {}\n    })());\n  }\n  if (message.type === "CHECK_OFFLINE") {
+  if (message.type === "CACHE_TRANSIT_ATLAS") {
+    event.waitUntil((async () => {
+      const cache = await caches.open(DATA_CACHE);
+      try { const response = await fetch("/data/transit-atlas.json", { cache: "no-store" }); if (response.ok) await cache.put("/data/transit-atlas.json", response.clone()); } catch (_) {}
+    })());
+  }
+  if (message.type === "CHECK_OFFLINE") {
     event.waitUntil((async () => {
       const cache = await caches.open(DATA_CACHE);
       let saved = 0;
