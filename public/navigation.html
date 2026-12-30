@@ -9,6 +9,12 @@
 @media(max-width:760px){.nav-drive{top:10px;left:10px;right:10px;padding:12px}.nav-drive .nav-main{font-size:21px}}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px}.metro{background:#7d3c98}.bus{background:#e67e22}@media(max-width:760px){.layout{display:flex;flex-direction:column;height:auto;min-height:0}.panel{order:1;border:0}.map-wrap{order:0}#map{height:48dvh;min-height:340px}.panel{overflow:visible}.cities{grid-template-columns:repeat(4,1fr)}}
 
+
+.map-quick-search{position:absolute;z-index:700;top:14px;left:14px;right:14px;max-width:680px;margin:auto;display:flex;gap:7px;padding:8px;background:#ffffffed;border:1px solid #dce8dc;border-radius:16px;box-shadow:0 7px 24px #183e2626;backdrop-filter:blur(12px)}
+.map-quick-search input{flex:1;min-width:0;border:1px solid #dce8dc;border-radius:10px;padding:11px 12px;font:inherit;background:#fff}
+.map-quick-search button{white-space:nowrap;padding:9px 13px}
+@media(max-width:760px){.map-quick-search{top:68px;left:9px;right:9px;max-width:none;padding:6px;border-radius:14px}.map-quick-search input{font-size:13px;padding:10px 8px}.map-quick-search button{font-size:12px;padding:8px 10px}}
+
 /* Noor Navigator: polished desktop panel and mobile bottom-sheet map */
 body{background:#edf2ed;color:#17382b}
 header{background:linear-gradient(115deg,#102d25,#176344 62%,#24734e);box-shadow:0 3px 18px #102d2522}
@@ -99,7 +105,14 @@ button:hover:not(:disabled){filter:brightness(1.04);box-shadow:0 4px 12px #174b3
  <div class="actions"><button id="submitReport" type="button">ثبت گزارش</button><button id="refreshReports" type="button" class="alt">به‌روزرسانی گزارش‌ها</button></div>
  <div id="reportStatus" class="status" role="status" aria-live="polite">برای ثبت و تأیید گزارش باید وارد پیام‌رسان شوید. <a href="/messenger.html">ورود به پیام‌رسان</a></div>
  <div id="myPendingReports" class="notice"></div>
-</section></div></aside><main class="map-wrap"><div id="map" aria-label="نقشه ایران"></div>
+</section></div></aside><main class="map-wrap">
+<div class="map-quick-search" role="search">
+ <input id="quickPlace" type="search" placeholder="کجا می‌خواهی بروی؟ نام مکان یا نشانی را بنویس" aria-label="جست‌وجوی سریع مکان">
+ <button id="quickFind" type="button">جست‌وجو</button>
+ <button id="quickRoute" type="button" class="alt">مسیریابی</button>
+ <button id="quickLocate" type="button" class="alt" aria-label="موقعیت من">◎</button>
+</div>
+<div id="map" aria-label="نقشه ایران"></div>
 <section id="driveOverlay" class="nav-drive" aria-live="assertive">
  <div class="muted" style="color:#c5ded0">راهنمای رانندگی نور</div>
  <div id="driveInstruction" class="nav-main">برای شروع، مسیر را محاسبه کنید</div>
@@ -258,6 +271,29 @@ function startLiveNavigation(){
  }
 }
 function clearRoute(){exitDriveFocus();stopLiveNavigation();lastGpsPoint=null;$("driveProgressBar").style.width="0%";$("driveProgressLabel").textContent="پیشرفت مسیر: —";activeDestination=null;spokenManeuvers.clear();currentRouteProgress=0;$("liveSpeed").textContent="—";$("gpsAccuracy").textContent="—";$("nextManeuverDistance").textContent="—";$("nextManeuverText").textContent="پس از محاسبه مسیر، راهنمای پیچ‌ها در این قسمت نمایش داده می‌شود.";$("steps").textContent="";$("routeOptions").textContent="";routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;routeChoices=[];routeHazards=[];selectedRoute=0;recommendedRoute=0;voiceIndex=0;$("speakAll").disabled=true;$("startLiveNav").disabled=true;if("speechSynthesis" in window)window.speechSynthesis.cancel()}
+
+let quickSearchMarker=null;
+async function runQuickPlaceSearch(){
+ const query=$("quickPlace").value.trim();if(!query){status("نام مکان یا نشانی را وارد کنید.");return}
+ $("quickFind").disabled=true;
+ try{
+  const place=await geocode(query,"مکان");
+  if(quickSearchMarker)map.removeLayer(quickSearchMarker);
+  quickSearchMarker=L.marker([place.lat,place.lon]).addTo(map).bindPopup(place.name||query).openPopup();
+  map.setView([place.lat,place.lon],16,{animate:true});
+  status("مکان پیدا شد: "+(place.name||query));
+ }catch(error){status(error.message)}
+ finally{$("quickFind").disabled=false}
+}
+$("quickFind").addEventListener("click",runQuickPlaceSearch);
+$("quickPlace").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();runQuickPlaceSearch()}});
+$("quickRoute").addEventListener("click",()=>{
+ const value=$("quickPlace").value.trim();if(value)$("to").value=value;
+ routePanel.classList.remove("mobile-collapsed");panelHandle.setAttribute("aria-expanded","true");panelHandle.textContent="⌄　جمع کردن پنل مسیر";
+ $("to").focus();setTimeout(()=>map.invalidateSize(),180);
+});
+$("quickLocate").addEventListener("click",()=>$("locate").click());
+
 function cityChange(){const a=$("city").value.split(",").map(Number);map.setView([a[0],a[1]],a[2]);status(a[2]===5?"نمای کلی ایران؛ برای مسیریابی هر شهر یا نشانی را در مبدأ و مقصد بنویسید.":"محدوده نقشه تغییر کرد. برای مسیریابی می‌توانید هر نشانی در ایران را وارد کنید.");}
 $("city").addEventListener("change",cityChange);
 async function geocode(q,label="مکان"){
