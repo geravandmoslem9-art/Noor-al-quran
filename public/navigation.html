@@ -323,28 +323,52 @@ async function geocode(q,label="مکان"){
 }
 function markerAt(p,label){const m=L.marker([p.lat,p.lon]).addTo(map).bindPopup(label);markers.push(m);return m}
 $("find").addEventListener("click",async()=>{const q=$("search").value.trim();if(!q)return;status("در حال جست‌وجوی مکان…");try{const p=await geocode(q,"جست‌وجو");map.setView([p.lat,p.lon],16);markerAt(p,p.name||q).openPopup();status("مکان پیدا شد: "+(p.name||q))}catch(e){status(e.message)}});
-async function locateUserNow(){
- if(!navigator.geolocation){status("این مرورگر قابلیت GPS را ارائه نمی‌کند. سایت را با Chrome به‌روز باز کنید.");return}
- if(!window.isSecureContext){status("GPS فقط در اتصال امن HTTPS فعال می‌شود.");return}
- $("locate").disabled=true;$("quickLocate").disabled=true;
- status("در حال دریافت موقعیت دقیق… اگر پیام مجوز آمد، گزینه «هنگام استفاده از برنامه» را انتخاب کنید و مکان‌یابی دقیق را روشن کنید.");
- const onSuccess=pos=>{
-  const p={lat:pos.coords.latitude,lon:pos.coords.longitude},accuracy=Math.round(pos.coords.accuracy||0);
+let gpsRequestInProgress=false;
+function locateUserNow(){
+ if(gpsRequestInProgress)return;
+ if(!navigator.geolocation){status("موقعیت‌یابی در این مرورگر پشتیبانی نمی‌شود.");return}
+ if(!window.isSecureContext){status("برای دریافت موقعیت، سایت را با HTTPS باز کنید.");return}
+ gpsRequestInProgress=true;
+ $("locate").disabled=true;
+ const quick=$("quickLocate");if(quick)quick.disabled=true;
+ status("در حال دریافت موقعیت شما…");
+ const finish=()=>{
+  gpsRequestInProgress=false;$("locate").disabled=false;
+  if(quick)quick.disabled=false;
+ };
+ const success=pos=>{
+  const p={lat:pos.coords.latitude,lon:pos.coords.longitude};
+  const accuracy=Math.round(pos.coords.accuracy||0);
+  if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)){finish();status("مختصات GPS معتبر نیست؛ دوباره تلاش کنید.");return}
   if(userMarker)map.removeLayer(userMarker);
   userMarker=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"noor-car-marker",html:'<div class="noor-car-arrow" aria-label="موقعیت شما"></div>',iconSize:[34,42],iconAnchor:[17,21]}),zIndexOffset:1000}).addTo(map).bindPopup("موقعیت فعلی شما · دقت "+accuracy+" متر").openPopup();
-  map.setView([p.lat,p.lon],17,{animate:true});$("from").value=p.lat.toFixed(6)+","+p.lon.toFixed(6);
-  $("gpsAccuracy").textContent=accuracy+" متر";status("موقعیت شما دریافت شد. دقت GPS حدود "+accuracy+" متر است و مبدأ روی موقعیت فعلی تنظیم شد.");
+  map.setView([p.lat,p.lon],17,{animate:true});
+  $("from").value=p.lat.toFixed(6)+","+p.lon.toFixed(6);
+  $("gpsAccuracy").textContent=accuracy+" متر";
+  status("موقعیت دریافت شد. دقت GPS حدود "+accuracy+" متر است و مبدأ روی موقعیت فعلی تنظیم شد.");
+  finish();
  };
- const onError=e=>{
-  const messages={1:"دسترسی مکان برای نور رد شده است. در تنظیمات گوشی ← برنامه‌ها ← Chrome یا نور ← مجوزها ← مکان، دسترسی را هنگام استفاده فعال کنید.",2:"گوشی موقعیت را پیدا نکرد. مکان‌یابی و Google Location Accuracy را روشن کنید؛ کنار پنجره یا فضای باز دوباره امتحان کنید.",3:"GPS هنوز پاسخ نداده است. چند لحظه بعد دوباره تلاش کنید و حالت مکان‌یابی دقیق را روشن نگه دارید."};
-  status(messages[e.code]||("خطای GPS: "+(e.message||"نامشخص")));
+ const fail=e=>{
+  if((e.code===2||e.code===3)&&!window.__noorGpsFallback){
+   window.__noorGpsFallback=true;
+   status("دریافت مستقیم GPS طول کشید؛ در حال امتحان روش جایگزین مکان‌یابی…");
+   try{navigator.geolocation.getCurrentPosition(success,finalFail,{enableHighAccuracy:false,maximumAge:120000,timeout:25000});return}
+   catch(error){finalFail(error)}
+  }else finalFail(e);
  };
- try{navigator.geolocation.getCurrentPosition(onSuccess,onError,{enableHighAccuracy:true,maximumAge:0,timeout:45000})}
- catch(e){status("امکان درخواست GPS وجود ندارد: "+e.message)}
- finally{setTimeout(()=>{$("locate").disabled=false;$("quickLocate").disabled=false},1200)}
+ const finalFail=e=>{
+  const messages={1:"دسترسی مکان برای نور رد شده است. مجوز Location را برای Chrome یا برنامه نور هنگام استفاده فعال کنید.",2:"گوشی موقعیت را پیدا نکرد. مکان‌یابی دقیق و خدمات مکان Google را روشن کنید و کنار پنجره یا فضای باز دوباره امتحان کنید.",3:"زمان دریافت موقعیت تمام شد. چند لحظه بعد دوباره تلاش کنید."};
+  status(messages[e.code]||("دریافت موقعیت ناموفق بود: "+(e.message||"خطای ناشناخته")));
+  finish();
+ };
+ window.__noorGpsFallback=false;
+ try{
+  // Preserve the previously working browser request as the primary path.
+  navigator.geolocation.getCurrentPosition(success,fail,{enableHighAccuracy:true,timeout:12000});
+ }catch(error){finalFail(error)}
 }
 $("locate").addEventListener("click",locateUserNow);
-$("quickLocate").addEventListener("click",locateUserNow);
+if($("quickLocate"))$("quickLocate").addEventListener("click",locateUserNow);
 function persianInstruction(m){
  const actions={1:"حرکت را آغاز کنید",2:"از سمت راست حرکت را آغاز کنید",3:"از سمت چپ حرکت را آغاز کنید",4:"به مقصد رسیدید",5:"به مقصد، در سمت راست رسیدید",6:"به مقصد، در سمت چپ رسیدید",7:"وارد مسیر جدید شوید",8:"به مسیر ادامه دهید",9:"کمی به راست متمایل شوید",10:"به راست بپیچید",11:"به‌شدت به راست بپیچید",12:"دور بزنید و به راست برگردید",13:"دور بزنید و به چپ برگردید",14:"به‌شدت به چپ بپیچید",15:"به چپ بپیچید",16:"کمی به چپ متمایل شوید",17:"از رمپ مستقیم بروید",18:"از رمپ سمت راست بروید",19:"از رمپ سمت چپ بروید",20:"از خروجی سمت راست خارج شوید",21:"از خروجی سمت چپ خارج شوید",22:"مستقیم ادامه دهید",23:"در سمت راست مسیر بمانید",24:"در سمت چپ مسیر بمانید",25:"به مسیر ادغام شوید",26:"وارد میدان شوید",27:"از میدان خارج شوید",28:"وارد مسیر کشتی شوید",29:"از مسیر کشتی خارج شوید"};
  let text=actions[m.type]||"به مسیر ادامه دهید";const distance=Number(m.length||0);
