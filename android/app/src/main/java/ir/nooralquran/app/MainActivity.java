@@ -16,6 +16,7 @@ import android.os.Environment;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.DownloadListener;
 import android.webkit.SafeBrowsingResponse;
 import android.webkit.ServiceWorkerController;
@@ -43,6 +44,9 @@ public class MainActivity extends Activity {
     private TextView errorText;
     private static final int REQUEST_PRAYER_NOTIFICATIONS = 7412;
     private static final int REQUEST_ADHAN_AUDIO = 7413;
+    private static final int REQUEST_LOCATION = 7414;
+    private String pendingGeoOrigin;
+    private GeolocationPermissions.Callback pendingGeoCallback;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -99,6 +103,7 @@ public class MainActivity extends Activity {
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setGeolocationEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
@@ -121,6 +126,25 @@ public class MainActivity extends Activity {
         container.addView(progress, progressParams);
 
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                Uri requested = Uri.parse(origin);
+                if (!"https".equalsIgnoreCase(requested.getScheme()) || !HOST.equalsIgnoreCase(requested.getHost())) {
+                    callback.invoke(origin, false, false);
+                    return;
+                }
+                boolean fine = checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") == PackageManager.PERMISSION_GRANTED;
+                boolean coarse = checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") == PackageManager.PERMISSION_GRANTED;
+                if (fine || coarse) {
+                    callback.invoke(origin, true, false);
+                    return;
+                }
+                pendingGeoOrigin = origin;
+                pendingGeoCallback = callback;
+                requestPermissions(new String[]{
+                    "android.permission.ACCESS_FINE_LOCATION",
+                    "android.permission.ACCESS_COARSE_LOCATION"
+                }, REQUEST_LOCATION);
+            }
             @Override public void onProgressChanged(WebView view, int value) {
                 progress.setProgress(value);
                 progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
@@ -160,6 +184,18 @@ public class MainActivity extends Activity {
         webView.loadUrl(HOME);
     }
 
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_LOCATION && pendingGeoCallback != null) {
+            boolean granted = checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") == PackageManager.PERMISSION_GRANTED;
+            pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+            Toast.makeText(this, granted ? "دسترسی مکان برای مسیریاب نور فعال شد." : "برای مسیریابی زنده باید اجازه مکان را فعال کنید.", Toast.LENGTH_LONG).show();
+        }
+    }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
