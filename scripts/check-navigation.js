@@ -92,4 +92,5 @@ for(const page of ["translation.html","assistant.html"]){
  if(!source.includes("file.size>12*1024*1024"))throw new Error(page+" does not enforce 12 MB client upload limit");
 }
 if(!sw.includes('"/research-workbench.html"')||!sw.includes("noor-shell-v116"))throw new Error("Research workbench offline shell cache missing");
+for(const term of ["routeLock","noorRouteLock","routeLocked=true","قفل مسیر انتخابی؛ تغییر مسیر فقط با تأیید من","rerouteNow","reroutePrompted","مسیر فعلی حفظ شد؛ برای محاسبه مسیر جایگزین","String(routeLocked)"])if(!html.includes(term))throw new Error("User-controlled route lock/approval missing "+term);
 console.log("Navigation features, reports API, live rerouting/guidance, road-safety overlay, and expanded city-code data validated.");
