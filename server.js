@@ -210,6 +210,10 @@ app.get("/api/madahan", async (req, res) => {
     if (Buffer.byteLength(raw, "utf8") > 8 * 1024 * 1024) throw new Error("پاسخ آرشیو بیش از اندازه بزرگ است.");
     let data;
     try { data = JSON.parse(raw); } catch { throw new Error("پاسخ منبع آرشیو JSON معتبر نیست."); }
+    // Preserve array responses: spreading an array into an object loses the
+    // list shape and makes the client render an empty catalogue.
+    if (Array.isArray(data)) data = { items: data };
+    if (!data || typeof data !== "object") throw new Error("ساختار پاسخ آرشیو معتبر نیست.");
     kashoobCache.set(key, { data, at: Date.now() });
     res.set("Cache-Control", "public, max-age=60");
     return res.json({ ...data, _noorCache: "fresh" });
