@@ -188,6 +188,7 @@ const messengerAuth = require("./lib/messenger-auth").registerMessengerAuth(app,
 require("./lib/messenger-chat").registerMessengerChat(app, DATA_ROOT, messengerAuth);
 require("./lib/financial-services").registerFinancialServiceRoutes(app, messengerAuth);
 require("./lib/navigation-reports").registerNavigationReportRoutes(app, messengerAuth);
+require("./lib/community-services").registerCommunityRoutes(app, DATA_ROOT, messengerAuth);
 
 // Mafatih al-Janan corpus: Arabic text with the published Persian translation blocks.
 // Source project is Apache-2.0 licensed; the upstream corpus credits Ustad Hossein Ansarian.
