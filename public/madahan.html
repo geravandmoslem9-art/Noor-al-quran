@@ -14,7 +14,7 @@ input,select,button{font:inherit;border-radius:10px;padding:10px;border:1px soli
 #results{min-height:120px}.status{background:#f7f9f3;border:1px solid #e5ecdf;border-radius:10px;padding:10px;font-size:13px;margin:8px 0}
 #playerBox{position:sticky;bottom:8px;z-index:5;background:#fff;border:1px solid #d8e5d7;box-shadow:0 5px 25px #102b2522;border-radius:14px;padding:12px;margin:12px 0}
 audio{width:100%;margin-top:6px}a{color:#24513e} .pager{display:flex;justify-content:center;gap:8px;margin:15px}
-.notice{background:#fff9ed;border:1px solid #eadfc5;border-radius:12px;padding:12px;color:#6c5932;font-size:12px}
+.artist-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.artist-stat{background:#f5f8f2;border:1px solid #e1e9dd;border-radius:12px;padding:10px;text-align:center}.artist-stat strong{display:block;font-size:20px;color:#174b37}.year-filters{display:flex;gap:7px;overflow:auto;padding:8px 0}.year-filters button{white-space:nowrap}.year-filters button.active{background:#8b7040}.artist-actions{margin:8px 0}.notice{background:#fff9ed;border:1px solid #eadfc5;border-radius:12px;padding:12px;color:#6c5932;font-size:12px}
 @media(max-width:600px){main{padding:9px}.panel{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item{padding:9px}.item h3{font-size:13px}input#searchInput{width:100%}}
 </style></head>
 <body>
@@ -29,14 +29,22 @@ audio{width:100%;margin-top:6px}a{color:#24513e} .pager{display:flex;justify-con
 </div>
 </section>
 <section class="panel"><div class="row" style="justify-content:space-between"><h2 id="sectionTitle">تازه‌ترین آثار</h2><span class="pill" id="pageLabel">صفحه ۱</span></div><div id="status" class="status" role="status">در حال دریافت آرشیو...</div><div id="results"></div><div class="pager"><button class="secondary" id="prevBtn" disabled>صفحه قبل</button><button id="nextBtn">صفحه بعد</button></div></section>
-<section class="panel" id="artistPanel" hidden><div class="row" style="justify-content:space-between"><h2 id="artistTitle">آثار مداح</h2><button class="secondary" id="backBtn">بازگشت به فهرست</button></div><div id="artistResults"></div><div class="pager"><button class="secondary" id="artistPrev" disabled>صفحه قبل</button><button id="artistNext">صفحه بعد</button></div></section>
+<section class="panel" id="artistPanel" hidden>
+<div class="row" style="justify-content:space-between"><h2 id="artistTitle">صفحه اختصاصی مداح</h2><button class="secondary" id="backBtn">بازگشت به فهرست</button></div>
+<div id="artistBio" class="muted">اطلاعات و آثار منتشرشده این ذاکر</div>
+<div class="artist-stats"><div class="artist-stat"><strong id="artistCount">—</strong><span>مجموع آثار ثبت‌شده</span></div><div class="artist-stat"><strong id="artistViews">—</strong><span>مجموع بازدید</span></div></div>
+<div class="row artist-actions"><button id="playAllBtn">▶ پخش همه آثار این صفحه</button><span class="muted" id="artistPageCount"></span></div>
+<div class="year-filters" id="yearFilters"><button class="secondary active" data-year="">همه سال‌ها</button><button class="secondary" data-year="1405">۱۴۰۵</button><button class="secondary" data-year="1404">۱۴۰۴</button><button class="secondary" data-year="1403">۱۴۰۳</button><button class="secondary" data-year="1402">۱۴۰۲</button><button class="secondary" data-year="1401">۱۴۰۱</button><button class="secondary" data-year="1400">۱۴۰۰</button><button class="secondary" data-year="1399">۱۳۹۹</button></div>
+<div id="artistResults"></div><div class="pager"><button class="secondary" id="artistPrev" disabled>صفحه قبل</button><button id="artistNext">صفحه بعد</button></div>
+<p class="muted">فیلتر سال روی اطلاعات تاریخ‌دار دریافتی اعمال می‌شود. تعداد کل و بازدید فقط در صورت ارائه از سوی منبع نمایش داده می‌شود.</p>
+</section>
 <section class="panel" id="playerBox" hidden><div class="row" style="justify-content:space-between"><strong id="nowPlaying">در حال پخش</strong><button class="secondary" id="closePlayer">بستن پخش‌کننده</button></div><audio id="audioPlayer" controls preload="none"></audio><p class="muted" id="playerHint">پخش از نشانی منتشرشده توسط منبع اثر انجام می‌شود.</p></section>
 <div class="notice">آثار از منبع آرشیو دریافت می‌شوند. پخش و دسترسی به هر فایل وابسته به فعال‌بودن پیوند اصلی و مجوز انتشار آن است؛ نورالقرآن فایل‌های دیگران را بدون اجازه بازنشر یا روی سرور خود ذخیره نمی‌کند.</div>
 </main>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-let mode="newest",page=1,artistId=null,artistPage=1,searchTerm="",lastItems=[];
+let mode="newest",page=1,artistId=null,artistPage=1,searchTerm="",lastItems=[],artistItems=[],artistYear="",artistQueue=[],artistQueueIndex=0;
 const titles={newest:"تازه‌ترین آثار",popular:"محبوب‌ترین آثار",persons:"همه مداحان",videos:"نماهنگ‌ها",playlists:"فهرست‌های پخش",search:"نتایج جست‌وجو"};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function objList(data){
@@ -82,10 +90,33 @@ async function loadArtist(id,name){
  artistId=id;artistPage=1;$("artistPanel").hidden=false;$("artistTitle").textContent="آثار "+name;$("artistResults").innerHTML='<p class="muted">در حال دریافت همه آثار این مداح...</p>';$("artistPanel").scrollIntoView({behavior:"smooth"});
  await loadArtistPage();
 }
+function showArtistItems(){
+ const filtered=artistYear?artistItems.filter(o=>String(val(o,["year","date","created_at","published_at","release_date"])).includes(artistYear)):artistItems;
+ render(filtered,"artistResults","person-tracks");
+ $("artistPageCount").textContent="نمایش "+filtered.length+" اثر در این صفحه";
+}
+function artistMetaValue(obj,keys){
+ for(const source of [obj,obj?.person,obj?.profile,obj?.artist,obj?.data]){
+  const value=val(source,keys);if(value!==""&&value!==null)return value;
+ }
+ return "";
+}
 async function loadArtistPage(){
  $("artistPrev").disabled=artistPage<=1;
- try{const d=await api({action:"person",id:artistId,page:artistPage});const items=objList(d);render(items,"artistResults","person-tracks");$("artistNext").disabled=items.length===0;$("artistPrev").disabled=artistPage<=1;}
- catch(e){$("artistResults").innerHTML='<p class="status">'+esc(e.message)+'</p>';$("artistNext").disabled=true;}
+ try{
+  const d=await api({action:"person",id:artistId,page:artistPage});
+  artistItems=objList(d);
+  const meta=d?.person||d?.profile||d?.artist||d;
+  const total=artistMetaValue(meta,["total","total_count","audios_count","audio_count","tracks_count","count","works_count"]);
+  const views=artistMetaValue(meta,["views","total_views","visit","visits","views_count","total_visit"]);
+  const bio=artistMetaValue(meta,["description","bio","about","summary"]);
+  $("artistCount").textContent=total!==""?String(total):"در منبع ثبت نشده";
+  $("artistViews").textContent=views!==""?String(views):"در منبع ثبت نشده";
+  $("artistBio").textContent=bio||"آرشیو آثار این مداح از منبع کآشوب دریافت می‌شود.";
+  showArtistItems();
+  $("artistNext").disabled=artistItems.length===0;
+  $("artistPrev").disabled=artistPage<=1;
+ }catch(e){$("artistResults").innerHTML='<p class="status">'+esc(e.message)+'</p>';$("artistNext").disabled=true;}
 }
 async function trackDetails(o){
  const id=idOf(o);if(!id){playTrack(o);return;}
@@ -104,9 +135,13 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-act
 $("searchBtn").onclick=()=>{const q=$("searchInput").value.trim();if(!q){$("searchInput").focus();return;}mode="search";searchTerm=q;page=1;$("tabs").querySelectorAll("button").forEach(x=>x.classList.remove("active"));$("sectionTitle").textContent="نتایج جست‌وجو: "+q;loadList();};
 $("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("searchBtn").click();});
 $("prevBtn").onclick=()=>{if(page>1){page--;loadList();}};$("nextBtn").onclick=()=>{page++;loadList();};
-$("artistPrev").onclick=()=>{if(artistPage>1){artistPage--;loadArtistPage();}};$("artistNext").onclick=()=>{artistPage++;loadArtistPage();};
+$("artistPrev").onclick=()=>{if(artistPage>1){artistPage--;loadArtistPage();}};
+$("artistNext").onclick=()=>{artistPage++;loadArtistPage();};
+$("yearFilters").addEventListener("click",e=>{const b=e.target.closest("button[data-year]");if(!b)return;artistYear=b.dataset.year;$("yearFilters").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));showArtistItems();});
+$("playAllBtn").onclick=()=>{artistQueue=artistItems.filter(o=>!!mediaOf(o));artistQueueIndex=0;if(!artistQueue.length){$("playerBox").hidden=false;$("playerHint").textContent="برای آثار این صفحه پیوند پخش مستقیم دریافت نشده است.";return;}playTrack(artistQueue[0]);};
 $("backBtn").onclick=()=>{$("artistPanel").hidden=true;};
-$("closePlayer").onclick=()=>{$("audioPlayer").pause();$("audioPlayer").removeAttribute("src");$("playerBox").hidden=true;};
+$("audioPlayer").addEventListener("ended",()=>{if(artistQueue.length&&artistQueueIndex<artistQueue.length-1){artistQueueIndex++;playTrack(artistQueue[artistQueueIndex]);}});
+$("closePlayer").onclick=()=>{$("audioPlayer").pause();$("audioPlayer").removeAttribute("src");$("playerBox").hidden=true;artistQueue=[];};
 loadList();
 })();
 </script></body></html>
