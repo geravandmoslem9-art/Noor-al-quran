@@ -2614,6 +2614,18 @@ app.post("/api/navigation/route", async (req, res) => {
 
 let nextNominatimRequestAt = 0;
 let nominatimQueue = Promise.resolve();
+function isIranCoordinate(lat, lon) {
+  return Number.isFinite(lat) && Number.isFinite(lon) && lat >= 24 && lat <= 40 && lon >= 44 && lon <= 64;
+}
+function formatIranAddress(parts, fallback = "") {
+  const ordered = [
+    parts?.name, parts?.house_number, parts?.road, parts?.pedestrian,
+    parts?.neighbourhood, parts?.suburb, parts?.quarter, parts?.city,
+    parts?.town, parts?.village, parts?.county, parts?.state
+  ].filter(Boolean);
+  const unique = [...new Set(ordered.map(value => String(value).trim()).filter(Boolean))];
+  return unique.length ? unique.join("، ") : String(fallback || "");
+}
 async function searchNominatim(query) {
   const run = async () => {
     const wait = Math.max(0, nextNominatimRequestAt - Date.now());
@@ -2631,11 +2643,15 @@ async function searchNominatim(query) {
     });
     if (!response.ok) throw new Error("Nominatim HTTP " + response.status);
     const results = await response.json();
-    return (Array.isArray(results) ? results : []).map(item => ({
-      lat: Number(item.lat), lon: Number(item.lon),
-      name: item.name || item.display_name || "",
-      countrycode: String(item.address?.country_code || "ir").toLowerCase()
-    })).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon) && item.countrycode === "ir");
+    return (Array.isArray(results) ? results : []).map(item => {
+      const lat = Number(item.lat), lon = Number(item.lon);
+      return {
+        lat, lon,
+        name: formatIranAddress({ name: item.name, ...item.address }, item.display_name),
+        display_name: item.display_name || "",
+        countrycode: String(item.address?.country_code || "ir").toLowerCase()
+      };
+    }).filter(item => isIranCoordinate(item.lat, item.lon) && item.countrycode === "ir");
   };
   const task = nominatimQueue.then(run, run);
   nominatimQueue = task.then(() => undefined, () => undefined);
@@ -2663,12 +2679,22 @@ app.get("/api/navigation/geocode", async (req, res) => {
       });
       if (!response.ok) throw new Error("Photon HTTP " + response.status);
       const data = await response.json();
-      const results = (data.features || []).map(feature => ({
-        lat: Number(feature.geometry?.coordinates?.[1]),
-        lon: Number(feature.geometry?.coordinates?.[0]),
-        name: [feature.properties?.name, feature.properties?.city, feature.properties?.state].filter(Boolean).join("، "),
-        countrycode: String(feature.properties?.countrycode || "").toLowerCase()
-      })).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon) && (!item.countrycode || item.countrycode === "ir"));
+      const results = (data.features || []).map(feature => {
+        const properties = feature.properties || {};
+        const lat = Number(feature.geometry?.coordinates?.[1]);
+        const lon = Number(feature.geometry?.coordinates?.[0]);
+        return {
+          lat, lon,
+          name: formatIranAddress({
+            name: properties.name, house_number: properties.housenumber,
+            road: properties.street, neighbourhood: properties.district,
+            suburb: properties.suburb, city: properties.city,
+            town: properties.town, village: properties.village,
+            county: properties.county, state: properties.state
+          }, properties.name),
+          countrycode: String(properties.countrycode || "").toLowerCase()
+        };
+      }).filter(item => isIranCoordinate(item.lat, item.lon) && (!item.countrycode || item.countrycode === "ir"));
       if (results.length) return res.json({ results: results.slice(0, 5), provider: "photon" });
     } catch (error) { photonError = error; }
   }
