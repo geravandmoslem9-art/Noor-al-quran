@@ -539,7 +539,33 @@
       "sources": [
         "https://livingintehran.com/2023/06/25/bus-rapid-transit-brt-in-tehran/",
         "https://www.iraniju.ir/wp-content/uploads/metrotehran.pdf"
-      ]
+      ],
+      "interchanges": {
+        "metro": [
+          "شهید بهشتی",
+          "دروازه دولت",
+          "امام خمینی",
+          "امام حسین",
+          "دروازه شمیران",
+          "رودکی",
+          "شادمان",
+          "صادقیه",
+          "میدان ولیعصر",
+          "تئاتر شهر",
+          "میدان شهدا",
+          "توحید"
+        ],
+        "brt": [
+          "آیت",
+          "نواب",
+          "میدان آزادی",
+          "پایانه آزادی",
+          "مولوی",
+          "پایانه خاوران",
+          "پایانه علم و صنعت",
+          "پایانه جنوب"
+        ]
+      }
     },
     {
       "id": "mashhad",
@@ -685,7 +711,13 @@
         "https://irantourism.travel/en/bus-rapid-transit-network-in-iran-brt/",
         "https://www.bultanews.com/fa/news/873692/نقشه-و-راهنمای-استفاده-از-ناوگان-حمل-و-نقل-عمومی-در-مشهد",
         "https://hamyartrip.ir/mashhad-route-831-on-the-map/"
-      ]
+      ],
+      "interchanges": {
+        "metro": [
+          "شریعتی"
+        ],
+        "brt": []
+      }
     },
     {
       "id": "shiraz",
@@ -753,7 +785,11 @@
       "sources": [
         "https://themetromap.com/iran/shiraz/shiraz-metro/lines/line-1",
         "https://trafficlab.ir/download/shiraz-detailed-studies/Shiraz-band%203.pdf"
-      ]
+      ],
+      "interchanges": {
+        "metro": [],
+        "brt": []
+      }
     },
     {
       "id": "isfahan",
@@ -936,7 +972,11 @@
         "https://eu-st01.ext.exlibrisgroup.com/44SUR_INST/upload/1795616555024/2021-BRT-AcceptedVesrion.pdf",
         "https://hamyartrip.ir/isfahan-bus-route-map/",
         "https://wikipedia-proxy.gypsop.tech/fa/wiki/سامانه_اتوبوس_تندرو_اصفهان"
-      ]
+      ],
+      "interchanges": {
+        "metro": [],
+        "brt": []
+      }
     },
     {
       "id": "tabriz",
@@ -1007,7 +1047,11 @@
         "https://themetromap.com/iran/tabriz/tabriz-metro/lines/line-1",
         "https://wikiroutes.info/en/tabriz?routes=50459",
         "https://wikiroutes.info/en/tabriz?routes=50459"
-      ]
+      ],
+      "interchanges": {
+        "metro": [],
+        "brt": []
+      }
     },
     {
       "id": "karaj",
@@ -1072,7 +1116,11 @@
       "sources": [
         "https://en.wikipedia.org/wiki/Karaj_Metro",
         "https://en.wikipedia.org/wiki/Golshahr_Metro_Station"
-      ]
+      ],
+      "interchanges": {
+        "metro": [],
+        "brt": []
+      }
     },
     {
       "id": "kerman",
@@ -1097,7 +1145,11 @@
       ],
       "sources": [
         "https://en.wikipedia.org/wiki/List_of_bus_rapid_transit_systems_in_Asia_and_the_Pacific"
-      ]
+      ],
+      "interchanges": {
+        "metro": [],
+        "brt": []
+      }
     }
   ]
 }
