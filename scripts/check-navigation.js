@@ -5,7 +5,7 @@ const file="public/navigation.html",html=fs.readFileSync(file,"utf8");
 const start=html.indexOf("<script>"),end=html.indexOf("</script>",start);
 if(start<0||end<0||html.indexOf("<script>",start+1)>=0)throw new Error("Expected one inline navigation script");
 new vm.Script(html.slice(start+8,end),{filename:file+":inline-script"});
-for(const term of ["seen=new Set()","تأیید مکان انتخاب‌شده","rerouteInProgress&&activeDestination","await geocode(a","await geocode(b","leaflet@1.9.4","/api/navigation/route","/api/navigation/geocode","overpass-api.de/api/interpreter","تهران","مشهد","اصفهان","alternates:2","routeOptions","persianInstruction","SpeechSynthesisUtterance","speakAll","stopVoice","نمای کلی سراسر ایران"])if(!html.includes(term))throw new Error("Navigation page missing "+term);
+for(const term of ["mapNetworkStatus","tile.openstreetmap.de","usingBackupTiles","seen=new Set()","تأیید مکان انتخاب‌شده","rerouteInProgress&&activeDestination","await geocode(a","await geocode(b","leaflet@1.9.4","/api/navigation/route","/api/navigation/geocode","overpass-api.de/api/interpreter","تهران","مشهد","اصفهان","alternates:2","routeOptions","persianInstruction","SpeechSynthesisUtterance","speakAll","stopVoice","نمای کلی سراسر ایران"])if(!html.includes(term))throw new Error("Navigation page missing "+term);
 if(!html.includes('const coordinate=q.match(/^\\s*'))throw new Error("Coordinate input regex is not whitespace-safe");
 if(!html.includes("/api/navigation/route")||html.includes('fetch("https://valhalla1.openstreetmap.de/route'))throw new Error("Navigation route must use the same-origin server proxy");
 if(html.includes("directions_options:{language"))throw new Error("Valhalla language options must be top-level");
@@ -47,7 +47,7 @@ if(plateData.records.length<80||!plateData.records.some(x=>x.code==="72"&&x.lett
 if(plateData.records.some(x=>["39","80","90"].includes(x.code)))throw new Error("Inactive or unverified plate codes should not be shown as active");
 if(idxHtml.includes("compareMajma")||appJs.includes("compareMajma"))throw new Error("Unrequested Majma al-Bayan comparison field remains");
 if(!national.records.some(x=>x.code==="337"&&x.city==="قصرشیرین")||!national.records.some(x=>x.code==="347"&&x.city==="حاجی‌آباد"))throw new Error("National ID conflicting codes 337/347 were not reconciled");
-if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v115")||!sw.includes("noor-data-v10"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
+if(!menu.includes("/city-codes.html")||!sw.includes('"/city-codes.html"')||!sw.includes('"/data/national-id-prefixes.json"')||!sw.includes('"/data/plate-city-codes.json"')||!sw.includes("noor-shell-v116")||!sw.includes("noor-data-v10"))throw new Error("City code lookup menu, dataset cache, or shell version missing");
 const iranCities=JSON.parse(fs.readFileSync("public/data/iran-cities.json","utf8"));
 const allCities=iranCities.provinces.flatMap(p=>p.cities);
 if(iranCities.provinces.length!==31||allCities.length!==1252||allCities.filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)).length!==1152)throw new Error("Iran city directory must contain 1252 cities across 31 provinces with 1152 coordinates");
