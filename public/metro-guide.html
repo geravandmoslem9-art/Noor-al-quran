@@ -91,16 +91,16 @@ if(l.stations&&l.stations.length){const list=document.createElement("ol");list.c
 if(l.note){const note=document.createElement("p");note.className="status";note.textContent=l.note;card.append(note)}root.append(card)}
 
 function normStation(v){return String(v||"").normalize("NFC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[ۀة]/g,"ه").replace(/[\u064B-\u065F\u0670ـ]/g,"").replace(/[\u200c\u200f\u200e]/g,"").replace(/\s+/g," ").trim().toLocaleLowerCase("fa")}
-function fillTripStations(){
+function fillTripStations(){ $("plannerTitle").textContent=kind==="metro"?"🧭 راهنمای مرحله‌به‌مرحله مسیر مترو":"🚌 راهنمای مرحله‌به‌مرحله مسیر BRT";
  const city=currentCity(),selects=[$("tripFrom"),$("tripTo")],names=[];
- (city?.metro||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید/.test(l.status||"")).forEach(l=>l.stations.forEach(s=>{if(!names.some(x=>normStation(x)===normStation(s)))names.push(s)}));
+ (city?.[kind]||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید|اتوبوس عادی/.test(l.status||"")).forEach(l=>l.stations.forEach(s=>{if(!names.some(x=>normStation(x)===normStation(s)))names.push(s)}));
  names.sort((a,b)=>a.localeCompare(b,"fa"));
  selects.forEach(sel=>{const old=sel.value;sel.replaceChildren();names.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.append(o)});if(names.includes(old))sel.value=old});
- if(city?.id==="tehran"){if(names.includes("تهرانپارس"))selects[0].value="تهرانپارس";if(names.includes("تجریش"))selects[1].value="تجریش"}
+ if(city?.id==="tehran"){if(kind==="metro"){if(names.includes("تهرانپارس"))selects[0].value="تهرانپارس";if(names.includes("تجریش"))selects[1].value="تجریش"}else{if(names.includes("چهارراه تهرانپارس"))selects[0].value="چهارراه تهرانپارس";if(names.includes("پایانه آزادی"))selects[1].value="پایانه آزادی"}}
  $("tripResult").innerHTML='<div class="empty">مبدأ و مقصد را انتخاب کن و «نمایش مسیر» را بزن.</div>';
 }
-function findMetroPath(from,to){
- const city=currentCity(),lines=(city?.metro||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید/.test(l.status||""));
+function findTransitPath(from,to){
+ const city=currentCity(),lines=(city?.[kind]||[]).filter(l=>l.stations&&l.stations.length>1&&!/نیازمند تأیید|اتوبوس عادی/.test(l.status||""));
  const nodes=[],byStation=new Map(),edges=new Map();
  lines.forEach(line=>line.stations.forEach((station,index)=>{const id=line.id+"::"+index,node={id,line,index,station};nodes.push(node);edges.set(id,[]);const key=normStation(station);if(!byStation.has(key))byStation.set(key,[]);byStation.get(key).push(node)}));
  const connect=(a,b)=>{if(!edges.get(a.id).includes(b.id))edges.get(a.id).push(b.id)};
@@ -114,9 +114,9 @@ function findMetroPath(from,to){
 }
 function renderTrip(){
  const from=$("tripFrom").value,to=$("tripTo").value,root=$("tripResult");root.replaceChildren();
- if(!from||!to){root.textContent="برای این شهر داده کافی از ایستگاه‌های مترو وجود ندارد.";return}
+ if(!from||!to){root.textContent=kind==="metro"?"برای این شهر داده کافی از ایستگاه‌های مترو وجود ندارد.":"برای این شهر هنوز فهرست قابل اتکای ایستگاه‌های BRT ثبت نشده است.";return}
  if(normStation(from)===normStation(to)){root.textContent="مبدأ و مقصد یک ایستگاه هستند.";return}
- const path=findMetroPath(from,to);if(!path){root.textContent="برای این دو ایستگاه در داده‌های فعلی مسیر پیوسته‌ای پیدا نشد؛ ممکن است اطلاعات خطوط ناقص باشد.";return}
+ const path=findTransitPath(from,to);if(!path){root.textContent="برای این دو ایستگاه در داده‌های فعلی مسیر پیوسته‌ای پیدا نشد؛ ممکن است اطلاعات خطوط ناقص باشد.";return}
  const legs=[];let current={line:path[0].line,nodes:[path[0]]};
  for(let i=1;i<path.length;i++){const prev=path[i-1],node=path[i];if(node.line.id===current.line.id){current.nodes.push(node)}else{legs.push(current);current={line:node.line,nodes:[node]}}}
  legs.push(current);
@@ -124,7 +124,7 @@ function renderTrip(){
  const meta=document.createElement("div");meta.className="status";meta.textContent=legs.length===1?"بدون تعویض خط":("تعداد تعویض خط: "+(legs.length-1).toLocaleString("fa-IR"));root.append(meta);
  const first=path[0],last=path[path.length-1];
  function step(no,title,detail){const row=document.createElement("div");row.className="trip-step";const num=document.createElement("span");num.className="step-no";num.textContent=no.toLocaleString("fa-IR");const body=document.createElement("div"),strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=title;small.textContent=detail;body.append(strong,small);row.append(num,body);root.append(row)}
- let stepNo=0;legs.forEach((leg,i)=>{const a=leg.nodes[0],b=leg.nodes[leg.nodes.length-1],direction=b.index>a.index?leg.line.to:leg.line.from,stations=leg.nodes.map(n=>n.station);step(++stepNo,"در ایستگاه "+a.station+" سوار "+leg.line.name+" به سمت "+direction+" شو.","پس از عبور از "+Math.max(0,leg.nodes.length-1).toLocaleString("fa-IR")+" ایستگاه، در "+b.station+" پیاده شو. مسیر این بخش: "+stations.join(" ← "));if(i<legs.length-1)step(++stepNo,"در ایستگاه "+b.station+" خط را عوض کن.","به "+legs[i+1].line.name+" برو و قطار به سمت "+(legs[i+1].nodes[legs[i+1].nodes.length-1].index>legs[i+1].nodes[0].index?legs[i+1].line.to:legs[i+1].line.from)+" را سوار شو.")});
+ let stepNo=0;legs.forEach((leg,i)=>{const a=leg.nodes[0],b=leg.nodes[leg.nodes.length-1],direction=b.index>a.index?leg.line.to:leg.line.from,stations=leg.nodes.map(n=>n.station);step(++stepNo,"در ایستگاه "+a.station+" سوار "+(kind==="metro"?"قطار ":"اتوبوس ")+leg.line.name+" به سمت "+direction+" شو.","پس از عبور از "+Math.max(0,leg.nodes.length-1).toLocaleString("fa-IR")+" ایستگاه، در "+b.station+" پیاده شو. مسیر این بخش: "+stations.join(" ← "));if(i<legs.length-1)step(++stepNo,"در ایستگاه "+b.station+" خط را عوض کن.","به "+legs[i+1].line.name+" برو و "+(kind==="metro"?"قطار":"اتوبوس")+" به سمت "+(legs[i+1].nodes[legs[i+1].nodes.length-1].index>legs[i+1].nodes[0].index?legs[i+1].line.to:legs[i+1].line.from)+" را سوار شو.")});
  step(++stepNo,"در ایستگاه "+last.station+" پیاده شو.","به مقصد انتخاب‌شده رسیدی.");
  const note=document.createElement("p");note.className="notice";note.textContent="این مسیر بر اساس داده آفلاین خطوط ثبت‌شده محاسبه شده است. پیش از حرکت، تابلوهای داخل ایستگاه و اطلاعیه‌های بهره‌بردار را بررسی کن؛ زمان سفر و اختلال لحظه‌ای نمایش داده نمی‌شود.";root.append(note);
 }
