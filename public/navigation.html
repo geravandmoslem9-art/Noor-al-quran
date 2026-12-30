@@ -8,9 +8,45 @@
 .map-wrap{position:relative;min-width:0}.map-wrap.nav-focus{position:fixed;inset:0;z-index:9999;background:#e8eee6}.map-wrap.nav-focus #map,.map-wrap:fullscreen #map{height:100dvh;min-height:100dvh}.map-wrap:fullscreen{width:100vw;height:100dvh;background:#e8eee6}
 @media(max-width:760px){.nav-drive{top:10px;left:10px;right:10px;padding:12px}.nav-drive .nav-main{font-size:21px}}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px}.metro{background:#7d3c98}.bus{background:#e67e22}@media(max-width:760px){.layout{display:flex;flex-direction:column;height:auto;min-height:0}.panel{order:1;border:0}.map-wrap{order:0}#map{height:48dvh;min-height:340px}.panel{overflow:visible}.cities{grid-template-columns:repeat(4,1fr)}}
+
+/* Noor Navigator: polished desktop panel and mobile bottom-sheet map */
+body{background:#edf2ed;color:#17382b}
+header{background:linear-gradient(115deg,#102d25,#176344 62%,#24734e);box-shadow:0 3px 18px #102d2522}
+.panel{box-shadow:0 8px 28px #173d2610}
+.panel h1{font-size:21px;letter-spacing:-.3px}
+.field input:focus,.field select:focus{outline:3px solid #2c80502b;border-color:#24734e}
+button{transition:transform .15s,filter .15s,box-shadow .15s}
+button:active{transform:scale(.98)}
+button:hover:not(:disabled){filter:brightness(1.04);box-shadow:0 4px 12px #174b3722}
+.panel-handle{display:none}
+#routePanelContent{min-width:0}
+.route-card{box-shadow:0 4px 14px #183e2608}
+.route-card.selected{box-shadow:0 5px 18px #17634420}
+@media(max-width:760px){
+ body{overflow:hidden}
+ header{position:absolute;z-index:820;top:8px;left:8px;right:8px;border-radius:15px;padding:10px 13px;background:#103d30ed;backdrop-filter:blur(12px);box-shadow:0 5px 24px #0003}
+ header strong{font-size:13px}
+ .layout{position:relative;display:block;height:100dvh;min-height:0;padding:0}
+ .map-wrap{position:absolute;inset:0;z-index:1;order:initial}
+ #map{height:100%;min-height:0}
+ .panel{position:absolute;z-index:810;left:9px;right:9px;bottom:9px;top:auto;order:initial;max-height:68dvh;overflow:auto;border:1px solid #dce8dc;border-radius:21px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 12px 40px #102d2540;overscroll-behavior:contain}
+ .panel-handle{display:block;width:100%;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#eaf3e9;color:#174b37;text-align:center}
+ .panel.mobile-collapsed{max-height:124px;overflow:hidden;padding-bottom:10px}
+ .panel.mobile-collapsed>#routePanelContent{display:none}
+ .panel.mobile-collapsed h1{font-size:17px;margin:0 0 5px}
+ .panel.mobile-collapsed #mapNetworkStatus{margin:0 0 4px}
+ .panel.mobile-collapsed .panel-handle{margin:0}
+ .panel:not(.mobile-collapsed) #routePanelContent{display:block}
+ .route-compare{grid-template-columns:1fr}
+ .nav-drive{top:68px;left:9px;right:9px;max-width:none}
+ .map-wrap.nav-focus{position:fixed;inset:0}
+}
+
 </style></head><body>
 <header><a href="/"><strong>۞ نورالقرآن</strong></a><strong>🧭 نقشه و مسیریاب هوشمند نور</strong></header>
 <div class="layout"><aside class="panel">
+<button id="panelHandle" class="panel-handle" type="button" aria-expanded="false" aria-controls="routePanelContent">⌃　باز کردن تنظیمات مسیر</button>
+<div id="routePanelContent">
 <h1>مسیریاب ایران</h1><div id="mapNetworkStatus" class="map-network" role="status" aria-live="polite">در حال بررسی اتصال نقشه…</div><p class="muted">مسیریابی سراسری برای شهرها، شهرستان‌ها، روستاها و جاده‌های ایران؛ جست‌وجوی مکان و مسیر خودرو/پیاده/دوچرخه بر پایه داده‌های نقشه باز.</p>
 <div class="field"><label for="city">انتخاب محدوده نقشه</label><select id="city">
 <option value="32.4279,53.6880,5">نمای کلی سراسر ایران</option>
@@ -63,7 +99,7 @@
  <div class="actions"><button id="submitReport" type="button">ثبت گزارش</button><button id="refreshReports" type="button" class="alt">به‌روزرسانی گزارش‌ها</button></div>
  <div id="reportStatus" class="status" role="status" aria-live="polite">برای ثبت و تأیید گزارش باید وارد پیام‌رسان شوید. <a href="/messenger.html">ورود به پیام‌رسان</a></div>
  <div id="myPendingReports" class="notice"></div>
-</section></aside><main class="map-wrap"><div id="map" aria-label="نقشه ایران"></div>
+</section></div></aside><main class="map-wrap"><div id="map" aria-label="نقشه ایران"></div>
 <section id="driveOverlay" class="nav-drive" aria-live="assertive">
  <div class="muted" style="color:#c5ded0">راهنمای رانندگی نور</div>
  <div id="driveInstruction" class="nav-main">برای شروع، مسیر را محاسبه کنید</div>
@@ -76,6 +112,17 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
+const panelHandle=$("panelHandle"),routePanel=document.querySelector(".panel");
+if(panelHandle&&routePanel){
+ routePanel.classList.add("mobile-collapsed");
+ panelHandle.addEventListener("click",()=>{
+  const collapsed=routePanel.classList.toggle("mobile-collapsed");
+  panelHandle.setAttribute("aria-expanded",String(!collapsed));
+  panelHandle.textContent=collapsed?"⌃　باز کردن تنظیمات مسیر":"⌄　جمع کردن پنل مسیر";
+  setTimeout(()=>map.invalidateSize(),180);
+ });
+}
+
 const map=L.map("map").setView([32.4279,53.6880],5);map.on("dragstart",()=>{followUser=false});
 const mapAttribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 let tileErrors=0,usingBackupTiles=false;
