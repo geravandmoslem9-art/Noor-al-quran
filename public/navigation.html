@@ -200,7 +200,7 @@ function nearestRecordedSpeedLimit(point,segments){
  return best;
 }
 function evaluateRecordedSpeed(point,speedKmh,accuracy,segments,state){
- if(!Number.isFinite(speedKmh)||!Number.isFinite(accuracy)||accuracy>35)return {match:null,warning:false,readings:0};
+ if(!Number.isFinite(speedKmh)||!Number.isFinite(accuracy)||accuracy>35){state.readings=0;state.segment="";return {match:null,warning:false,readings:0};}
  const match=nearestRecordedSpeedLimit(point,segments);
  if(!match){state.readings=0;state.segment="";return {match:null,warning:false,readings:0};}
  if(speedKmh>match.limitKmh+5){
