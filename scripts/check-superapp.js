@@ -3,8 +3,9 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const root = "public/";
 const pages = ["assistant.html", "neighbor.html", "safe.html", "truth.html", "child.html"];
-const labels = ["مغز متفکر نور", "نور همسایه", "نور امن", "حقیقت‌یاب", "نور کودک"];
-const index = fs.readFileSync(root + "index.html", "utf8");
+const labels = ["دستیار هوشمند نور", "نور همسایه؛ کمک‌رسانی محله‌ای", "نور امن؛ درخواست کمک اضطراری", "حقیقت‌یاب نور", "نور کودک؛ قصه و آموزش"];
+// The live home screen and its searchable menu are rendered by islamic-calendar.html.
+const index = fs.readFileSync(root + "islamic-calendar.html", "utf8");
 const sw = fs.readFileSync(root + "sw.js", "utf8");
 if (!index.includes("menuSearch")) throw new Error("Searchable main menu missing");
 if (!index.includes("<details") || !index.includes("menu-category")) throw new Error("Collapsible menu groups missing");

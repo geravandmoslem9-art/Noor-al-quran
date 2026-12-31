@@ -5,7 +5,7 @@ const file="public/navigation.html",html=fs.readFileSync(file,"utf8");
 const start=html.indexOf("<script>"),end=html.indexOf("</script>",start);
 if(start<0||end<0||html.indexOf("<script>",start+1)>=0)throw new Error("Expected one inline navigation script");
 new vm.Script(html.slice(start+8,end),{filename:file+":inline-script"});
-for(const term of ["mapNetworkStatus","tile.openstreetmap.de","usingBackupTiles","seen=new Set()","تأیید مکان انتخاب‌شده","rerouteInProgress&&activeDestination","await geocode(a","await geocode(b","leaflet@1.9.4","/api/navigation/route","/api/navigation/geocode","overpass-api.de/api/interpreter","تهران","مشهد","اصفهان","alternates:2","routeOptions","persianInstruction","SpeechSynthesisUtterance","speakAll","stopVoice","نمای کلی سراسر ایران"])if(!html.includes(term))throw new Error("Navigation page missing "+term);
+for(const term of ["mapNetworkStatus","tile.openstreetmap.de","usingBackupTiles","seen=new Set()","تأیید مکان انتخاب‌شده","rerouteInProgress&&activeDestination","await geocode(a","await geocode(b","leaflet@1.9.4","/api/navigation/route","/api/navigation/geocode","overpass-api.de/api/interpreter","تهران","مشهد","اصفهان","alternates:2","routeOptions","persianInstruction","SpeechSynthesisUtterance","speakAll","stopVoice","نمای کلی ایران (اولویت اصلی)"])if(!html.includes(term))throw new Error("Navigation page missing "+term);
 if(!html.includes('const coordinate=q.match(/^\\s*'))throw new Error("Coordinate input regex is not whitespace-safe");
 if(!html.includes("/api/navigation/route")||html.includes('fetch("https://valhalla1.openstreetmap.de/route'))throw new Error("Navigation route must use the same-origin server proxy");
 if(html.includes("directions_options:{language"))throw new Error("Valhalla language options must be top-level");
@@ -28,7 +28,7 @@ const server=fs.readFileSync("server.js","utf8");
 if(!server.includes("photon.komoot.io/api")||!server.includes("nominatim.openstreetmap.org/search"))throw new Error("Server-side Photon/Nominatim geocoding fallback missing");
 for(const term of ["function isIranCoordinate(lat, lon)","lat >= 24 && lat <= 40 && lon >= 44 && lon <= 64","function formatIranAddress(parts, fallback = \"\")","parts?.house_number","parts?.road","parts?.neighbourhood","properties.housenumber","properties.street","display_name: item.display_name || \"\""])if(!server.includes(term))throw new Error("Iran address normalization or house/street detail missing: "+term);
 if(!server.includes('registerNavigationReportRoutes(app, messengerAuth)'))throw new Error("Navigation report routes are not registered");
-const menu=fs.readFileSync("public/index.html","utf8");
+const menu=fs.readFileSync("public/islamic-calendar.html","utf8");
 const idxHtml=menu;
 const appJs=fs.readFileSync("public/app.js","utf8");
 if(!menu.includes("/navigation.html"))throw new Error("Main menu missing navigation link");
@@ -92,6 +92,6 @@ for(const page of ["translation.html","assistant.html"]){
  if(!source.includes("file.size>12*1024*1024"))throw new Error(page+" does not enforce 12 MB client upload limit");
 }
 if(!sw.includes('"/research-workbench.html"')||!/noor-shell-v\d+/.test(sw))throw new Error("Research workbench offline shell cache missing");
-for(const term of ["routeLock","rerouteNow","reroutePrompted","مسیریابی خودکار هنگام انحراف فعال است","از مسیر خارج شدید؛ نور در حال محاسبه مسیر تازه"])if(!html.includes(term))throw new Error("Automatic off-route rerouting state missing "+term);
+for(const term of ["routeLock","rerouteNow","reroutePrompted","مسیریابی خودکار هنگام انحراف فعال است","از مسیر خارج شدید؛ مسیر جدید در حال محاسبه است.","از مسیر خارج شده‌اید؛ نور در حال محاسبه مسیر تازه"])if(!html.includes(term))throw new Error("Automatic off-route rerouting state missing "+term);
 for(const term of ["route-compare","route-card","سریع‌ترین","کوتاه‌ترین","وزن گزارش خطر","اختلاف با سریع‌ترین","اختلاف با کوتاه‌ترین","امتیاز مقایسه نور","انتخاب این مسیر","گزارش تأییدشده"])if(!html.includes(term))throw new Error("Route comparison UI missing "+term);
 console.log("Navigation features, reports API, live rerouting/guidance, road-safety overlay, and expanded city-code data validated.");
