@@ -27,4 +27,4 @@ assert.match(messenger,/برای ساخت حساب یا استفاده از پی
 console.log("Noor messenger and marketplace browser scripts and API wiring validated.");
 
 const home=fs.readFileSync("public/quran-home.html","utf8");
-assert.match(home,/<a href="\\/marketplace\\.html">دیوار نور؛ خرید، فروش و خدمات<\\/a>/);
+assert.ok(home.includes('<a href="/marketplace.html">دیوار نور؛ خرید، فروش و خدمات</a>'),"Divar Noor must be reachable from the main menu");
