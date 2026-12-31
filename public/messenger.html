@@ -289,24 +289,26 @@ $("contactsConsent").addEventListener("change",()=>{ $("pickDeviceContacts").dis
    }
    button.disabled=true; box.textContent="در حال باز کردن دفترچه تلفن…";
    try {
-     const selected=await navigator.contacts.select(["name","tel"],{multiple:true});
+     const selected=await navigator.contacts.select(["name","tel","email"],{multiple:true});
      const contacts=[];
-     for(const item of selected) for(const phoneValue of (item.tel||[])) {
-       const phone=String(phoneValue||"").replace(/[\s().-]/g,"");
-       if(phone.startsWith("+")) contacts.push({name:(item.name||[])[0]||"",phone});
+     for(const item of selected) {
+       const name=(item.name||[])[0]||"";
+       const phones=(item.tel||[]).map(value=>String(value||"").replace(/[\\s().-]/g,"")).filter(value=>value.startsWith("+"));
+       const emails=(item.email||[]).map(value=>String(value||"").trim()).filter(Boolean);
+       if(phones.length||emails.length) contacts.push({name,phone:phones[0]||"",email:emails[0]||""});
      }
-     if(!contacts.length){box.textContent="شماره‌ای با قالب بین‌المللی (+کد کشور) از انتخاب شما دریافت نشد.";return}
+     if(!contacts.length){box.textContent="برای مخاطبین انتخاب‌شده شماره بین‌المللی یا ایمیل معتبری پیدا نشد.";return}
      const result=await api("/api/messenger/contacts/match",{method:"POST",body:JSON.stringify({contacts})});
      box.textContent="";
-     if(!result.matches.length){box.textContent="از میان "+result.checked+" شماره معتبر انتخاب‌شده، هنوز حساب عضو نورالقرآن پیدا نشد.";return}
+     if(!result.matches.length){box.textContent="از میان "+result.checked+" شماره یا ایمیل انتخاب‌شده، هنوز حساب عضو نورالقرآن پیدا نشد.";return}
      result.matches.forEach(contact=>{
        const row=document.createElement("div");row.className="feature";
        const title=document.createElement("strong");title.textContent=contact.displayName||contact.phone;
-       const detail=document.createElement("div");detail.textContent="عضو نورالقرآن";
+       const detail=document.createElement("div");detail.textContent=contact.matchType==="email"?"عضو نورالقرآن · تطبیق با ایمیل تأییدشده":"عضو نورالقرآن · تطبیق با شماره تأییدشده";
        const start=document.createElement("button");start.type="button";start.textContent="شروع گفتگو";
        start.addEventListener("click",async()=>{
          try {
-           const created=await api("/api/messenger/conversations/private",{method:"POST",body:JSON.stringify({phone:contact.phone})});
+           const created=await api("/api/messenger/conversations/private",{method:"POST",body:JSON.stringify({userId:contact.userId})});
            await loadConversations(); await selectConversation({id:created.conversationId,type:"private"});
          } catch(error){show(error.message)}
        });
