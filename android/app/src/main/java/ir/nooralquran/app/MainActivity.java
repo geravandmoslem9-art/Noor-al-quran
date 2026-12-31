@@ -214,7 +214,15 @@ public class MainActivity extends Activity {
         if (id < 0 || hour < 0 || minute < 0) { clearPendingPrayerAlarm(); return; }
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) return;
         AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarms != null && !alarms.canScheduleExactAlarms()) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarms != null && !alarms.canScheduleExactAlarms()) {
+            try {
+                Toast.makeText(this, "برای یادآور دقیق، اجازه هشدار را در تنظیمات فعال کن.", Toast.LENGTH_LONG).show();
+                startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) {
+                Toast.makeText(this, "اجازه هشدار دقیق از تنظیمات برنامه فعال شود.", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         boolean ok = PrayerAlarmScheduler.setDaily(this, id, label, hour, minute, true);
         clearPendingPrayerAlarm();
         reportAlarmResult(id, true, ok, ok ? "یادآور روزانه فعال شد." : "ثبت هشدار ناموفق بود.");
