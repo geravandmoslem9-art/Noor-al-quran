@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
-    "validate:offline-maps": "node scripts/validate-offline-map-manifest.js"
+    "validate:offline-maps": "node scripts/validate-offline-map-manifest.js",
+    "validate:qibla-compass": "node scripts/check-qibla-compass.js"
   },
   "engines": {
     "node": ">=22.5"
