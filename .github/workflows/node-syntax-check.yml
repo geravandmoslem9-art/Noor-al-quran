@@ -48,3 +48,5 @@ jobs:
         run: node scripts/check-navigation-coverage.js
       - name: Check hadith importer syntax
         run: node --check lib/primary-hadith-importer.js
+      - name: Validate messenger and marketplace
+        run: node scripts/check-messenger-marketplace.js
