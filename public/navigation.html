@@ -226,7 +226,7 @@ function updateGpsFreshness(){
  el.style.color=age>10?"#ffd18a":age>4?"#fff0b5":"#b9f4c9";
  if(age>15&&liveWatchId!==null)status("موقعیت تازه GPS بیش از ۱۵ ثانیه دریافت نشده؛ ناوبری فعال است، GPS دقیق گوشی و بازبودن صفحه را بررسی کنید.");
 }
-function getAdaptiveNavigationZoom(speedMetersPerSecond,accuracy){
+function getAdaptiveNavigationZoom(speedMetersPerSecond,accuracy,distanceToTurn=Infinity){
  const kmh=Number.isFinite(speedMetersPerSecond)&&speedMetersPerSecond>=0?speedMetersPerSecond*3.6:35;
  let zoom=kmh<10?18:kmh<35?17.5:kmh<65?17:kmh<90?16.5:16;
  if(Number.isFinite(accuracy)&&accuracy>45)zoom-=.5;
@@ -331,7 +331,7 @@ function startLiveNavigation(){
    if(activeCoords.length>1&&accuracy<=80)updateLiveManeuver(p,activeCoords,routeChoices[selectedRoute]?.legs?.[0]?.maneuvers||[],accuracy,Number(position.coords.speed));
    if(navigationViewMode==="close"&&followUser){
     if(now-lastAdaptiveZoomAt>=4000){
-     const targetZoom=getAdaptiveNavigationZoom(speedMetersPerSecond,accuracy);
+     const targetZoom=getAdaptiveNavigationZoom(speedMetersPerSecond,accuracy,distanceToNextManeuverMeters);
      if(Math.abs(map.getZoom()-targetZoom)>=.5)map.setZoom(targetZoom,{animate:true,duration:.35});
      lastAdaptiveZoomAt=now;
     }
