@@ -79,6 +79,13 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  <button id="searchUserButton" type="button">جست‌وجوی کاربر</button>
  <div id="userSearchResult" class="notice" aria-live="polite">با نام کاربری می‌توانید اعضا را پیدا کنید؛ شماره موبایل نمایش داده نمی‌شود.</div>
 </section>
+<section class="feature" id="friendsPanel">
+ <h3>دوستان و درخواست‌ها</h3>
+ <button id="refreshFriends" type="button">به‌روزرسانی فهرست</button>
+ <h4>درخواست‌های دریافتی</h4><div id="incomingFriendRequests" class="notice">درخواستی ندارید.</div>
+ <h4>درخواست‌های ارسالی</h4><div id="outgoingFriendRequests" class="notice">درخواستی ارسال نشده است.</div>
+ <h4>دوستان من</h4><div id="friendsList" class="notice">هنوز دوستی ثبت نشده است.</div>
+</section>
 <div><label for="newGroupTitle">ساخت گروه جدید</label><input id="newGroupTitle" maxlength="80" placeholder="نام گروه"><button id="createGroup">ساخت گروه</button></div>
 </div>
 <div class="row">
@@ -114,7 +121,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  function show(t){message.textContent=t}
  function token(){return sessionStorage.getItem("noorMessengerToken")||""}
  async function api(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token(),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"درخواست انجام نشد.");return data}
- function openPanel(data){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");if(data&&data.user)fillProfile(data.user);loadProfile();loadConversations();loadBlockedUsers();if(typeof loadStories==="function")loadStories()}
+ function openPanel(data){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");if(data&&data.user)fillProfile(data.user);loadProfile();loadConversations();loadBlockedUsers();loadFriends();if(typeof loadStories==="function")loadStories()}
  function fillProfile(p){$("profileDisplayName").value=p.displayName||"";$("profileUsername").value=p.username||"";$("profileBio").value=p.bio||"";const avatar=$("profileAvatarPreview");if(p.avatarUrl){avatar.src=p.avatarUrl+(p.avatarUrl.includes("?")?"&":"?")+"v="+Date.now();avatar.classList.remove("hidden")}else{avatar.removeAttribute("src");avatar.classList.add("hidden")}$("profileStatus").textContent=p.username?"نام کاربری شما: @"+p.username:"برای فعال‌شدن جست‌وجوی شما، نام کاربری انتخاب کنید."}
  async function loadProfile(){try{const d=await api("/api/messenger/auth/me");fillProfile(d.user)}catch(e){$("profileStatus").textContent=e.message}}
  $("saveProfile").addEventListener("click",async()=>{const b=$("saveProfile");b.disabled=true;try{const d=await api("/api/messenger/profile",{method:"PATCH",body:JSON.stringify({displayName:$("profileDisplayName").value,username:$("profileUsername").value,bio:$("profileBio").value})});fillProfile(d.profile);$("profileStatus").textContent="پروفایل با موفقیت ذخیره شد."}catch(e){$("profileStatus").textContent=e.message}finally{b.disabled=false}});
@@ -157,7 +164,36 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  verify.addEventListener("click",async()=>{if(!pendingPhone)return show("ابتدا کد ورود را درخواست کنید.");verify.disabled=true;show("در حال بررسی کد…");try{const data=await api("/api/messenger/auth/verify-code",{method:"POST",body:JSON.stringify({phone:pendingPhone,code:code.value.trim()})});sessionStorage.setItem("noorMessengerToken",data.token);show("شماره تأیید شد و حساب شما ساخته شد.");openPanel()}catch(e){show(e.message)}finally{verify.disabled=false}});
 
  
- async function loadBlockedUsers(){
+ async
+ async function loadFriends(){
+   try{
+     const data=await api("/api/messenger/friends");
+     const incoming=$("incomingFriendRequests"),outgoing=$("outgoingFriendRequests"),friends=$("friendsList");
+     incoming.textContent="";outgoing.textContent="";friends.textContent="";
+     if(!data.incoming.length)incoming.textContent="درخواست دریافتی ندارید.";
+     data.incoming.forEach(item=>{
+       const row=document.createElement("div");row.className="feature";
+       const label=document.createElement("span");label.textContent=(item.displayName||"عضو نور")+" · @"+item.username+" ";
+       const accept=document.createElement("button");accept.type="button";accept.textContent="پذیرفتن";
+       const reject=document.createElement("button");reject.type="button";reject.textContent="رد کردن";
+       accept.addEventListener("click",async()=>{accept.disabled=reject.disabled=true;try{await api("/api/messenger/friend-requests/"+encodeURIComponent(item.id),{method:"PATCH",body:JSON.stringify({action:"accept"})});await loadFriends()}catch(e){show(e.message);accept.disabled=reject.disabled=false}});
+       reject.addEventListener("click",async()=>{accept.disabled=reject.disabled=true;try{await api("/api/messenger/friend-requests/"+encodeURIComponent(item.id),{method:"PATCH",body:JSON.stringify({action:"reject"})});await loadFriends()}catch(e){show(e.message);accept.disabled=reject.disabled=false}});
+       row.append(label,accept,reject);incoming.append(row);
+     });
+     if(!data.outgoing.length)outgoing.textContent="درخواست ارسالی در انتظار پاسخ ندارید.";
+     data.outgoing.forEach(item=>{const row=document.createElement("div");row.textContent=(item.displayName||"عضو نور")+" · @"+item.username+" — در انتظار پاسخ";outgoing.append(row)});
+     if(!data.friends.length)friends.textContent="هنوز دوستی ثبت نشده است.";
+     data.friends.forEach(item=>{
+       const row=document.createElement("div");row.className="feature";
+       const label=document.createElement("span");label.textContent=(item.displayName||"عضو نور")+" · @"+item.username+" ";
+       const remove=document.createElement("button");remove.type="button";remove.textContent="حذف از دوستان";
+       remove.addEventListener("click",async()=>{remove.disabled=true;try{await api("/api/messenger/friends/"+encodeURIComponent(item.id),{method:"DELETE"});await loadFriends()}catch(e){show(e.message);remove.disabled=false}});
+       row.append(label,remove);friends.append(row);
+     });
+   }catch(e){$("friendsList").textContent=e.message}
+ }
+ $("refreshFriends").addEventListener("click",loadFriends);
+ function loadBlockedUsers(){
    try{
      const d=await api("/api/messenger/blocks"),box=$("blockedUsers");box.textContent="";
      if(!d.users.length){box.textContent="هنوز کاربری را مسدود نکرده‌اید.";return}
@@ -235,9 +271,10 @@ $("pickDeviceContacts").addEventListener("click", async () => {
      const title=document.createElement("strong");title.textContent=data.user.displayName||"عضو نور";
      const handle=document.createElement("div");handle.textContent="@"+data.user.username;
      const bio=document.createElement("p");bio.textContent=data.user.bio||"توضیحی ثبت نشده است.";
+     const friend=document.createElement("button");friend.type="button";friend.textContent="ارسال درخواست دوستی";friend.addEventListener("click",async()=>{friend.disabled=true;try{const result=await api("/api/messenger/friend-requests",{method:"POST",body:JSON.stringify({username:data.user.username})});friend.textContent=result.message||"درخواست ثبت شد";await loadFriends()}catch(e){box.append(document.createTextNode(e.message));friend.disabled=false}});
      const start=document.createElement("button");start.type="button";start.textContent="شروع گفت‌وگوی خصوصی";
      start.addEventListener("click",async()=>{start.disabled=true;try{const created=await api("/api/messenger/conversations/private",{method:"POST",body:JSON.stringify({username:data.user.username})});await loadConversations();await selectConversation({id:created.conversationId,type:"private"})}catch(e){box.textContent=e.message}finally{start.disabled=false}});
-     box.append(title,handle,bio,start);
+     box.append(title,handle,bio,friend,start);
    }catch(e){box.textContent=e.message}
    finally{button.disabled=false}
  });
