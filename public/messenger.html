@@ -24,22 +24,35 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <a href="/financial.html" style="display:inline-block;margin:10px 6px 0 0;padding:7px 12px;border:1px solid #ffffff66;border-radius:10px">📁 پرونده مالی من</a></header>
 <main class="wrap">
 <section class="card">
-<span class="status">ورود پیامکی با کاوه‌نگار؛ فعلاً ویژه شماره‌های ایران</span>
-<h2>ورود یا ساخت حساب با شماره موبایل</h2>
-<p>در حال حاضر ارسال کد ورود از طریق کاوه‌نگار برای شماره‌های ایران فعال می‌شود. شماره را با کد کشور وارد کنید؛ نمونه: ‎+989121234567. پشتیبانی از کشورهای دیگر پس از اتصال درگاه بین‌المللی اضافه خواهد شد.</p>
+<span class="status">روش اصلی ورود: ایمیل؛ بدون نیاز به شماره موبایل</span>
+<h2>ورود یا ساخت حساب با ایمیل</h2>
+<p>با نشانی ایمیل خود کد یک‌بارمصرف دریافت کنید. برای ساخت حساب جدید، شماره موبایل لازم نیست و شماره شما به دیگران نمایش داده نمی‌شود.</p>
+<label for="email">نشانی ایمیل</label>
+<input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com">
+<button id="emailSend" type="button">ارسال کد به ایمیل</button>
+<div id="emailVerifyArea" class="hidden">
+<label for="emailCode">کد شش‌رقمی ارسال‌شده به ایمیل</label>
+<input id="emailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد تأیید">
+<div class="row"><button id="emailVerify" type="button">تأیید ایمیل و ورود</button><button id="emailChange" type="button">تغییر ایمیل</button></div>
+</div>
+<div id="authMethodStatus" class="notice" role="status" aria-live="polite">در حال بررسی روش‌های ورود فعال…</div>
+<details style="margin-top:16px;padding:12px;border:1px solid #e1e9de;border-radius:12px">
+<summary style="cursor:pointer;font-weight:bold;color:#174b37">ورود اختیاری با پیامک (فعلاً فقط شماره‌های ایران)</summary>
+<p class="muted">این روش اجباری نیست. اگر نخواهید، می‌توانید فقط با ایمیل از پیام‌رسان استفاده کنید.</p>
 <label for="country">کشور / پیش‌شماره</label>
 <select id="country">
 <option value="+98">ایران (+98)</option><option value="+358">فنلاند (+358)</option><option value="+1">آمریکا و کانادا (+1)</option><option value="+44">بریتانیا (+44)</option><option value="+49">آلمان (+49)</option><option value="+33">فرانسه (+33)</option><option value="+90">ترکیه (+90)</option><option value="+971">امارات (+971)</option><option value="+964">عراق (+964)</option><option value="+46">سوئد (+46)</option><option value="+47">نروژ (+47)</option><option value="+31">هلند (+31)</option><option value="+other">کشور دیگر؛ کد را دستی وارد می‌کنم</option>
 </select>
 <label for="phone">شماره موبایل</label>
-<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="9121234567 یا +358401234567">
-<div class="row"><button id="send" type="button">ارسال کد تأیید</button><button id="change" type="button" class="hidden">تغییر شماره</button></div>
+<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="9121234567 یا +989121234567">
+<div class="row"><button id="send" type="button">ارسال کد پیامک</button><button id="change" type="button" class="hidden">تغییر شماره</button></div>
 <div id="verifyArea" class="hidden">
 <label for="code">کد یک‌بارمصرف پیامک‌شده</label>
 <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="کد تأیید">
-<button id="verify" type="button">تأیید و ورود</button>
+<button id="verify" type="button">تأیید و ورود با پیامک</button>
 </div>
-<div id="message" class="notice" role="status" aria-live="polite">برای شروع، شماره موبایل را وارد کنید.</div>
+</details>
+<div id="message" class="notice" role="status" aria-live="polite">برای شروع، ایمیل خود را وارد کنید.</div>
 </section>
 <section class="card hidden" id="chatPanel">
 <h2>گفت‌وگوهای من</h2>
@@ -120,7 +133,8 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 (() => {
  const $=id=>document.getElementById(id), country=$("country"),phone=$("phone"),code=$("code");
  const send=$("send"),verify=$("verify"),verifyArea=$("verifyArea"),message=$("message"),change=$("change"),chatPanel=$("chatPanel");
- let pendingPhone="",activeConversation=null,currentUserId="";
+ const email=$("email"),emailCode=$("emailCode"),emailSend=$("emailSend"),emailVerify=$("emailVerify"),emailVerifyArea=$("emailVerifyArea"),emailChange=$("emailChange");
+ let pendingPhone="",pendingEmail="",activeConversation=null,currentUserId="";
  function fullPhone(){const raw=phone.value.trim().replace(/[\s().-]/g,"");if(raw.startsWith("+"))return raw;if(country.value==="+other")return raw;return country.value+raw.replace(/^0+/,"");}
  function show(t){message.textContent=t}
  function token(){return sessionStorage.getItem("noorMessengerToken")||""}
@@ -177,6 +191,31 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
    }
    area.appendChild(p)
  });area.scrollTop=area.scrollHeight}catch(e){$("messages").textContent=e.message}}
+ emailSend.addEventListener("click",async()=>{
+   const value=email.value.trim().toLowerCase();
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){show("نشانی ایمیل معتبر وارد کنید.");return}
+   emailSend.disabled=true;show("در حال ارسال کد تأیید به ایمیل…");
+   try{const data=await api("/api/messenger/auth/send-email-code",{method:"POST",body:JSON.stringify({email:value})});pendingEmail=value;emailVerifyArea.classList.remove("hidden");show(data.message||"کد تأیید به ایمیل ارسال شد.")}
+   catch(e){show(e.message)}finally{emailSend.disabled=false}
+ });
+ emailChange.addEventListener("click",()=>{pendingEmail="";emailVerifyArea.classList.add("hidden");emailCode.value="";show("نشانی ایمیل را تغییر دهید و دوباره کد بگیرید.")});
+ emailVerify.addEventListener("click",async()=>{
+   if(!pendingEmail)return show("ابتدا کد ورود ایمیلی را درخواست کنید.");
+   emailVerify.disabled=true;show("در حال تأیید ایمیل…");
+   try{const data=await api("/api/messenger/auth/verify-email-code",{method:"POST",body:JSON.stringify({email:pendingEmail,code:emailCode.value.trim()})});sessionStorage.setItem("noorMessengerToken",data.token);show("ایمیل تأیید شد و حساب شما آماده است.");openPanel(data)}
+   catch(e){show(e.message)}finally{emailVerify.disabled=false}
+ });
+ async function loadAuthMethods(){
+   try{
+     const methods=await api("/api/messenger/auth/methods");
+     emailSend.disabled=!methods.email;
+     $("authMethodStatus").textContent=methods.email
+       ?"ارسال کد ایمیل روی سرور فعال است. گوگل، اپل و Passkey در مراحل بعدی اضافه می‌شوند."
+       :"ساختار ورود ایمیلی آماده شده؛ برای ارسال واقعی کد باید تنظیمات SMTP امن روی سرور ثبت شود. پیامک همچنان اختیاری است.";
+   }catch(e){emailSend.disabled=true;$("authMethodStatus").textContent="وضعیت سرویس ورود دریافت نشد: "+e.message}
+ }
+ loadAuthMethods();
+
  send.addEventListener("click",async()=>{const value=fullPhone();if(!/^\+[1-9]\d{7,14}$/.test(value)){show("شماره معتبر نیست. کد کشور را وارد کنید.");return}send.disabled=true;show("در حال درخواست کد تأیید…");try{const data=await api("/api/messenger/auth/send-code",{method:"POST",body:JSON.stringify({phone:value})});pendingPhone=value;verifyArea.classList.remove("hidden");change.classList.remove("hidden");show(data.message||"درخواست کد ثبت شد.")}catch(e){show(e.message)}finally{send.disabled=false}});
  change.addEventListener("click",()=>{pendingPhone="";verifyArea.classList.add("hidden");change.classList.add("hidden");code.value="";show("شماره را تغییر دهید و دوباره درخواست کد کنید.")});
  verify.addEventListener("click",async()=>{if(!pendingPhone)return show("ابتدا کد ورود را درخواست کنید.");verify.disabled=true;show("در حال بررسی کد…");try{const data=await api("/api/messenger/auth/verify-code",{method:"POST",body:JSON.stringify({phone:pendingPhone,code:code.value.trim()})});sessionStorage.setItem("noorMessengerToken",data.token);show("شماره تأیید شد و حساب شما ساخته شد.");openPanel()}catch(e){show(e.message)}finally{verify.disabled=false}});
