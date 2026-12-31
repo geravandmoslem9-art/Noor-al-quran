@@ -83,10 +83,11 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  </section>
  <section class="card" id="deviceContactsCard">
   <h3>مخاطبین عضو نورالقرآن</h3>
-  <p class="muted">با اجازه شما، مخاطبینی که انتخاب می‌کنید با حساب‌های تأییدشده نورالقرآن تطبیق داده می‌شوند. دفترچه تلفن کامل ارسال نمی‌شود.</p>
-  <button id="pickDeviceContacts" type="button">انتخاب مخاطبین گوشی</button>
+  <p class="muted">فقط مخاطبینی که خودتان انتخاب می‌کنید برای پیدا کردن حساب‌های نور بررسی می‌شوند؛ دفترچه تلفن کامل ذخیره نمی‌شود. برای شناسایی با شماره، مخاطب باید شماره‌اش را در نور تأیید کرده باشد.</p>
+  <label style="display:flex;align-items:flex-start;gap:8px;margin:10px 0"><input id="contactsConsent" type="checkbox" style="width:auto;margin-top:4px"><span>اجازه می‌دهم شماره مخاطبینی را که انتخاب می‌کنم، فقط برای بررسی عضویت در نور ارسال و تطبیق دهید.</span></label>
+  <button id="pickDeviceContacts" type="button" disabled>انتخاب مخاطبین گوشی</button>
   <button id="inviteMessenger" type="button">دعوت دوستان با لینک</button>
-  <div id="deviceContactsResult" class="notice">برای شروع، مخاطبین موردنظر را انتخاب کنید.</div>
+  <div id="deviceContactsResult" class="notice" aria-live="polite">ابتدا اجازه همگام‌سازی را فعال کنید؛ سپس مخاطبین موردنظر را انتخاب کنید.</div>
  </section>
 <div><label for="newPrivatePhone">شروع گفت‌وگو با شماره (اختیاری)</label><input id="newPrivatePhone" placeholder="+358401234567" inputmode="tel"><label for="newPrivateUsername">یا نام کاربری نور</label><input id="newPrivateUsername" placeholder="@username" maxlength="25"><button id="createPrivate">جست‌وجو و شروع گفت‌وگو</button></div>
 <section class="feature" id="userSearchCard">
@@ -278,7 +279,9 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
    catch(e){show(e.message)}
  });
 
-$("pickDeviceContacts").addEventListener("click", async () => {
+$("contactsConsent").addEventListener("change",()=>{ $("pickDeviceContacts").disabled=!$("contactsConsent").checked; if(!$("contactsConsent").checked) $("deviceContactsResult").textContent="اجازه همگام‌سازی غیرفعال شد."; else $("deviceContactsResult").textContent="اجازه فعال شد؛ حالا می‌توانید مخاطبین موردنظر را انتخاب کنید."; });
+ $("pickDeviceContacts").addEventListener("click", async () => {
+   if(!$("contactsConsent").checked){$("deviceContactsResult").textContent="برای بررسی مخاطبین ابتدا اجازه خود را فعال کنید.";return;}
    const box=$("deviceContactsResult"), button=$("pickDeviceContacts");
    if(!("contacts" in navigator) || typeof navigator.contacts.select!=="function") {
      box.textContent="انتخاب مستقیم مخاطبین در این مرورگر پشتیبانی نمی‌شود. می‌توانید شماره مخاطب را با کد کشور در بخش گفت‌وگوی جدید وارد کنید.";
