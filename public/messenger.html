@@ -43,6 +43,14 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 </section>
 <section class="card hidden" id="chatPanel">
 <h2>گفت‌وگوهای من</h2>
+<section class="feature" id="profileCard">
+ <h3>پروفایل و نام کاربری من</h3>
+ <p class="muted">نام کاربری یکتا برای پیدا کردن شما؛ شماره موبایل به دیگران نمایش داده نمی‌شود.</p>
+ <label for="profileDisplayName">نام نمایشی</label><input id="profileDisplayName" maxlength="60" placeholder="نامی که دیگران می‌بینند">
+ <label for="profileUsername">نام کاربری یکتا</label><input id="profileUsername" maxlength="25" placeholder="مثلاً noor_user">
+ <label for="profileBio">درباره من</label><input id="profileBio" maxlength="240" placeholder="چند کلمه درباره خودتان">
+ <button id="saveProfile" type="button">ذخیره پروفایل</button><div id="profileStatus" class="notice">پروفایل خود را تکمیل کنید.</div>
+</section>
 <div class="card"><h3>استوری‌های ۲۴ ساعته</h3><p class="muted">عکس، ویدئو یا متن؛ هر استوری پس از ۲۴ ساعت خودکار منقضی می‌شود.</p><input id="storyText" maxlength="500" placeholder="متن کوتاه روی استوری (اختیاری)"><input id="storyMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><div class="row"><button id="postStory" type="button">انتشار استوری</button><button id="refreshStories" type="button">به‌روزرسانی</button></div><div id="storyList" class="story-strip notice">استوری‌های فعال اینجا نمایش داده می‌شوند.</div><div id="storyViewer" class="story-viewer hidden"><button id="closeStoryViewer" type="button">بستن ×</button><div id="storyViewerContent"></div></div></div>
 <div class="row">
 
@@ -58,7 +66,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
   <button id="inviteMessenger" type="button">دعوت دوستان با لینک</button>
   <div id="deviceContactsResult" class="notice">برای شروع، مخاطبین موردنظر را انتخاب کنید.</div>
  </section>
-<div><label for="newPrivatePhone">شروع گفت‌وگوی خصوصی با شماره</label><input id="newPrivatePhone" placeholder="+358401234567" inputmode="tel"><button id="createPrivate">گفت‌وگوی جدید</button></div>
+<div><label for="newPrivatePhone">شروع گفت‌وگو با شماره (اختیاری)</label><input id="newPrivatePhone" placeholder="+358401234567" inputmode="tel"><label for="newPrivateUsername">یا نام کاربری نور</label><input id="newPrivateUsername" placeholder="@username" maxlength="25"><button id="createPrivate">جست‌وجو و شروع گفت‌وگو</button></div>
 <div><label for="newGroupTitle">ساخت گروه جدید</label><input id="newGroupTitle" maxlength="80" placeholder="نام گروه"><button id="createGroup">ساخت گروه</button></div>
 </div>
 <div class="row">
@@ -94,7 +102,10 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  function show(t){message.textContent=t}
  function token(){return sessionStorage.getItem("noorMessengerToken")||""}
  async function api(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token(),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"درخواست انجام نشد.");return data}
- function openPanel(){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");loadConversations();loadBlockedUsers();if(typeof loadStories==="function")loadStories()}
+ function openPanel(data){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");if(data&&data.user)fillProfile(data.user);loadProfile();loadConversations();loadBlockedUsers();if(typeof loadStories==="function")loadStories()}
+ function fillProfile(p){$("profileDisplayName").value=p.displayName||"";$("profileUsername").value=p.username||"";$("profileBio").value=p.bio||"";$("profileStatus").textContent=p.username?"نام کاربری شما: @"+p.username:"برای فعال‌شدن جست‌وجوی شما، نام کاربری انتخاب کنید."}
+ async function loadProfile(){try{const d=await api("/api/messenger/auth/me");fillProfile(d.user)}catch(e){$("profileStatus").textContent=e.message}}
+ $("saveProfile").addEventListener("click",async()=>{const b=$("saveProfile");b.disabled=true;try{const d=await api("/api/messenger/profile",{method:"PATCH",body:JSON.stringify({displayName:$("profileDisplayName").value,username:$("profileUsername").value,bio:$("profileBio").value})});fillProfile(d.profile);$("profileStatus").textContent="پروفایل با موفقیت ذخیره شد."}catch(e){$("profileStatus").textContent=e.message}finally{b.disabled=false}});
  async function loadConversations(){try{const data=await api("/api/messenger/conversations"),list=$("conversationList");list.textContent="";if(!data.conversations.length){list.textContent="هنوز گفت‌وگویی ندارید. یک گفت‌وگو یا گروه بسازید.";return}data.conversations.forEach(item=>{const b=document.createElement("button");b.type="button";b.style.display="block";b.style.width="100%";b.style.margin="5px 0";b.textContent=(item.type==="group"?"👥 "+item.title:"💬 گفت‌وگوی خصوصی")+" · "+(item.last_message||"بدون پیام");b.addEventListener("click",()=>selectConversation(item));list.appendChild(b)})}catch(e){$("conversationList").textContent=e.message}}
  async function selectConversation(item){activeConversation=item;$("activeTitle").textContent=item.title||"گفت‌وگوی خصوصی";$("blockActiveUser").classList.toggle("hidden",item.type!=="private"||!item.peer_user_id);$("blockActiveUser").textContent=item.blocked_either_way?"وضعیت مسدودی فعال است":"مسدود کردن کاربر";$("blockActiveUser").disabled=Boolean(item.blocked_either_way);$("groupCallPanel").classList.toggle("hidden",item.type!=="group");await loadMessages();if(item.type==="group")await refreshGroupCallState()}
  async function loadMessages(){if(!activeConversation)return;try{const data=await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages"),area=$("messages");area.textContent="";if(!data.messages.length){area.textContent="هنوز پیامی در این گفت‌وگو نیست.";return}data.messages.forEach(item=>{
@@ -187,7 +198,7 @@ $("pickDeviceContacts").addEventListener("click", async () => {
    } finally {button.disabled=false}
  });
 
- $("createPrivate").addEventListener("click",async()=>{try{const d=await api("/api/messenger/conversations/private",{method:"POST",body:JSON.stringify({phone:$("newPrivatePhone").value.trim()})});await loadConversations();await selectConversation({id:d.conversationId,type:"private"})}catch(e){show(e.message)}});
+ $("createPrivate").addEventListener("click",async()=>{try{const username=$("newPrivateUsername").value.trim().replace(/^@/,"");const phone=$("newPrivatePhone").value.trim();if(!username&&!phone)throw new Error("نام کاربری یا شماره مخاطب را وارد کنید.");const d=await api("/api/messenger/conversations/private",{method:"POST",body:JSON.stringify(username?{username}:{phone})});await loadConversations();await selectConversation({id:d.conversationId,type:"private"})}catch(e){show(e.message)}});
  $("createGroup").addEventListener("click",async()=>{try{const d=await api("/api/messenger/groups",{method:"POST",body:JSON.stringify({title:$("newGroupTitle").value.trim()})});await loadConversations();await selectConversation({id:d.conversationId,type:"group",title:d.title})}catch(e){show(e.message)}});
  $("sendMessage").addEventListener("click",async()=>{if(!activeConversation)return show("ابتدا یک گفت‌وگو انتخاب کنید.");const input=$("messageText"),text=input.value.trim();if(!text)return;try{await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages",{method:"POST",body:JSON.stringify({text})});input.value="";await loadMessages();await loadConversations()}catch(e){show(e.message)}});
 
