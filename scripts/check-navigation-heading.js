@@ -55,4 +55,13 @@ assert.match(html,/now-lastAdaptiveZoomAt>=4000/,"adaptive zoom is rate-limited"
 assert.match(html,/now-lastFollowPanAt>=900/,"map following is throttled against GPS jitter");
 assert.ok(html.includes('if(navigationViewMode==="close"&&followUser)'),"automatic camera movement only runs in close/follow mode");
 
-console.log("Vehicle heading, prioritized maneuver speech, and speed-aware navigation camera validated.");
+
+const cameraStart=html.indexOf("function getFollowCameraCenter("),cameraEnd=html.indexOf(String.fromCharCode(10)+"function animateCarMarker",cameraStart);
+assert.ok(cameraStart>=0&&cameraEnd>cameraStart,"lower-screen vehicle camera helper exists");
+const cameraCode=html.slice(cameraStart,cameraEnd);
+assert.match(cameraCode,/size\.y\*\.22/,"camera places vehicle about 22 percent below map center");
+assert.match(cameraCode,/map\.project\(L\.latLng\(point\.lat,point\.lon\),zoom\)/,"camera offsets the actual GPS point in projected map pixels");
+assert.match(html,/map\.panTo\(getFollowCameraCenter\(p\),\{animate:true,duration:\.35\}\)/,"live follow keeps vehicle lower on screen and shows road ahead");
+assert.match(html,/map\.setView\(navigationViewMode==="close"\?getFollowCameraCenter\(p\)/,"first GPS fix uses lower-screen camera framing");
+assert.match(html,/map\.setView\(getFollowCameraCenter\(userMarker\.getLatLng\(\)\),target/,"recenter button restores lower-screen camera framing");
+console.log("Vehicle heading, prioritized maneuver speech, adaptive zoom, and lower-screen follow camera validated.");
