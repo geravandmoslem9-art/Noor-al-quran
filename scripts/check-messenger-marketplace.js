@@ -13,7 +13,7 @@ for(const file of ["public/messenger.html","public/marketplace.html"]){
 const market=fs.readFileSync("public/marketplace.html","utf8");
 assert.match(market,/\/api\/marketplace\/listings/);
 assert.match(market,/\/api\/marketplace\/me\/listings/);
-assert.match(market,/\/api\/messenger\/conversations\/user\//);
+assert.match(market,/\/api\/messenger\/conversations\/private/);
 assert.doesNotMatch(market,/آگهی‌های نمونه|نمونه نمایشی/);
 assert.match(market,/value="vehicles"/);
 assert.match(market,/value="realestate"/);
