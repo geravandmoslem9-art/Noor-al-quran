@@ -378,7 +378,7 @@ async function geocode(q,label="مکان"){
    body.append(name,context,meta);option.append(radio,body);list.append(option);
   });
   const actions=document.createElement("div");actions.className="actions";
-  const confirm=document.createElement("button");confirm.type="button";confirm.textContent="تأیید این مقصد";
+  const confirm=document.createElement("button");confirm.type="button";confirm.textContent="تأیید مکان انتخاب‌شده";
   const cancel=document.createElement("button");cancel.type="button";cancel.className="alt";cancel.textContent="لغو";
   confirm.addEventListener("click",()=>{const chosen=unique[selectedIndex];panel.textContent="";resolve(chosen)});
   cancel.addEventListener("click",()=>{panel.textContent="";reject(new Error("انتخاب مکان لغو شد."))});
