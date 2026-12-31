@@ -43,6 +43,8 @@ jobs:
         run: npm run validate:navigation-place-results
       - name: Validate navigation route modes and Persian instructions
         run: npm run validate:navigation-route-modes
+      - name: Validate GPS off-route confirmation
+        run: npm run validate:navigation-offroute
       - name: Validate community food and neighborhood services
         run: node scripts/check-community-services.js
       - name: Validate Noor super-app feature pages
