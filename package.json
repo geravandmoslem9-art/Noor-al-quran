@@ -13,7 +13,8 @@
     "validate:navigation-route-modes": "node scripts/check-navigation-route-modes.js",
     "validate:navigation-offroute": "node scripts/check-navigation-offroute.js",
     "validate:navigation-maneuvers": "node scripts/check-navigation-maneuvers.js",
-    "validate:navigation-gps-matching": "node scripts/check-navigation-gps-matching.js"
+    "validate:navigation-gps-matching": "node scripts/check-navigation-gps-matching.js",
+    "validate:navigation-gps-quality": "node scripts/check-navigation-gps-quality.js"
   },
   "engines": {
     "node": ">=22.5"
