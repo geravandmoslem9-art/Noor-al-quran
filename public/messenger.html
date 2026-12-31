@@ -24,11 +24,11 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <a href="/financial.html" style="display:inline-block;margin:10px 6px 0 0;padding:7px 12px;border:1px solid #ffffff66;border-radius:10px">📁 پرونده مالی من</a></header>
 <main class="wrap">
 <section class="card">
-<span class="status">روش اصلی ورود: شماره موبایل و کد یک‌بارمصرف پیامکی</span>
+<span class="status">روش اصلی ورود: ایمیل؛ بدون نیاز به سیم‌کارت یا پیامک</span>
 <h2>ورود یا ساخت حساب در پیام‌رسان نور</h2>
-<p>با شماره موبایل و کد یک‌بارمصرف وارد شوید. ایمیل نیز به‌عنوان روش جایگزین در دسترس است؛ شماره تلفن شما به دیگران نمایش داده نمی‌شود.</p>
+<p>با ایمیل و کد یک‌بارمصرف وارد شوید. برای ساخت حساب، شماره موبایل لازم نیست و شماره تلفن شما به دیگران نمایش داده نمی‌شود.</p>
 <details open style="margin-top:16px;padding:12px;border:1px solid #e1e9de;border-radius:12px">
-<summary style="cursor:pointer;font-weight:bold;color:#174b37">ورود اصلی با پیامک</summary>
+<summary style="cursor:pointer;font-weight:bold;color:#174b37">ورود اصلی با ایمیل</summary>
 <p class="muted">شماره موبایل را با پیش‌شماره کشور وارد کنید و کد پیامکی را تأیید کنید.</p>
 <label for="country">کشور / پیش‌شماره</label>
 <select id="country">
@@ -42,7 +42,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="کد تأیید">
 <button id="verify" type="button">تأیید و ورود با پیامک</button>
 </div>
-</details><details style="margin-top:12px;padding:12px;border:1px solid #e1e9de;border-radius:12px"><summary style="cursor:pointer;font-weight:bold;color:#174b37">ورود جایگزین با ایمیل</summary><label for="email">نشانی ایمیل</label>
+<label for="email">نشانی ایمیل</label>
 <input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com">
 <button id="emailSend" type="button">ارسال کد به ایمیل</button>
 <div id="emailVerifyArea" class="hidden">
@@ -50,7 +50,11 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <input id="emailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد تأیید">
 <div class="row"><button id="emailVerify" type="button">تأیید ایمیل و ورود</button><button id="emailChange" type="button">تغییر ایمیل</button></div>
 </div>
-<div id="authMethodStatus" class="notice" role="status" aria-live="polite">در حال بررسی روش‌های ورود فعال…</div></details><div id="message" class="notice" role="status" aria-live="polite">برای شروع، شماره موبایل و کد پیامکی خود را وارد کنید.</div>
+<div id="authMethodStatus" class="notice" role="status" aria-live="polite">در حال بررسی وضعیت ارسال ایمیل…</div>
+</details>
+<details style="margin-top:12px;padding:12px;border:1px solid #e1e9de;border-radius:12px">
+<summary style="cursor:pointer;font-weight:bold;color:#174b37">ورود اختیاری با پیامک (در صورت تمایل)</summary>
+<p class="muted">این روش کاملاً اختیاری است؛ برای ثبت‌نام و استفاده از نور نیازی به شماره تلفن یا سیم‌کارت ندارید.</p>
 </section>
 <section class="card hidden" id="chatPanel">
 <h2>گفت‌وگوهای من</h2>
@@ -120,7 +124,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <ul>
 <li>برای تماس صوتی یا تصویری، دسترسی میکروفون و در تماس تصویری دوربین را به مرورگر بده.</li>
 <li>تماس گروهی به پیکربندی معتبر سرویس تماس گروهی نیاز دارد؛ اگر سرویس در دسترس نباشد، پیام خطا نمایش داده می‌شود.</li>
-<li>ارسال کد ایمیل به پیکربندی SMTP و پیامک به فعال بودن درگاه پیامکی وابسته است؛ پیامک اختیاری است.</li>
+<li>ورود اصلی با ایمیل انجام می‌شود و به تنظیم سرویس SMTP نیاز دارد؛ پیامک صرفاً اختیاری است.</li>
 <li>اگر گفت‌وگو یا تماس برقرار نشد، وضعیت سرویس و پیام خطا را بررسی کن؛ این صفحه موفقیت عملیات ناموفق را اعلام نمی‌کند.</li>
 </ul>
 </section>
