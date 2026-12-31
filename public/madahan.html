@@ -178,6 +178,7 @@ async function playQueueItem(){
 $("playAllBtn").onclick=()=>{artistQueue=artistItems.slice();artistQueueIndex=0;if(!artistQueue.length){$("playerBox").hidden=false;$("playerHint").textContent="هنوز اثری از منبع دریافت نشده است.";return;}playQueueItem();};
 $("backBtn").onclick=()=>{$("artistPanel").hidden=true;};
 $("audioPlayer").addEventListener("ended",()=>{if(artistQueue.length&&artistQueueIndex<artistQueue.length-1){artistQueueIndex++;playQueueItem();}});
+$("audioPlayer").addEventListener("error",()=>{if(artistQueue.length&&artistQueueIndex<artistQueue.length-1){$("playerHint").textContent="این فایل از منبع پخش نشد؛ در حال رفتن به اثر بعدی…";artistQueueIndex++;playQueueItem();}else{$("playerHint").textContent="پخش این فایل ممکن نشد؛ ممکن است پیوند منبع منقضی یا قالب صوتی پشتیبانی‌نشده باشد.";}});
 $("closePlayer").onclick=()=>{$("audioPlayer").pause();$("audioPlayer").removeAttribute("src");$("playerBox").hidden=true;artistQueue=[];};
 loadList();
 })();
