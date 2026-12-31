@@ -31,13 +31,13 @@ assert.match(html,/at:200,key:"200"/,"turn warning at 200m exists");
 assert.match(html,/at:100,key:"100"/,"turn warning at 100m exists");
 assert.match(html,/at:25,key:"now"/,"immediate turn warning exists");
 
-const speechStart=html.indexOf("function speakInstruction("),speechEnd=html.indexOf("\\nfunction nearestRouteIndex",speechStart);
+const speechStart=html.indexOf("function speakInstruction("),speechEnd=html.indexOf(String.fromCharCode(10)+"function nearestRouteIndex",speechStart);
 assert.ok(speechStart>=0&&speechEnd>speechStart,"speech queue function exists");
 const speechCode=html.slice(speechStart,speechEnd);
-assert.match(speechCode,/speechQueue=speechQueue\\.filter/,"new maneuver removes queued obsolete maneuver announcements");
-assert.match(speechCode,/speechQueue\\.unshift\\(item\\)/,"immediate turn instruction jumps ahead of queued low-priority guidance");
-assert.match(speechCode,/speechQueue\\.length>20/,"speech queue has a bounded size");
-assert.ok(html.includes('item= speechQueue.shift()')||html.includes('item=speechQueue.shift()'),"speech queue consumer reads structured queue items");
+assert.match(speechCode,/speechQueue=speechQueue\.filter/,"new maneuver removes queued obsolete maneuver announcements");
+assert.match(speechCode,/speechQueue\.unshift\(item\)/,"immediate turn instruction jumps ahead of queued low-priority guidance");
+assert.match(speechCode,/speechQueue\.length>20/,"speech queue has a bounded size");
+assert.ok(html.includes("item=speechQueue.shift()"),"speech queue consumer reads structured queue items");
 assert.ok(html.includes('speakInstruction(stage.say,"maneuver:"+nextIndex+":"+stage.key)'),"turn stages are tagged so obsolete instructions can be replaced");
 
 console.log("Vehicle heading reliability, circular smoothing, and priority-aware maneuver speech queue validated.");
