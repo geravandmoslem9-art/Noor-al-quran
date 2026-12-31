@@ -495,9 +495,9 @@ function markerAt(p,label){const m=L.marker([p.lat,p.lon]).addTo(map).bindPopup(
  function attachPlaceAutocomplete(fieldId){
   const input=$(fieldId),list=$(fieldId+"Suggestions");let timer=null,request=0;
   input.addEventListener("input",()=>{
-   selectedAutocompletePlaces[fieldId]=null;clearTimeout(timer);const query=input.value.trim();if(query.length<2){list.hidden=true;list.textContent="";return}
+   selectedAutocompletePlaces[fieldId]=null;clearTimeout(timer);const current=++request;const query=input.value.trim();if(query.length<2){list.hidden=true;list.textContent="";return}
    timer=setTimeout(async()=>{
-    const current=++request;list.hidden=false;list.textContent="در حال جست‌وجو…";
+    list.hidden=false;list.textContent="در حال جست‌وجوی همه شهرها و نشانی‌های هم‌نام…";
     try{
      const center=map.getCenter(),params=new URLSearchParams({q:query,lat:String(center.lat),lon:String(center.lng),zoom:String(map.getZoom())});
      const response=await fetch("/api/navigation/geocode?"+params.toString(),{headers:{Accept:"application/json"}});
@@ -506,6 +506,7 @@ function markerAt(p,label){const m=L.marker([p.lat,p.lon]).addTo(map).bindPopup(
      const distance=(a,b)=>{const rad=Math.PI/180,dLat=(b.lat-a.lat)*rad,dLon=(b.lon-a.lon)*rad,x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
      unique.forEach(item=>item.distance=distance(center,item));unique.sort((a,b)=>(a.countrycode==="ir"?0:1)-(b.countrycode==="ir"?0:1)||a.distance-b.distance);
      list.textContent="";if(!unique.length){list.textContent="مکانی پیدا نشد؛ عبارت را دقیق‌تر وارد کنید.";return}
+     const count=document.createElement("div");count.className="notice";count.textContent=unique.length+" مکان هم‌نام پیدا شد؛ فهرست را پیمایش کنید و مورد درست را انتخاب کنید.";list.append(count);
      unique.forEach((item,index)=>{const button=document.createElement("button");button.type="button";button.className="place-suggestion";button.setAttribute("role","option");const name=document.createElement("strong");name.textContent=(index+1)+". "+item.name;const detail=document.createElement("small");detail.textContent=(item.context||item.display_name)+" · "+(item.distance<1?Math.round(item.distance*1000)+" متر":item.distance.toFixed(1)+" کیلومتر");button.append(name,detail);button.addEventListener("click",()=>{selectedAutocompletePlaces[fieldId]={input:item.display_name,place:item};input.value=item.display_name;list.hidden=true;list.textContent="";status((fieldId==="from"?"مبدأ":"مقصد")+" انتخاب شد: "+item.display_name)});list.append(button)});
     }catch(error){if(current!==request)return;list.textContent=error.message}
    },280);
