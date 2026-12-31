@@ -1,0 +1,16 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const html=fs.readFileSync("public/navigation.html","utf8");
+const start=html.indexOf("function nextManeuverIndex("),end=html.indexOf("\nfunction updateLiveManeuver",start);
+assert.ok(start>=0&&end>start,"next maneuver selector exists");
+const sandbox={};vm.runInNewContext(html.slice(start,end)+";this.pick=nextManeuverIndex;",sandbox);
+const maneuvers=[{begin_shape_index:0},{begin_shape_index:20},{begin_shape_index:50},{begin_shape_index:90}];
+assert.equal(sandbox.pick(maneuvers,0),1,"skip route-start instruction");
+assert.equal(sandbox.pick(maneuvers,20),2,"advance after current maneuver is reached");
+assert.equal(sandbox.pick(maneuvers,89),3,"keep next upcoming maneuver");
+assert.equal(sandbox.pick(maneuvers,90),-1,"do not repeat the last maneuver after passing it");
+assert.equal(sandbox.pick([],0),-1,"empty maneuver list should be safe");
+assert.match(html,/const arrived=remaining<=25/,"arrival requires proximity to route end");
+assert.match(html,/if\(arrived&&!arrivalAnnounced\)\{arrivalAnnounced=true;speakInstruction\("به مقصد رسیدید\."\);\}/,"arrival is announced only once");
+assert.match(html,/arrivalAnnounced=false/,"arrival state resets for new navigation");
+console.log("Live maneuver progression, route-end handling, and one-time destination arrival validated.");
