@@ -19,17 +19,37 @@
 @media(max-width:520px){.daycell{min-height:57px}.daycell .solar{font-size:15px}.daycell .lunar{font-size:8px}.times{grid-template-columns:repeat(2,minmax(0,1fr))}.converter{grid-template-columns:1fr}.today .dateBig{font-size:23px}.wrap{padding:9px}}
 
 .main-nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px max(12px,calc((100% - 980px)/2));background:rgba(255,255,255,.97);border-bottom:1px solid #e3e9df;box-shadow:0 7px 22px #102b2510;backdrop-filter:blur(14px);overflow:visible}
-.menu-toggle{margin-inline-start:0;margin-inline-end:auto;display:inline-flex;flex:0 0 auto;min-width:82px;min-height:40px;align-items:center;justify-content:flex-start;gap:7px;position:relative;padding:8px 42px 8px 13px;border:1px solid #dce5d9;background:#f8fbf6;color:#174b37;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;direction:rtl;line-height:1.2}.menu-toggle b{display:inline-block;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;line-height:1.2}
-.menu-toggle span{display:block;width:17px;height:2px;background:#174b37;border-radius:2px;position:absolute;left:13px;right:auto}.menu-toggle span:nth-child(1){top:13px}.menu-toggle span:nth-child(2){top:19px}.menu-toggle span:nth-child(3){top:25px}
-.main-nav .nav-brand{display:inline-flex;align-items:center;gap:7px;background:#174b37;color:#fff;border:1px solid #174b37;border-radius:12px;padding:9px 15px;text-decoration:none;font-weight:bold;white-space:nowrap}.nav-brand-mark{color:#d9c58d;font-size:19px}
-.main-menu-panel{position:absolute;top:calc(100% + 6px);right:max(8px,calc((100% - 980px)/2));left:auto;width:min(420px,calc(100vw - 16px));max-height:min(78vh,720px);overflow:auto;background:#fff;border:1px solid #dfe8dc;border-radius:18px;padding:15px;box-shadow:0 18px 50px #102b2530}.main-menu-panel[hidden]{display:none}
-.menu-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 3px 14px;border-bottom:1px solid #edf1e9;color:#174b37}.menu-panel-heading span,.menu-panel-note{font-size:12px;color:#718075}.menu-search-label{display:block;margin:12px 2px 4px;color:#526457;font-size:12px;font-weight:700}.menu-search{width:100%;padding:11px 13px;border:1px solid #dce5d9;border-radius:11px;font:inherit;background:#fbfcf8}
-.menu-panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding-top:14px}.menu-category{display:block;padding:0;overflow:hidden;background:#f8faf6;border:1px solid #e8eee4;border-radius:13px}.menu-category[hidden]{display:none}.menu-category summary{cursor:pointer;list-style:none;padding:11px 13px;font-weight:700;color:#174b37;display:flex;align-items:center;justify-content:space-between;gap:8px}.menu-category summary::-webkit-details-marker{display:none}.menu-category summary:after{content:'＋';color:#8a7041;font-size:17px}.menu-category[open] summary:after{content:'−'}.menu-category>a{display:block;margin:0 7px 4px;padding:7px 8px;border-radius:8px;color:#344b3d;font-size:13px;text-decoration:none;white-space:normal}.menu-category>a:hover,.menu-category>a:focus{background:#e8f1e8;color:#123d2c}.menu-category-featured{background:#f5f2e8;border-color:#e8dfc7}.menu-panel-note{margin:12px 3px 0}
-@media(max-width:600px){.main-nav{padding:9px 10px}.main-menu-panel{right:7px;left:auto;width:min(420px,calc(100vw - 14px));padding:11px}.menu-panel-heading{align-items:flex-start;flex-direction:column}.menu-panel-grid{grid-template-columns:1fr 1fr;gap:7px}.menu-category>a{font-size:11px;padding:6px 5px}}@media(max-width:380px){.menu-panel-grid{grid-template-columns:1fr}}
+.menu-toggle{margin-inline-start:0;margin-inline-end:auto;display:inline-flex;flex:0 0 auto;min-width:104px;min-height:44px;align-items:center;justify-content:center;gap:10px;position:relative;padding:9px 14px;border:1px solid #dce5d9;background:#f8fbf6;color:#174b37;border-radius:13px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;direction:rtl;line-height:1.2}
+.menu-toggle b{display:block;position:static;white-space:nowrap;word-break:normal;overflow-wrap:normal;line-height:1.2;font-size:14px}
+.menu-toggle .menu-icon{display:flex;flex:0 0 19px;width:19px;height:16px;flex-direction:column;justify-content:space-between;align-items:stretch}
+.menu-toggle .menu-icon i{display:block;width:19px;height:2px;background:#174b37;border-radius:3px}
+.menu-toggle:focus-visible{outline:3px solid #c7a65a;outline-offset:3px}
+.main-nav .nav-brand{display:inline-flex;align-items:center;gap:7px;background:#174b37;color:#fff;border:1px solid #174b37;border-radius:12px;padding:9px 15px;text-decoration:none;font-weight:bold;white-space:nowrap}
+.nav-brand-mark{color:#d9c58d;font-size:19px}
+.main-menu-panel{position:absolute;top:calc(100% + 7px);right:max(8px,calc((100% - 980px)/2));left:auto;width:min(440px,calc(100vw - 16px));max-height:min(78vh,720px);overflow:auto;background:#fff;border:1px solid #dfe8dc;border-radius:18px;padding:15px;box-shadow:0 18px 50px #102b2530;z-index:1100}
+.main-menu-panel[hidden]{display:none}
+.menu-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 3px 14px;border-bottom:1px solid #edf1e9;color:#174b37}
+.menu-panel-heading span,.menu-panel-note{font-size:12px;color:#718075}
+.menu-search-label{display:block;margin:12px 2px 4px;color:#526457;font-size:12px;font-weight:700}
+.menu-search{width:100%;padding:11px 13px;border:1px solid #dce5d9;border-radius:11px;font:inherit;background:#fbfcf8}
+.menu-panel-grid{display:grid;grid-template-columns:1fr;gap:8px;padding-top:13px}
+.menu-category{display:block;padding:0;overflow:hidden;background:#f8faf6;border:1px solid #e3eadf;border-radius:13px}
+.menu-category[hidden]{display:none}
+.menu-category summary{cursor:pointer;list-style:none;padding:13px 14px;font-weight:700;color:#174b37;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}
+.menu-category summary::-webkit-details-marker{display:none}
+.menu-category summary:after{content:'＋';color:#8a7041;font-size:19px;line-height:1}
+.menu-category[open] summary{background:#edf4e9}
+.menu-category[open] summary:after{content:'−'}
+.menu-category>a{display:block;margin:0 8px 5px;padding:9px 10px;border-radius:9px;color:#344b3d;font-size:13px;text-decoration:none;white-space:normal;line-height:1.65}
+.menu-category>a:hover,.menu-category>a:focus{background:#e8f1e8;color:#123d2c}
+.menu-category-featured{background:#f7f5eb;border-color:#e8dfc7}
+.menu-panel-note{margin:12px 3px 0;line-height:1.8}
+@media(max-width:600px){.main-nav{padding:9px 10px}.main-menu-panel{right:7px;left:auto;width:calc(100vw - 14px);padding:11px}.menu-panel-heading{align-items:flex-start;flex-direction:column}.menu-panel-grid{grid-template-columns:1fr;gap:7px}.menu-category>a{font-size:12px;padding:8px 9px}}
+@media(max-width:380px){.menu-toggle{min-width:96px;padding:8px 11px}.main-nav{gap:7px}.main-nav .nav-brand{padding:8px 10px;font-size:13px}}
 </style></head><body>
 <nav class="main-nav" aria-label="منوی اصلی نورالقرآن">
   <button class="menu-toggle" id="mainMenuToggle" type="button" aria-expanded="false" aria-controls="mainMenuPanel" aria-label="باز کردن منوی نورالقرآن">
-    <span></span><span></span><span></span><b>منو</b>
+    <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span><b>منو</b>
   </button>
   <a class="nav-brand" href="/"><span class="nav-brand-mark">۞</span> نورالقرآن</a>
   <div class="main-menu-panel" id="mainMenuPanel" hidden>
@@ -163,5 +183,5 @@ $("todaySolar").textContent=fmt(todayUTC,"persian",{dateStyle:"full"});$("todayH
 (async()=>{try{const r=await fetch("/data/islamic-calendar.json");if(r.ok)eventsData=await r.json()}catch(e){}renderMonth();renderDayDetail(todayUTC);locate()})();
 })();
 </script>
-<script>(function(){const toggle=document.getElementById('mainMenuToggle'),panel=document.getElementById('mainMenuPanel'),search=document.getElementById('menuSearch');if(!toggle||!panel)return;function closeMenu(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','باز کردن منوی نورالقرآن')}toggle.addEventListener('click',()=>{const opening=panel.hidden;panel.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));toggle.setAttribute('aria-label',opening?'بستن منوی نورالقرآن':'باز کردن منوی نورالقرآن')});panel.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target))closeMenu()});if(search){const groups=[...panel.querySelectorAll('.menu-category')];search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('fa');groups.forEach(g=>{const match=g.textContent.toLocaleLowerCase('fa').includes(q);g.hidden=!!q&&!match;g.open=!!q&&match})});panel.addEventListener('click',e=>{if(e.target.closest('a')){search.value='';groups.forEach(g=>{g.hidden=false;g.open=false})}})}})();</script>
+<script>(function(){const toggle=document.getElementById('mainMenuToggle'),panel=document.getElementById('mainMenuPanel'),search=document.getElementById('menuSearch');if(!toggle||!panel)return;const groups=[...panel.querySelectorAll('.menu-category')];groups.forEach(group=>{group.addEventListener('toggle',()=>{if(group.open)groups.forEach(other=>{if(other!==group)other.open=false})})});function closeMenu(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','باز کردن منوی نورالقرآن')}toggle.addEventListener('click',()=>{const opening=panel.hidden;panel.hidden=!opening;toggle.setAttribute('aria-expanded',String(opening));toggle.setAttribute('aria-label',opening?'بستن منوی نورالقرآن':'باز کردن منوی نورالقرآن')});panel.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!toggle.contains(e.target))closeMenu()});if(search){search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('fa');groups.forEach(g=>{const match=g.textContent.toLocaleLowerCase('fa').includes(q);g.hidden=!!q&&!match;g.open=!!q&&match})});panel.addEventListener('click',e=>{if(e.target.closest('a')){search.value='';groups.forEach(g=>{g.hidden=false;g.open=false})}})}})();</script>
 </body></html>
