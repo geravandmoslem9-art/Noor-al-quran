@@ -160,7 +160,9 @@ activeTileLayer.on("tileerror",()=>{
 activeTileLayer.on("load",()=>{if(!usingBackupTiles)setMapNetworkStatus("اتصال نقشه برقرار است.")});
 window.addEventListener("offline",()=>setMapNetworkStatus("اینترنت قطع است؛ نقشه آنلاین و محاسبه مسیر در دسترس نیست.",true));
 window.addEventListener("online",()=>{setMapNetworkStatus("اینترنت وصل شد؛ در حال بارگذاری نقشه…");tileErrors=0;activeTileLayer.redraw()});
-const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).addTo(map);\nconst routeCompletedLayer=L.polyline([],{color:"#78928a",weight:6,opacity:.72}).addTo(map);\nconst routeAheadLayer=L.polyline([],{color:"#00a6ff",weight:7,opacity:.98}).addTo(map);
+const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).addTo(map);
+const routeCompletedLayer=L.polyline([],{color:"#78928a",weight:6,opacity:.72}).addTo(map);
+const routeAheadLayer=L.polyline([],{color:"#00a6ff",weight:7,opacity:.98}).addTo(map);
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0,recommendedRoute=0;
 let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),activeDestination=null,offRouteReadings=0,lastAutoRerouteAt=0,rerouteInProgress=false,spokenManeuvers=new Set(),currentRouteProgress=0,arrivalAnnounced=false,lastAcceptedRouteProgressAt=0,lastRouteMatchWarningAt=0,lastGpsQualityWarningAt=0,distanceToNextManeuverMeters=Infinity;
  const roadSafetyLayer=L.layerGroup().addTo(map);let roadSafetyVisible=false,speedCameraPoints=[],spokenSpeedCameras=new Set();
@@ -230,6 +232,8 @@ function getAdaptiveNavigationZoom(speedMetersPerSecond,accuracy,distanceToTurn=
  const kmh=Number.isFinite(speedMetersPerSecond)&&speedMetersPerSecond>=0?speedMetersPerSecond*3.6:35;
  let zoom=kmh<10?18:kmh<35?17.5:kmh<65?17:kmh<90?16.5:16;
  if(Number.isFinite(accuracy)&&accuracy>45)zoom-=.5;
+ if(Number.isFinite(distanceToTurn)&&distanceToTurn<500)zoom+=.5;
+ if(Number.isFinite(distanceToTurn)&&distanceToTurn<180)zoom+=.5;
  return Math.max(15,Math.min(18,zoom));
 }
 function getFollowCameraCenter(point){
