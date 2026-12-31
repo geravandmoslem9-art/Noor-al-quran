@@ -77,4 +77,10 @@ assert.match(html,/const routeAheadLayer=L\.polyline\(\[\],\{color:"#00a6ff",wei
 assert.match(html,/routeAheadLayer\.setLatLngs\(parts\.ahead\.length>1\?parts\.ahead:\[\]\)/,"upcoming route segment updates with GPS progress");
 assert.match(html,/renderRouteProgress\(coords,currentRouteProgress\)/,"route progress layers update only after reliable route matching");
 assert.match(html,/getAdaptiveNavigationZoom\(speedMetersPerSecond,accuracy,distanceToNextManeuverMeters\)/,"adaptive zoom uses distance to next maneuver");
-console.log("Vehicle heading, adaptive zoom, road-ahead camera, and route-progress visualization validated.");
+
+assert.match(html,/const nextTurnLayer=L\.layerGroup\(\)\.addTo\(map\)/,"dedicated next-turn marker layer exists");
+assert.match(html,/L\.circleMarker\(\[turnPoint\[1\],turnPoint\[0\]\]/,"next turn is marked at its actual route coordinate");
+assert.match(html,/bindTooltip\("پیچ بعدی",\{permanent:true/,"next-turn marker has a persistent Persian label");
+assert.match(html,/nextTurnLayer\.clearLayers\(\)/,"stale next-turn markers are cleared when maneuver changes or route resets");
+assert.match(html,/noor-next-turn-label/,"next-turn marker label has dedicated readable styling");
+console.log("Vehicle heading, turn-aware zoom, road-ahead route highlighting, and next-turn map marker validated.");
