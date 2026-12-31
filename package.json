@@ -8,7 +8,8 @@
     "start": "node server.js",
     "test": "node --test",
     "validate:offline-maps": "node scripts/validate-offline-map-manifest.js",
-    "validate:qibla-compass": "node scripts/check-qibla-compass.js"
+    "validate:qibla-compass": "node scripts/check-qibla-compass.js",
+    "validate:navigation-place-results": "node scripts/check-navigation-place-results.js"
   },
   "engines": {
     "node": ">=22.5"
