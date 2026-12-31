@@ -49,7 +49,7 @@ button:hover:not(:disabled){filter:brightness(1.04);box-shadow:0 4px 12px #174b3
  .map-wrap.nav-focus{position:fixed;inset:0}
 }
 
-</style></head><body>
+ .place-suggestions{display:grid;gap:6px;margin-top:6px;max-height:240px;overflow:auto}.place-suggestion{display:block;width:100%;text-align:right;background:#fff;color:#20382c;border:1px solid #dce8dc;padding:9px 10px;border-radius:10px;font-weight:normal}.place-suggestion strong{display:block;font-size:12px}.place-suggestion small{display:block;color:#68776c;font-size:11px;line-height:1.7;margin-top:3px}</style></head><body>
 <header><a href="/"><strong>۞ نورالقرآن</strong></a><strong>🧭 نقشه و مسیریاب هوشمند نور</strong></header>
 <div class="layout"><aside class="panel">
 <button id="panelHandle" class="panel-handle" type="button" aria-expanded="false" aria-controls="routePanelContent">⌃　باز کردن تنظیمات مسیر</button>
@@ -90,7 +90,7 @@ button:hover:not(:disabled){filter:brightness(1.04);box-shadow:0 4px 12px #174b3
 <option value="33.6374,46.4227,12">ایلام</option>
 <option value="38.2498,48.2933,12">اردبیل</option><p class="notice">برای هر شهر، شهرستان، روستا یا نشانی در ایران، نام را در جست‌وجو وارد کنید؛ لازم نیست در فهرست بالا باشد.</p></div>
 <div class="field"><label for="search">جست‌وجوی مکان یا نشانی</label><div class="row"><input id="search" placeholder="مثلاً میدان آزادی تهران"><button id="find">جست‌وجو</button></div></div>
-<div class="field"><label>مسیریابی</label><input id="from" placeholder="مبدأ (نشانی یا نام مکان)"><div style="height:7px"></div><input id="to" placeholder="مقصد (نشانی یا نام مکان)"></div>
+<div class="field"><label for="from">مبدأ (نشانی یا نام مکان)</label><input id="from" autocomplete="off" placeholder="از کجا حرکت می‌کنید؟"><div id="fromSuggestions" class="place-suggestions" role="listbox" aria-label="نتایج مبدأ" hidden></div><div style="height:10px"></div><label for="to">مقصد (نشانی یا نام مکان)</label><input id="to" autocomplete="off" placeholder="کجا می‌روید؟"><div id="toSuggestions" class="place-suggestions" role="listbox" aria-label="نتایج مقصد" hidden></div><p class="notice">با تایپ نام، مکان‌های هم‌نام نمایش داده می‌شوند؛ مبدأ و مقصد درست را خودتان انتخاب کنید.</p></div>
 <div class="field"><label for="mode">شیوه حرکت</label><select id="mode"><option value="auto">خودرو</option><option value="pedestrian">پیاده</option><option value="bicycle">دوچرخه</option></select></div>
 <div class="actions"><button id="route">محاسبه مسیر</button><button id="locate" class="alt">موقعیت من</button><button id="clear" class="alt">پاک‌کردن مسیر</button></div>
 <div class="field" style="border:1px solid #dce8dc;border-radius:12px;padding:10px;background:#f8fbf6"><strong style="font-size:13px">ذخیره مسیر برای استفاده آفلاین</strong><p class="notice">مسیر محاسبه‌شده و دستورهای راهنمای آن روی همین دستگاه ذخیره می‌شود؛ این قابلیت هنوز نقشه پایه یا محاسبه مسیر تازه را بدون اینترنت فراهم نمی‌کند.</p><div class="row"><button id="saveOfflineRoute" type="button" disabled>ذخیره مسیر فعلی</button><button id="loadOfflineRoute" type="button" class="alt">نمایش مسیر ذخیره‌شده</button></div><select id="offlineRouteList" aria-label="مسیرهای ذخیره‌شده" style="width:100%;margin-top:8px;padding:9px;border:1px solid #cad7c8;border-radius:9px"><option value="">هنوز مسیری ذخیره نشده است</option></select><div id="offlineRouteStatus" class="notice" style="margin-top:7px">ذخیره‌سازی محلی آماده است.</div></div><div class="field" style="padding:9px;background:#f2f6ef;border-radius:10px"><label style="display:flex;align-items:center;gap:8px;font-size:12px"><input id="routeLock" type="checkbox" checked style="width:auto"> قفل مسیر انتخابی؛ تغییر مسیر فقط با تأیید من</label><button id="rerouteNow" type="button" class="alt" hidden style="margin-top:8px;width:100%">بررسی و نمایش مسیر جایگزین</button></div>
@@ -491,6 +491,29 @@ async function geocode(q,label="مکان"){
  });
 }
 function markerAt(p,label){const m=L.marker([p.lat,p.lon]).addTo(map).bindPopup(label);markers.push(m);return m}
+
+ function attachPlaceAutocomplete(fieldId){
+  const input=$(fieldId),list=$(fieldId+"Suggestions");let timer=null,request=0;
+  input.addEventListener("input",()=>{
+   selectedAutocompletePlaces[fieldId]=null;clearTimeout(timer);const query=input.value.trim();if(query.length<2){list.hidden=true;list.textContent="";return}
+   timer=setTimeout(async()=>{
+    const current=++request;list.hidden=false;list.textContent="در حال جست‌وجو…";
+    try{
+     const center=map.getCenter(),params=new URLSearchParams({q:query,lat:String(center.lat),lon:String(center.lng),zoom:String(map.getZoom())});
+     const response=await fetch("/api/navigation/geocode?"+params.toString(),{headers:{Accept:"application/json"}});
+     const data=await response.json().catch(()=>({}));if(current!==request)return;if(!response.ok)throw Error(data.error||"جست‌وجوی مکان ناموفق بود.");
+     const unique=[],seen=new Set();(data.results||[]).forEach(item=>{const lat=Number(item.lat),lon=Number(item.lon),identity=item.osm_type&&item.osm_id?item.osm_type+":"+item.osm_id:lat.toFixed(5)+","+lon.toFixed(5)+"|"+String(item.name||"").toLowerCase();if(Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180&&!seen.has(identity)){seen.add(identity);unique.push({lat,lon,name:item.name||query,display_name:item.display_name||item.name||query,context:item.context||[item.city,item.region,item.country].filter(Boolean).join("، "),countrycode:item.countrycode||"",category:item.category||""})}});
+     const distance=(a,b)=>{const rad=Math.PI/180,dLat=(b.lat-a.lat)*rad,dLon=(b.lon-a.lon)*rad,x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
+     unique.forEach(item=>item.distance=distance(center,item));unique.sort((a,b)=>(a.countrycode==="ir"?0:1)-(b.countrycode==="ir"?0:1)||a.distance-b.distance);
+     list.textContent="";if(!unique.length){list.textContent="مکانی پیدا نشد؛ عبارت را دقیق‌تر وارد کنید.";return}
+     unique.forEach((item,index)=>{const button=document.createElement("button");button.type="button";button.className="place-suggestion";button.setAttribute("role","option");const name=document.createElement("strong");name.textContent=(index+1)+". "+item.name;const detail=document.createElement("small");detail.textContent=(item.context||item.display_name)+" · "+(item.distance<1?Math.round(item.distance*1000)+" متر":item.distance.toFixed(1)+" کیلومتر");button.append(name,detail);button.addEventListener("click",()=>{selectedAutocompletePlaces[fieldId]={input:item.display_name,place:item};input.value=item.display_name;list.hidden=true;list.textContent="";status((fieldId==="from"?"مبدأ":"مقصد")+" انتخاب شد: "+item.display_name)});list.append(button)});
+    }catch(error){if(current!==request)return;list.textContent=error.message}
+   },280);
+  });
+  input.addEventListener("keydown",event=>{if(event.key==="Escape"){list.hidden=true;list.textContent=""}});
+  document.addEventListener("click",event=>{if(event.target!==input&&!list.contains(event.target)){list.hidden=true}});
+ }
+ attachPlaceAutocomplete("from");attachPlaceAutocomplete("to");
 $("find").addEventListener("click",async()=>{const q=$("search").value.trim();if(!q)return;status("در حال جست‌وجوی مکان…");try{const p=await geocode(q,"جست‌وجو");map.setView([p.lat,p.lon],16);markerAt(p,p.name||q).openPopup();status("مکان پیدا شد: "+(p.name||q))}catch(e){status(e.message)}});
 let gpsRequestInProgress=false;
 function locateUserNow(){
