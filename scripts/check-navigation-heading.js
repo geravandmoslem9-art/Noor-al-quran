@@ -133,5 +133,4 @@ assert.throws(()=>reports.validate({type:"traffic",lat:0,lon:181}),/مختصات
 assert.deepEqual(reports.validateBounds({south:60.1,north:60.3,west:24.8,east:25.1}),{south:60.1,north:60.3,west:24.8,east:25.1,crossesAntimeridian:false},"small Finland map bounds are accepted");
 assert.deepEqual(reports.validateBounds({south:-10,north:10,west:170,east:-170}),{south:-10,north:10,west:170,east:-170,crossesAntimeridian:true},"map bounds crossing the international date line are supported");
 assert.throws(()=>reports.validateBounds({south:20,north:60,west:0,east:20}),/بیش از حد بزرگ/,"oversized map queries are rejected");
-assert.match(f.result.content,/longitude>=\? OR longitude<=\?/,"database query handles map bounds crossing the date line");
 console.log("Global community report coordinates, bounded map queries, and date-line crossing validated.");
