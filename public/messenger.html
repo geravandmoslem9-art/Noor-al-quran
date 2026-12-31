@@ -24,9 +24,11 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <a href="/financial.html" style="display:inline-block;margin:10px 6px 0 0;padding:7px 12px;border:1px solid #ffffff66;border-radius:10px">📁 پرونده مالی من</a></header>
 <main class="wrap">
 <section class="card">
-<span class="status">روش اصلی ورود: ایمیل؛ بدون نیاز به شماره موبایل</span>
-<h2>ورود یا ساخت حساب با ایمیل</h2>
-<p>با نشانی ایمیل خود کد یک‌بارمصرف دریافت کنید. برای ساخت حساب جدید، شماره موبایل لازم نیست و شماره شما به دیگران نمایش داده نمی‌شود.</p>
+<span class="status">روش اصلی ورود: ایمیل؛ بدون نیاز به سیم‌کارت یا پیامک</span>
+<h2>ورود یا ساخت حساب در پیام‌رسان نور</h2>
+<p>با ایمیل و کد یک‌بارمصرف وارد شوید. برای ساخت حساب یا استفاده از پیام‌رسان، شماره موبایل لازم نیست.</p>
+<details open style="margin-top:16px;padding:12px;border:1px solid #e1e9de;border-radius:12px">
+<summary style="cursor:pointer;font-weight:bold;color:#174b37">ورود اصلی با ایمیل</summary>
 <label for="email">نشانی ایمیل</label>
 <input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com">
 <button id="emailSend" type="button">ارسال کد به ایمیل</button>
@@ -35,10 +37,11 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <input id="emailCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد تأیید">
 <div class="row"><button id="emailVerify" type="button">تأیید ایمیل و ورود</button><button id="emailChange" type="button">تغییر ایمیل</button></div>
 </div>
-<div id="authMethodStatus" class="notice" role="status" aria-live="polite">در حال بررسی روش‌های ورود فعال…</div>
-<details style="margin-top:16px;padding:12px;border:1px solid #e1e9de;border-radius:12px">
-<summary style="cursor:pointer;font-weight:bold;color:#174b37">ورود اختیاری با پیامک (فعلاً فقط شماره‌های ایران)</summary>
-<p class="muted">این روش اجباری نیست. اگر نخواهید، می‌توانید فقط با ایمیل از پیام‌رسان استفاده کنید.</p>
+<div id="authMethodStatus" class="notice" role="status" aria-live="polite">در حال بررسی وضعیت سرویس ایمیل…</div>
+</details>
+<details style="margin-top:12px;padding:12px;border:1px solid #e1e9de;border-radius:12px">
+<summary style="cursor:pointer;font-weight:bold;color:#174b37">ورود اختیاری با پیامک (در صورت تمایل)</summary>
+<p class="muted">پیامک کاملاً اختیاری است. اگر سیم‌کارت ندارید یا نمی‌خواهید شماره بدهید، از ورود ایمیلی استفاده کنید.</p>
 <label for="country">کشور / پیش‌شماره</label>
 <select id="country">
 <option value="+98">ایران (+98)</option><option value="+358">فنلاند (+358)</option><option value="+1">آمریکا و کانادا (+1)</option><option value="+44">بریتانیا (+44)</option><option value="+49">آلمان (+49)</option><option value="+33">فرانسه (+33)</option><option value="+90">ترکیه (+90)</option><option value="+971">امارات (+971)</option><option value="+964">عراق (+964)</option><option value="+46">سوئد (+46)</option><option value="+47">نروژ (+47)</option><option value="+31">هلند (+31)</option><option value="+other">کشور دیگر؛ کد را دستی وارد می‌کنم</option>
@@ -52,8 +55,9 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <button id="verify" type="button">تأیید و ورود با پیامک</button>
 </div>
 </details>
-<div id="message" class="notice" role="status" aria-live="polite">برای شروع، ایمیل خود را وارد کنید.</div>
+<div id="message" class="notice" role="status" aria-live="polite">برای شروع، ایمیل خود را وارد کنید. نیازی به سیم‌کارت ندارید.</div>
 </section>
+
 <section class="card hidden" id="chatPanel">
 <h2>گفت‌وگوهای من</h2>
 <section class="feature" id="profileCard">
@@ -123,7 +127,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 <ul>
 <li>برای تماس صوتی یا تصویری، دسترسی میکروفون و در تماس تصویری دوربین را به مرورگر بده.</li>
 <li>تماس گروهی به پیکربندی معتبر سرویس تماس گروهی نیاز دارد؛ اگر سرویس در دسترس نباشد، پیام خطا نمایش داده می‌شود.</li>
-<li>ارسال کد ایمیل به پیکربندی SMTP و پیامک به فعال بودن درگاه پیامکی وابسته است؛ پیامک اختیاری است.</li>
+<li>ورود اصلی با ایمیل انجام می‌شود و به تنظیم سرویس SMTP نیاز دارد؛ پیامک صرفاً اختیاری است.</li>
 <li>اگر گفت‌وگو یا تماس برقرار نشد، وضعیت سرویس و پیام خطا را بررسی کن؛ این صفحه موفقیت عملیات ناموفق را اعلام نمی‌کند.</li>
 </ul>
 </section>
@@ -222,7 +226,6 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  verify.addEventListener("click",async()=>{if(!pendingPhone)return show("ابتدا کد ورود را درخواست کنید.");verify.disabled=true;show("در حال بررسی کد…");try{const data=await api("/api/messenger/auth/verify-code",{method:"POST",body:JSON.stringify({phone:pendingPhone,code:code.value.trim()})});sessionStorage.setItem("noorMessengerToken",data.token);show("شماره تأیید شد و حساب شما ساخته شد.");openPanel()}catch(e){show(e.message)}finally{verify.disabled=false}});
 
  
- async
  async function loadFriends(){
    try{
      const data=await api("/api/messenger/friends");
