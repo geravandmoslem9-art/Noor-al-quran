@@ -25,3 +25,6 @@ assert.match(messenger,/ورود اختیاری با پیامک/);
 assert.ok(messenger.indexOf('id="emailSend"') < messenger.indexOf('id="send"'),"email controls must precede optional SMS controls");
 assert.match(messenger,/برای ساخت حساب یا استفاده از پیام‌رسان، شماره موبایل لازم نیست/);
 console.log("Noor messenger and marketplace browser scripts and API wiring validated.");
+
+const home=fs.readFileSync("public/quran-home.html","utf8");
+assert.ok(home.includes('<a href="/marketplace.html">دیوار نور؛ خرید، فروش و خدمات</a>'),"Divar Noor must be reachable from the main menu");
