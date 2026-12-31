@@ -4,7 +4,6 @@ on:
   push:
     branches: [main, feature/noor-charity-center]
   pull_request:
-    branches: [main]
 
 jobs:
   syntax:
@@ -40,6 +39,10 @@ jobs:
         run: node scripts/check-financial-tools.js
       - name: Validate navigation and transit map
         run: node scripts/check-navigation.js
+      - name: Validate navigation place search regression
+        run: npm run validate:navigation-place-results
+      - name: Validate navigation route modes and Persian instructions
+        run: npm run validate:navigation-route-modes
       - name: Validate community food and neighborhood services
         run: node scripts/check-community-services.js
       - name: Validate Noor super-app feature pages
