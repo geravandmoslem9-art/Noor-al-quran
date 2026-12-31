@@ -1,0 +1,16 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const html=fs.readFileSync("public/navigation.html","utf8");
+const start=html.indexOf("function resolveVehicleHeading("),end=html.indexOf("\nfunction rotateCarMarker",start);
+assert.ok(start>=0&&end>start,"vehicle heading reliability helper exists");
+const sandbox={};vm.runInNewContext(html.slice(start,end)+";this.resolve=resolveVehicleHeading;",sandbox);
+const resolve=sandbox.resolve;
+assert.equal(resolve(90,180,8,12,1),90,"trusted GPS course wins while moving");
+assert.equal(resolve(90,180,0,12,1),180,"GPS course is ignored while stationary");
+assert.ok(Number.isNaN(resolve(90,180,0,2,1)),"stationary GPS jitter must not rotate the car");
+assert.ok(Number.isNaN(resolve(NaN,90,0,3,1)),"tiny displacement must not determine heading");
+assert.equal(resolve(NaN,270,2,5,2),270,"reliable movement bearing is used when course is unavailable");
+assert.ok(Number.isNaN(resolve(360,270,5,8,1)),"out-of-range GPS heading is rejected");
+assert.ok(Number.isNaN(resolve(NaN,270,0,5,2)),"slow or stationary movement is not treated as vehicle heading");
+assert.match(html,/const vehicleHeading=resolveVehicleHeading\(gpsHeading,movementHeading,speedMetersPerSecond,movementMeters,elapsed\)/,"live GPS watcher uses the reliability gate");
+console.log("Vehicle heading reliability and stationary-jitter handling validated.");
