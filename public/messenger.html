@@ -43,6 +43,19 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 </section>
 <section class="card hidden" id="chatPanel">
 <h2>گفت‌وگوهای من</h2>
+<section class="card" id="profileCard">
+ <h3>پروفایل و نام کاربری یکتا</h3>
+ <p class="muted">با نام کاربری مستقل از شماره تلفن جست‌وجو می‌شوید. شماره موبایل شما در جست‌وجوی کاربران نمایش داده نمی‌شود.</p>
+ <div class="row"><div><label for="profileUsername">نام کاربری یکتا</label><input id="profileUsername" maxlength="24" placeholder="مثلاً noor_user"></div><div><label for="profileDisplayName">نام نمایشی</label><input id="profileDisplayName" maxlength="50" placeholder="نامی که دیگران می‌بینند"></div></div>
+ <label for="profileBio">معرفی کوتاه</label><input id="profileBio" maxlength="160" placeholder="چند کلمه درباره خودتان">
+ <label><input id="profileDiscoverable" type="checkbox" checked style="width:auto"> اجازه نمایش در جست‌وجوی نام کاربری</label>
+ <button id="saveProfile" type="button">ذخیره پروفایل</button><div id="profileStatus" class="notice" role="status">نام کاربری خود را انتخاب کنید.</div>
+</section>
+<section class="card" id="usernameSearchCard">
+ <h3>یافتن افراد با نام کاربری</h3>
+ <div class="row"><input id="usernameSearch" maxlength="24" placeholder="جست‌وجوی نام کاربری (حداقل ۳ نویسه)"><button id="searchUsername" type="button">جست‌وجو</button></div>
+ <div id="usernameResults" class="notice">برای پیدا کردن دوستان، نام کاربری آن‌ها را جست‌وجو کنید.</div>
+</section>
 <div class="card"><h3>استوری‌های ۲۴ ساعته</h3><p class="muted">عکس، ویدئو یا متن؛ هر استوری پس از ۲۴ ساعت خودکار منقضی می‌شود.</p><input id="storyText" maxlength="500" placeholder="متن کوتاه روی استوری (اختیاری)"><input id="storyMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><div class="row"><button id="postStory" type="button">انتشار استوری</button><button id="refreshStories" type="button">به‌روزرسانی</button></div><div id="storyList" class="story-strip notice">استوری‌های فعال اینجا نمایش داده می‌شوند.</div><div id="storyViewer" class="story-viewer hidden"><button id="closeStoryViewer" type="button">بستن ×</button><div id="storyViewerContent"></div></div></div>
 <div class="row">
 
@@ -94,8 +107,28 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  function show(t){message.textContent=t}
  function token(){return sessionStorage.getItem("noorMessengerToken")||""}
  async function api(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token(),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"درخواست انجام نشد.");return data}
- function openPanel(){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");loadConversations();loadBlockedUsers();if(typeof loadStories==="function")loadStories()}
- async function loadConversations(){try{const data=await api("/api/messenger/conversations"),list=$("conversationList");list.textContent="";if(!data.conversations.length){list.textContent="هنوز گفت‌وگویی ندارید. یک گفت‌وگو یا گروه بسازید.";return}data.conversations.forEach(item=>{const b=document.createElement("button");b.type="button";b.style.display="block";b.style.width="100%";b.style.margin="5px 0";b.textContent=(item.type==="group"?"👥 "+item.title:"💬 گفت‌وگوی خصوصی")+" · "+(item.last_message||"بدون پیام");b.addEventListener("click",()=>selectConversation(item));list.appendChild(b)})}catch(e){$("conversationList").textContent=e.message}}
+ function openPanel(){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");loadProfile();loadConversations();loadBlockedUsers();if(typeof loadStories==="function")loadStories()}
+ async function loadProfile(){
+  try{const d=await api("/api/messenger/auth/me");$("profileUsername").value=d.user.username||"";$("profileDisplayName").value=d.user.displayName||"";$("profileBio").value=d.user.bio||"";$("profileDiscoverable").checked=d.user.discoverable!==false;$("profileStatus").textContent=d.user.username?"نام کاربری فعلی: @"+d.user.username:"برای فعال‌شدن جست‌وجو، یک نام کاربری یکتا انتخاب کنید."}
+  catch(e){$("profileStatus").textContent=e.message}
+ }
+ $("saveProfile").addEventListener("click",async()=>{
+  const button=$("saveProfile");button.disabled=true;
+  try{const d=await api("/api/messenger/profile",{method:"PATCH",body:JSON.stringify({username:$("profileUsername").value,displayName:$("profileDisplayName").value,bio:$("profileBio").value,discoverable:$("profileDiscoverable").checked})});$("profileUsername").value=d.user.username;$("profileStatus").textContent="پروفایل ذخیره شد · @"+d.user.username;await loadConversations()}
+  catch(e){$("profileStatus").textContent=e.message}
+  finally{button.disabled=false}
+ });
+ async function searchUsers(){
+  const q=$("usernameSearch").value.trim();if(q.replace(/^@/,"").length<3){$("usernameResults").textContent="حداقل سه نویسه از نام کاربری را وارد کنید.";return}
+  const box=$("usernameResults");box.textContent="در حال جست‌وجو…";
+  try{const d=await api("/api/messenger/users/search?q="+encodeURIComponent(q));box.textContent="";
+   if(!d.users.length){box.textContent="کاربری با این نام کاربری پیدا نشد یا امکان جست‌وجو را غیرفعال کرده است.";return}
+   d.users.forEach(user=>{const row=document.createElement("div");row.className="feature";const name=document.createElement("strong");name.textContent=(user.displayName||user.username)+" · @"+user.username;const bio=document.createElement("p");bio.className="muted";bio.textContent=user.bio||"";const button=document.createElement("button");button.type="button";button.textContent="شروع گفت‌وگو";button.addEventListener("click",async()=>{button.disabled=true;try{const c=await api("/api/messenger/conversations/user/"+encodeURIComponent(user.id),{method:"POST",body:"{}"});await loadConversations();await selectConversation({id:c.conversationId,type:"private",peer_user_id:user.id,peer_username:user.username,peer_display_name:user.displayName})}catch(e){show(e.message)}finally{button.disabled=false}});row.append(name,bio,button);box.appendChild(row)})
+  }catch(e){box.textContent=e.message}
+ }
+ $("searchUsername").addEventListener("click",searchUsers);
+ $("usernameSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchUsers()});
+ async function loadConversations(){try{const data=await api("/api/messenger/conversations"),list=$("conversationList");list.textContent="";if(!data.conversations.length){list.textContent="هنوز گفت‌وگویی ندارید. یک گفت‌وگو یا گروه بسازید.";return}data.conversations.forEach(item=>{const b=document.createElement("button");b.type="button";b.style.display="block";b.style.width="100%";b.style.margin="5px 0";b.textContent=(item.type==="group"?"👥 "+item.title:"💬 "+(item.peer_display_name||item.peer_username||"گفت‌وگوی خصوصی"))+" · "+(item.last_message||"بدون پیام");b.addEventListener("click",()=>selectConversation(item));list.appendChild(b)})}catch(e){$("conversationList").textContent=e.message}}
  async function selectConversation(item){activeConversation=item;$("activeTitle").textContent=item.title||"گفت‌وگوی خصوصی";$("blockActiveUser").classList.toggle("hidden",item.type!=="private"||!item.peer_user_id);$("blockActiveUser").textContent=item.blocked_either_way?"وضعیت مسدودی فعال است":"مسدود کردن کاربر";$("blockActiveUser").disabled=Boolean(item.blocked_either_way);$("groupCallPanel").classList.toggle("hidden",item.type!=="group");await loadMessages();if(item.type==="group")await refreshGroupCallState()}
  async function loadMessages(){if(!activeConversation)return;try{const data=await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages"),area=$("messages");area.textContent="";if(!data.messages.length){area.textContent="هنوز پیامی در این گفت‌وگو نیست.";return}data.messages.forEach(item=>{
    const p=document.createElement("p");p.style.margin="6px 0";
