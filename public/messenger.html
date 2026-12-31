@@ -61,6 +61,10 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 
  <section class="card" id="safetyCard">
   <h3>حریم خصوصی و امنیت</h3>
+  <label for="presenceVisibility">نمایش آخرین بازدید و وضعیت آنلاین</label>
+  <select id="presenceVisibility"><option value="everyone">همه کاربران</option><option value="friends">فقط دوستان</option><option value="nobody">هیچ‌کس</option></select>
+  <div id="presenceStatus" class="muted" aria-live="polite">وضعیت حضور به‌صورت خودکار به‌روزرسانی می‌شود.</div>
+
   <p class="muted">کاربر مزاحم را می‌توانید مسدود کنید و هر زمان خواستید از فهرست زیر رفع مسدودی کنید.</p>
   <div id="blockedUsers" class="notice">در حال دریافت فهرست مسدودشده‌ها…</div>
  </section>
@@ -116,14 +120,20 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
 (() => {
  const $=id=>document.getElementById(id), country=$("country"),phone=$("phone"),code=$("code");
  const send=$("send"),verify=$("verify"),verifyArea=$("verifyArea"),message=$("message"),change=$("change"),chatPanel=$("chatPanel");
- let pendingPhone="",activeConversation=null;
+ let pendingPhone="",activeConversation=null,currentUserId="";
  function fullPhone(){const raw=phone.value.trim().replace(/[\s().-]/g,"");if(raw.startsWith("+"))return raw;if(country.value==="+other")return raw;return country.value+raw.replace(/^0+/,"");}
  function show(t){message.textContent=t}
  function token(){return sessionStorage.getItem("noorMessengerToken")||""}
  async function api(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token(),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"درخواست انجام نشد.");return data}
- function openPanel(data){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");if(data&&data.user)fillProfile(data.user);loadProfile();loadConversations();loadBlockedUsers();loadFriends();if(typeof loadStories==="function")loadStories()}
- function fillProfile(p){$("profileDisplayName").value=p.displayName||"";$("profileUsername").value=p.username||"";$("profileBio").value=p.bio||"";const avatar=$("profileAvatarPreview");if(p.avatarUrl){avatar.src=p.avatarUrl+(p.avatarUrl.includes("?")?"&":"?")+"v="+Date.now();avatar.classList.remove("hidden")}else{avatar.removeAttribute("src");avatar.classList.add("hidden")}$("profileStatus").textContent=p.username?"نام کاربری شما: @"+p.username:"برای فعال‌شدن جست‌وجوی شما، نام کاربری انتخاب کنید."}
+ function openPanel(data){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");if(data&&data.user)fillProfile(data.user);loadProfile();loadConversations();loadBlockedUsers();loadFriends();loadPresenceSettings();heartbeatPresence();if(typeof loadStories==="function")loadStories()}
+ function fillProfile(p){currentUserId=p.id||currentUserId;$("profileDisplayName").value=p.displayName||"";$("profileUsername").value=p.username||"";$("profileBio").value=p.bio||"";const avatar=$("profileAvatarPreview");if(p.avatarUrl){avatar.src=p.avatarUrl+(p.avatarUrl.includes("?")?"&":"?")+"v="+Date.now();avatar.classList.remove("hidden")}else{avatar.removeAttribute("src");avatar.classList.add("hidden")}$("profileStatus").textContent=p.username?"نام کاربری شما: @"+p.username:"برای فعال‌شدن جست‌وجوی شما، نام کاربری انتخاب کنید."}
  async function loadProfile(){try{const d=await api("/api/messenger/auth/me");fillProfile(d.user)}catch(e){$("profileStatus").textContent=e.message}}
+
+ async function loadPresenceSettings(){try{const d=await api("/api/messenger/presence/settings");$("presenceVisibility").value=d.visibility||"friends"}catch(e){$("presenceStatus").textContent=e.message}}
+ $("presenceVisibility").addEventListener("change",async()=>{const select=$("presenceVisibility");select.disabled=true;try{const d=await api("/api/messenger/presence/settings",{method:"PATCH",body:JSON.stringify({visibility:select.value})});$("presenceStatus").textContent=d.visibility==="everyone"?"آخرین بازدید برای همه قابل مشاهده است.":d.visibility==="friends"?"آخرین بازدید فقط برای دوستان قابل مشاهده است.":"آخرین بازدید شما از دیگران پنهان است."}catch(e){$("presenceStatus").textContent=e.message;await loadPresenceSettings()}finally{select.disabled=false}});
+ async function heartbeatPresence(){if(!token()||document.visibilityState!=="visible")return;try{await api("/api/messenger/presence/heartbeat",{method:"POST",body:"{}"})}catch(e){$("presenceStatus").textContent="به‌روزرسانی آنلاین بودن انجام نشد: "+e.message}}
+ setInterval(heartbeatPresence,30000);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){heartbeatPresence();if(activeConversation)loadMessages()}});
  $("saveProfile").addEventListener("click",async()=>{const b=$("saveProfile");b.disabled=true;try{const d=await api("/api/messenger/profile",{method:"PATCH",body:JSON.stringify({displayName:$("profileDisplayName").value,username:$("profileUsername").value,bio:$("profileBio").value})});fillProfile(d.profile);$("profileStatus").textContent="پروفایل با موفقیت ذخیره شد."}catch(e){$("profileStatus").textContent=e.message}finally{b.disabled=false}});
 
  $("uploadProfileAvatar").addEventListener("click",async()=>{
@@ -138,9 +148,9 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
    }catch(e){status.textContent=e.message}
    finally{button.disabled=false}
  });
- async function loadConversations(){try{const data=await api("/api/messenger/conversations"),list=$("conversationList");list.textContent="";if(!data.conversations.length){list.textContent="هنوز گفت‌وگویی ندارید. یک گفت‌وگو یا گروه بسازید.";return}data.conversations.forEach(item=>{const b=document.createElement("button");b.type="button";b.style.display="block";b.style.width="100%";b.style.margin="5px 0";b.textContent=(item.type==="group"?"👥 "+item.title:"💬 "+(item.peer_display_name||"عضو نور")+(item.peer_username?" · @"+item.peer_username:""))+" · "+(item.last_message||"بدون پیام");b.addEventListener("click",()=>selectConversation(item));list.appendChild(b)})}catch(e){$("conversationList").textContent=e.message}}
+ async function loadConversations(){try{const data=await api("/api/messenger/conversations"),list=$("conversationList");list.textContent="";if(!data.conversations.length){list.textContent="هنوز گفت‌وگویی ندارید. یک گفت‌وگو یا گروه بسازید.";return}data.conversations.forEach(item=>{const b=document.createElement("button");b.type="button";b.style.display="block";b.style.width="100%";b.style.margin="5px 0";b.textContent=(item.type==="group"?"👥 "+item.title:"💬 "+(item.peer_display_name||"عضو نور")+(item.peer_username?" · @"+item.peer_username:""))+" · "+(item.last_message||"بدون پیام")+(item.type==="private"?(item.peer_online?" · 🟢 آنلاین":item.peer_last_seen_at?" · آخرین بازدید "+new Date(item.peer_last_seen_at).toLocaleString("fa-IR"):" · وضعیت حضور مخفی"):"");b.addEventListener("click",()=>selectConversation(item));list.appendChild(b)})}catch(e){$("conversationList").textContent=e.message}}
  async function selectConversation(item){activeConversation=item;$("activeTitle").textContent=item.title||(item.peer_display_name||"گفت‌وگوی خصوصی")+(item.peer_username?" · @"+item.peer_username:"");$("blockActiveUser").classList.toggle("hidden",item.type!=="private"||!item.peer_user_id);$("blockActiveUser").textContent=item.blocked_either_way?"وضعیت مسدودی فعال است":"مسدود کردن کاربر";$("blockActiveUser").disabled=Boolean(item.blocked_either_way);$("groupCallPanel").classList.toggle("hidden",item.type!=="group");await loadMessages();if(item.type==="group")await refreshGroupCallState()}
- async function loadMessages(){if(!activeConversation)return;try{const data=await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages"),area=$("messages");area.textContent="";if(!data.messages.length){area.textContent="هنوز پیامی در این گفت‌وگو نیست.";return}data.messages.forEach(item=>{
+ async function loadMessages(){if(!activeConversation)return;try{const data=await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages"),area=$("messages");if(document.visibilityState==="visible"){try{await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/read",{method:"POST",body:"{}"})}catch{}}area.textContent="";if(!data.messages.length){area.textContent="هنوز پیامی در این گفت‌وگو نیست.";return}data.messages.forEach(item=>{
    const p=document.createElement("p");p.style.margin="6px 0";
    if(item.attachment_id){
      if(item.attachment_mime && item.attachment_mime.startsWith("audio/")){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.style.display="block";audio.style.maxWidth="100%";fetch("/api/messenger/attachments/"+encodeURIComponent(item.attachment_id),{headers:{"Authorization":"Bearer "+token()}}).then(r=>{if(!r.ok)throw new Error("تعذر تحميل پیام صوتی");return r.blob()}).then(blob=>{audio.src=URL.createObjectURL(blob)}).catch(e=>show(e.message));p.appendChild(audio);}
@@ -157,6 +167,12 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
      });
      p.append(label,b);
    }else p.textContent=item.body;
+   if(item.sender_id===currentUserId){
+     const receipt=document.createElement("small");receipt.style.display="block";receipt.style.opacity=".75";
+     const total=Number(item.recipient_count||0),read=Number(item.read_count||0),delivered=Number(item.delivered_count||0);
+     receipt.textContent=total>0&&read>=total?"✓✓ خوانده‌شده":total>0&&delivered>=total?"✓✓ تحویل‌شده":"✓ ارسال‌شده";
+     p.appendChild(receipt);
+   }
    area.appendChild(p)
  });area.scrollTop=area.scrollHeight}catch(e){$("messages").textContent=e.message}}
  send.addEventListener("click",async()=>{const value=fullPhone();if(!/^\+[1-9]\d{7,14}$/.test(value)){show("شماره معتبر نیست. کد کشور را وارد کنید.");return}send.disabled=true;show("در حال درخواست کد تأیید…");try{const data=await api("/api/messenger/auth/send-code",{method:"POST",body:JSON.stringify({phone:value})});pendingPhone=value;verifyArea.classList.remove("hidden");change.classList.remove("hidden");show(data.message||"درخواست کد ثبت شد.")}catch(e){show(e.message)}finally{send.disabled=false}});
