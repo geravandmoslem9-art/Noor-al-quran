@@ -6,7 +6,7 @@ const start=h.indexOf("<script>");
 const end=h.indexOf("</script>",start);
 if(start<0||end<0)throw Error("inline navigation script missing");
 new vm.Script(h.slice(start+8,end));
-for(const x of ["نمای کلی سراسر ایران","هر شهر، شهرستان، روستا","/api/navigation/route"])if(!h.includes(x))throw Error("Missing nationwide support: "+x);
+for(const x of ["نمای کلی ایران (اولویت اصلی)","هر شهر، شهرستان، روستا","/api/navigation/route"])if(!h.includes(x))throw Error("Missing nationwide support: "+x);
 const server=fs.readFileSync("server.js","utf8");
 if(!server.includes('query + ", Iran"'))throw Error("Nationwide geocoding must bias address searches toward Iran on the server.");
 if(!server.includes('app.post("/api/navigation/route"'))throw Error("Nationwide route calculation must use the same-origin server proxy.");
