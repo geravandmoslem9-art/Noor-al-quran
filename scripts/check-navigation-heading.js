@@ -40,4 +40,19 @@ assert.match(speechCode,/speechQueue\.length>20/,"speech queue has a bounded siz
 assert.ok(html.includes("item=speechQueue.shift()"),"speech queue consumer reads structured queue items");
 assert.ok(html.includes('speakInstruction(stage.say,"maneuver:"+nextIndex+":"+stage.key)'),"turn stages are tagged so obsolete instructions can be replaced");
 
-console.log("Vehicle heading reliability, circular smoothing, and priority-aware maneuver speech queue validated.");
+
+const zoomStart=html.indexOf("function getAdaptiveNavigationZoom("),zoomEnd=html.indexOf(String.fromCharCode(10)+"function animateCarMarker",zoomStart);
+assert.ok(zoomStart>=0&&zoomEnd>zoomStart,"adaptive navigation zoom helper exists");
+const zoomSandbox={};vm.runInNewContext(html.slice(zoomStart,zoomEnd)+";this.zoom=getAdaptiveNavigationZoom;",zoomSandbox);
+assert.equal(zoomSandbox.zoom(0,5),18,"stationary/slow movement uses close zoom");
+assert.equal(zoomSandbox.zoom(5,5),17.5,"urban speed uses street-level zoom");
+assert.equal(zoomSandbox.zoom(15,5),17,"medium speed zooms out slightly");
+assert.equal(zoomSandbox.zoom(25,5),16.5,"faster road speed zooms out");
+assert.equal(zoomSandbox.zoom(35,5),16,"highway speed uses wider view");
+assert.equal(zoomSandbox.zoom(35,60),15.5,"poor GPS accuracy widens view for context");
+assert.ok(html.includes('L.map("map",{zoomSnap:.5,zoomDelta:.5})'),"map supports half-step zoom levels");
+assert.match(html,/now-lastAdaptiveZoomAt>=4000/,"adaptive zoom is rate-limited");
+assert.match(html,/now-lastFollowPanAt>=900/,"map following is throttled against GPS jitter");
+assert.ok(html.includes('if(navigationViewMode==="close"&&followUser)'),"automatic camera movement only runs in close/follow mode");
+
+console.log("Vehicle heading, prioritized maneuver speech, and speed-aware navigation camera validated.");
