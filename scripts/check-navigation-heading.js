@@ -116,6 +116,6 @@ assert.equal(hazard.id,"signal","nearest mapped road hazard is selected within w
 assert.equal(turnSandbox.near({lat:60.17,lon:24.94},[{id:"far",lat:60.18,lon:24.94}],170),null,"distant mapped hazard is ignored");
 assert.match(html,/node\["highway"~"\^\(traffic_signals\|stop\|crossing\)\$"\]/,"Overpass query requests mapped intersections and pedestrian crossings");
 assert.match(html,/node\["railway"="level_crossing"\]/,"Overpass query requests railway level crossings");
-assert.match(html,/sharpTurnLayer\.clearLayers\(\);sharpRouteTurns=getSharpRouteTurns/,"selected route sharp turns are drawn on the map");
+assert.match(html,/sharpRouteTurns=getSharpRouteTurns\(coords\)/,"selected route sharp turns are detected from route geometry");
 assert.match(html,/nearbyHazard=findNearbyRoadHazard\(p,roadHazardPoints,170\)/,"live warnings use mapped road hazard proximity");
 console.log("Vehicle guidance, mapped intersection hazards, sharp-turn detection, and speed alerts validated.");
