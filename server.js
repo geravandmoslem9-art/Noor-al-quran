@@ -311,6 +311,7 @@ for (const page of ["television.html", "istikhara-aviny.html"]) {
 const messengerAuth = require("./lib/messenger-auth").registerMessengerAuth(app, DATA_ROOT);
 require("./lib/messenger-chat").registerMessengerChat(app, DATA_ROOT, messengerAuth);
 require("./lib/financial-services").registerFinancialServiceRoutes(app, messengerAuth);
+require("./lib/ragham-accounting").registerRaghamRoutes(app, messengerAuth);
 require("./lib/navigation-reports").registerNavigationReportRoutes(app, messengerAuth);
 require("./lib/community-services").registerCommunityRoutes(app, DATA_ROOT, messengerAuth);
 
