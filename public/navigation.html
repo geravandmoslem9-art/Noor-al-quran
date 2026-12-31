@@ -232,6 +232,12 @@ function getAdaptiveNavigationZoom(speedMetersPerSecond,accuracy){
  if(Number.isFinite(accuracy)&&accuracy>45)zoom-=.5;
  return Math.max(15,Math.min(18,zoom));
 }
+function getFollowCameraCenter(point){
+ const size=map.getSize(),zoom=map.getZoom();
+ const carPixel=map.project(L.latLng(point.lat,point.lon),zoom);
+ const centerPixel=carPixel.subtract([0,size.y*.22]);
+ return map.unproject(centerPixel,zoom);
+}
 function animateCarMarker(target,fixTimestamp){
  if(!userMarker)return;
  const start=userMarker.getLatLng(),end=L.latLng(target.lat,target.lon);
@@ -266,7 +272,7 @@ $("driveFullscreen").addEventListener("click",async()=>{
 });
 $("driveExit").addEventListener("click",exitDriveFocus);
 $("driveRecenter").addEventListener("click",()=>{if(!userMarker){status("هنوز موقعیت GPS دریافت نشده است.");return;}setNavigationView("close")});
-function setNavigationView(mode){navigationViewMode=mode;if(mode==="overview"){followUser=false;const bounds=routeLayer.getBounds();if(bounds&&bounds.isValid())map.fitBounds(bounds,{padding:[35,35],maxZoom:15,animate:true});status("نمای کامل مسیر فعال شد؛ کل مسیر تا مقصد دیده می‌شود.");}else{followUser=true;if(userMarker){map.setView(userMarker.getLatLng(),19,{animate:true});map.panTo(userMarker.getLatLng(),{animate:true,duration:.25})}status("نمای نزدیک خیابان فعال شد؛ بزرگ‌نمایی ۱۹ و دنبال‌کردن موقعیت شما فعال است.");}}
+function setNavigationView(mode){navigationViewMode=mode;if(mode==="overview"){followUser=false;const bounds=routeLayer.getBounds();if(bounds&&bounds.isValid())map.fitBounds(bounds,{padding:[35,35],maxZoom:15,animate:true});status("نمای کامل مسیر فعال شد؛ کل مسیر تا مقصد دیده می‌شود.");}else{followUser=true;if(userMarker){const speed=Number($("liveSpeed").textContent)/3.6,accuracy=Number.parseFloat($("gpsAccuracy").textContent);const target=getAdaptiveNavigationZoom(speed,accuracy);map.setView(getFollowCameraCenter(userMarker.getLatLng()),target,{animate:true});}status("نمای نزدیک خیابان فعال شد؛ خودرو پایین‌تر نقشه قرار می‌گیرد تا مسیر پیش رو بهتر دیده شود.");}}
 $("driveOverview").addEventListener("click",()=>setNavigationView("overview"));
 $("driveCloseView").addEventListener("click",()=>setNavigationView("close"));
 document.addEventListener("fullscreenchange",()=>setTimeout(()=>map.invalidateSize(),150));
@@ -307,7 +313,7 @@ function startLiveNavigation(){
    const previousGpsPoint=lastGpsPoint;lastGpsPoint=p;
    if(!userMarker){
     userMarker=L.marker([p.lat,p.lon],{icon:L.divIcon({className:"noor-car-marker",html:'<div class="noor-car-arrow" aria-label="جهت حرکت خودرو"></div>',iconSize:[34,42],iconAnchor:[17,21]}),zIndexOffset:1000}).addTo(map).bindPopup("موقعیت زنده شما");
-    map.setView([p.lat,p.lon],navigationViewMode==="close"?18:map.getZoom(),{animate:true});
+    map.setView(navigationViewMode==="close"?getFollowCameraCenter(p):[p.lat,p.lon],navigationViewMode==="close"?getAdaptiveNavigationZoom(speedMetersPerSecond,accuracy):map.getZoom(),{animate:true});
    }else animateCarMarker(p,Number(position.timestamp)||Date.now());
    const gpsHeading=position.coords.heading==null?NaN:Number(position.coords.heading),movementHeading=previousGpsPoint?bearingBetween(previousGpsPoint,p):NaN;
    const movementMeters=previousGpsPoint?Math.hypot((p.lat-previousGpsPoint.lat)*110540,(p.lon-previousGpsPoint.lon)*111320*Math.cos(p.lat*Math.PI/180)):0;
@@ -329,7 +335,7 @@ function startLiveNavigation(){
      if(Math.abs(map.getZoom()-targetZoom)>=.5)map.setZoom(targetZoom,{animate:true,duration:.35});
      lastAdaptiveZoomAt=now;
     }
-    if(now-lastFollowPanAt>=900){map.panTo([p.lat,p.lon],{animate:true,duration:.35});lastFollowPanAt=now;}
+    if(now-lastFollowPanAt>=900){map.panTo(getFollowCameraCenter(p),{animate:true,duration:.35});lastFollowPanAt=now;}
    }
    if(hasConfirmedOffRoute(offRouteReadings,accuracy,distanceFromRoute,offRouteThreshold)&&activeDestination&&!rerouteInProgress&&!reroutePrompted&&Date.now()-lastAutoRerouteAt>REROUTE_COOLDOWN_MS){
     reroutePrompted=true;lastAutoRerouteAt=Date.now();$("rerouteNow").hidden=false;
