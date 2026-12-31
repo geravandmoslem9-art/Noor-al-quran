@@ -326,7 +326,8 @@ public class MainActivity extends Activity {
                     "window.NoorCompass && window.NoorCompass.onAccuracy(" + accuracy + ")", null));
             }
         };
-        compassManager.registerListener(compassListener, rotation, SensorManager.SENSOR_DELAY_GAME);
+        boolean registered = compassManager.registerListener(compassListener, rotation, SensorManager.SENSOR_DELAY_GAME);
+        if (!registered) { stopNativeCompass(); compassError("حسگر قطب‌نما فعال نشد؛ از قطب‌نمای مرورگر استفاده کن."); return; }
         if (webView != null) webView.evaluateJavascript(
             "window.NoorCompass && window.NoorCompass.onStarted()", null);
     }
