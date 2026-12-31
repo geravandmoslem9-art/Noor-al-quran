@@ -22,5 +22,5 @@ assert.match(market,/value="none" checked/);
 const messenger=fs.readFileSync("public/messenger.html","utf8");
 assert.match(messenger,/\/api\/messenger\/profile/);
 assert.match(messenger,/\/api\/messenger\/users\/search/);
-assert.match(messenger,/\/api\/messenger\/conversations\/user\//);
+assert.match(messenger,/\/api\/messenger\/conversations\/private/);
 console.log("Messenger and marketplace browser scripts and real API wiring validated.");
