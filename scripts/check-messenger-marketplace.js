@@ -1,0 +1,26 @@
+"use strict";
+const fs=require("node:fs");
+const vm=require("node:vm");
+const assert=require("node:assert/strict");
+function scripts(file){
+ const html=fs.readFileSync(file,"utf8");
+ return [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>match[1]).filter(x=>x.trim());
+}
+for(const file of ["public/messenger.html","public/marketplace.html"]){
+ const found=scripts(file);assert.ok(found.length, file+" must contain a browser script");
+ found.forEach((source,index)=>new vm.Script(source,{filename:file+"#script"+index}));
+}
+const market=fs.readFileSync("public/marketplace.html","utf8");
+assert.match(market,/\/api\/marketplace\/listings/);
+assert.match(market,/\/api\/marketplace\/me\/listings/);
+assert.match(market,/\/api\/messenger\/conversations\/private/);
+assert.doesNotMatch(market,/آگهی‌های نمونه|نمونه نمایشی/);
+assert.match(market,/value="vehicles"/);
+assert.match(market,/value="realestate"/);
+assert.match(market,/value="handmade"/);
+assert.match(market,/value="none" checked/);
+const messenger=fs.readFileSync("public/messenger.html","utf8");
+assert.match(messenger,/\/api\/messenger\/profile/);
+assert.match(messenger,/\/api\/messenger\/users\/search/);
+assert.match(messenger,/\/api\/messenger\/conversations\/user\//);
+console.log("Messenger and marketplace browser scripts and real API wiring validated.");
