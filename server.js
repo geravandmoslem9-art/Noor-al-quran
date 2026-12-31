@@ -2793,7 +2793,7 @@ async function searchNominatim(query) {
     url.searchParams.set("q", query);
     url.searchParams.set("format", "jsonv2");
     url.searchParams.set("addressdetails", "1");
-    url.searchParams.set("limit", "5");
+    url.searchParams.set("limit", "10");
     const response = await fetch(url, {
       headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0 (navigation geocoding)" },
       signal: AbortSignal.timeout(12000)
@@ -2874,7 +2874,7 @@ app.get("/api/navigation/geocode", async (req, res) => {
   }
   try {
     const results = await searchNominatim(query);
-    if (results.length) return res.json({ results: results.slice(0, 5), provider: "nominatim" });
+    if (results.length) return res.json({ results: results.slice(0, 10), provider: "nominatim" });
     return res.status(404).json({ error: "مکان پیدا نشد؛ نام شهر، محله یا نشانی را دقیق‌تر وارد کنید." });
   } catch (error) {
     console.error("Navigation geocoding unavailable:", photonError?.message, error.message);
