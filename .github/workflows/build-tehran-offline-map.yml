@@ -1,0 +1,43 @@
+name: Build Tehran offline map package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noor-tehran-offline-map-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Install Osmium
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes osmium-tool
+
+      - name: Build Tehran PMTiles
+        run: bash scripts/build-tehran-offline-map.sh
+
+      - name: Upload generated map package
+        uses: actions/upload-artifact@v4
+        with:
+          name: noor-tehran-pmtiles-${{ github.run_id }}
+          path: |
+            dist/offline-maps/tehran-pilot.pmtiles
+            dist/offline-maps/package-metadata.json
+          if-no-files-found: error
+          retention-days: 14
