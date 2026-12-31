@@ -1,0 +1,16 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const page=fs.readFileSync("public/prayer-times.html","utf8");
+const script=page.match(/<script>([\s\S]*?)<\/script>/);
+assert.ok(script,"prayer page inline script exists");
+new vm.Script(script[1],{filename:"public/prayer-times.html:inline-script"});
+assert.match(page,/onAlarmResult\(id,enabled,success,message\)/);
+assert.match(page,/dataset\.prayerId/);
+const activity=fs.readFileSync("android/app/src/main/java/ir/nooralquran/app/MainActivity.java","utf8");
+for(const marker of ["savePendingPrayerAlarm","resumePendingPrayerAlarm","REQUEST_PRAYER_NOTIFICATIONS","ACTION_REQUEST_SCHEDULE_EXACT_ALARM","canScheduleExactAlarms","onAlarmResult"]) assert.ok(activity.includes(marker),"MainActivity missing "+marker);
+assert.match(activity,/@Override protected void onResume\(\)/);
+assert.match(activity,/resumePendingPrayerAlarm\(\);/);
+const receiver=fs.readFileSync("android/app/src/main/java/ir/nooralquran/app/PrayerAlarmReceiver.java","utf8");
+assert.match(receiver,/NotificationChannel/);
+assert.match(receiver,/setSound\(sound/);
+console.log("Prayer reminder page script parses; permission-resume, exact-alarm, and native result callbacks are present.");

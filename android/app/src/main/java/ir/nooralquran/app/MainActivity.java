@@ -45,8 +45,13 @@ public class MainActivity extends Activity {
     private static final int REQUEST_PRAYER_NOTIFICATIONS = 7412;
     private static final int REQUEST_ADHAN_AUDIO = 7413;
     private static final int REQUEST_LOCATION = 7414;
+    private static final String PENDING_ALARM_ID = "pending_alarm_id";
+    private static final String PENDING_ALARM_LABEL = "pending_alarm_label";
+    private static final String PENDING_ALARM_HOUR = "pending_alarm_hour";
+    private static final String PENDING_ALARM_MINUTE = "pending_alarm_minute";
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
+    private boolean exactAlarmSettingsOpened;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -185,8 +190,65 @@ public class MainActivity extends Activity {
     }
 
 
+    @Override protected void onResume() {
+        super.onResume();
+        resumePendingPrayerAlarm();
+    }
+
+    private void savePendingPrayerAlarm(int id, String label, int hour, int minute) {
+        getSharedPreferences("noor_prayer_alarms", MODE_PRIVATE).edit().putInt(PENDING_ALARM_ID, id).putString(PENDING_ALARM_LABEL, label).putInt(PENDING_ALARM_HOUR, hour).putInt(PENDING_ALARM_MINUTE, minute).apply();
+    }
+    private void clearPendingPrayerAlarm() {
+        getSharedPreferences("noor_prayer_alarms", MODE_PRIVATE).edit().remove(PENDING_ALARM_ID).remove(PENDING_ALARM_LABEL).remove(PENDING_ALARM_HOUR).remove(PENDING_ALARM_MINUTE).apply();
+    }
+    private void reportAlarmResult(int id, boolean enabled, boolean success, String message) {
+        if (webView != null) {
+            String js = "window.NoorAdhan && window.NoorAdhan.onAlarmResult && window.NoorAdhan.onAlarmResult(" + id + "," + enabled + "," + success + "," + org.json.JSONObject.quote(message) + ")";
+            webView.post(() -> webView.evaluateJavascript(js, null));
+        }
+    }
+    private void resumePendingPrayerAlarm() {
+        SharedPreferences p = getSharedPreferences("noor_prayer_alarms", MODE_PRIVATE);
+        if (!p.contains(PENDING_ALARM_ID)) return;
+        int id = p.getInt(PENDING_ALARM_ID, -1), hour = p.getInt(PENDING_ALARM_HOUR, -1), minute = p.getInt(PENDING_ALARM_MINUTE, -1);
+        String label = p.getString(PENDING_ALARM_LABEL, "نماز");
+        if (id < 0 || hour < 0 || minute < 0) { clearPendingPrayerAlarm(); return; }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) return;
+        AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarms != null && !alarms.canScheduleExactAlarms()) {
+            if (exactAlarmSettingsOpened) {
+                exactAlarmSettingsOpened = false;
+                clearPendingPrayerAlarm();
+                reportAlarmResult(id, false, false, "اجازه هشدار دقیق فعال نشد.");
+                return;
+            }
+            try {
+                exactAlarmSettingsOpened = true;
+                Toast.makeText(this, "برای یادآور دقیق، اجازه هشدار را در تنظیمات فعال کن.", Toast.LENGTH_LONG).show();
+                startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) {
+                exactAlarmSettingsOpened = false;
+                Toast.makeText(this, "اجازه هشدار دقیق از تنظیمات برنامه فعال شود.", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+        exactAlarmSettingsOpened = false;
+        boolean ok = PrayerAlarmScheduler.setDaily(this, id, label, hour, minute, true);
+        clearPendingPrayerAlarm();
+        reportAlarmResult(id, true, ok, ok ? "یادآور روزانه فعال شد." : "ثبت هشدار ناموفق بود.");
+        Toast.makeText(this, ok ? "یادآور نماز فعال شد." : "ثبت یادآور انجام نشد.", Toast.LENGTH_LONG).show();
+    }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_PRAYER_NOTIFICATIONS) {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED) {
+                resumePendingPrayerAlarm();
+            } else {
+                int id = getSharedPreferences("noor_prayer_alarms", MODE_PRIVATE).getInt(PENDING_ALARM_ID, -1);
+                clearPendingPrayerAlarm();
+                reportAlarmResult(id, false, false, "اجازه اعلان داده نشد.");
+            }
+        }
         if (requestCode == REQUEST_LOCATION && pendingGeoCallback != null) {
             boolean granted = checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") == PackageManager.PERMISSION_GRANTED
                 || checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") == PackageManager.PERMISSION_GRANTED;
@@ -224,13 +286,16 @@ public class MainActivity extends Activity {
         public void setDailyPrayerAlarm(int id, String label, int hour, int minute, boolean enabled) {
             runOnUiThread(() -> {
                 if (!enabled) {
-                    PrayerAlarmScheduler.setDaily(MainActivity.this, id, label, hour, minute, false);
+                    clearPendingPrayerAlarm();
+                    boolean cancelled = PrayerAlarmScheduler.setDaily(MainActivity.this, id, label, hour, minute, false);
+                    reportAlarmResult(id, false, cancelled, "یادآوری خاموش شد.");
                     Toast.makeText(MainActivity.this, "یادآوری این نماز خاموش شد.", Toast.LENGTH_SHORT).show();
                     return;
                 }
+                savePendingPrayerAlarm(id, label, hour, minute);
                 if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
                     requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQUEST_PRAYER_NOTIFICATIONS);
-                    Toast.makeText(MainActivity.this, "اجازه اعلان را بده و دوباره یادآوری را فعال کن.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, "برای فعال‌سازی یادآور، اجازه اعلان را صادر کن.", Toast.LENGTH_LONG).show();
                     return;
                 }
                 AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
@@ -238,13 +303,15 @@ public class MainActivity extends Activity {
                     try {
                         startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                             Uri.parse("package:" + getPackageName())));
-                        Toast.makeText(MainActivity.this, "برای یادآوری دقیق، اجازه زمان‌بندی هشدار را فعال کن؛ سپس کلید را دوباره بزن.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(MainActivity.this, "اجازه هشدار دقیق را فعال کن؛ پس از بازگشت، یادآور خودکار ثبت می‌شود.", Toast.LENGTH_LONG).show();
                     } catch (Exception e) {
                         Toast.makeText(MainActivity.this, "اجازه هشدار دقیق از تنظیمات برنامه فعال شود.", Toast.LENGTH_LONG).show();
                     }
                     return;
                 }
                 boolean ok = PrayerAlarmScheduler.setDaily(MainActivity.this, id, label, hour, minute, true);
+                if (ok) clearPendingPrayerAlarm();
+                reportAlarmResult(id, true, ok, ok ? "یادآور روزانه فعال شد." : "ثبت یادآور انجام نشد.");
                 Toast.makeText(MainActivity.this, ok ? "یادآوری روزانه " + label + " فعال شد." : "ثبت یادآوری انجام نشد.", Toast.LENGTH_LONG).show();
             });
         }
