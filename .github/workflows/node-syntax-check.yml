@@ -51,6 +51,8 @@ jobs:
         run: npm run validate:navigation-gps-matching
       - name: Validate GPS fix quality and jump filtering
         run: npm run validate:navigation-gps-quality
+      - name: Validate vehicle heading reliability
+        run: npm run validate:navigation-heading
       - name: Validate community food and neighborhood services
         run: node scripts/check-community-services.js
       - name: Validate Noor super-app feature pages
