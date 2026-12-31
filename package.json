@@ -9,7 +9,8 @@
     "test": "node --test",
     "validate:offline-maps": "node scripts/validate-offline-map-manifest.js",
     "validate:qibla-compass": "node scripts/check-qibla-compass.js",
-    "validate:navigation-place-results": "node scripts/check-navigation-place-results.js"
+    "validate:navigation-place-results": "node scripts/check-navigation-place-results.js",
+    "validate:navigation-route-modes": "node scripts/check-navigation-route-modes.js"
   },
   "engines": {
     "node": ">=22.5"
