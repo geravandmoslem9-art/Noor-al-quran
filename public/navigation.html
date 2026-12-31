@@ -138,7 +138,7 @@ if(panelHandle&&routePanel){
  });
 }
 
-const map=L.map("map").setView([32.4279,53.6880],5);map.on("dragstart",()=>{followUser=false});
+const map=L.map("map",{zoomSnap:.5,zoomDelta:.5}).setView([32.4279,53.6880],5);map.on("dragstart",()=>{followUser=false});
 const mapAttribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 let tileErrors=0,usingBackupTiles=false;
 let activeTileLayer=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:mapAttribution});
@@ -217,7 +217,7 @@ function resolveVehicleHeading(gpsHeading,movementHeading,speedMetersPerSecond,m
 function normalizeBearing(degrees){return ((degrees%360)+360)%360}
 function smoothBearing(previous,next,alpha=.28){if(!Number.isFinite(next))return previous;if(!Number.isFinite(previous))return normalizeBearing(next);const delta=((normalizeBearing(next)-normalizeBearing(previous)+540)%360)-180;if(Math.abs(delta)<4)return normalizeBearing(previous);const step=Math.max(-28,Math.min(28,delta*alpha));return normalizeBearing(previous+step)}
 function rotateCarMarker(degrees){const element=userMarker?.getElement()?.querySelector(".noor-car-arrow");if(element&&Number.isFinite(degrees))element.style.transform="rotate("+normalizeBearing(degrees)+"deg)"}
-let smoothedCarHeading=null,markerAnimationFrame=null,lastMarkerFixAt=0,lastGpsFixAt=0,gpsFreshnessTimer=null;
+let smoothedCarHeading=null,markerAnimationFrame=null,lastMarkerFixAt=0,lastGpsFixAt=0,gpsFreshnessTimer=null,lastAdaptiveZoomAt=0,lastFollowPanAt=0;
 function updateGpsFreshness(){
  const el=$("gpsFreshness");if(!el)return;
  if(!lastGpsFixAt){el.textContent="منتظر GPS";return}
@@ -225,6 +225,12 @@ function updateGpsFreshness(){
  el.textContent=age<=2?"همین الان":age+" ثانیه قبل";
  el.style.color=age>10?"#ffd18a":age>4?"#fff0b5":"#b9f4c9";
  if(age>15&&liveWatchId!==null)status("موقعیت تازه GPS بیش از ۱۵ ثانیه دریافت نشده؛ ناوبری فعال است، GPS دقیق گوشی و بازبودن صفحه را بررسی کنید.");
+}
+function getAdaptiveNavigationZoom(speedMetersPerSecond,accuracy){
+ const kmh=Number.isFinite(speedMetersPerSecond)&&speedMetersPerSecond>=0?speedMetersPerSecond*3.6:35;
+ let zoom=kmh<10?18:kmh<35?17.5:kmh<65?17:kmh<90?16.5:16;
+ if(Number.isFinite(accuracy)&&accuracy>45)zoom-=.5;
+ return Math.max(15,Math.min(18,zoom));
 }
 function animateCarMarker(target,fixTimestamp){
  if(!userMarker)return;
@@ -317,7 +323,14 @@ function startLiveNavigation(){
     if(reroutePrompted){reroutePrompted=false;$("rerouteNow").hidden=true}
    }
    if(activeCoords.length>1&&accuracy<=80)updateLiveManeuver(p,activeCoords,routeChoices[selectedRoute]?.legs?.[0]?.maneuvers||[],accuracy,Number(position.coords.speed));
-   if(navigationViewMode==="close"&&followUser){if(map.getZoom()<17)map.setZoom(18,{animate:false});map.panTo([p.lat,p.lon],{animate:true,duration:.25});}
+   if(navigationViewMode==="close"&&followUser){
+    if(now-lastAdaptiveZoomAt>=4000){
+     const targetZoom=getAdaptiveNavigationZoom(speedMetersPerSecond,accuracy);
+     if(Math.abs(map.getZoom()-targetZoom)>=.5)map.setZoom(targetZoom,{animate:true,duration:.35});
+     lastAdaptiveZoomAt=now;
+    }
+    if(now-lastFollowPanAt>=900){map.panTo([p.lat,p.lon],{animate:true,duration:.35});lastFollowPanAt=now;}
+   }
    if(hasConfirmedOffRoute(offRouteReadings,accuracy,distanceFromRoute,offRouteThreshold)&&activeDestination&&!rerouteInProgress&&!reroutePrompted&&Date.now()-lastAutoRerouteAt>REROUTE_COOLDOWN_MS){
     reroutePrompted=true;lastAutoRerouteAt=Date.now();$("rerouteNow").hidden=false;
     speakInstruction("احتمالاً از مسیر خارج شده‌اید؛ برای محاسبه مسیر جایگزین، دکمه روی صفحه را بزنید.");
