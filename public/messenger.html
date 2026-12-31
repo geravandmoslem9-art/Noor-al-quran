@@ -250,7 +250,7 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
    }catch(e){$("friendsList").textContent=e.message}
  }
  $("refreshFriends").addEventListener("click",loadFriends);
- function loadBlockedUsers(){
+ async function loadBlockedUsers(){
    try{
      const d=await api("/api/messenger/blocks"),box=$("blockedUsers");box.textContent="";
      if(!d.users.length){box.textContent="هنوز کاربری را مسدود نکرده‌اید.";return}
