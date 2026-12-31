@@ -101,7 +101,7 @@ button:hover:not(:disabled){filter:brightness(1.04);box-shadow:0 4px 12px #174b3
 <p class="notice">نقشه: © OpenStreetMap contributors. مسیریابی: Valhalla. جست‌وجو: Photon. سرویس‌های عمومی ممکن است محدودیت نرخ یا قطعی داشته باشند.</p>
 <section class="field" id="communityReports" style="border-top:1px solid #e4ebe1;padding-top:12px">
  <strong style="font-size:13px">🚧 گزارش مردمی مسیر</strong>
- <p class="notice">روی نقشه نقطه گزارش را انتخاب کنید؛ سپس نوع رویداد را ثبت کنید. فقط گزارش‌هایی که دو کاربر مستقل تأیید کنند، حداکثر تا ۹۰ دقیقه روی نقشه عمومی دیده می‌شوند.</p>
+ <p class="notice">روی نقشه نقطه گزارش را انتخاب کنید؛ سپس نوع رویداد را ثبت کنید. گزارش تا تأیید دو کاربر مستقل فقط در وضعیت انتظار است؛ گزارش‌های تأییدشده حداکثر ۹۰ دقیقه اعتبار دارند. هنگام ناوبری زنده، گزارش‌های مسیر هر ۶۰ ثانیه دوباره بررسی می‌شوند؛ این قابلیت ترافیک زنده رسمی نیست.</p>
  <div class="field"><label for="reportType">نوع گزارش</label><select id="reportType"><option value="traffic">ترافیک سنگین</option><option value="accident">تصادف</option><option value="road_closed">انسداد مسیر</option><option value="hazard">خطر در مسیر</option><option value="police">حضور پلیس</option><option value="roadwork">عملیات عمرانی</option></select></div>
  <div class="field"><label for="reportDescription">توضیح کوتاه (اختیاری)</label><input id="reportDescription" maxlength="240" placeholder="مثلاً یک لاین مسدود است"></div>
  <div id="reportPoint" class="notice">هنوز نقطه‌ای روی نقشه انتخاب نشده است.</div>
@@ -322,6 +322,7 @@ $("driveOverview").addEventListener("click",()=>setNavigationView("overview"));
 $("driveCloseView").addEventListener("click",()=>setNavigationView("close"));
 document.addEventListener("fullscreenchange",()=>setTimeout(()=>map.invalidateSize(),150));
 function stopLiveNavigation(){
+ if(reportLiveRefreshTimer!==null){clearInterval(reportLiveRefreshTimer);reportLiveRefreshTimer=null}
  if(markerAnimationFrame!==null){cancelAnimationFrame(markerAnimationFrame);markerAnimationFrame=null}
  showDriveOverlay(false);
  if(gpsFreshnessTimer!==null){clearInterval(gpsFreshnessTimer);gpsFreshnessTimer=null}
@@ -336,7 +337,7 @@ function startLiveNavigation(){
  if(!navigator.geolocation){status("موقعیت‌یابی این دستگاه در دسترس نیست. مجوز مکان و GPS گوشی را بررسی کنید.");return}
  if(!window.isSecureContext){status("برای ناوبری زنده، صفحه باید از اتصال امن HTTPS باز شود.");return}
  if(liveWatchId!==null){status("ناوبری زنده از قبل فعال است.");return}
- spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();arrivalAnnounced=false;smoothedCarHeading=null;offRouteReadings=0;lastOffRouteFixAt=0;reroutePrompted=false;$("rerouteNow").hidden=true;speakInstruction("ناوبری زنده نور آغاز شد؛ راهنمای مسیر را دنبال کنید.");currentRouteProgress=0;lastAcceptedRouteProgressAt=0;lastRouteMatchWarningAt=0;lastGpsQualityWarningAt=0;lastGpsPoint=null;smoothedGpsPoint=null;lastGpsFixAt=0;followUser=true;showDriveOverlay(true);updateGpsFreshness();
+ spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();arrivalAnnounced=false;if(reportLiveRefreshTimer!==null)clearInterval(reportLiveRefreshTimer);loadCommunityReports();assessRouteReports();reportLiveRefreshTimer=setInterval(()=>{if(liveWatchId!==null){loadCommunityReports();assessRouteReports()}},60000);smoothedCarHeading=null;offRouteReadings=0;lastOffRouteFixAt=0;reroutePrompted=false;$("rerouteNow").hidden=true;speakInstruction("ناوبری زنده نور آغاز شد؛ راهنمای مسیر را دنبال کنید.");currentRouteProgress=0;lastAcceptedRouteProgressAt=0;lastRouteMatchWarningAt=0;lastGpsQualityWarningAt=0;lastGpsPoint=null;smoothedGpsPoint=null;lastGpsFixAt=0;followUser=true;showDriveOverlay(true);updateGpsFreshness();
   if(gpsFreshnessTimer!==null)clearInterval(gpsFreshnessTimer);gpsFreshnessTimer=setInterval(updateGpsFreshness,1000);
  $("startLiveNav").disabled=true;$("stopLiveNav").disabled=false;
  status("درخواست موقعیت دقیق GPS؛ لطفاً مجوز مکان را برای نور فعال کنید…");
@@ -818,7 +819,7 @@ $("stopLiveNav").addEventListener("click",()=>{stopLiveNavigation();status("نا
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&liveWatchId!==null)requestScreenWakeLock()});
 
 const reportLayer=L.layerGroup().addTo(map);
-let reportPoint=null,reportMarker=null,reportFetchTimer=null,reportRequest=0;
+let reportPoint=null,reportMarker=null,reportFetchTimer=null,reportLiveRefreshTimer=null,reportRequest=0;
 const reportToken=()=>sessionStorage.getItem("noorMessengerToken")||"";
 function reportMessage(message){$("reportStatus").textContent=message}
 function reportAuthMessage(){const el=$("reportStatus");el.textContent="برای ثبت و تأیید گزارش باید وارد پیام‌رسان شوید. ";const a=document.createElement("a");a.href="/messenger.html";a.textContent="ورود به پیام‌رسان";el.appendChild(a)}
@@ -849,7 +850,7 @@ async function loadCommunityReports(){
   if(response.status===401){reportAuthMessage();return}
   if(!response.ok)throw Error(data.error||"دریافت گزارش‌ها ناموفق بود.");
   reportLayer.clearLayers();(data.reports||[]).forEach(renderReport);
-  $("myPendingReports").textContent=(data.reports||[]).length?"گزارش‌های تأییدشده این محدوده روی نقشه نمایش داده شدند.":"در این محدوده گزارش تأییدشده و معتبری ثبت نشده است.";
+  const reportRows=data.reports||[],verifiedCount=reportRows.filter(r=>r.status==="verified").length,pendingCount=reportRows.filter(r=>r.status==="pending").length;$("myPendingReports").textContent="گزارش‌های تأییدشده: "+verifiedCount+" · در انتظار تأیید: "+pendingCount+" · به‌روزرسانی: "+new Date().toLocaleTimeString("fa-IR");
  }catch(error){reportMessage(error.message)}
 }
 function scheduleReportRefresh(){clearTimeout(reportFetchTimer);reportFetchTimer=setTimeout(loadCommunityReports,650)}
