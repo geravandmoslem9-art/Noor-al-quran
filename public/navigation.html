@@ -164,13 +164,14 @@ const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).a
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0,recommendedRoute=0;
 let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),activeDestination=null,offRouteReadings=0,lastAutoRerouteAt=0,rerouteInProgress=false,spokenManeuvers=new Set(),currentRouteProgress=0;
  const roadSafetyLayer=L.layerGroup().addTo(map);let roadSafetyVisible=false,speedCameraPoints=[],spokenSpeedCameras=new Set();
-const OFF_ROUTE_METERS=45,OFF_ROUTE_READINGS_REQUIRED=2,REROUTE_COOLDOWN_MS=12000;let routeLocked=false,reroutePrompted=false;try{routeLocked=localStorage.getItem("noorRouteLock")!=="false"}catch(error){}
+const OFF_ROUTE_METERS=45,OFF_ROUTE_READINGS_REQUIRED=3,OFF_ROUTE_FIX_INTERVAL_MS=1500,REROUTE_COOLDOWN_MS=12000;let lastOffRouteFixAt=0,routeLocked=false,reroutePrompted=false;try{routeLocked=localStorage.getItem("noorRouteLock")!=="false"}catch(error){}
 const transitLayer=L.layerGroup().addTo(map);
 let markers=[],userMarker=null,activeTransit={metro:true,bus:true},followUser=true,lastGpsPoint=null,smoothedGpsPoint=null;let navigationViewMode="close";
 let speechQueue=[],speechQueueBusy=false,persianSpeechVoice=null;
 function status(s){$("status").textContent=s}
 $("routeLock").checked=false;$("routeLock").disabled=true;$("routeLock").parentElement.textContent="مسیریابی خودکار هنگام انحراف فعال است؛ مقصد ثابت می‌ماند.";
 $("rerouteNow").addEventListener("click",()=>{if(!activeDestination||!lastGpsPoint)return;reroutePrompted=false;$("rerouteNow").hidden=true;rerouteInProgress=true;$("from").value=lastGpsPoint.lat.toFixed(6)+","+lastGpsPoint.lon.toFixed(6);$("to").value=activeDestination.name||$("to").value;status("درخواست شما ثبت شد؛ در حال محاسبه مسیر جایگزین…");$("route").click()});
+function hasConfirmedOffRoute(readings,accuracy,distance,threshold){return readings>=OFF_ROUTE_READINGS_REQUIRED&&Number.isFinite(accuracy)&&accuracy<=80&&Number.isFinite(distance)&&distance>threshold}
 function distanceToRouteMeters(point,coords){
  const cos=Math.cos(point.lat*Math.PI/180);let best=Infinity;
  for(let i=1;i<coords.length;i++){
@@ -260,7 +261,7 @@ function startLiveNavigation(){
  if(!navigator.geolocation){status("موقعیت‌یابی این دستگاه در دسترس نیست. مجوز مکان و GPS گوشی را بررسی کنید.");return}
  if(!window.isSecureContext){status("برای ناوبری زنده، صفحه باید از اتصال امن HTTPS باز شود.");return}
  if(liveWatchId!==null){status("ناوبری زنده از قبل فعال است.");return}
- spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();offRouteReadings=0;speakInstruction("ناوبری زنده نور آغاز شد؛ راهنمای مسیر را دنبال کنید.");currentRouteProgress=0;lastGpsPoint=null;smoothedGpsPoint=null;lastGpsFixAt=0;followUser=true;showDriveOverlay(true);updateGpsFreshness();
+ spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();offRouteReadings=0;lastOffRouteFixAt=0;reroutePrompted=false;$("rerouteNow").hidden=true;speakInstruction("ناوبری زنده نور آغاز شد؛ راهنمای مسیر را دنبال کنید.");currentRouteProgress=0;lastGpsPoint=null;smoothedGpsPoint=null;lastGpsFixAt=0;followUser=true;showDriveOverlay(true);updateGpsFreshness();
   if(gpsFreshnessTimer!==null)clearInterval(gpsFreshnessTimer);gpsFreshnessTimer=setInterval(updateGpsFreshness,1000);
  $("startLiveNav").disabled=true;$("stopLiveNav").disabled=false;
  status("درخواست موقعیت دقیق GPS؛ لطفاً مجوز مکان را برای نور فعال کنید…");
@@ -284,15 +285,18 @@ function startLiveNavigation(){
    const activeCoords=decode6(routeChoices[selectedRoute]?.legs?.[0]?.shape||"");
    const distanceFromRoute=activeCoords.length>1?distanceToRouteMeters(p,activeCoords):Infinity;
    const offRouteThreshold=Math.max(OFF_ROUTE_METERS,Math.min(150,accuracy*1.5));
-   if(accuracy<=80&&distanceFromRoute>offRouteThreshold)offRouteReadings++;
-   else if(distanceFromRoute<offRouteThreshold*.65||accuracy>80){offRouteReadings=0;reroutePrompted=false;$("rerouteNow").hidden=true;}
+   if(accuracy<=80&&distanceFromRoute>offRouteThreshold){
+    if(Date.now()-lastOffRouteFixAt>=OFF_ROUTE_FIX_INTERVAL_MS){offRouteReadings++;lastOffRouteFixAt=Date.now()}
+   }else if(distanceFromRoute<offRouteThreshold*.65||accuracy>80){
+    offRouteReadings=0;lastOffRouteFixAt=0;
+    if(reroutePrompted){reroutePrompted=false;$("rerouteNow").hidden=true}
+   }
    if(activeCoords.length>1&&accuracy<=80)updateLiveManeuver(p,activeCoords,routeChoices[selectedRoute]?.legs?.[0]?.maneuvers||[]);
    if(navigationViewMode==="close"&&followUser){if(map.getZoom()<17)map.setZoom(18,{animate:false});map.panTo([p.lat,p.lon],{animate:true,duration:.25});}
-   if(offRouteReadings>=OFF_ROUTE_READINGS_REQUIRED&&activeDestination&&!rerouteInProgress&&Date.now()-lastAutoRerouteAt>REROUTE_COOLDOWN_MS){
-    offRouteReadings=0;lastAutoRerouteAt=Date.now();
-    reroutePrompted=true;$("rerouteNow").hidden=false;speakInstruction("از مسیر خارج شدید؛ مسیر جدید در حال محاسبه است.");
-    rerouteInProgress=true;$("from").value=p.lat.toFixed(6)+","+p.lon.toFixed(6);
-    status("از مسیر خارج شده‌اید؛ نور در حال محاسبه مسیر تازه از موقعیت فعلی شماست…");$("route").click();return;
+   if(hasConfirmedOffRoute(offRouteReadings,accuracy,distanceFromRoute,offRouteThreshold)&&activeDestination&&!rerouteInProgress&&!reroutePrompted&&Date.now()-lastAutoRerouteAt>REROUTE_COOLDOWN_MS){
+    reroutePrompted=true;lastAutoRerouteAt=Date.now();$("rerouteNow").hidden=false;
+    speakInstruction("احتمالاً از مسیر خارج شده‌اید؛ برای محاسبه مسیر جایگزین، دکمه روی صفحه را بزنید.");
+    status("احتمال خروج از مسیر تأیید شد؛ موقعیت GPS را بررسی کنید و برای محاسبه مسیر جایگزین دکمه را بزنید.");
    }
    if(roadSafetyVisible){speedCameraPoints.forEach((camera,index)=>{const d=Math.hypot((camera.lat-p.lat)*110540,(camera.lon-p.lon)*111320*Math.cos(p.lat*Math.PI/180));const key=camera.id||String(index);if(d<=250&&!spokenSpeedCameras.has(key)){spokenSpeedCameras.add(key);speakInstruction("هشدار: به یک موقعیت دوربین ثبت‌شده در نقشه نزدیک می‌شوید. تابلوهای رسمی را ملاک قرار دهید.")}})}
    const hazards=routeHazards[selectedRoute]||[];
