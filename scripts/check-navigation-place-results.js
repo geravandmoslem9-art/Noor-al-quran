@@ -19,4 +19,12 @@ const geoEnd=nav.indexOf("\nfunction markerAt",geoStart);
 assert.ok(geoStart>=0&&geoEnd>geoStart,"client geocoder exists");
 const geo=nav.slice(geoStart,geoEnd);
 for(const term of ["countrycode","distance:distanceKm","unique.sort","selectedIndex","noorPlaceChoice","تأیید مکان انتخاب‌شده","لغو","item.context","محدوده جغرافیایی"])assert.ok(geo.includes(term),"ambiguous-result UI missing "+term);
+
+const navSelection=nav.slice(nav.indexOf('async function geocode(q,label='),nav.indexOf('\nfunction markerAt'));
+assert.ok(nav.includes("selectedRoute=recommendedRoute;"),"initial route selection must match Noor's risk-aware recommendation");
+assert.ok(nav.includes("selectedRoute=recommendedRoute;compare.querySelectorAll"),"AI recommendation must become the selected route");
+assert.ok(nav.includes("drawChoice(selectedRoute);box.textContent+="),"AI recommendation must redraw the selected route on the map");
+assert.ok(nav.includes('card.classList.toggle("selected",index===selectedRoute)'),"AI route selection must synchronize selected card styling");
+assert.ok(nav.includes('choose.textContent=index===selectedRoute?"مسیر انتخاب‌شده":"انتخاب این مسیر"'),"AI route selection must synchronize card action labels");
+
 console.log("Navigation inline JavaScript parses; geocoder merges Iran/global queries and preserves distinct matches; UI presents locality, country and distance before destination confirmation.");
