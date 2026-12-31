@@ -340,7 +340,7 @@ $("quickRoute").addEventListener("click",()=>{
 function cityChange(){const a=$("city").value.split(",").map(Number);map.setView([a[0],a[1]],a[2]);status(a[2]===2?"نمای کلی جهان فعال شد؛ جست‌وجو و مسیریابی جهانی از طریق سرویس‌های آنلاین انجام می‌شود.":a[2]===5?"نمای کلی ایران فعال شد؛ ایران محدوده اولویت‌دار نور است. برای مقصدهای خارج از ایران نیز نام مکان یا مختصات را وارد کنید.":"محدوده نقشه تغییر کرد. امکان جست‌وجو و مسیریابی جهانی وجود دارد؛ کیفیت پوشش به داده‌های OpenStreetMap و سرویس مسیر بستگی دارد.");}
 $("city").addEventListener("change",cityChange);
 async function geocode(q,label="مکان"){
- const coordinate=q.match(/^\\s*(-?\\d+(?:\\.\\d+)?)\\s*[,، ]\\s*(-?\\d+(?:\\.\\d+)?)\\s*$/);
+ const coordinate=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,، ]\s*(-?\d+(?:\.\d+)?)\s*$/);
  if(coordinate){const lat=Number(coordinate[1]),lon=Number(coordinate[2]);if(Math.abs(lat)<=90&&Math.abs(lon)<=180)return {lat,lon,name:q,display_name:q};}
  const center=map.getCenter(),zoom=map.getZoom();
  const params=new URLSearchParams({q,lat:String(center.lat),lon:String(center.lng),zoom:String(zoom)});
