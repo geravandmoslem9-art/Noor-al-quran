@@ -5,7 +5,7 @@ const script=page.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(script,"prayer page inline script exists");
 new vm.Script(script[1],{filename:"public/prayer-times.html:inline-script"});
 assert.match(page,/onAlarmResult\(id,enabled,success,message\)/);
-assert.match(page,/data-prayer-id/);
+assert.match(page,/dataset\\.prayerId/);
 const activity=fs.readFileSync("android/app/src/main/java/ir/nooralquran/app/MainActivity.java","utf8");
 for(const marker of ["savePendingPrayerAlarm","resumePendingPrayerAlarm","REQUEST_PRAYER_NOTIFICATIONS","ACTION_REQUEST_SCHEDULE_EXACT_ALARM","canScheduleExactAlarms","onAlarmResult"]) assert.ok(activity.includes(marker),"MainActivity missing "+marker);
 assert.match(activity,/@Override protected void onResume\(\)/);
