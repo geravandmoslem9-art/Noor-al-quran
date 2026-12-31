@@ -310,6 +310,7 @@ for (const page of ["television.html", "istikhara-aviny.html"]) {
 // International phone-number OTP login for the Noor Al-Quran messenger.
 const messengerAuth = require("./lib/messenger-auth").registerMessengerAuth(app, DATA_ROOT);
 require("./lib/messenger-chat").registerMessengerChat(app, DATA_ROOT, messengerAuth);
+require("./lib/marketplace").registerMarketplaceRoutes(app, messengerAuth);
 require("./lib/financial-services").registerFinancialServiceRoutes(app, messengerAuth);
 require("./lib/ragham-accounting").registerRaghamRoutes(app, messengerAuth);
 require("./lib/navigation-reports").registerNavigationReportRoutes(app, messengerAuth);
