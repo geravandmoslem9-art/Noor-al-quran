@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     private static final String PENDING_ALARM_MINUTE = "pending_alarm_minute";
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
+    private boolean exactAlarmSettingsOpened;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -215,14 +216,23 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) return;
         AlarmManager alarms = (AlarmManager) getSystemService(ALARM_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarms != null && !alarms.canScheduleExactAlarms()) {
+            if (exactAlarmSettingsOpened) {
+                exactAlarmSettingsOpened = false;
+                clearPendingPrayerAlarm();
+                reportAlarmResult(id, false, false, "اجازه هشدار دقیق فعال نشد.");
+                return;
+            }
             try {
+                exactAlarmSettingsOpened = true;
                 Toast.makeText(this, "برای یادآور دقیق، اجازه هشدار را در تنظیمات فعال کن.", Toast.LENGTH_LONG).show();
                 startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())));
             } catch (Exception ignored) {
+                exactAlarmSettingsOpened = false;
                 Toast.makeText(this, "اجازه هشدار دقیق از تنظیمات برنامه فعال شود.", Toast.LENGTH_LONG).show();
             }
             return;
         }
+        exactAlarmSettingsOpened = false;
         boolean ok = PrayerAlarmScheduler.setDaily(this, id, label, hour, minute, true);
         clearPendingPrayerAlarm();
         reportAlarmResult(id, true, ok, ok ? "یادآور روزانه فعال شد." : "ثبت هشدار ناموفق بود.");
