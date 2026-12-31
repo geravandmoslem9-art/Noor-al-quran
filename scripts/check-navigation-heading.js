@@ -99,6 +99,7 @@ assert.equal(speedSandbox.evaluate(speedPoint,60,8,speedSegments,speedState).war
 assert.equal(speedSandbox.evaluate(speedPoint,60,8,speedSegments,speedState).warning,true,"two reliable high-speed readings trigger one warning");
 assert.equal(speedSandbox.evaluate(speedPoint,60,8,speedSegments,speedState).warning,false,"same road segment does not repeat the warning");
 assert.equal(speedSandbox.evaluate(speedPoint,60,60,speedSegments,speedState).match,null,"poor GPS accuracy suppresses speed-limit matching");
+assert.equal(speedState.readings,0,"poor GPS accuracy resets the overspeed streak");
 assert.match(html,/id="driveSpeedLimit"/,"driver overlay displays mapped speed limit status");
 assert.match(html,/speedLimitSegments\.push\(\{id:String\(el\.id\),limitKmh,coords\}\)/,"only numeric mapped limits are stored for matching");
 assert.match(html,/speedCheck\.warning/,"live guidance issues a warning only after conservative validation");
