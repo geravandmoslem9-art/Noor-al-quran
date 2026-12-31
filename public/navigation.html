@@ -340,28 +340,44 @@ $("quickRoute").addEventListener("click",()=>{
 function cityChange(){const a=$("city").value.split(",").map(Number);map.setView([a[0],a[1]],a[2]);status(a[2]===2?"نمای کلی جهان فعال شد؛ جست‌وجو و مسیریابی جهانی از طریق سرویس‌های آنلاین انجام می‌شود.":a[2]===5?"نمای کلی ایران فعال شد؛ ایران محدوده اولویت‌دار نور است. برای مقصدهای خارج از ایران نیز نام مکان یا مختصات را وارد کنید.":"محدوده نقشه تغییر کرد. امکان جست‌وجو و مسیریابی جهانی وجود دارد؛ کیفیت پوشش به داده‌های OpenStreetMap و سرویس مسیر بستگی دارد.");}
 $("city").addEventListener("change",cityChange);
 async function geocode(q,label="مکان"){
- const coordinate=q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,، ]\s*(-?\d+(?:\.\d+)?)\s*$/);
- if(coordinate){const lat=Number(coordinate[1]),lon=Number(coordinate[2]);if(Math.abs(lat)<=90&&Math.abs(lon)<=180)return {lat,lon,name:q};}
- const response=await fetch("/api/navigation/geocode?q="+encodeURIComponent(q),{headers:{Accept:"application/json"}});
+ const coordinate=q.match(/^\\s*(-?\\d+(?:\\.\\d+)?)\\s*[,، ]\\s*(-?\\d+(?:\\.\\d+)?)\\s*$/);
+ if(coordinate){const lat=Number(coordinate[1]),lon=Number(coordinate[2]);if(Math.abs(lat)<=90&&Math.abs(lon)<=180)return {lat,lon,name:q,display_name:q};}
+ const center=map.getCenter(),zoom=map.getZoom();
+ const params=new URLSearchParams({q,lat:String(center.lat),lon:String(center.lng),zoom:String(zoom)});
+ const response=await fetch("/api/navigation/geocode?"+params.toString(),{headers:{Accept:"application/json"}});
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw Error(data.error||"جست‌وجوی مکان در دسترس نیست");
+ const distanceKm=(a,b)=>{const rad=Math.PI/180,dLat=(b.lat-a.lat)*rad,dLon=(b.lon-a.lon)*rad,x=Math.sin(dLat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
  const unique=[],seen=new Set();
- (data.results||[]).forEach(item=>{const key=Number(item.lat).toFixed(4)+","+Number(item.lon).toFixed(4);if(Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lon))&&!seen.has(key)){seen.add(key);unique.push({lat:Number(item.lat),lon:Number(item.lon),name:item.name||q})}});
- if(!unique.length)throw Error("مکان پیدا نشد؛ نام شهر، روستا یا نشانی را دقیق‌تر بنویسید");
+ (data.results||[]).forEach(item=>{
+  const lat=Number(item.lat),lon=Number(item.lon),key=lat.toFixed(4)+","+lon.toFixed(4);
+  if(Number.isFinite(lat)&&Number.isFinite(lon)&&!seen.has(key)){
+   seen.add(key);unique.push({lat,lon,name:item.name||q,display_name:item.display_name||item.name||q,category:item.category||"",distance:distanceKm(center,{lat,lon})});
+  }
+ });
+ unique.sort((a,b)=>a.distance-b.distance);
+ if(!unique.length)throw Error("مکان پیدا نشد؛ نام شهر، محله یا نشانی را دقیق‌تر بنویسید");
  if(unique.length===1)return unique[0];
  return await new Promise((resolve,reject)=>{
   const panel=$("routeOptions");panel.textContent="";
   const wrap=document.createElement("div");wrap.className="status";
-  const title=document.createElement("strong");title.textContent="چند نتیجه برای "+label+" پیدا شد؛ مکان درست را انتخاب کن:";
+  const title=document.createElement("strong");title.textContent="چند مکان هم‌نام برای «"+label+"» پیدا شد؛ نزدیک‌ترین گزینه‌ها به محدوده فعلی نقشه در اولویت‌اند:";
+  const hint=document.createElement("p");hint.className="notice";hint.textContent="فاصله‌ها تقریبی و از مرکز فعلی نقشه محاسبه شده‌اند؛ اگر دنبال یک محله خاص هستی، نام محله را هم به جست‌وجو اضافه کن.";
   const select=document.createElement("select");select.style.width="100%";select.style.margin="8px 0";select.style.padding="10px";
-  unique.forEach((item,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(index+1)+". "+item.name+" · "+item.lat.toFixed(4)+", "+item.lon.toFixed(4);select.appendChild(option)});
+  unique.forEach((item,index)=>{
+   const option=document.createElement("option");option.value=String(index);
+   const detail=item.display_name&&item.display_name!==item.name?" — "+item.display_name:"";
+   const category=item.category?" ("+item.category+")":"";
+   option.textContent=(index+1)+". "+item.name+detail+category+" · حدود "+(item.distance<1?Math.round(item.distance*1000)+" متر":item.distance.toFixed(1)+" کیلومتر");
+   select.appendChild(option);
+  });
   const actions=document.createElement("div");actions.className="actions";
   const confirm=document.createElement("button");confirm.type="button";confirm.textContent="تأیید مکان انتخاب‌شده";
   const cancel=document.createElement("button");cancel.type="button";cancel.className="alt";cancel.textContent="لغو";
   confirm.addEventListener("click",()=>{const chosen=unique[Number(select.value)];panel.textContent="";resolve(chosen)});
   cancel.addEventListener("click",()=>{panel.textContent="";reject(new Error("انتخاب مکان لغو شد."))});
-  actions.append(confirm,cancel);wrap.append(title,select,actions);panel.appendChild(wrap);
-  status("برای جلوگیری از انتخاب نشانی اشتباه، یکی از نتایج مکان‌یابی را تأیید کن.");
+  actions.append(confirm,cancel);wrap.append(title,hint,select,actions);panel.appendChild(wrap);
+  status("برای جلوگیری از انتخاب نشانی اشتباه، مکان درست را از فهرست انتخاب کن.");
  });
 }
 function markerAt(p,label){const m=L.marker([p.lat,p.lon]).addTo(map).bindPopup(label);markers.push(m);return m}
