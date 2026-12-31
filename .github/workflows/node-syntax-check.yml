@@ -2,7 +2,7 @@ name: Node syntax check
 
 on:
   push:
-    branches: [main, feature/noor-charity-center]
+    branches: [main, feature/noor-charity-center, fix/navigation-ambiguous-place-results]
   pull_request:
 
 jobs:
