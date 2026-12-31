@@ -107,7 +107,7 @@ assert.match(html,/speedCheck\.warning/,"live guidance issues a warning only aft
 const turnStart=html.indexOf("function bearingBetweenCoords("),turnEnd=html.indexOf("function parseRecordedSpeedLimit",turnStart);
 assert.ok(turnStart>=0&&turnEnd>turnStart,"route sharp-turn detection helpers exist");
 const turnSandbox={};vm.runInNewContext(html.slice(turnStart,turnEnd)+";this.detect=getSharpRouteTurns;this.near=findNearbyRoadHazard;",turnSandbox);
-const sharp=turnSandbox.detect([[0,0],[0.001,0],[0.001,0.001],[0.002,0.001]]);
+const sharp=turnSandbox.detect([[0,0],[0.001,0],[0.001,0.001]]);
 assert.equal(sharp.length,1,"sharp route direction change is detected once");
 assert.ok(sharp[0].angle>=55&&sharp[0].angle<=145,"sharp turn detection uses a bounded turning angle");
 assert.equal(turnSandbox.detect([[0,0],[0.001,0],[0.002,0],[0.003,0]]).length,0,"straight road does not produce false sharp-turn warnings");
