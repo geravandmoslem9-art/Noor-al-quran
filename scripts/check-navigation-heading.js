@@ -1,7 +1,7 @@
 "use strict";
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const html=fs.readFileSync("public/navigation.html","utf8");
-const start=html.indexOf("function resolveVehicleHeading("),end=html.indexOf("\nfunction rotateCarMarker",start);
+const start=html.indexOf("function resolveVehicleHeading("),end=html.indexOf("\nfunction normalizeBearing",start);
 assert.ok(start>=0&&end>start,"vehicle heading reliability helper exists");
 const sandbox={};vm.runInNewContext(html.slice(start,end)+";this.resolve=resolveVehicleHeading;",sandbox);
 const resolve=sandbox.resolve;
@@ -13,7 +13,7 @@ assert.equal(resolve(NaN,270,2,5,2),270,"reliable movement bearing is used when 
 assert.ok(Number.isNaN(resolve(360,270,5,8,1)),"out-of-range GPS heading is rejected");
 assert.ok(Number.isNaN(resolve(NaN,270,0,5,2)),"slow or stationary movement is not treated as vehicle heading");
 assert.match(html,/const vehicleHeading=resolveVehicleHeading\(gpsHeading,movementHeading,speedMetersPerSecond,movementMeters,elapsed\)/,"live GPS watcher uses the reliability gate");
-const smoothStart=html.indexOf("function normalizeBearing("),smoothEnd=html.indexOf("\\nlet smoothedCarHeading",smoothStart);
+const smoothStart=html.indexOf("function normalizeBearing("),smoothEnd=html.indexOf(String.fromCharCode(10)+"let smoothedCarHeading",smoothStart);
 assert.ok(smoothStart>=0&&smoothEnd>smoothStart,"bearing smoothing helpers exist");
 const smoothSandbox={};vm.runInNewContext(html.slice(smoothStart,smoothEnd)+";this.normalize=normalizeBearing;this.smooth=smoothBearing;",smoothSandbox);
 const near=(a,b)=>Math.abs(((a-b+540)%360)-180);
@@ -24,7 +24,7 @@ assert.ok(near(smoothSandbox.smooth(1,354),359.04)<.01,"smoothing crosses north 
 assert.equal(smoothSandbox.smooth(90,92),90,"small heading jitter is ignored");
 assert.ok(near(smoothSandbox.smooth(0,180),332)<.01,"large heading changes are rate-limited");
 assert.equal(smoothSandbox.smooth(120,NaN),120,"missing heading preserves last direction");
-assert.match(html,/smoothedCarHeading=smoothBearing\\(smoothedCarHeading,vehicleHeading,.28\\)/,"live marker uses smoothed bearing");
+assert.ok(html.includes("smoothedCarHeading=smoothBearing(smoothedCarHeading,vehicleHeading,.28)"),"live marker uses smoothed bearing");
 assert.match(html,/smoothedCarHeading=null/,"heading resets for a new navigation session");
 assert.match(html,/at:500,key:"500"/,"turn warning at 500m exists");
 assert.match(html,/at:200,key:"200"/,"turn warning at 200m exists");
