@@ -163,6 +163,7 @@ window.addEventListener("online",()=>{setMapNetworkStatus("اینترنت وصل
 const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).addTo(map);
 const routeCompletedLayer=L.polyline([],{color:"#78928a",weight:6,opacity:.72}).addTo(map);
 const routeAheadLayer=L.polyline([],{color:"#00a6ff",weight:7,opacity:.98}).addTo(map);
+const nextTurnLayer=L.layerGroup().addTo(map);
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0,recommendedRoute=0;
 let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),activeDestination=null,offRouteReadings=0,lastAutoRerouteAt=0,rerouteInProgress=false,spokenManeuvers=new Set(),currentRouteProgress=0,arrivalAnnounced=false,lastAcceptedRouteProgressAt=0,lastRouteMatchWarningAt=0,lastGpsQualityWarningAt=0,distanceToNextManeuverMeters=Infinity;
  const roadSafetyLayer=L.layerGroup().addTo(map);let roadSafetyVisible=false,speedCameraPoints=[],spokenSpeedCameras=new Set();
@@ -365,7 +366,7 @@ function startLiveNavigation(){
   stopLiveNavigation();status("شروع ناوبری زنده ناموفق بود: "+(error.message||error));
  }
 }
-function clearRoute(){$("saveOfflineRoute").disabled=true;exitDriveFocus();stopLiveNavigation();lastGpsPoint=null;$("driveProgressBar").style.width="0%";$("driveProgressLabel").textContent="پیشرفت مسیر: —";activeDestination=null;spokenManeuvers.clear();arrivalAnnounced=false;currentRouteProgress=0;lastAcceptedRouteProgressAt=0;lastRouteMatchWarningAt=0;$("liveSpeed").textContent="—";$("gpsAccuracy").textContent="—";$("nextManeuverDistance").textContent="—";$("nextManeuverText").textContent="پس از محاسبه مسیر، راهنمای پیچ‌ها در این قسمت نمایش داده می‌شود.";$("steps").textContent="";$("routeOptions").textContent="";routeLayer.clearLayers();routeCompletedLayer.setLatLngs([]);routeAheadLayer.setLatLngs([]);distanceToNextManeuverMeters=Infinity;alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;routeChoices=[];routeHazards=[];selectedRoute=0;recommendedRoute=0;voiceIndex=0;$("speakAll").disabled=true;$("startLiveNav").disabled=true;if("speechSynthesis" in window)window.speechSynthesis.cancel()}
+function clearRoute(){$("saveOfflineRoute").disabled=true;exitDriveFocus();stopLiveNavigation();lastGpsPoint=null;$("driveProgressBar").style.width="0%";$("driveProgressLabel").textContent="پیشرفت مسیر: —";activeDestination=null;spokenManeuvers.clear();arrivalAnnounced=false;currentRouteProgress=0;lastAcceptedRouteProgressAt=0;lastRouteMatchWarningAt=0;$("liveSpeed").textContent="—";$("gpsAccuracy").textContent="—";$("nextManeuverDistance").textContent="—";$("nextManeuverText").textContent="پس از محاسبه مسیر، راهنمای پیچ‌ها در این قسمت نمایش داده می‌شود.";$("steps").textContent="";$("routeOptions").textContent="";routeLayer.clearLayers();routeCompletedLayer.setLatLngs([]);routeAheadLayer.setLatLngs([]);nextTurnLayer.clearLayers();distanceToNextManeuverMeters=Infinity;alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;routeChoices=[];routeHazards=[];selectedRoute=0;recommendedRoute=0;voiceIndex=0;$("speakAll").disabled=true;$("startLiveNav").disabled=true;if("speechSynthesis" in window)window.speechSynthesis.cancel()}
 
 let quickSearchMarker=null;
 async function runQuickPlaceSearch(){
@@ -567,7 +568,7 @@ function updateLiveManeuver(point,coords,maneuvers,accuracy,speedMetersPerSecond
  let nextIndex=nextManeuverIndex(maneuvers,currentRouteProgress);
  if(nextIndex<0){
   const remaining=routeDistanceBetween(coords,currentRouteProgress,coords.length-1),total=routeDistanceBetween(coords,0,coords.length-1),progress=total>0?Math.max(0,Math.min(100,(1-remaining/total)*100)):100;
-  const arrived=remaining<=25;
+  nextTurnLayer.clearLayers();distanceToNextManeuverMeters=remaining;const arrived=remaining<=25;
   const message=arrived?"به مقصد رسیدید":"به مقصد نزدیک می‌شوید";
   $("nextManeuverDistance").textContent=remaining<1000?Math.round(remaining)+" متر":(remaining/1000).toFixed(1)+" کیلومتر";
   $("nextManeuverText").textContent=message;$("driveInstruction").textContent=message;$("driveDistance").textContent="فاصله تا مقصد: "+$("nextManeuverDistance").textContent;
@@ -577,6 +578,9 @@ function updateLiveManeuver(point,coords,maneuvers,accuracy,speedMetersPerSecond
  }
  const maneuver=maneuvers[nextIndex],begin=Math.max(currentRouteProgress,Math.min(coords.length-1,Number(maneuver.begin_shape_index||0)));
  const distance=routeDistanceBetween(coords,currentRouteProgress,begin);distanceToNextManeuverMeters=distance;
+ nextTurnLayer.clearLayers();
+ const turnPoint=coords[begin];
+ if(turnPoint){L.circleMarker([turnPoint[1],turnPoint[0]],{radius:9,color:"#fff",weight:3,fillColor:"#ff9f1c",fillOpacity:1}).bindTooltip("پیچ بعدی",{permanent:true,direction:"top",className:"noor-next-turn-label"}).addTo(nextTurnLayer);}
  const rounded=distance<1000?Math.max(0,Math.round(distance/5)*5):(distance/1000).toFixed(1)+" کیلومتر";
  $("nextManeuverDistance").textContent=typeof rounded==="number"?rounded+" متر":rounded;
  const action=persianInstruction({...maneuver,length:0});$("nextManeuverText").textContent=action;$("driveInstruction").textContent=action;$("driveDistance").textContent="فاصله تا مانور بعدی: "+$("nextManeuverDistance").textContent;const remaining=routeDistanceBetween(coords,currentRouteProgress,coords.length-1),total=routeDistanceBetween(coords,0,coords.length-1),progress=total>0?Math.max(0,Math.min(100,(1-remaining/total)*100)):0;$("driveRemaining").textContent=remaining<1000?Math.round(remaining)+" متر":(remaining/1000).toFixed(1)+" کیلومتر";$("driveProgressBar").style.width=progress.toFixed(1)+"%";$("driveProgressLabel").textContent="پیشرفت مسیر: "+Math.round(progress)+"٪";
