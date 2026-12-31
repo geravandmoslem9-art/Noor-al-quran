@@ -67,6 +67,13 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
   <div id="deviceContactsResult" class="notice">برای شروع، مخاطبین موردنظر را انتخاب کنید.</div>
  </section>
 <div><label for="newPrivatePhone">شروع گفت‌وگو با شماره (اختیاری)</label><input id="newPrivatePhone" placeholder="+358401234567" inputmode="tel"><label for="newPrivateUsername">یا نام کاربری نور</label><input id="newPrivateUsername" placeholder="@username" maxlength="25"><button id="createPrivate">جست‌وجو و شروع گفت‌وگو</button></div>
+<section class="feature" id="userSearchCard">
+ <h3>پیدا کردن اعضای نور</h3>
+ <label for="searchUsername">نام کاربری عضو</label>
+ <input id="searchUsername" maxlength="25" placeholder="مثلاً noor_user یا @noor_user">
+ <button id="searchUserButton" type="button">جست‌وجوی کاربر</button>
+ <div id="userSearchResult" class="notice" aria-live="polite">با نام کاربری می‌توانید اعضا را پیدا کنید؛ شماره موبایل نمایش داده نمی‌شود.</div>
+</section>
 <div><label for="newGroupTitle">ساخت گروه جدید</label><input id="newGroupTitle" maxlength="80" placeholder="نام گروه"><button id="createGroup">ساخت گروه</button></div>
 </div>
 <div class="row">
@@ -199,6 +206,23 @@ $("pickDeviceContacts").addEventListener("click", async () => {
  });
 
  $("createPrivate").addEventListener("click",async()=>{try{const username=$("newPrivateUsername").value.trim().replace(/^@/,"");const phone=$("newPrivatePhone").value.trim();if(!username&&!phone)throw new Error("نام کاربری یا شماره مخاطب را وارد کنید.");const d=await api("/api/messenger/conversations/private",{method:"POST",body:JSON.stringify(username?{username}:{phone})});await loadConversations();await selectConversation({id:d.conversationId,type:"private"})}catch(e){show(e.message)}});
+ $("searchUserButton").addEventListener("click",async()=>{
+   const button=$("searchUserButton"),box=$("userSearchResult"),username=$("searchUsername").value.trim().replace(/^@/,"");
+   if(!username){box.textContent="نام کاربری را وارد کنید.";return}
+   button.disabled=true;box.textContent="در حال جست‌وجو…";
+   try{
+     const data=await api("/api/messenger/users/search?username="+encodeURIComponent(username));
+     box.textContent="";
+     if(!data.user){box.textContent="کاربری با این نام کاربری پیدا نشد.";return}
+     const title=document.createElement("strong");title.textContent=data.user.displayName||"عضو نور";
+     const handle=document.createElement("div");handle.textContent="@"+data.user.username;
+     const bio=document.createElement("p");bio.textContent=data.user.bio||"توضیحی ثبت نشده است.";
+     const start=document.createElement("button");start.type="button";start.textContent="شروع گفت‌وگوی خصوصی";
+     start.addEventListener("click",async()=>{start.disabled=true;try{const created=await api("/api/messenger/conversations/private",{method:"POST",body:JSON.stringify({username:data.user.username})});await loadConversations();await selectConversation({id:created.conversationId,type:"private"})}catch(e){box.textContent=e.message}finally{start.disabled=false}});
+     box.append(title,handle,bio,start);
+   }catch(e){box.textContent=e.message}
+   finally{button.disabled=false}
+ });
  $("createGroup").addEventListener("click",async()=>{try{const d=await api("/api/messenger/groups",{method:"POST",body:JSON.stringify({title:$("newGroupTitle").value.trim()})});await loadConversations();await selectConversation({id:d.conversationId,type:"group",title:d.title})}catch(e){show(e.message)}});
  $("sendMessage").addEventListener("click",async()=>{if(!activeConversation)return show("ابتدا یک گفت‌وگو انتخاب کنید.");const input=$("messageText"),text=input.value.trim();if(!text)return;try{await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages",{method:"POST",body:JSON.stringify({text})});input.value="";await loadMessages();await loadConversations()}catch(e){show(e.message)}});
 
