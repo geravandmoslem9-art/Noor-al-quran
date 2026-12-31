@@ -1,0 +1,18 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const html=fs.readFileSync("public/navigation.html","utf8");
+const start=html.indexOf("function isPlausibleGpsFix("),end=html.indexOf("\nfunction smoothGpsPoint",start);
+assert.ok(start>=0&&end>start,"GPS plausibility helper exists");
+const sandbox={};vm.runInNewContext(html.slice(start,end)+";this.check=isPlausibleGpsFix;",sandbox);
+const check=sandbox.check;
+assert.equal(check(null,{lat:35.7,lon:51.4},8,0,1),true,"first accurate GPS fix should be accepted");
+assert.equal(check(null,{lat:35.7,lon:51.4},120,0,1),false,"first low-quality GPS fix should be rejected");
+assert.equal(check({lat:35.7,lon:51.4},{lat:35.7001,lon:51.4001},12,5,1),true,"small plausible movement should be accepted");
+assert.equal(check({lat:35.7,lon:51.4},{lat:35.72,lon:51.42},10,0,1),false,"large stationary GPS jump should be rejected");
+assert.equal(check({lat:35.7,lon:51.4},{lat:35.72,lon:51.42},10,20,1),false,"unrealistic jump despite reported speed should be rejected");
+assert.equal(check({lat:35.7,lon:51.4},{lat:35.71,lon:51.41},10,20,10),true,"plausible movement over a longer GPS gap should be accepted");
+assert.equal(check({lat:35.7,lon:51.4},{lat:95,lon:51.4},5,0,1),false,"invalid latitude should be rejected");
+assert.equal(check({lat:35.7,lon:51.4},{lat:35.7,lon:181},5,0,1),false,"invalid longitude should be rejected");
+assert.match(html,/if\(!isPlausibleGpsFix\(lastGpsPoint,rawPoint,accuracy,speedMetersPerSecond,elapsed\)\)/,"watcher rejects bad fixes before marker movement");
+assert.match(html,/lastGpsFixAt=now;updateGpsFreshness\(\)/,"GPS freshness is updated only after an accepted fix");
+console.log("GPS fix quality, coordinate bounds, and implausible jump filtering validated.");
