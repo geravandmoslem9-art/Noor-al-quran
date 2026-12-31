@@ -83,4 +83,23 @@ assert.match(html,/L\.circleMarker\(\[turnPoint\[1\],turnPoint\[0\]\]/,"next tur
 assert.match(html,/bindTooltip\("پیچ بعدی",\{permanent:true/,"next-turn marker has a persistent Persian label");
 assert.match(html,/nextTurnLayer\.clearLayers\(\)/,"stale next-turn markers are cleared when maneuver changes or route resets");
 assert.match(html,/noor-next-turn-label/,"next-turn marker label has dedicated readable styling");
-console.log("Vehicle heading, turn-aware zoom, road-ahead route highlighting, and next-turn map marker validated.");
+
+const speedHelperStart=html.indexOf("function parseRecordedSpeedLimit("),speedHelperEnd=html.indexOf(String.fromCharCode(10)+"function distanceToRouteMeters",speedHelperStart);
+assert.ok(speedHelperStart>=0&&speedHelperEnd>speedHelperStart,"recorded speed-limit helpers exist");
+const speedSandbox={};vm.runInNewContext(html.slice(speedHelperStart,speedHelperEnd)+";this.parse=parseRecordedSpeedLimit;this.nearest=nearestRecordedSpeedLimit;this.evaluate=evaluateRecordedSpeed;",speedSandbox);
+assert.equal(speedSandbox.parse("50"),50,"numeric km/h speed limits are parsed");
+assert.equal(speedSandbox.parse("30 mph"),48,"mph limits are converted to km/h");
+assert.equal(speedSandbox.parse("signals"),null,"non-numeric signal-based limits are never guessed");
+assert.equal(speedSandbox.parse("none"),null,"unrestricted labels are not treated as numeric limits");
+const speedSegments=[{id:"road-1",limitKmh:50,coords:[[24.94,60.17],[24.941,60.17]]}];
+const speedState={readings:0,segment:"",warned:new Set()};
+const speedPoint={lat:60.17,lon:24.9405};
+assert.equal(speedSandbox.nearest(speedPoint,speedSegments).limitKmh,50,"nearest mapped road segment supplies its recorded limit");
+assert.equal(speedSandbox.evaluate(speedPoint,60,8,speedSegments,speedState).warning,false,"one high-speed GPS reading does not trigger a warning");
+assert.equal(speedSandbox.evaluate(speedPoint,60,8,speedSegments,speedState).warning,true,"two reliable high-speed readings trigger one warning");
+assert.equal(speedSandbox.evaluate(speedPoint,60,8,speedSegments,speedState).warning,false,"same road segment does not repeat the warning");
+assert.equal(speedSandbox.evaluate(speedPoint,60,60,speedSegments,speedState).match,null,"poor GPS accuracy suppresses speed-limit matching");
+assert.match(html,/id="driveSpeedLimit"/,"driver overlay displays mapped speed limit status");
+assert.match(html,/speedLimitSegments\.push\(\{id:String\(el\.id\),limitKmh,coords\}\)/,"only numeric mapped limits are stored for matching");
+assert.match(html,/speedCheck\.warning/,"live guidance issues a warning only after conservative validation");
+console.log("Vehicle guidance, next-turn display, route highlighting, and conservative speed-limit alerts validated.");
