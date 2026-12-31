@@ -6,7 +6,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "validate:offline-maps": "node scripts/validate-offline-map-manifest.js"
   },
   "engines": {
     "node": ">=22.5"
