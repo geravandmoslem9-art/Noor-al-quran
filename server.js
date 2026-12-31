@@ -314,6 +314,7 @@ require("./lib/financial-services").registerFinancialServiceRoutes(app, messenge
 require("./lib/ragham-accounting").registerRaghamRoutes(app, messengerAuth);
 require("./lib/navigation-reports").registerNavigationReportRoutes(app, messengerAuth);
 require("./lib/community-services").registerCommunityRoutes(app, DATA_ROOT, messengerAuth);
+require("./lib/marketplace").registerMarketplaceRoutes(app, DATA_ROOT, messengerAuth);
 
 // Mafatih al-Janan corpus: Arabic text with the published Persian translation blocks.
 // Source project is Apache-2.0 licensed; the upstream corpus credits Ustad Hossein Ansarian.
