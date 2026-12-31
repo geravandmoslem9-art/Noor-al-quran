@@ -15,10 +15,10 @@ test("private accounting APIs isolate data and connect invoices to stock",async(
  db.exec("CREATE TABLE messenger_users(id TEXT PRIMARY KEY,phone_e164 TEXT)");
  db.prepare("INSERT INTO messenger_users VALUES(?,?)").run("user-1","+989121234567");
  db.prepare("INSERT INTO messenger_users VALUES(?,?)").run("user-2","+989121111111");
- const routes=new Map(),app={get:(p,h)=>routes.set("GET "+p,h),post:(p,h)=>routes.set("POST "+p,h)};
- registerRaghamRoutes(app,{readToken:()=>({sub:"user-1"}),getDb:async()=>db});
+ const routes=new Map(),app={get:(p,h)=>routes.set("GET "+p,h),post:(p,h)=>routes.set("POST "+p,h)};let activeUser="user-1";
+ registerRaghamRoutes(app,{readToken:()=>({sub:activeUser}),getDb:async()=>db});
  async function call(method,path,body={},userId="user-1"){
-  const handler=routes.get(method+" "+path);assert.ok(handler,"route "+method+" "+path);
+  activeUser=userId;const handler=routes.get(method+" "+path);assert.ok(handler,"route "+method+" "+path);
   const out={code:200,data:null,headers:{}};
   const res={status(n){out.code=n;return this},json(d){out.data=d;return this},set(k,v){out.headers[k]=v;return this}};
   await handler({body,params:{},headers:{},userId},res);return out;
