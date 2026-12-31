@@ -162,7 +162,7 @@ window.addEventListener("offline",()=>setMapNetworkStatus("اینترنت قطع
 window.addEventListener("online",()=>{setMapNetworkStatus("اینترنت وصل شد؛ در حال بارگذاری نقشه…");tileErrors=0;activeTileLayer.redraw()});
 const routeLayer=L.geoJSON(null,{style:{color:"#176344",weight:6,opacity:.9}}).addTo(map);
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0,recommendedRoute=0;
-let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),activeDestination=null,offRouteReadings=0,lastAutoRerouteAt=0,rerouteInProgress=false,spokenManeuvers=new Set(),currentRouteProgress=0,arrivalAnnounced=false;
+let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),activeDestination=null,offRouteReadings=0,lastAutoRerouteAt=0,rerouteInProgress=false,spokenManeuvers=new Set(),currentRouteProgress=0,arrivalAnnounced=false,lastAcceptedRouteProgressAt=0,lastRouteMatchWarningAt=0;
  const roadSafetyLayer=L.layerGroup().addTo(map);let roadSafetyVisible=false,speedCameraPoints=[],spokenSpeedCameras=new Set();
 const OFF_ROUTE_METERS=45,OFF_ROUTE_READINGS_REQUIRED=3,OFF_ROUTE_FIX_INTERVAL_MS=1500,REROUTE_COOLDOWN_MS=12000;let lastOffRouteFixAt=0,routeLocked=false,reroutePrompted=false;try{routeLocked=localStorage.getItem("noorRouteLock")!=="false"}catch(error){}
 const transitLayer=L.layerGroup().addTo(map);
@@ -261,7 +261,7 @@ function startLiveNavigation(){
  if(!navigator.geolocation){status("موقعیت‌یابی این دستگاه در دسترس نیست. مجوز مکان و GPS گوشی را بررسی کنید.");return}
  if(!window.isSecureContext){status("برای ناوبری زنده، صفحه باید از اتصال امن HTTPS باز شود.");return}
  if(liveWatchId!==null){status("ناوبری زنده از قبل فعال است.");return}
- spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();arrivalAnnounced=false;offRouteReadings=0;lastOffRouteFixAt=0;reroutePrompted=false;$("rerouteNow").hidden=true;speakInstruction("ناوبری زنده نور آغاز شد؛ راهنمای مسیر را دنبال کنید.");currentRouteProgress=0;lastGpsPoint=null;smoothedGpsPoint=null;lastGpsFixAt=0;followUser=true;showDriveOverlay(true);updateGpsFreshness();
+ spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();arrivalAnnounced=false;offRouteReadings=0;lastOffRouteFixAt=0;reroutePrompted=false;$("rerouteNow").hidden=true;speakInstruction("ناوبری زنده نور آغاز شد؛ راهنمای مسیر را دنبال کنید.");currentRouteProgress=0;lastAcceptedRouteProgressAt=0;lastRouteMatchWarningAt=0;lastGpsPoint=null;smoothedGpsPoint=null;lastGpsFixAt=0;followUser=true;showDriveOverlay(true);updateGpsFreshness();
   if(gpsFreshnessTimer!==null)clearInterval(gpsFreshnessTimer);gpsFreshnessTimer=setInterval(updateGpsFreshness,1000);
  $("startLiveNav").disabled=true;$("stopLiveNav").disabled=false;
  status("درخواست موقعیت دقیق GPS؛ لطفاً مجوز مکان را برای نور فعال کنید…");
@@ -291,7 +291,7 @@ function startLiveNavigation(){
     offRouteReadings=0;lastOffRouteFixAt=0;
     if(reroutePrompted){reroutePrompted=false;$("rerouteNow").hidden=true}
    }
-   if(activeCoords.length>1&&accuracy<=80)updateLiveManeuver(p,activeCoords,routeChoices[selectedRoute]?.legs?.[0]?.maneuvers||[]);
+   if(activeCoords.length>1&&accuracy<=80)updateLiveManeuver(p,activeCoords,routeChoices[selectedRoute]?.legs?.[0]?.maneuvers||[],accuracy,Number(position.coords.speed));
    if(navigationViewMode==="close"&&followUser){if(map.getZoom()<17)map.setZoom(18,{animate:false});map.panTo([p.lat,p.lon],{animate:true,duration:.25});}
    if(hasConfirmedOffRoute(offRouteReadings,accuracy,distanceFromRoute,offRouteThreshold)&&activeDestination&&!rerouteInProgress&&!reroutePrompted&&Date.now()-lastAutoRerouteAt>REROUTE_COOLDOWN_MS){
     reroutePrompted=true;lastAutoRerouteAt=Date.now();$("rerouteNow").hidden=false;
@@ -317,7 +317,7 @@ function startLiveNavigation(){
   stopLiveNavigation();status("شروع ناوبری زنده ناموفق بود: "+(error.message||error));
  }
 }
-function clearRoute(){$("saveOfflineRoute").disabled=true;exitDriveFocus();stopLiveNavigation();lastGpsPoint=null;$("driveProgressBar").style.width="0%";$("driveProgressLabel").textContent="پیشرفت مسیر: —";activeDestination=null;spokenManeuvers.clear();arrivalAnnounced=false;currentRouteProgress=0;$("liveSpeed").textContent="—";$("gpsAccuracy").textContent="—";$("nextManeuverDistance").textContent="—";$("nextManeuverText").textContent="پس از محاسبه مسیر، راهنمای پیچ‌ها در این قسمت نمایش داده می‌شود.";$("steps").textContent="";$("routeOptions").textContent="";routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;routeChoices=[];routeHazards=[];selectedRoute=0;recommendedRoute=0;voiceIndex=0;$("speakAll").disabled=true;$("startLiveNav").disabled=true;if("speechSynthesis" in window)window.speechSynthesis.cancel()}
+function clearRoute(){$("saveOfflineRoute").disabled=true;exitDriveFocus();stopLiveNavigation();lastGpsPoint=null;$("driveProgressBar").style.width="0%";$("driveProgressLabel").textContent="پیشرفت مسیر: —";activeDestination=null;spokenManeuvers.clear();arrivalAnnounced=false;currentRouteProgress=0;lastAcceptedRouteProgressAt=0;lastRouteMatchWarningAt=0;$("liveSpeed").textContent="—";$("gpsAccuracy").textContent="—";$("nextManeuverDistance").textContent="—";$("nextManeuverText").textContent="پس از محاسبه مسیر، راهنمای پیچ‌ها در این قسمت نمایش داده می‌شود.";$("steps").textContent="";$("routeOptions").textContent="";routeLayer.clearLayers();alternativeLayers.forEach(x=>map.removeLayer(x));alternativeLayers.length=0;routeChoices=[];routeHazards=[];selectedRoute=0;recommendedRoute=0;voiceIndex=0;$("speakAll").disabled=true;$("startLiveNav").disabled=true;if("speechSynthesis" in window)window.speechSynthesis.cancel()}
 
 let quickSearchMarker=null;
 async function runQuickPlaceSearch(){
@@ -483,10 +483,24 @@ function speakInstruction(text){
 }
 function nearestRouteIndex(point,coords){let best=Infinity,index=0;const cos=Math.cos(point.lat*Math.PI/180),start=Math.max(0,currentRouteProgress-8),end=Math.min(coords.length-1,currentRouteProgress+260);for(let i=start;i<=end;i++){const d=Math.hypot((coords[i][0]-point.lon)*111320*cos,(coords[i][1]-point.lat)*110540);if(d<best){best=d;index=i}}if(best>120){for(let i=0;i<coords.length;i++){const d=Math.hypot((coords[i][0]-point.lon)*111320*cos,(coords[i][1]-point.lat)*110540);if(d<best){best=d;index=i}}}return {index,distance:best}}
 function routeDistanceBetween(coords,from,to){let total=0;const end=Math.min(coords.length-1,Math.max(0,to)),start=Math.min(end,Math.max(0,from));for(let i=start+1;i<=end;i++){const a=coords[i-1],b=coords[i],lat=(a[1]+b[1])/2,dx=(b[0]-a[0])*111320*Math.cos(lat*Math.PI/180),dy=(b[1]-a[1])*110540;total+=Math.hypot(dx,dy)}return total}
+function isReliableRouteProgress(nearestDistance,accuracy,advanceMeters,speedMetersPerSecond,elapsedSeconds){
+ if(!Number.isFinite(nearestDistance)||!Number.isFinite(accuracy)||accuracy<0||accuracy>80||!Number.isFinite(advanceMeters)||advanceMeters<0)return false;
+ const snapLimit=Math.max(30,Math.min(80,accuracy));
+ const speed=Number.isFinite(speedMetersPerSecond)&&speedMetersPerSecond>=0?Math.min(55,Math.max(8,speedMetersPerSecond)):20;
+ const elapsed=Math.max(.5,Math.min(10,Number.isFinite(elapsedSeconds)?elapsedSeconds:1));
+ const maxAdvance=Math.max(90,Math.min(350,speed*elapsed*2+35));
+ return nearestDistance<=snapLimit&&advanceMeters<=maxAdvance;
+}
 function nextManeuverIndex(maneuvers,progress){return maneuvers.findIndex((m,i)=>i>0&&Number.isFinite(Number(m.begin_shape_index))&&Number(m.begin_shape_index)>progress)}
-function updateLiveManeuver(point,coords,maneuvers){
+function updateLiveManeuver(point,coords,maneuvers,accuracy,speedMetersPerSecond){
  if(!maneuvers.length||coords.length<2)return;
- const nearest=nearestRouteIndex(point,coords);currentRouteProgress=Math.max(currentRouteProgress,nearest.index);
+ const nearest=nearestRouteIndex(point,coords),advanceMeters=nearest.index>currentRouteProgress?routeDistanceBetween(coords,currentRouteProgress,nearest.index):0;
+ const now=Date.now(),elapsed=lastAcceptedRouteProgressAt?(now-lastAcceptedRouteProgressAt)/1000:1;
+ if(!isReliableRouteProgress(nearest.distance,accuracy,advanceMeters,speedMetersPerSecond,elapsed)){
+  if(now-lastRouteMatchWarningAt>8000){status("موقعیت GPS هنوز با مسیر همخوان نیست؛ راهنمای پیچ پس از دریافت موقعیت دقیق‌تر به‌روزرسانی می‌شود.");lastRouteMatchWarningAt=now}
+  return;
+ }
+ lastAcceptedRouteProgressAt=now;currentRouteProgress=Math.max(currentRouteProgress,nearest.index);
  let nextIndex=nextManeuverIndex(maneuvers,currentRouteProgress);
  if(nextIndex<0){
   const remaining=routeDistanceBetween(coords,currentRouteProgress,coords.length-1),total=routeDistanceBetween(coords,0,coords.length-1),progress=total>0?Math.max(0,Math.min(100,(1-remaining/total)*100)):100;
