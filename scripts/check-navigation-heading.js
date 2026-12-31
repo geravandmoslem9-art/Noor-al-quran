@@ -19,8 +19,8 @@ const smoothSandbox={};vm.runInNewContext(html.slice(smoothStart,smoothEnd)+";th
 const near=(a,b)=>Math.abs(((a-b+540)%360)-180);
 assert.equal(smoothSandbox.normalize(-10),350,"negative bearings normalize");
 assert.equal(smoothSandbox.normalize(725),5,"bearings above 360 normalize");
-assert.ok(near(smoothSandbox.smooth(359,1),359.56)<.01,"smoothing crosses north by shortest direction");
-assert.ok(near(smoothSandbox.smooth(1,359),.44)<.01,"smoothing crosses north counter-clockwise");
+assert.ok(near(smoothSandbox.smooth(359,6),.96)<.01,"smoothing crosses north by shortest direction");
+assert.ok(near(smoothSandbox.smooth(1,354),359.04)<.01,"smoothing crosses north counter-clockwise");
 assert.equal(smoothSandbox.smooth(90,92),90,"small heading jitter is ignored");
 assert.ok(near(smoothSandbox.smooth(0,180),332)<.01,"large heading changes are rate-limited");
 assert.equal(smoothSandbox.smooth(120,NaN),120,"missing heading preserves last direction");
