@@ -5,7 +5,7 @@ const {DatabaseSync}=require("node:sqlite");
 const {registerMarketplaceRoutes,parseImage}=require("../lib/marketplace");
 function setup(){
  const db=new DatabaseSync(":memory:");
- db.exec("CREATE TABLE messenger_users(id TEXT PRIMARY KEY,phone_e164 TEXT NOT NULL UNIQUE); INSERT INTO messenger_users VALUES('u1','+989121111111'),('u2','+989122222222');");
+ db.exec("CREATE TABLE messenger_users(id TEXT PRIMARY KEY,phone_e164 TEXT NOT NULL UNIQUE,username TEXT,display_name TEXT); INSERT INTO messenger_users VALUES('u1','+989121111111','seller_one','فروشنده اول'),('u2','+989122222222','buyer_two','خریدار دوم');");
  const routes={},app={get:(p,h)=>routes["GET "+p]=h,post:(p,h)=>routes["POST "+p]=h,patch:(p,h)=>routes["PATCH "+p]=h,delete:(p,h)=>routes["DELETE "+p]=h};
  const auth={getDb:async()=>db,readToken:req=>{const t=String(req.headers?.authorization||"").replace("Bearer ","");return ["u1","u2"].includes(t)?{sub:t}:null}};
  registerMarketplaceRoutes(app,auth);
