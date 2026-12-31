@@ -214,8 +214,10 @@ function resolveVehicleHeading(gpsHeading,movementHeading,speedMetersPerSecond,m
  if(Number.isFinite(movementHeading)&&movementHeading>=0&&movementHeading<360&&Number.isFinite(distance)&&distance>=4&&((Number.isFinite(speed)&&speed>=1.2)||(Number.isFinite(derivedSpeed)&&derivedSpeed>=1.2)))return movementHeading;
  return NaN;
 }
-function rotateCarMarker(degrees){const element=userMarker?.getElement()?.querySelector(".noor-car-arrow");if(element&&Number.isFinite(degrees))element.style.transform="rotate("+degrees+"deg")}
-let markerAnimationFrame=null,lastMarkerFixAt=0,lastGpsFixAt=0,gpsFreshnessTimer=null;
+function normalizeBearing(degrees){return ((degrees%360)+360)%360}
+function smoothBearing(previous,next,alpha=.28){if(!Number.isFinite(next))return previous;if(!Number.isFinite(previous))return normalizeBearing(next);const delta=((normalizeBearing(next)-normalizeBearing(previous)+540)%360)-180;if(Math.abs(delta)<4)return normalizeBearing(previous);const step=Math.max(-28,Math.min(28,delta*alpha));return normalizeBearing(previous+step)}
+function rotateCarMarker(degrees){const element=userMarker?.getElement()?.querySelector(".noor-car-arrow");if(element&&Number.isFinite(degrees))element.style.transform="rotate("+normalizeBearing(degrees)+"deg)"}
+let smoothedCarHeading=null,markerAnimationFrame=null,lastMarkerFixAt=0,lastGpsFixAt=0,gpsFreshnessTimer=null;
 function updateGpsFreshness(){
  const el=$("gpsFreshness");if(!el)return;
  if(!lastGpsFixAt){el.textContent="منتظر GPS";return}
@@ -277,7 +279,7 @@ function startLiveNavigation(){
  if(!navigator.geolocation){status("موقعیت‌یابی این دستگاه در دسترس نیست. مجوز مکان و GPS گوشی را بررسی کنید.");return}
  if(!window.isSecureContext){status("برای ناوبری زنده، صفحه باید از اتصال امن HTTPS باز شود.");return}
  if(liveWatchId!==null){status("ناوبری زنده از قبل فعال است.");return}
- spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();arrivalAnnounced=false;offRouteReadings=0;lastOffRouteFixAt=0;reroutePrompted=false;$("rerouteNow").hidden=true;speakInstruction("ناوبری زنده نور آغاز شد؛ راهنمای مسیر را دنبال کنید.");currentRouteProgress=0;lastAcceptedRouteProgressAt=0;lastRouteMatchWarningAt=0;lastGpsQualityWarningAt=0;lastGpsPoint=null;smoothedGpsPoint=null;lastGpsFixAt=0;followUser=true;showDriveOverlay(true);updateGpsFreshness();
+ spokenHazards.clear();spokenManeuvers.clear();spokenSpeedCameras.clear();arrivalAnnounced=false;smoothedCarHeading=null;offRouteReadings=0;lastOffRouteFixAt=0;reroutePrompted=false;$("rerouteNow").hidden=true;speakInstruction("ناوبری زنده نور آغاز شد؛ راهنمای مسیر را دنبال کنید.");currentRouteProgress=0;lastAcceptedRouteProgressAt=0;lastRouteMatchWarningAt=0;lastGpsQualityWarningAt=0;lastGpsPoint=null;smoothedGpsPoint=null;lastGpsFixAt=0;followUser=true;showDriveOverlay(true);updateGpsFreshness();
   if(gpsFreshnessTimer!==null)clearInterval(gpsFreshnessTimer);gpsFreshnessTimer=setInterval(updateGpsFreshness,1000);
  $("startLiveNav").disabled=true;$("stopLiveNav").disabled=false;
  status("درخواست موقعیت دقیق GPS؛ لطفاً مجوز مکان را برای نور فعال کنید…");
@@ -304,7 +306,7 @@ function startLiveNavigation(){
    const gpsHeading=position.coords.heading==null?NaN:Number(position.coords.heading),movementHeading=previousGpsPoint?bearingBetween(previousGpsPoint,p):NaN;
    const movementMeters=previousGpsPoint?Math.hypot((p.lat-previousGpsPoint.lat)*110540,(p.lon-previousGpsPoint.lon)*111320*Math.cos(p.lat*Math.PI/180)):0;
    const vehicleHeading=resolveVehicleHeading(gpsHeading,movementHeading,speedMetersPerSecond,movementMeters,elapsed);
-   if(Number.isFinite(vehicleHeading))rotateCarMarker(vehicleHeading);
+   if(Number.isFinite(vehicleHeading)){smoothedCarHeading=smoothBearing(smoothedCarHeading,vehicleHeading,.28);rotateCarMarker(smoothedCarHeading)}
    const activeCoords=decode6(routeChoices[selectedRoute]?.legs?.[0]?.shape||"");
    const distanceFromRoute=activeCoords.length>1?distanceToRouteMeters(p,activeCoords):Infinity;
    const offRouteThreshold=Math.max(OFF_ROUTE_METERS,Math.min(150,accuracy*1.5));
