@@ -1,5 +1,5 @@
 "use strict";
-const SHELL_CACHE = "noor-shell-v129";
+const SHELL_CACHE = "noor-shell-v130";
 const DATA_CACHE = "noor-data-v11";
 const SHELL_FILES = ["/", "/app.js?v=79", "/marketplace.html", "/manifest.webmanifest", "/icon.svg", "/encyclopedia.html", "/research-workbench.html", "/hadith-library.html", "/hadith-library.js", "/heritage-library.html", "/knowledge-hub.html", "/beliefs-qa.html", "/research-library.html", "/alphabetical-index.html", "/islamic-calendar.html","/quran-home.html", "/prayer-times.html", "/knowledge-graph.html", "/islamic-encyclopedia.html", "/historical-routes.html", "/dua-ziyarat.html", "/dua-ziyarat.js?v=8", "/translation-widget.js", "/hadith-record.html", "/hadith-record.js", "/ayat-al-kursi.html", "/market-rates.html", "/travel-tickets.html", "/navigation.html", "/metro-guide.html", "/tools.html", "/television.html", "/istikhara-aviny.html", "/data/iran-cities.json", "/city-codes.html", "/vehicle-fines.html", "/assistant.html", "/neighbor.html", "/kindness.html", "/neighborhood-board.html", "/kindness.html", "/neighborhood-board.html", "/safe.html", "/truth.html", "/child.html", "/translation.html", "/financial-tools.html", "/banking-tools.html", "/ragham-accounting.html"];
 
