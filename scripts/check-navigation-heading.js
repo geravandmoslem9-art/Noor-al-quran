@@ -103,4 +103,19 @@ assert.equal(speedState.readings,0,"poor GPS accuracy resets the overspeed strea
 assert.match(html,/id="driveSpeedLimit"/,"driver overlay displays mapped speed limit status");
 assert.match(html,/speedLimitSegments\.push\(\{id:String\(el\.id\),limitKmh,coords\}\)/,"only numeric mapped limits are stored for matching");
 assert.match(html,/speedCheck\.warning/,"live guidance issues a warning only after conservative validation");
-console.log("Vehicle guidance, next-turn display, route highlighting, and conservative speed-limit alerts validated.");
+
+const turnStart=html.indexOf("function bearingBetweenCoords("),turnEnd=html.indexOf("function parseRecordedSpeedLimit",turnStart);
+assert.ok(turnStart>=0&&turnEnd>turnStart,"route sharp-turn detection helpers exist");
+const turnSandbox={};vm.runInNewContext(html.slice(turnStart,turnEnd)+";this.detect=getSharpRouteTurns;this.near=findNearbyRoadHazard;",turnSandbox);
+const sharp=turnSandbox.detect([[0,0],[0.001,0],[0.001,0.001],[0.002,0.001]]);
+assert.equal(sharp.length,1,"sharp route direction change is detected once");
+assert.ok(sharp[0].angle>=55&&sharp[0].angle<=145,"sharp turn detection uses a bounded turning angle");
+assert.equal(turnSandbox.detect([[0,0],[0.001,0],[0.002,0],[0.003,0]]).length,0,"straight road does not produce false sharp-turn warnings");
+const hazard=turnSandbox.near({lat:60.17,lon:24.94},[{id:"signal",lat:60.1705,lon:24.94,label:"چراغ راهنمایی"}],170);
+assert.equal(hazard.id,"signal","nearest mapped road hazard is selected within warning distance");
+assert.equal(turnSandbox.near({lat:60.17,lon:24.94},[{id:"far",lat:60.18,lon:24.94}],170),null,"distant mapped hazard is ignored");
+assert.match(html,/node\["highway"~"\^\(traffic_signals\|stop\|crossing\)\$"\]/,"Overpass query requests mapped intersections and pedestrian crossings");
+assert.match(html,/node\["railway"="level_crossing"\]/,"Overpass query requests railway level crossings");
+assert.match(html,/sharpTurnLayer\.clearLayers\(\);sharpRouteTurns=getSharpRouteTurns/,"selected route sharp turns are drawn on the map");
+assert.match(html,/nearbyHazard=findNearbyRoadHazard\(p,roadHazardPoints,170\)/,"live warnings use mapped road hazard proximity");
+console.log("Vehicle guidance, mapped intersection hazards, sharp-turn detection, and speed alerts validated.");
