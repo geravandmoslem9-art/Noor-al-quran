@@ -50,6 +50,8 @@ assert.equal(zoomSandbox.zoom(15,5),17,"medium speed zooms out slightly");
 assert.equal(zoomSandbox.zoom(24,5),16.5,"faster road speed zooms out");
 assert.equal(zoomSandbox.zoom(35,5),16,"highway speed uses wider view");
 assert.equal(zoomSandbox.zoom(35,60),15.5,"poor GPS accuracy widens view for context");
+assert.equal(zoomSandbox.zoom(15,5,450),17.5,"camera begins to tighten before an upcoming turn");
+assert.equal(zoomSandbox.zoom(15,5,120),18,"camera tightens further near an upcoming turn");
 assert.ok(html.includes('L.map("map",{zoomSnap:.5,zoomDelta:.5})'),"map supports half-step zoom levels");
 assert.match(html,/now-lastAdaptiveZoomAt>=4000/,"adaptive zoom is rate-limited");
 assert.match(html,/now-lastFollowPanAt>=900/,"map following is throttled against GPS jitter");
@@ -64,4 +66,15 @@ assert.match(cameraCode,/map\.project\(L\.latLng\(point\.lat,point\.lon\),zoom\)
 assert.match(html,/map\.panTo\(getFollowCameraCenter\(p\),\{animate:true,duration:\.35\}\)/,"live follow keeps vehicle lower on screen and shows road ahead");
 assert.match(html,/map\.setView\(navigationViewMode==="close"\?getFollowCameraCenter\(p\)/,"first GPS fix uses lower-screen camera framing");
 assert.match(html,/map\.setView\(getFollowCameraCenter\(userMarker\.getLatLng\(\)\),target/,"recenter button restores lower-screen camera framing");
-console.log("Vehicle heading, prioritized maneuver speech, adaptive zoom, and lower-screen follow camera validated.");
+
+const splitStart=html.indexOf("function splitRouteProgress("),splitEnd=html.indexOf(String.fromCharCode(10)+"function renderRouteProgress",splitStart);
+assert.ok(splitStart>=0&&splitEnd>splitStart,"route progress segmentation helper exists");
+const splitSandbox={};vm.runInNewContext(html.slice(splitStart,splitEnd)+";this.split=splitRouteProgress;",splitSandbox);
+const split=splitSandbox.split([[10,20],[11,21],[12,22],[13,23]],2);
+assert.deepEqual(Array.from(split.completed,x=>Array.from(x)),[[20,10],[21,11],[22,12]],"completed path is segmented behind the current position");
+assert.deepEqual(Array.from(split.ahead,x=>Array.from(x)),[[22,12],[23,13]],"upcoming path starts at current progress");
+assert.match(html,/const routeAheadLayer=L\.polyline\(\[\],\{color:"#00a6ff",weight:7/,"upcoming route has a distinct high-visibility line");
+assert.match(html,/routeAheadLayer\.setLatLngs\(parts\.ahead\.length>1\?parts\.ahead:\[\]\)/,"upcoming route segment updates with GPS progress");
+assert.match(html,/renderRouteProgress\(coords,currentRouteProgress\)/,"route progress layers update only after reliable route matching");
+assert.match(html,/getAdaptiveNavigationZoom\(speedMetersPerSecond,accuracy,distanceToNextManeuverMeters\)/,"adaptive zoom uses distance to next maneuver");
+console.log("Vehicle heading, adaptive zoom, road-ahead camera, and route-progress visualization validated.");
