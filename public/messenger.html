@@ -221,7 +221,6 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  verify.addEventListener("click",async()=>{if(!pendingPhone)return show("ابتدا کد ورود را درخواست کنید.");verify.disabled=true;show("در حال بررسی کد…");try{const data=await api("/api/messenger/auth/verify-code",{method:"POST",body:JSON.stringify({phone:pendingPhone,code:code.value.trim()})});sessionStorage.setItem("noorMessengerToken",data.token);show("شماره تأیید شد و حساب شما ساخته شد.");openPanel()}catch(e){show(e.message)}finally{verify.disabled=false}});
 
  
- async
  async function loadFriends(){
    try{
      const data=await api("/api/messenger/friends");
