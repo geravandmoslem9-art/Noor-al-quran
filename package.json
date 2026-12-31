@@ -15,6 +15,7 @@
   "dependencies": {
     "express": "^4.21.2",
     "tar": "^7.4.3",
-    "xz-decompress": "^0.2.3"
+    "xz-decompress": "^0.2.3",
+    "nodemailer": "^7.0.3"
   }
 }
