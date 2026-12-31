@@ -50,3 +50,5 @@ jobs:
         run: node --check lib/primary-hadith-importer.js
       - name: Validate messenger and marketplace
         run: node scripts/check-messenger-marketplace.js
+      - name: Run marketplace API and migration tests
+        run: node --test test/marketplace.test.js
