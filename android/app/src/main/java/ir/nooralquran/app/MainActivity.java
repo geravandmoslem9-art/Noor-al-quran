@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private boolean exactAlarmSettingsOpened;
+    private int pendingAdhanPrayerId = 1;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -264,16 +265,18 @@ public class MainActivity extends Activity {
         if (requestCode == REQUEST_ADHAN_AUDIO && resultCode == RESULT_OK && data != null && data.getData() != null) {
             Uri uri = data.getData();
             try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) { }
-            getSharedPreferences("noor_prayer_alarms", MODE_PRIVATE).edit().putString("adhan_audio_uri", uri.toString()).apply();
-            if (webView != null) webView.evaluateJavascript("window.NoorAdhan && window.NoorAdhan.onPicked(" + org.json.JSONObject.quote(uri.toString()) + ")", null);
-            Toast.makeText(this, "صدای انتخابی برای اعلان نماز ذخیره شد.", Toast.LENGTH_LONG).show();
+            String audioKey = pendingAdhanPrayerId == 1 ? "adhan_audio_uri_fajr" : "adhan_audio_uri_other";
+            getSharedPreferences("noor_prayer_alarms", MODE_PRIVATE).edit().putString(audioKey, uri.toString()).apply();
+            if (webView != null) webView.evaluateJavascript("window.NoorAdhan && window.NoorAdhan.onPicked(" + pendingAdhanPrayerId + "," + org.json.JSONObject.quote(uri.toString()) + ")", null);
+            Toast.makeText(this, pendingAdhanPrayerId == 1 ? "صدای اذان صبح ذخیره شد." : "صدای اذان سایر نمازها ذخیره شد.", Toast.LENGTH_LONG).show();
         }
     }
 
     private final class PrayerBridge {
         @JavascriptInterface
-        public void chooseAdhanAudio() {
+        public void chooseAdhanAudio(int prayerId) {
             runOnUiThread(() -> {
+                pendingAdhanPrayerId = prayerId == 1 ? 1 : 2;
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 pick.addCategory(Intent.CATEGORY_OPENABLE);
                 pick.setType("audio/*");
