@@ -118,4 +118,9 @@ assert.match(html,/node\["highway"~"\^\(traffic_signals\|stop\|crossing\)\$"\]/,
 assert.match(html,/node\["railway"="level_crossing"\]/,"Overpass query requests railway level crossings");
 assert.match(html,/sharpRouteTurns=getSharpRouteTurns\(coords\)/,"selected route sharp turns are detected from route geometry");
 assert.match(html,/nearbyHazard=findNearbyRoadHazard\(p,roadHazardPoints,170\)/,"live warnings use mapped road hazard proximity");
-console.log("Vehicle guidance, mapped intersection hazards, sharp-turn detection, and speed alerts validated.");
+
+assert.match(html,/reportLiveRefreshTimer=setInterval\(\(\)=>\{if\(liveWatchId!==null\)\{loadCommunityReports\(\);assessRouteReports\(\)\}\},60000\)/,"verified community reports refresh every minute only during active live navigation");
+assert.match(html,/if\(reportLiveRefreshTimer!==null\)\{clearInterval\(reportLiveRefreshTimer\);reportLiveRefreshTimer=null\}/,"live report polling stops with navigation");
+assert.match(html,/verifiedCount=reportRows\.filter\(r=>r\.status==="verified"\)\.length,pendingCount=reportRows\.filter\(r=>r\.status==="pending"\)\.length/,"verified and pending reports are counted separately in the UI");
+assert.match(html,/گزارش‌های مسیر هر ۶۰ ثانیه دوباره بررسی می‌شوند؛ این قابلیت ترافیک زنده رسمی نیست/,"the UI clearly distinguishes crowd reports from official live traffic");
+console.log("Vehicle guidance, community report refresh, mapped hazards, sharp turns, and speed alerts validated.");
