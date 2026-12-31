@@ -1,0 +1,14 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const html=fs.readFileSync("public/prayer-times.html","utf8");
+const match=html.match(/<script>([\\s\\S]*?)<\\/script>/);
+assert.ok(match,"inline prayer script exists");
+new vm.Script(match[1],{filename:"public/prayer-times.html:inline-script"});
+assert.match(html,/function solar\\(d,lat,lon,utcOffsetMinutes\\)/);
+assert.match(html,/noon=720-4\\*lon-eq\\+utcOffsetMinutes/);
+assert.match(html,/timeZone:"Asia\\/Tehran"/);
+assert.match(html,/offset:210/);
+assert.match(html,/function prayerDateAndOffset\\(\\)/);
+assert.match(html,/context\\.offset/);
+assert.match(html,/فجر ۱۷٫۷°، عشاء ۱۴°، مغرب ۴٫۵°/);
+console.log("Prayer-time inline JavaScript parses; timezone offset, Tehran date, and documented Ja'fari method checks passed.");
