@@ -2828,19 +2828,17 @@ app.get("/api/navigation/geocode", async (req, res) => {
   }
 
   const collected = [], failures = [];
-  // Query both Iran-biased and unqualified names. Returning after the first
-  // non-empty response hid same-name places from other Iranian cities.
-  for (const term of [...new Set([query + ", Iran", query])]) {
+  // Search globally, not only around the current map center: identical place
+  // names in distant cities must remain visible for manual disambiguation.
+  // Photon returns up to 50 candidates per query; merge both Iran-qualified
+  // and plain searches before deduplication so one local match cannot hide others.
+  const searchTerms = [...new Set([query, query + ", Iran"])];
+  for (const term of searchTerms) {
     try {
       const url = new URL("https://photon.komoot.io/api/");
       url.searchParams.set("q", term);
       url.searchParams.set("lang", "fa");
-      url.searchParams.set("limit", "20");
-      if (hasBias) {
-        url.searchParams.set("lat", String(biasLat));
-        url.searchParams.set("lon", String(biasLon));
-        url.searchParams.set("zoom", String(Math.max(5, Math.min(18, Number(req.query.zoom) || 13))));
-      }
+      url.searchParams.set("limit", "50");
       const response = await fetch(url, {
         headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
         signal: AbortSignal.timeout(9000)
@@ -2889,7 +2887,7 @@ app.get("/api/navigation/geocode", async (req, res) => {
       })));
     } catch (error) { failures.push(error); }
   }
-  if (results.length) return res.json({ results: results.slice(0, 30), provider: collected.length ? "photon" : "nominatim" });
+  if (results.length) return res.json({ results: results.slice(0, 100), total: results.length, provider: collected.length ? "photon" : "nominatim" });
   if (failures.length) {
     console.error("Navigation geocoding unavailable:", failures.map(error => error.message).join(" | "));
     return res.status(503).json({ error: "سرویس‌های جست‌وجوی مکان موقتاً پاسخ نمی‌دهند. کمی بعد دوباره تلاش کنید یا مختصات را به شکل 35.7,51.4 وارد کنید." });
