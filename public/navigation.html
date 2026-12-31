@@ -485,7 +485,7 @@ let speechWatchdogTimer=null;
 function pumpSpeechQueue(){
  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){status("گفتار صوتی در این مرورگر پشتیبانی نمی‌شود.");speechQueue.length=0;speechQueueBusy=false;return}
  if(speechQueueBusy||!speechQueue.length)return;
- const synth=window.speechSynthesis,message=speechQueue.shift(),utterance=new SpeechSynthesisUtterance(message);
+ const synth=window.speechSynthesis,item=speechQueue.shift(),message=typeof item==="string"?item:item.text,utterance=new SpeechSynthesisUtterance(message);
  utterance.lang="fa-IR";utterance.rate=.88;utterance.pitch=1;utterance.volume=1;
  const voice=persianSpeechVoice||refreshPersianSpeechVoice();if(voice)utterance.voice=voice;
  speechQueueBusy=true;
@@ -500,11 +500,16 @@ function pumpSpeechQueue(){
   speechWatchdogTimer=setTimeout(()=>{if(!finished){try{synth.cancel()}catch(e){}status("پخش صوت متوقف شد؛ دوباره آزمایش صدا را بزنید یا موتور گفتار فارسی گوشی را بررسی کنید.");finish()}},20000);
  }catch(error){status("پخش راهنمای صوتی ناموفق بود: "+(error.message||error));finish()}
 }
-function speakInstruction(text){
+function speakInstruction(text,queueKey=""){
  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){status("این مرورگر گفتار صوتی را پشتیبانی نمی‌کند؛ از Chrome به‌روز استفاده کنید.");return}
  const message=String(text||"").trim();if(!message)return;
- if(speechQueue.length>=60)speechQueue.shift();
- speechQueue.push(message);pumpSpeechQueue();
+ if(queueKey==="maneuver"||queueKey.startsWith("maneuver:")){
+  speechQueue=speechQueue.filter(item=>typeof item==="string"||!String(item.key||"").startsWith("maneuver:"));
+  const item={text:message,key:queueKey};
+  if(queueKey.endsWith(":now"))speechQueue.unshift(item);else speechQueue.push(item);
+ }else speechQueue.push({text:message,key:queueKey});
+ if(speechQueue.length>20)speechQueue.splice(0,speechQueue.length-20);
+ pumpSpeechQueue();
 }
 function nearestRouteIndex(point,coords){let best=Infinity,index=0;const cos=Math.cos(point.lat*Math.PI/180),start=Math.max(0,currentRouteProgress-8),end=Math.min(coords.length-1,currentRouteProgress+260);for(let i=start;i<=end;i++){const d=Math.hypot((coords[i][0]-point.lon)*111320*cos,(coords[i][1]-point.lat)*110540);if(d<best){best=d;index=i}}if(best>120){for(let i=0;i<coords.length;i++){const d=Math.hypot((coords[i][0]-point.lon)*111320*cos,(coords[i][1]-point.lat)*110540);if(d<best){best=d;index=i}}}return {index,distance:best}}
 function routeDistanceBetween(coords,from,to){let total=0;const end=Math.min(coords.length-1,Math.max(0,to)),start=Math.min(end,Math.max(0,from));for(let i=start+1;i<=end;i++){const a=coords[i-1],b=coords[i],lat=(a[1]+b[1])/2,dx=(b[0]-a[0])*111320*Math.cos(lat*Math.PI/180),dy=(b[1]-a[1])*110540;total+=Math.hypot(dx,dy)}return total}
@@ -544,7 +549,7 @@ function updateLiveManeuver(point,coords,maneuvers,accuracy,speedMetersPerSecond
  const action=persianInstruction({...maneuver,length:0});$("nextManeuverText").textContent=action;$("driveInstruction").textContent=action;$("driveDistance").textContent="فاصله تا مانور بعدی: "+$("nextManeuverDistance").textContent;const remaining=routeDistanceBetween(coords,currentRouteProgress,coords.length-1),total=routeDistanceBetween(coords,0,coords.length-1),progress=total>0?Math.max(0,Math.min(100,(1-remaining/total)*100)):0;$("driveRemaining").textContent=remaining<1000?Math.round(remaining)+" متر":(remaining/1000).toFixed(1)+" کیلومتر";$("driveProgressBar").style.width=progress.toFixed(1)+"%";$("driveProgressLabel").textContent="پیشرفت مسیر: "+Math.round(progress)+"٪";
  const exitNumber=Number(maneuver.roundabout_exit_count||maneuver.exit_number||maneuver.exit_count||0);const detailedAction=exitNumber>0&&Number(maneuver.type)===27?"از خروجی شماره "+exitNumber+" خارج شوید"+(maneuver.street_names?.length?" به سمت "+maneuver.street_names.join(" و "):""):action;
  const stages=[{at:500,key:"500",say:"پانصد متر مانده، "+detailedAction},{at:200,key:"200",say:"دویست متر مانده، "+detailedAction},{at:100,key:"100",say:"صد متر مانده، "+detailedAction},{at:25,key:"now",say:"اکنون، "+detailedAction}];
- const pending=stages.filter(stage=>distance<=stage.at&&!spokenManeuvers.has(nextIndex+":"+stage.key));if(pending.length){const stage=pending[pending.length-1];pending.forEach(x=>spokenManeuvers.add(nextIndex+":"+x.key));speakInstruction(stage.say)}
+ const pending=stages.filter(stage=>distance<=stage.at&&!spokenManeuvers.has(nextIndex+":"+stage.key));if(pending.length){const stage=pending[pending.length-1];pending.forEach(x=>spokenManeuvers.add(nextIndex+":"+x.key));speakInstruction(stage.say,"maneuver:"+nextIndex+":"+stage.key)}
 }
 function decode6(str){let index=0,lat=0,lng=0,coords=[];while(index<str.length){let result=0,shift=0,b;do{b=str.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5}while(b>=32);lat+=(result&1)?~(result>>1):(result>>1);result=0;shift=0;do{b=str.charCodeAt(index++)-63;result|=(b&31)<<shift;shift+=5}while(b>=32);lng+=(result&1)?~(result>>1):(result>>1);coords.push([lng/1e6,lat/1e6])}return coords}
 $("route").addEventListener("click",async()=>{
