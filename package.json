@@ -11,7 +11,8 @@
     "validate:qibla-compass": "node scripts/check-qibla-compass.js",
     "validate:navigation-place-results": "node scripts/check-navigation-place-results.js",
     "validate:navigation-route-modes": "node scripts/check-navigation-route-modes.js",
-    "validate:navigation-offroute": "node scripts/check-navigation-offroute.js"
+    "validate:navigation-offroute": "node scripts/check-navigation-offroute.js",
+    "validate:navigation-maneuvers": "node scripts/check-navigation-maneuvers.js"
   },
   "engines": {
     "node": ">=22.5"
