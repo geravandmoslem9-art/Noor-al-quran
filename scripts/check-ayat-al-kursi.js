@@ -12,7 +12,8 @@ for (const required of [
   "reference=2%3A255", "fa.fooladvand", "fa.makarem", "fa.ghomshei",
   "abdul-basit-murattal-192kbps", "parhizgar-48kbps", "isCompleteAyatAlKursi", "recoverArabicFromSurah", "وهو العلي العظيم", "normalized.length>=200", "copyArabic"
 ]) if (!html.includes(required)) throw new Error("Missing required Ayat al-Kursi feature: " + required);
-const menu = fs.readFileSync("public/index.html", "utf8");
+// The root index redirects to the calendar; the actual global navigation menu lives there.
+const menu = fs.readFileSync("public/islamic-calendar.html", "utf8");
 if (!menu.includes("/ayat-al-kursi.html")) throw new Error("Ayat al-Kursi is missing from the main menu.");
 const sw = fs.readFileSync("public/sw.js", "utf8");
 if (!sw.includes("/ayat-al-kursi.html") || !sw.includes("reference=2%3A255") || !sw.includes("/api/quran/surah?number=2&edition=quran-uthmani")) {
