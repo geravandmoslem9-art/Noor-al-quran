@@ -441,7 +441,7 @@ if($("quickLocate"))$("quickLocate").addEventListener("click",locateUserNow);
 function persianInstruction(m){
  const actions={1:"حرکت را آغاز کنید",2:"از سمت راست حرکت را آغاز کنید",3:"از سمت چپ حرکت را آغاز کنید",4:"به مقصد رسیدید",5:"به مقصد، در سمت راست رسیدید",6:"به مقصد، در سمت چپ رسیدید",7:"وارد مسیر جدید شوید",8:"به مسیر ادامه دهید",9:"کمی به راست متمایل شوید",10:"به راست بپیچید",11:"به‌شدت به راست بپیچید",12:"دور بزنید و به راست برگردید",13:"دور بزنید و به چپ برگردید",14:"به‌شدت به چپ بپیچید",15:"به چپ بپیچید",16:"کمی به چپ متمایل شوید",17:"از رمپ مستقیم بروید",18:"از رمپ سمت راست بروید",19:"از رمپ سمت چپ بروید",20:"از خروجی سمت راست خارج شوید",21:"از خروجی سمت چپ خارج شوید",22:"مستقیم ادامه دهید",23:"در سمت راست مسیر بمانید",24:"در سمت چپ مسیر بمانید",25:"به مسیر ادغام شوید",26:"وارد میدان شوید",27:"از میدان خارج شوید",28:"وارد مسیر کشتی شوید",29:"از مسیر کشتی خارج شوید"};
  let text=actions[m.type]||"به مسیر ادامه دهید";const distance=Number(m.length||0);
- if(distance>=0.1&&![4,5,6].includes(m.type))text="پس از "+(distance<1?Math.round(distance*1000)+" متر":distance.toFixed(1)+" کیلومتر")+"، "+text;
+ if(distance>=0.1&&![4,5,6].includes(m.type))text="پس از "+(distance<1?Math.round(distance*1000).toLocaleString("fa-IR")+" متر":distance.toLocaleString("fa-IR",{minimumFractionDigits:1,maximumFractionDigits:1})+" کیلومتر")+"، "+text;
  const road=(m.street_names||[]).join(" و ");if(road)text+=" به سمت "+road;return text;
 }
 function refreshPersianSpeechVoice(){
