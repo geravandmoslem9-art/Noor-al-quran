@@ -2817,6 +2817,8 @@ async function searchNominatim(query) {
 app.get("/api/navigation/geocode", async (req, res) => {
   res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   const query = String(req.query.q || "").trim();
+  const biasLat = Number(req.query.lat), biasLon = Number(req.query.lon);
+  const hasBias = Number.isFinite(biasLat) && Number.isFinite(biasLon) && Math.abs(biasLat) <= 90 && Math.abs(biasLon) <= 180;
   if (!query || query.length > 160) return res.status(400).json({ error: "نام مکان باید بین ۱ تا ۱۶۰ نویسه باشد." });
   const coordinate = query.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,، ]\s*(-?\d+(?:\.\d+)?)\s*$/);
   if (coordinate) {
@@ -2830,7 +2832,13 @@ app.get("/api/navigation/geocode", async (req, res) => {
       const url = new URL("https://photon.komoot.io/api/");
       url.searchParams.set("q", term);
       url.searchParams.set("lang", "fa");
-      url.searchParams.set("limit", "5");
+      url.searchParams.set("limit", "10");
+      // Bias ambiguous place-name results toward the map's current area.
+      if (hasBias) {
+        url.searchParams.set("lat", String(biasLat));
+        url.searchParams.set("lon", String(biasLon));
+        url.searchParams.set("zoom", String(Math.max(8, Math.min(18, Number(req.query.zoom) || 13))));
+      }
       const response = await fetch(url, {
         headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
         signal: AbortSignal.timeout(9000)
@@ -2850,10 +2858,18 @@ app.get("/api/navigation/geocode", async (req, res) => {
             town: properties.town, village: properties.village,
             county: properties.county, state: properties.state
           }, properties.name),
+          display_name: formatIranAddress({
+            name: properties.name, house_number: properties.housenumber,
+            road: properties.street, neighbourhood: properties.district,
+            suburb: properties.suburb, quarter: properties.locality,
+            city: properties.city, town: properties.town, village: properties.village,
+            county: properties.county, state: properties.state
+          }, properties.name),
+          category: [properties.type, properties.osm_value].filter(Boolean).join(" / "),
           countrycode: String(properties.countrycode || "").toLowerCase()
         };
       }).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon) && Math.abs(item.lat) <= 90 && Math.abs(item.lon) <= 180);
-      if (results.length) return res.json({ results: results.slice(0, 5), provider: "photon" });
+      if (results.length) return res.json({ results: results.slice(0, 10), provider: "photon" });
     } catch (error) { photonError = error; }
   }
   try {
