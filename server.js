@@ -2030,14 +2030,15 @@ app.get("/api/tafsir/status", (req, res) => {
   });
 });
 
-app.get("/api/health", (req, res) => {
-  res.json({
-    status: "ok",
-    app: "Noor Al-Quran",
-    build_marker: "tafsir-mizan-contextual-crossref-v15-2026-12-24",
-    message: "سرور نورالقرآن فعال است."
-  });
+const healthPayload = () => ({
+  status: "ok",
+  app: "Noor Al-Quran",
+  build_marker: "calendar-menu-healthz-fix-2026-12-31",
+  message: "سرور نورالقرآن فعال است."
 });
+
+app.get("/api/health", (req, res) => res.json(healthPayload()));
+app.get("/healthz", (req, res) => res.status(200).json(healthPayload()));
 
 app.post("/api/chat", async (req, res) => {
   try {
