@@ -1,10 +1,33 @@
 # Noor offline maps: package architecture
 
-## Current state
+## Current application state
 
 The navigation page currently renders the online basemap with Leaflet. The route endpoint still calls the hosted Valhalla service. Saved route geometry and maneuver text are a separate feature: they do not provide an offline basemap or offline route calculation.
 
-The catalog at `public/offline-map-manifest.json` is deliberately empty until real, tested map archives are generated and hosted. The application must never present a planned region as downloadable.
+The catalog at `public/offline-map-manifest.json` is deliberately empty until real, tested map archives are generated, hosted, and verified. The application must never present a planned region as downloadable.
+
+## Tehran pilot build
+
+A reproducible, manually triggered GitHub Actions workflow builds a first Tehran metropolitan PMTiles pilot:
+
+- Workflow: `.github/workflows/build-tehran-offline-map.yml`
+- Build script: `scripts/build-tehran-offline-map.sh`
+- Source: public daily Geofabrik Iran OSM PBF extract
+- Pilot bounds: west 50.8, south 35.4, east 51.8, north 36.1
+- Extract strategy: Osmium smart strategy to retain complete ways and relevant relations
+- Tile builder: Planetiler v0.12.0, pinned JAR SHA-256
+- Output: PMTiles, zoom levels up to 14, Persian/English/Arabic labels
+- Artifact: `tehran-pilot.pmtiles` and `package-metadata.json`, retained for 14 days
+
+Run it from GitHub Actions using **Build Tehran offline map package → Run workflow**. The job downloads the current Iran extract, clips the pilot area, generates the archive, verifies its PMTiles magic header, computes SHA-256, and uploads a build artifact.
+
+This is a pilot bounding box, not the administrative boundary of Tehran province. It is not yet a public download and is not added to the app catalog. A successful CI build still needs inspection in a PMTiles viewer and on an Android device before publication.
+
+Local prerequisites: Java 25, `osmium-tool`, curl, sha256sum, and Python 3. Run:
+
+```sh
+bash scripts/build-tehran-offline-map.sh
+```
 
 ## Package contract
 
@@ -27,30 +50,26 @@ The catalog validator prevents incomplete or insecure entries from being adverti
 
 ## Data production and licensing
 
-1. Obtain a dated OpenStreetMap regional extract (start with Tehran province as a pilot, then add provinces and a national Iran package).
-2. Keep the extract date, source URL, processing version, and ODbL attribution with the build artifacts.
-3. Generate vector tiles in PMTiles format with a reproducible, pinned toolchain (for example Planetiler and an appropriate OpenStreetMap profile).
-4. Validate archive readability, geographic bounds, zoom coverage, representative labels/roads, file size, and SHA-256.
-5. Upload immutable, versioned archives to object storage/CDN. Only then add their HTTPS URLs and verified checksums to the public catalog.
-6. Expand beyond Iran by adding region packages using the same contract; do not make a single worldwide download mandatory.
+OpenStreetMap data is distributed under ODbL. Preserve attribution and review share-alike obligations for the derived database and distribution model. The Geofabrik public extract omits contributor personal metadata. Keep the extract date, source URL, processing version, and ODbL attribution with the build artifacts.
 
-OpenStreetMap data is distributed under ODbL. Preserve attribution and review share-alike obligations for the derived database and distribution model. Public raster tile servers are not a bulk-download source; do not prefetch their tiles.
+Public raster tile servers are not a bulk-download source; do not prefetch their tiles.
 
 ## Client implementation sequence
 
-1. Add a MapLibre renderer and PMTiles protocol integration behind a feature flag; retain the existing Leaflet path until parity and mobile performance are verified.
-2. Fetch the small catalog online and show only packages whose status is `available`.
-3. Download archives with visible progress, cancellation, retry/resume where supported, free-space checks, checksum verification, and atomic activation. Store large files in a suitable persistent browser store (prefer OPFS where supported, with a tested fallback); do not rely on the service worker cache for multi-gigabyte archives.
-4. Register the locally stored PMTiles archive with the renderer and make the offline state explicit in the UI.
-5. Test airplane mode, app restart, storage eviction behavior, low-space errors, corrupt downloads, and package upgrades on Android Chrome/PWA.
+1. Inspect the generated Tehran PMTiles archive for readable vector layers, labels, roads, coverage gaps, and file size.
+2. Add a MapLibre renderer and PMTiles protocol integration behind a feature flag; retain the existing Leaflet path until parity and mobile performance are verified.
+3. Fetch the small catalog online and show only packages whose status is `available`.
+4. Download archives with visible progress, cancellation, retry/resume where supported, free-space checks, checksum verification, and atomic activation. Store large files in a suitable persistent browser store (prefer OPFS where supported, with a tested fallback); do not rely on the service worker cache for multi-gigabyte archives.
+5. Register the locally stored PMTiles archive with the renderer and make the offline state explicit in the UI.
+6. Test airplane mode, app restart, storage eviction behavior, low-space errors, corrupt downloads, and package upgrades on Android Chrome/PWA.
 
 ## Offline routing is a separate deliverable
 
 PMTiles contains renderable map tiles; it is not a routing graph. Offline turn-by-turn routing needs a compatible local routing engine and graph data, such as a device-side Valhalla build with graph tiles generated from the same regional extract. Evaluate Android packaging/storage limits before selecting the native bridge or embedded runtime. Until that work is complete, the UI must state that new route calculations require connectivity even when a basemap package is installed.
 
-## Initial rollout
+## Rollout
 
-- Pilot: Tehran province map package and offline map rendering.
+- Pilot: Tehran metropolitan bounding-box package.
 - Iran: province-level packages first, followed by an optional nationwide package after size/performance measurements.
 - Global: country/region packages on demand.
 - Routing: separate pilot for offline route calculation after map rendering and package storage are stable.
