@@ -2,7 +2,7 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const {DatabaseSync}=require("node:sqlite");
-const {registerNavigationReportRoutes,validate}=require("../lib/navigation-reports");
+const {registerNavigationReportRoutes,validate,validateBounds}=require("../lib/navigation-reports");
 function setup(){
  const db=new DatabaseSync(":memory:");
  db.exec("CREATE TABLE messenger_users(id TEXT PRIMARY KEY); INSERT INTO messenger_users VALUES('u1'),('u2'),('u3');");
@@ -15,7 +15,8 @@ function setup(){
 async function create(x,token,body={}){const res=x.response();await x.routes["POST /api/navigation/reports"]({headers:{authorization:"Bearer "+token},body:{type:"traffic",lat:35.7,lon:51.4,description:"کندی حرکت",...body}},res);return res}
 const query={south:35,west:51,north:36,east:52};
 test("navigation reports require messenger authentication",async()=>{const x=setup(),res=x.response();await x.routes["POST /api/navigation/reports"]({headers:{},body:{type:"traffic",lat:35.7,lon:51.4}},res);assert.equal(res.code,401)});
-test("report input is constrained to known event types and Iran coordinates",()=>{assert.equal(validate({type:"traffic",lat:35.7,lon:51.4}).type,"traffic");assert.throws(()=>validate({type:"fake",lat:35.7,lon:51.4}));assert.throws(()=>validate({type:"accident",lat:10,lon:51.4}));});
+test("report input accepts valid global coordinates and rejects invalid values",()=>{assert.equal(validate({type:"traffic",lat:35.7,lon:51.4}).type,"traffic");assert.equal(validate({type:"traffic",lat:60.1699,lon:24.9384}).lat,60.1699);assert.equal(validate({type:"accident",lat:-33.8688,lon:151.2093}).lon,151.2093);assert.throws(()=>validate({type:"fake",lat:35.7,lon:51.4}));assert.throws(()=>validate({type:"accident",lat:91,lon:51.4}));assert.throws(()=>validate({type:"accident",lat:10,lon:181}));});
+test("map bounds support worldwide views and the international date line",()=>{assert.equal(validateBounds({south:60.1,north:60.3,west:24.8,east:25.1}).crossesAntimeridian,false);assert.equal(validateBounds({south:-10,north:10,west:170,east:-170}).crossesAntimeridian,true);assert.throws(()=>validateBounds({south:20,north:60,west:0,east:20}),/بیش از حد بزرگ/);});
 test("report is hidden from public layer until two independent confirmations",async()=>{
  const x=setup(),created=await create(x,"u1");assert.equal(created.code,201);assert.equal(created.body.report.status,"pending");
  const own=x.response();await x.routes["POST /api/navigation/reports/:id/confirm"]({headers:{authorization:"Bearer u1"},params:{id:created.body.report.id}},own);assert.equal(own.code,403);
