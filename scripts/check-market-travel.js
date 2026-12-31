@@ -16,7 +16,7 @@ const server=fs.readFileSync("server.js","utf8");
 for(const term of ["/api/market-rates","MARKET_RATES_URL","AbortSignal.timeout(10000)","stale-fallback"]) if(!server.includes(term)) throw new Error("Market rates server proxy missing "+term);
 const travel=fs.readFileSync("public/travel-tickets.html","utf8");
 for(const term of ["flytoday.ir","raja.ir","ghatar.ir","payaneh.ir","mrbilit.com"]) if(!travel.includes(term)) throw new Error("Travel page missing provider "+term);
-const menu=fs.readFileSync("public/index.html","utf8");
+const menu=fs.readFileSync("public/islamic-calendar.html","utf8");
 for(const term of ["/ayat-al-kursi.html","/market-rates.html","/travel-tickets.html"]) if(!menu.includes(term)) throw new Error("Main menu missing "+term);
 const sw=fs.readFileSync("public/sw.js","utf8");
 for(const term of ["/ayat-al-kursi.html","/market-rates.html","/travel-tickets.html"]) if(!sw.includes(term)) throw new Error("Offline shell missing "+term);

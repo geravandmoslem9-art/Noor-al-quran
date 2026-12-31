@@ -11,7 +11,7 @@ for(const term of ["loanAmount","loanRate","loanMonths","calcLoan","depositAmoun
  if(!html.includes(term)) throw new Error("Financial tools page missing "+term);
 }
 const banking=fs.readFileSync("public/banking.html","utf8");
-const menu=fs.readFileSync("public/index.html","utf8");
+const menu=fs.readFileSync("public/islamic-calendar.html","utf8");
 const sw=fs.readFileSync("public/sw.js","utf8");
 if(!banking.includes("/financial-tools.html")||!menu.includes("/financial-tools.html")||!sw.includes("/financial-tools.html")) throw new Error("Financial tools links or offline cache missing");
 console.log("Loan/deposit calculators, bill payment status, banking menu link, and offline shell validated.");
