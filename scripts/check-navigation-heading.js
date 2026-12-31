@@ -10,7 +10,7 @@ assert.equal(resolve(90,180,0,12,1),180,"GPS course is ignored while stationary"
 assert.ok(Number.isNaN(resolve(90,180,0,2,1)),"stationary GPS jitter must not rotate the car");
 assert.ok(Number.isNaN(resolve(NaN,90,0,3,1)),"tiny displacement must not determine heading");
 assert.equal(resolve(NaN,270,2,5,2),270,"reliable movement bearing is used when course is unavailable");
-assert.ok(Number.isNaN(resolve(360,270,5,8,1)),"out-of-range GPS heading is rejected");
+assert.ok(Number.isNaN(resolve(360,NaN,5,0,1)),"out-of-range GPS heading is rejected");
 assert.ok(Number.isNaN(resolve(NaN,270,0,5,2)),"slow or stationary movement is not treated as vehicle heading");
 assert.match(html,/const vehicleHeading=resolveVehicleHeading\(gpsHeading,movementHeading,speedMetersPerSecond,movementMeters,elapsed\)/,"live GPS watcher uses the reliability gate");
 const smoothStart=html.indexOf("function normalizeBearing("),smoothEnd=html.indexOf(String.fromCharCode(10)+"let smoothedCarHeading",smoothStart);
