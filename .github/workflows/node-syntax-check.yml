@@ -2,9 +2,8 @@ name: Node syntax check
 
 on:
   push:
-    branches: [main, feature/noor-charity-center]
+    branches: [main, feature/noor-charity-center, fix/navigation-ambiguous-place-results]
   pull_request:
-    branches: [main]
 
 jobs:
   syntax:
@@ -40,6 +39,20 @@ jobs:
         run: node scripts/check-financial-tools.js
       - name: Validate navigation and transit map
         run: node scripts/check-navigation.js
+      - name: Validate navigation place search regression
+        run: npm run validate:navigation-place-results
+      - name: Validate navigation route modes and Persian instructions
+        run: npm run validate:navigation-route-modes
+      - name: Validate GPS off-route confirmation
+        run: npm run validate:navigation-offroute
+      - name: Validate live maneuver progression and arrival
+        run: npm run validate:navigation-maneuvers
+      - name: Validate GPS route matching reliability
+        run: npm run validate:navigation-gps-matching
+      - name: Validate GPS fix quality and jump filtering
+        run: npm run validate:navigation-gps-quality
+      - name: Validate vehicle heading reliability
+        run: npm run validate:navigation-heading
       - name: Validate community food and neighborhood services
         run: node scripts/check-community-services.js
       - name: Validate Noor super-app feature pages

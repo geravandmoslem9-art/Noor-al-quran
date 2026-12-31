@@ -2816,7 +2816,7 @@ async function searchNominatim(query) {
   return task;
 }
 app.get("/api/navigation/geocode", async (req, res) => {
-  res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+  res.set("Cache-Control", "public, max-age=900, stale-while-revalidate=3600");
   const query = String(req.query.q || "").trim();
   const biasLat = Number(req.query.lat), biasLon = Number(req.query.lon);
   const hasBias = Number.isFinite(biasLat) && Number.isFinite(biasLon) && Math.abs(biasLat) <= 90 && Math.abs(biasLon) <= 180;
@@ -2824,21 +2824,22 @@ app.get("/api/navigation/geocode", async (req, res) => {
   const coordinate = query.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,، ]\s*(-?\d+(?:\.\d+)?)\s*$/);
   if (coordinate) {
     const lat = Number(coordinate[1]), lon = Number(coordinate[2]);
-    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return res.json({ results: [{ lat, lon, name: query }] });
+    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return res.json({ results: [{ lat, lon, name: query, display_name: query, countrycode: "" }], provider: "coordinates" });
   }
-  let photonError = null;
-  // Prefer Iran-specific matches for ambiguous Persian place names, then search globally.
-  for (const term of [query + ", Iran", query]) {
+
+  const collected = [], failures = [];
+  // Query both Iran-biased and unqualified names. Returning after the first
+  // non-empty response hid same-name places from other Iranian cities.
+  for (const term of [...new Set([query + ", Iran", query])]) {
     try {
       const url = new URL("https://photon.komoot.io/api/");
       url.searchParams.set("q", term);
       url.searchParams.set("lang", "fa");
-      url.searchParams.set("limit", "10");
-      // Bias ambiguous place-name results toward the map's current area.
+      url.searchParams.set("limit", "20");
       if (hasBias) {
         url.searchParams.set("lat", String(biasLat));
         url.searchParams.set("lon", String(biasLon));
-        url.searchParams.set("zoom", String(Math.max(8, Math.min(18, Number(req.query.zoom) || 13))));
+        url.searchParams.set("zoom", String(Math.max(5, Math.min(18, Number(req.query.zoom) || 13))));
       }
       const response = await fetch(url, {
         headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0" },
@@ -2846,43 +2847,55 @@ app.get("/api/navigation/geocode", async (req, res) => {
       });
       if (!response.ok) throw new Error("Photon HTTP " + response.status);
       const data = await response.json();
-      const results = (data.features || []).map(feature => {
+      for (const feature of data.features || []) {
         const properties = feature.properties || {};
         const lat = Number(feature.geometry?.coordinates?.[1]);
         const lon = Number(feature.geometry?.coordinates?.[0]);
-        return {
-          lat, lon,
-          name: formatIranAddress({
-            name: properties.name, house_number: properties.housenumber,
-            road: properties.street, neighbourhood: properties.district,
-            suburb: properties.suburb, city: properties.city,
-            town: properties.town, village: properties.village,
-            county: properties.county, state: properties.state
-          }, properties.name),
-          display_name: formatIranAddress({
-            name: properties.name, house_number: properties.housenumber,
-            road: properties.street, neighbourhood: properties.district,
-            suburb: properties.suburb, quarter: properties.locality,
-            city: properties.city, town: properties.town, village: properties.village,
-            county: properties.county, state: properties.state
-          }, properties.name),
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+        const locality = [properties.city, properties.town, properties.village, properties.county].filter(Boolean)[0] || "";
+        const region = properties.state || properties.county || "";
+        const country = properties.country || (String(properties.countrycode || "").toLowerCase() === "ir" ? "ایران" : "");
+        const context = [locality, region, country].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join("، ");
+        collected.push({
+          lat, lon, name: properties.name || query,
+          display_name: [properties.name, properties.street, properties.district, properties.suburb, locality, region, country]
+            .filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join("، "),
+          context, city: locality, region, country,
           category: [properties.type, properties.osm_value].filter(Boolean).join(" / "),
-          countrycode: String(properties.countrycode || "").toLowerCase()
-        };
-      }).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon) && Math.abs(item.lat) <= 90 && Math.abs(item.lon) <= 180);
-      if (results.length) return res.json({ results: results.slice(0, 10), provider: "photon" });
-    } catch (error) { photonError = error; }
+          countrycode: String(properties.countrycode || "").toLowerCase(),
+          osm_type: properties.osm_type || "", osm_id: properties.osm_id || ""
+        });
+      }
+    } catch (error) { failures.push(error); }
   }
-  try {
-    const results = await searchNominatim(query);
-    if (results.length) return res.json({ results: results.slice(0, 10), provider: "nominatim" });
-    return res.status(404).json({ error: "مکان پیدا نشد؛ نام شهر، محله یا نشانی را دقیق‌تر وارد کنید." });
-  } catch (error) {
-    console.error("Navigation geocoding unavailable:", photonError?.message, error.message);
+
+  const dedupe = items => {
+    const seen = new Set(), output = [];
+    for (const item of items) {
+      const identity = item.osm_type && item.osm_id
+        ? item.osm_type + ":" + item.osm_id
+        : Number(item.lat).toFixed(5) + "," + Number(item.lon).toFixed(5) + "|" + String(item.name || "").toLowerCase();
+      if (!seen.has(identity)) { seen.add(identity); output.push(item); }
+    }
+    return output;
+  };
+  let results = dedupe(collected);
+  if (!results.length) {
+    try {
+      const fallback = await searchNominatim(query);
+      results = dedupe(fallback.map(item => ({
+        ...item, context: [item.city, item.county, item.state].filter(Boolean).join("، "),
+        country: item.country || "", region: item.state || "", category: item.type || ""
+      })));
+    } catch (error) { failures.push(error); }
+  }
+  if (results.length) return res.json({ results: results.slice(0, 30), provider: collected.length ? "photon" : "nominatim" });
+  if (failures.length) {
+    console.error("Navigation geocoding unavailable:", failures.map(error => error.message).join(" | "));
     return res.status(503).json({ error: "سرویس‌های جست‌وجوی مکان موقتاً پاسخ نمی‌دهند. کمی بعد دوباره تلاش کنید یا مختصات را به شکل 35.7,51.4 وارد کنید." });
   }
+  return res.status(404).json({ error: "مکان پیدا نشد؛ نام شهر، محله یا نشانی را دقیق‌تر وارد کنید." });
 });
-
 function startServer() {
   app.listen(PORT, () => {
     console.log("Noor Al-Quran server running on port " + PORT + "; persistent storage: " + DATA_ROOT);
