@@ -1,0 +1,18 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const html=fs.readFileSync("public/navigation.html","utf8");
+const start=html.indexOf("function isReliableRouteProgress("),end=html.indexOf("\nfunction nextManeuverIndex",start);
+assert.ok(start>=0&&end>start,"route reliability helper exists");
+const sandbox={};vm.runInNewContext(html.slice(start,end)+";this.check=isReliableRouteProgress;",sandbox);
+const check=sandbox.check;
+assert.equal(check(10,10,40,10,1),true,"accurate fix and plausible progress should pass");
+assert.equal(check(31,20,10,10,1),false,"snap farther than reported accuracy should be rejected");
+assert.equal(check(10,81,10,10,1),false,"poor GPS accuracy should be rejected");
+assert.equal(check(10,10,250,5,1),false,"implausible route progress jump should be rejected");
+assert.equal(check(10,10,200,30,3),true,"progress consistent with vehicle speed and elapsed time should pass");
+assert.equal(check(10,10,0,undefined,1),true,"stationary/no-speed fix should remain usable");
+assert.equal(check(Infinity,10,0,10,1),false,"invalid snap distance should be rejected");
+assert.equal(check(10,NaN,0,10,1),false,"missing accuracy should be rejected");
+assert.match(html,/updateLiveManeuver\(p,activeCoords,routeChoices\[selectedRoute\]\?\.legs\?\.\[0\]\?\.maneuvers\|\|\[\],accuracy,Number\(position\.coords\.speed\)\)/,"live GPS accuracy and speed are passed into route matcher");
+assert.match(html,/lastAcceptedRouteProgressAt=0/,"progress timing resets for a new route/navigation session");
+console.log("GPS route matching, accuracy gates, and physically plausible progress validated.");

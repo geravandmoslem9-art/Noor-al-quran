@@ -1,0 +1,30 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const server=fs.readFileSync("server.js","utf8");
+const nav=fs.readFileSync("public/navigation.html","utf8");
+const start=nav.indexOf("<script>"),end=nav.indexOf("</script>",start);
+assert.ok(start>=0&&end>start,"navigation inline script exists");
+new vm.Script(nav.slice(start+8,end),{filename:"public/navigation.html:inline-script"});
+const routeStart=server.indexOf('app.get("/api/navigation/geocode"');
+const routeEnd=server.indexOf("\nfunction startServer()",routeStart);
+assert.ok(routeStart>=0&&routeEnd>routeStart,"geocode endpoint exists");
+const route=server.slice(routeStart,routeEnd);
+assert.match(route,/\[\.\.\.new Set\(\[query \+ ", Iran", query\]\)\]/,"both Iran-biased and global queries must run");
+assert.match(route,/collected\.push\(/,"Photon matches must accumulate across both queries");
+assert.match(route,/results: results\.slice\(0, 30\)/,"return multiple place matches");
+assert.doesNotMatch(route,/if \(results\.length\) return res\.json\(\{ results: results\.slice\(0, 10\)/,"do not return after the first non-empty search");
+for(const field of ["context, city: locality, region, country","countrycode","osm_type","osm_id"])assert.ok(route.includes(field),"server place metadata missing "+field);
+const geoStart=nav.indexOf("async function geocode(q,label=");
+const geoEnd=nav.indexOf("\nfunction markerAt",geoStart);
+assert.ok(geoStart>=0&&geoEnd>geoStart,"client geocoder exists");
+const geo=nav.slice(geoStart,geoEnd);
+for(const term of ["countrycode","distance:distanceKm","unique.sort","selectedIndex","noorPlaceChoice","تأیید مکان انتخاب‌شده","لغو","item.context","محدوده جغرافیایی"])assert.ok(geo.includes(term),"ambiguous-result UI missing "+term);
+
+const navSelection=nav.slice(nav.indexOf('async function geocode(q,label='),nav.indexOf('\nfunction markerAt'));
+assert.ok(nav.includes("selectedRoute=recommendedRoute;"),"initial route selection must match Noor's risk-aware recommendation");
+assert.ok(nav.includes("selectedRoute=recommendedRoute;compare.querySelectorAll"),"AI recommendation must become the selected route");
+assert.ok(nav.includes("drawChoice(selectedRoute);box.textContent+="),"AI recommendation must redraw the selected route on the map");
+assert.ok(nav.includes('card.classList.toggle("selected",index===selectedRoute)'),"AI route selection must synchronize selected card styling");
+assert.ok(nav.includes('choose.textContent=index===selectedRoute?"مسیر انتخاب‌شده":"انتخاب این مسیر"'),"AI route selection must synchronize card action labels");
+
+console.log("Navigation inline JavaScript parses; geocoder merges Iran/global queries and preserves distinct matches; UI presents locality, country and distance before destination confirmation.");

@@ -10,6 +10,12 @@ import android.webkit.JavascriptInterface;
 import android.app.DownloadManager;
 import android.content.Intent;
 import android.graphics.Color;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.hardware.GeomagneticField;
+import android.view.Surface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -52,6 +58,9 @@ public class MainActivity extends Activity {
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private boolean exactAlarmSettingsOpened;
+    private SensorManager compassManager;
+    private SensorEventListener compassListener;
+    private float compassLatitude = 35.69f, compassLongitude = 51.39f;
     private int pendingAdhanPrayerId = 1;
 
     @Override public void onCreate(Bundle state) {
@@ -105,6 +114,7 @@ public class MainActivity extends Activity {
         container = new FrameLayout(this);
         webView = new WebView(this);
         webView.addJavascriptInterface(new PrayerBridge(), "NoorPrayer");
+        webView.addJavascriptInterface(new CompassBridge(), "NoorCompass");
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         WebSettings settings = webView.getSettings();
@@ -272,6 +282,67 @@ public class MainActivity extends Activity {
         }
     }
 
+    private final class CompassBridge {
+        @JavascriptInterface
+        public void startCompass(double latitude, double longitude) {
+            runOnUiThread(() -> startNativeCompass(latitude, longitude));
+        }
+        @JavascriptInterface
+        public void stopCompass() {
+            runOnUiThread(() -> stopNativeCompass());
+        }
+    }
+
+    private void startNativeCompass(double latitude, double longitude) {
+        stopNativeCompass();
+        compassLatitude = (float) Math.max(-90, Math.min(90, latitude));
+        compassLongitude = (float) Math.max(-180, Math.min(180, longitude));
+        compassManager = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (compassManager == null) { compassError("مدیریت حسگر قطب‌نما در دسترس نیست."); return; }
+        Sensor rotation = compassManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        if (rotation == null) { compassError("حسگر چرخش گوشی موجود نیست؛ از قطب‌نمای وب استفاده کن."); return; }
+        compassListener = new SensorEventListener() {
+            @Override public void onSensorChanged(SensorEvent event) {
+                if (event.sensor.getType() != Sensor.TYPE_ROTATION_VECTOR || webView == null) return;
+                float[] matrix = new float[9], adjusted = new float[9], orientation = new float[3];
+                SensorManager.getRotationMatrixFromVector(matrix, event.values);
+                int x = SensorManager.AXIS_X, y = SensorManager.AXIS_Y;
+                int rotation = getWindowManager().getDefaultDisplay().getRotation();
+                if (rotation == Surface.ROTATION_90) { x = SensorManager.AXIS_Y; y = SensorManager.AXIS_MINUS_X; }
+                else if (rotation == Surface.ROTATION_180) { x = SensorManager.AXIS_MINUS_X; y = SensorManager.AXIS_MINUS_Y; }
+                else if (rotation == Surface.ROTATION_270) { x = SensorManager.AXIS_MINUS_Y; y = SensorManager.AXIS_X; }
+                SensorManager.remapCoordinateSystem(matrix, x, y, adjusted);
+                SensorManager.getOrientation(adjusted, orientation);
+                double magnetic = Math.toDegrees(orientation[0]);
+                GeomagneticField field = new GeomagneticField(compassLatitude, compassLongitude, 0,
+                    System.currentTimeMillis());
+                double trueHeading = (magnetic + field.getDeclination() + 360.0) % 360.0;
+                int accuracy = event.accuracy;
+                webView.post(() -> webView.evaluateJavascript(
+                    "window.NoorCompass && window.NoorCompass.onHeading(" + trueHeading + "," + accuracy + ")", null));
+            }
+            @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {
+                if (webView != null) webView.post(() -> webView.evaluateJavascript(
+                    "window.NoorCompass && window.NoorCompass.onAccuracy(" + accuracy + ")", null));
+            }
+        };
+        boolean registered = compassManager.registerListener(compassListener, rotation, SensorManager.SENSOR_DELAY_GAME);
+        if (!registered) { stopNativeCompass(); compassError("حسگر قطب‌نما فعال نشد؛ از قطب‌نمای مرورگر استفاده کن."); return; }
+        if (webView != null) webView.evaluateJavascript(
+            "window.NoorCompass && window.NoorCompass.onStarted()", null);
+    }
+
+    private void compassError(String message) {
+        if (webView != null) webView.evaluateJavascript(
+            "window.NoorCompass && window.NoorCompass.onError(" + org.json.JSONObject.quote(message) + ")", null);
+    }
+
+    private void stopNativeCompass() {
+        if (compassManager != null && compassListener != null) compassManager.unregisterListener(compassListener);
+        compassListener = null;
+        compassManager = null;
+    }
+
     private final class PrayerBridge {
         @JavascriptInterface
         public void chooseAdhanAudio(int prayerId) {
@@ -338,7 +409,13 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
+    @Override protected void onPause() {
+        stopNativeCompass();
+        super.onPause();
+    }
+
     @Override protected void onDestroy() {
+        stopNativeCompass();
         if (webView != null) {
             webView.stopLoading();
             webView.setWebChromeClient(null);
