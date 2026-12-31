@@ -2792,7 +2792,6 @@ async function searchNominatim(query) {
     url.searchParams.set("q", query);
     url.searchParams.set("format", "jsonv2");
     url.searchParams.set("addressdetails", "1");
-    url.searchParams.set("countrycodes", "ir");
     url.searchParams.set("limit", "5");
     const response = await fetch(url, {
       headers: { Accept: "application/json", "User-Agent": "NoorAlQuran/1.0 (navigation geocoding)" },
@@ -2806,9 +2805,9 @@ async function searchNominatim(query) {
         lat, lon,
         name: formatIranAddress({ name: item.name, ...item.address }, item.display_name),
         display_name: item.display_name || "",
-        countrycode: String(item.address?.country_code || "ir").toLowerCase()
+        countrycode: String(item.address?.country_code || "").toLowerCase()
       };
-    }).filter(item => isIranCoordinate(item.lat, item.lon) && item.countrycode === "ir");
+    }).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon) && Math.abs(item.lat) <= 90 && Math.abs(item.lon) <= 180);
   };
   const task = nominatimQueue.then(run, run);
   nominatimQueue = task.then(() => undefined, () => undefined);
@@ -2824,6 +2823,7 @@ app.get("/api/navigation/geocode", async (req, res) => {
     if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return res.json({ results: [{ lat, lon, name: query }] });
   }
   let photonError = null;
+  // Prefer Iran-specific matches for ambiguous Persian place names, then search globally.
   for (const term of [query + ", Iran", query]) {
     try {
       const url = new URL("https://photon.komoot.io/api/");
@@ -2851,7 +2851,7 @@ app.get("/api/navigation/geocode", async (req, res) => {
           }, properties.name),
           countrycode: String(properties.countrycode || "").toLowerCase()
         };
-      }).filter(item => isIranCoordinate(item.lat, item.lon) && (!item.countrycode || item.countrycode === "ir"));
+      }).filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lon) && Math.abs(item.lat) <= 90 && Math.abs(item.lon) <= 180);
       if (results.length) return res.json({ results: results.slice(0, 5), provider: "photon" });
     } catch (error) { photonError = error; }
   }
