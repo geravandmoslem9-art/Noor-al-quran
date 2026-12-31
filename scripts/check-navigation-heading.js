@@ -124,3 +124,14 @@ assert.match(html,/if\(reportLiveRefreshTimer!==null\)\{clearInterval\(reportLiv
 assert.match(html,/verifiedCount=reportRows\.filter\(r=>r\.status==="verified"\)\.length,pendingCount=reportRows\.filter\(r=>r\.status==="pending"\)\.length/,"verified and pending reports are counted separately in the UI");
 assert.match(html,/گزارش‌های مسیر هر ۶۰ ثانیه دوباره بررسی می‌شوند؛ این قابلیت ترافیک زنده رسمی نیست/,"the UI clearly distinguishes crowd reports from official live traffic");
 console.log("Vehicle guidance, community report refresh, mapped hazards, sharp turns, and speed alerts validated.");
+
+const reports=require("../lib/navigation-reports");
+assert.deepEqual(reports.validate({type:"traffic",lat:60.1699,lon:24.9384,description:"Helsinki"}),{type:"traffic",lat:60.1699,lon:24.9384,description:"Helsinki"},"community reports accept valid coordinates in Finland");
+assert.deepEqual(reports.validate({type:"hazard",lat:-33.8688,lon:151.2093}),{type:"hazard",lat:-33.8688,lon:151.2093,description:""},"community reports accept valid coordinates in the southern hemisphere");
+assert.throws(()=>reports.validate({type:"traffic",lat:91,lon:0}),/مختصات/,"invalid global latitude is rejected");
+assert.throws(()=>reports.validate({type:"traffic",lat:0,lon:181}),/مختصات/,"invalid global longitude is rejected");
+assert.deepEqual(reports.validateBounds({south:60.1,north:60.3,west:24.8,east:25.1}),{south:60.1,north:60.3,west:24.8,east:25.1,crossesAntimeridian:false},"small Finland map bounds are accepted");
+assert.deepEqual(reports.validateBounds({south:-10,north:10,west:170,east:-170}),{south:-10,north:10,west:170,east:-170,crossesAntimeridian:true},"map bounds crossing the international date line are supported");
+assert.throws(()=>reports.validateBounds({south:20,north:60,west:0,east:20}),/بیش از حد بزرگ/,"oversized map queries are rejected");
+assert.match(f.result.content,/longitude>=\? OR longitude<=\?/,"database query handles map bounds crossing the date line");
+console.log("Global community report coordinates, bounded map queries, and date-line crossing validated.");
