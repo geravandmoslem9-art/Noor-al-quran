@@ -120,7 +120,7 @@ button:hover:not(:disabled){filter:brightness(1.04);box-shadow:0 4px 12px #174b3
  <div class="muted" style="color:#c5ded0">راهنمای رانندگی نور</div>
  <div id="driveInstruction" class="nav-main">برای شروع، مسیر را محاسبه کنید</div>
  <div id="driveDistance" class="nav-distance">فاصله تا مانور بعدی —</div>
- <div class="nav-stats"><span>سرعت: <strong id="driveSpeed">—</strong> km/h</span><span>باقی‌مانده: <strong id="driveRemaining">—</strong></span><span>دقت GPS: <strong id="driveAccuracy">—</strong></span><span>تازگی موقعیت: <strong id="gpsFreshness">منتظر GPS</strong></span></div>
+ <div class="nav-stats"><span>سرعت: <strong id="driveSpeed">—</strong> km/h</span><span>باقی‌مانده: <strong id="driveRemaining">—</strong></span><span>دقت GPS: <strong id="driveAccuracy">—</strong></span><span>سرعت ثبت‌شده: <strong id="driveSpeedLimit">—</strong></span><span>تازگی موقعیت: <strong id="gpsFreshness">منتظر GPS</strong></span></div>
  <div class="drive-progress" aria-label="پیشرفت مسیر"><span id="driveProgressBar"></span></div><div id="driveProgressLabel" class="drive-progress-label">پیشرفت مسیر: —</div>
  <div class="nav-actions"><button id="driveOverview" class="secondary" type="button">نمای کامل مسیر</button><button id="driveCloseView" type="button">نمای نزدیک خیابان</button><button id="driveRecenter" type="button">مرا دنبال کن</button><button id="driveFullscreen" type="button">تمام‌صفحه</button><button id="driveExit" class="secondary" type="button">بازگشت</button></div>
 </section></main></div>
@@ -167,7 +167,7 @@ const routeAheadLayer=L.polyline([],{color:"#00a6ff",weight:7,opacity:.98}).addT
 const nextTurnLayer=L.layerGroup().addTo(map);
 const alternativeLayers=[];let routeChoices=[],selectedRoute=0,voiceIndex=0,recommendedRoute=0;
 let routeHazards=[],routeRiskNote="",liveWatchId=null,spokenHazards=new Set(),activeDestination=null,offRouteReadings=0,lastAutoRerouteAt=0,rerouteInProgress=false,spokenManeuvers=new Set(),currentRouteProgress=0,arrivalAnnounced=false,lastAcceptedRouteProgressAt=0,lastRouteMatchWarningAt=0,lastGpsQualityWarningAt=0,distanceToNextManeuverMeters=Infinity;
- const roadSafetyLayer=L.layerGroup().addTo(map);let roadSafetyVisible=false,speedCameraPoints=[],spokenSpeedCameras=new Set();
+ const roadSafetyLayer=L.layerGroup().addTo(map);let roadSafetyVisible=false,speedCameraPoints=[],spokenSpeedCameras=new Set(),speedLimitSegments=[],overspeedReadings=0,lastOverspeedSegment="",overspeedWarnedSegments=new Set();
 const OFF_ROUTE_METERS=45,OFF_ROUTE_READINGS_REQUIRED=3,OFF_ROUTE_FIX_INTERVAL_MS=1500,REROUTE_COOLDOWN_MS=12000;let lastOffRouteFixAt=0,routeLocked=false,reroutePrompted=false;try{routeLocked=localStorage.getItem("noorRouteLock")!=="false"}catch(error){}
 const transitLayer=L.layerGroup().addTo(map);
 let markers=[],userMarker=null,activeTransit={metro:true,bus:true},followUser=true,lastGpsPoint=null,smoothedGpsPoint=null;let navigationViewMode="close";
@@ -176,6 +176,40 @@ function status(s){$("status").textContent=s}
 $("routeLock").checked=false;$("routeLock").disabled=true;$("routeLock").parentElement.textContent="مسیریابی خودکار هنگام انحراف فعال است؛ مقصد ثابت می‌ماند.";
 $("rerouteNow").addEventListener("click",()=>{if(!activeDestination||!lastGpsPoint)return;reroutePrompted=false;$("rerouteNow").hidden=true;rerouteInProgress=true;$("from").value=lastGpsPoint.lat.toFixed(6)+","+lastGpsPoint.lon.toFixed(6);$("to").value=activeDestination.name||$("to").value;status("درخواست شما ثبت شد؛ در حال محاسبه مسیر جایگزین…");$("route").click()});
 function hasConfirmedOffRoute(readings,accuracy,distance,threshold){return readings>=OFF_ROUTE_READINGS_REQUIRED&&Number.isFinite(accuracy)&&accuracy<=80&&Number.isFinite(distance)&&distance>threshold}
+function parseRecordedSpeedLimit(value){
+ if(typeof value!=="string"&&typeof value!=="number")return null;
+ const match=String(value).trim().match(/^(\d{1,3})(?:\s*(km\/?h|kph|mph))?$/i);
+ if(!match)return null;
+ const raw=Number(match[1]);if(!Number.isFinite(raw)||raw<5||raw>200)return null;
+ return /mph/i.test(match[2]||"")?Math.round(raw*1.609344):raw;
+}
+function nearestRecordedSpeedLimit(point,segments){
+ let best=null;
+ for(const segment of segments){
+  const coords=segment.coords||[];
+  for(let i=1;i<coords.length;i++){
+   const cos=Math.cos(point.lat*Math.PI/180);
+   const ax=(coords[i-1][0]-point.lon)*111320*cos,ay=(coords[i-1][1]-point.lat)*110540;
+   const bx=(coords[i][0]-point.lon)*111320*cos,by=(coords[i][1]-point.lat)*110540;
+   const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy;
+   const t=len?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/len)):0;
+   const distance=Math.hypot(ax+t*dx,ay+t*dy);
+   if(distance<=35&&(!best||distance<best.distance))best={id:segment.id,limitKmh:segment.limitKmh,distance};
+  }
+ }
+ return best;
+}
+function evaluateRecordedSpeed(point,speedKmh,accuracy,segments,state){
+ if(!Number.isFinite(speedKmh)||!Number.isFinite(accuracy)||accuracy>35)return {match:null,warning:false,readings:0};
+ const match=nearestRecordedSpeedLimit(point,segments);
+ if(!match){state.readings=0;state.segment="";return {match:null,warning:false,readings:0};}
+ if(speedKmh>match.limitKmh+5){
+  state.readings=state.segment===match.id?state.readings+1:1;state.segment=match.id;
+ }else{state.readings=0;state.segment="";}
+ const warning=state.readings>=2&&!state.warned.has(match.id);
+ if(warning)state.warned.add(match.id);
+ return {match,warning,readings:state.readings};
+}
 function distanceToRouteMeters(point,coords){
  const cos=Math.cos(point.lat*Math.PI/180);let best=Infinity;
  for(let i=1;i<coords.length;i++){
@@ -348,7 +382,16 @@ function startLiveNavigation(){
     speakInstruction("احتمالاً از مسیر خارج شده‌اید؛ برای محاسبه مسیر جایگزین، دکمه روی صفحه را بزنید.");
     status("احتمال خروج از مسیر تأیید شد؛ موقعیت GPS را بررسی کنید و برای محاسبه مسیر جایگزین دکمه را بزنید.");
    }
-   if(roadSafetyVisible){speedCameraPoints.forEach((camera,index)=>{const d=Math.hypot((camera.lat-p.lat)*110540,(camera.lon-p.lon)*111320*Math.cos(p.lat*Math.PI/180));const key=camera.id||String(index);if(d<=250&&!spokenSpeedCameras.has(key)){spokenSpeedCameras.add(key);speakInstruction("هشدار: به یک موقعیت دوربین ثبت‌شده در نقشه نزدیک می‌شوید. تابلوهای رسمی را ملاک قرار دهید.")}})}
+   if(roadSafetyVisible){
+    speedCameraPoints.forEach((camera,index)=>{const d=Math.hypot((camera.lat-p.lat)*110540,(camera.lon-p.lon)*111320*Math.cos(p.lat*Math.PI/180));const key=camera.id||String(index);if(d<=250&&!spokenSpeedCameras.has(key)){spokenSpeedCameras.add(key);speakInstruction("هشدار: به یک موقعیت دوربین ثبت‌شده در نقشه نزدیک می‌شوید. تابلوهای رسمی را ملاک قرار دهید.")}});
+    const speedKmh=Number.isFinite(speedMetersPerSecond)?speedMetersPerSecond*3.6:NaN;
+    const speedState={readings:overspeedReadings,segment:lastOverspeedSegment,warned:overspeedWarnedSegments};
+    const speedCheck=evaluateRecordedSpeed(p,speedKmh,accuracy,speedLimitSegments,speedState);
+    overspeedReadings=speedState.readings;lastOverspeedSegment=speedState.segment;
+    $("driveSpeedLimit").textContent=speedCheck.match?speedCheck.match.limitKmh+" km/h":"ثبت نشده";
+    if(speedCheck.warning){speakInstruction("هشدار سرعت: سرعت شما از سرعت مجاز ثبت‌شده در نقشه بیشتر است. سرعت را کاهش دهید و تابلوهای رسمی را ملاک قرار دهید.");status("هشدار سرعت: سرعت فعلی از محدودیت ثبت‌شده در نقشه بیشتر است؛ تابلوهای رسمی ملاک‌اند.");}
+   }else{$("driveSpeedLimit").textContent="لایه خاموش";}
+
    const hazards=routeHazards[selectedRoute]||[];
    const close=hazards.find(r=>!spokenHazards.has(r.id)&&Math.hypot((r.lat-p.lat)*110540,(r.lon-p.lon)*111320*Math.cos(p.lat*Math.PI/180))<=250);
    if(close){spokenHazards.add(close.id);speakInstruction("هشدار مسیر. "+(close.label||reportLabels[close.type]||"گزارش خطر")+" در فاصله نزدیک شما ثبت شده است. با احتیاط حرکت کنید.");status("⚠ هشدار نزدیک‌شدن به "+(close.label||"گزارش خطر")+"؛ با احتیاط حرکت کنید.");}
@@ -728,7 +771,7 @@ function showSavedRouteOffline(){const item=readOfflineRoutes().find(x=>x.id===$
 $("saveOfflineRoute").addEventListener("click",saveCurrentRouteOffline);$("loadOfflineRoute").addEventListener("click",showSavedRouteOffline);refreshOfflineRouteList();
 $("clear").addEventListener("click",()=>{clearRoute();markers.forEach(m=>map.removeLayer(m));markers=[];status("مسیر پاک شد.")});
  $("roadSafety").addEventListener("click",async()=>{if(roadSafetyVisible){roadSafetyLayer.clearLayers();roadSafetyVisible=false;speedCameraPoints=[];spokenSpeedCameras.clear();$("roadSafety").textContent="نمایش سرعت مجاز و دوربین‌ها";status("لایه ایمنی جاده خاموش شد.");return}await loadRoadSafety()});
- async function loadRoadSafety(){const b=map.getBounds(),s=b.getSouth(),w=b.getWest(),n=b.getNorth(),e=b.getEast();if(map.getZoom()<11||(n-s)*(e-w)>.12){status("برای دریافت اطلاعات ایمنی، روی محدوده کوچک‌تری زوم کنید (حداقل زوم ۱۱).");return}roadSafetyLayer.clearLayers();speedCameraPoints=[];spokenSpeedCameras.clear();status("در حال دریافت سرعت‌های مجاز ثبت‌شده و دوربین‌های نقشه…");const q='[out:json][timeout:25];(node["highway"="speed_camera"]('+s+','+w+','+n+','+e+');way["maxspeed"]('+s+','+w+','+n+','+e+'););out body geom;';try{const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(q)});if(!r.ok)throw Error("منبع نقشه پاسخ نداد ("+r.status+").");const data=await r.json();let cameras=0,limits=0;data.elements.forEach(el=>{if(el.type==="node"&&el.tags?.highway==="speed_camera"){const id=String(el.id);speedCameraPoints.push({id,lat:el.lat,lon:el.lon});L.circleMarker([el.lat,el.lon],{radius:8,color:"#b91c1c",weight:2,fillColor:"#ef4444",fillOpacity:.9}).bindPopup("📷 موقعیت دوربین ثبت‌شده در OpenStreetMap<br>اطلاعات رسمی و کامل بودن آن تضمین نمی‌شود.").addTo(roadSafetyLayer);cameras++}else if(el.type==="way"&&el.geometry?.length>1&&el.tags?.maxspeed){const label=String(el.tags.maxspeed);L.polyline(el.geometry.map(x=>[x.lat,x.lon]),{color:"#2563eb",weight:5,opacity:.75,dashArray:"5 7"}).bindPopup("سرعت مجاز ثبت‌شده: "+label+"<br>منبع: OpenStreetMap؛ تابلوهای مسیر ملاک‌اند.").addTo(roadSafetyLayer);limits++}});roadSafetyVisible=true;$("roadSafety").textContent="خاموش‌کردن لایه ایمنی";status("لایه ایمنی بارگذاری شد.\nموقعیت دوربین‌های ثبت‌شده: "+cameras+" · قطعات راه با سرعت مجاز ثبت‌شده: "+limits+"\nاین داده‌ها ممکن است ناقص یا قدیمی باشند؛ سرعت مجاز را از روی تابلوهای رسمی رعایت کنید. هشدار صوتی فقط برای دوربین‌های ثبت‌شده در همین محدوده فعال است.")}catch(error){roadSafetyLayer.clearLayers();speedCameraPoints=[];roadSafetyVisible=false;status("دریافت اطلاعات ایمنی ناموفق بود: "+error.message)}}
+ async function loadRoadSafety(){const b=map.getBounds(),s=b.getSouth(),w=b.getWest(),n=b.getNorth(),e=b.getEast();if(map.getZoom()<11||(n-s)*(e-w)>.12){status("برای دریافت اطلاعات ایمنی، روی محدوده کوچک‌تری زوم کنید (حداقل زوم ۱۱).");return}roadSafetyLayer.clearLayers();speedCameraPoints=[];speedLimitSegments=[];spokenSpeedCameras.clear();overspeedReadings=0;lastOverspeedSegment="";overspeedWarnedSegments.clear();$("driveSpeedLimit").textContent="—";status("در حال دریافت سرعت‌های مجاز ثبت‌شده و دوربین‌های نقشه…");const q='[out:json][timeout:25];(node["highway"="speed_camera"]('+s+','+w+','+n+','+e+');way["maxspeed"]('+s+','+w+','+n+','+e+'););out body geom;';try{const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(q)});if(!r.ok)throw Error("منبع نقشه پاسخ نداد ("+r.status+").");const data=await r.json();let cameras=0,limits=0;data.elements.forEach(el=>{if(el.type==="node"&&el.tags?.highway==="speed_camera"){const id=String(el.id);speedCameraPoints.push({id,lat:el.lat,lon:el.lon});L.circleMarker([el.lat,el.lon],{radius:8,color:"#b91c1c",weight:2,fillColor:"#ef4444",fillOpacity:.9}).bindPopup("📷 موقعیت دوربین ثبت‌شده در OpenStreetMap<br>اطلاعات رسمی و کامل بودن آن تضمین نمی‌شود.").addTo(roadSafetyLayer);cameras++}else if(el.type==="way"&&el.geometry?.length>1&&el.tags?.maxspeed){const label=String(el.tags.maxspeed),limitKmh=parseRecordedSpeedLimit(label),coords=el.geometry.map(x=>[x.lon,x.lat]);if(limitKmh!==null)speedLimitSegments.push({id:String(el.id),limitKmh,coords});L.polyline(el.geometry.map(x=>[x.lat,x.lon]),{color:"#2563eb",weight:5,opacity:.75,dashArray:"5 7"}).bindPopup("سرعت مجاز ثبت‌شده: "+label+"<br>منبع: OpenStreetMap؛ تابلوهای مسیر ملاک‌اند.").addTo(roadSafetyLayer);limits++}});roadSafetyVisible=true;$("roadSafety").textContent="خاموش‌کردن لایه ایمنی";status("لایه ایمنی بارگذاری شد.\nموقعیت دوربین‌های ثبت‌شده: "+cameras+" · قطعات راه با سرعت مجاز ثبت‌شده: "+limits+"\nاین داده‌ها ممکن است ناقص یا قدیمی باشند؛ سرعت مجاز را از روی تابلوهای رسمی رعایت کنید. هشدار صوتی فقط برای دوربین‌های ثبت‌شده در همین محدوده فعال است.")}catch(error){roadSafetyLayer.clearLayers();speedCameraPoints=[];roadSafetyVisible=false;status("دریافت اطلاعات ایمنی ناموفق بود: "+error.message)}}
 async function loadTransit(kind,append=false){
  const b=map.getBounds(),s=b.getSouth(),w=b.getWest(),n=b.getNorth(),e=b.getEast();
  if((n-s)*(e-w)>1.2){status("برای دریافت خطوط، ابتدا روی محدوده کوچک‌تری زوم کنید.");return}
