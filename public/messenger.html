@@ -49,6 +49,11 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  <label for="profileDisplayName">نام نمایشی</label><input id="profileDisplayName" maxlength="60" placeholder="نامی که دیگران می‌بینند">
  <label for="profileUsername">نام کاربری یکتا</label><input id="profileUsername" maxlength="25" placeholder="مثلاً noor_user">
  <label for="profileBio">درباره من</label><input id="profileBio" maxlength="240" placeholder="چند کلمه درباره خودتان">
+ <label for="profileAvatarFile">تصویر پروفایل (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)</label>
+ <input id="profileAvatarFile" type="file" accept="image/jpeg,image/png,image/webp">
+ <img id="profileAvatarPreview" alt="تصویر پروفایل" class="hidden" style="width:88px;height:88px;object-fit:cover;border-radius:50%;margin:8px 0">
+ <button id="uploadProfileAvatar" type="button">بارگذاری تصویر پروفایل</button>
+ <div id="avatarStatus" class="muted" aria-live="polite"></div>
  <button id="saveProfile" type="button">ذخیره پروفایل</button><div id="profileStatus" class="notice">پروفایل خود را تکمیل کنید.</div>
 </section>
 <div class="card"><h3>استوری‌های ۲۴ ساعته</h3><p class="muted">عکس، ویدئو یا متن؛ هر استوری پس از ۲۴ ساعت خودکار منقضی می‌شود.</p><input id="storyText" maxlength="500" placeholder="متن کوتاه روی استوری (اختیاری)"><input id="storyMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><div class="row"><button id="postStory" type="button">انتشار استوری</button><button id="refreshStories" type="button">به‌روزرسانی</button></div><div id="storyList" class="story-strip notice">استوری‌های فعال اینجا نمایش داده می‌شوند.</div><div id="storyViewer" class="story-viewer hidden"><button id="closeStoryViewer" type="button">بستن ×</button><div id="storyViewerContent"></div></div></div>
@@ -110,9 +115,22 @@ button:disabled{opacity:.55;cursor:not-allowed}.row{display:grid;grid-template-c
  function token(){return sessionStorage.getItem("noorMessengerToken")||""}
  async function api(url,options={}){const response=await fetch(url,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token(),...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"درخواست انجام نشد.");return data}
  function openPanel(data){chatPanel.classList.remove("hidden");verifyArea.classList.add("hidden");send.classList.add("hidden");change.classList.add("hidden");show("وارد حساب پیام‌رسان شده‌اید.");if(data&&data.user)fillProfile(data.user);loadProfile();loadConversations();loadBlockedUsers();if(typeof loadStories==="function")loadStories()}
- function fillProfile(p){$("profileDisplayName").value=p.displayName||"";$("profileUsername").value=p.username||"";$("profileBio").value=p.bio||"";$("profileStatus").textContent=p.username?"نام کاربری شما: @"+p.username:"برای فعال‌شدن جست‌وجوی شما، نام کاربری انتخاب کنید."}
+ function fillProfile(p){$("profileDisplayName").value=p.displayName||"";$("profileUsername").value=p.username||"";$("profileBio").value=p.bio||"";const avatar=$("profileAvatarPreview");if(p.avatarUrl){avatar.src=p.avatarUrl+(p.avatarUrl.includes("?")?"&":"?")+"v="+Date.now();avatar.classList.remove("hidden")}else{avatar.removeAttribute("src");avatar.classList.add("hidden")}$("profileStatus").textContent=p.username?"نام کاربری شما: @"+p.username:"برای فعال‌شدن جست‌وجوی شما، نام کاربری انتخاب کنید."}
  async function loadProfile(){try{const d=await api("/api/messenger/auth/me");fillProfile(d.user)}catch(e){$("profileStatus").textContent=e.message}}
  $("saveProfile").addEventListener("click",async()=>{const b=$("saveProfile");b.disabled=true;try{const d=await api("/api/messenger/profile",{method:"PATCH",body:JSON.stringify({displayName:$("profileDisplayName").value,username:$("profileUsername").value,bio:$("profileBio").value})});fillProfile(d.profile);$("profileStatus").textContent="پروفایل با موفقیت ذخیره شد."}catch(e){$("profileStatus").textContent=e.message}finally{b.disabled=false}});
+
+ $("uploadProfileAvatar").addEventListener("click",async()=>{
+   const button=$("uploadProfileAvatar"),file=$("profileAvatarFile").files[0],status=$("avatarStatus");
+   if(!file){status.textContent="ابتدا یک تصویر انتخاب کنید.";return}
+   if(file.size>5*1024*1024){status.textContent="حجم تصویر باید حداکثر ۵ مگابایت باشد.";return}
+   button.disabled=true;status.textContent="در حال بارگذاری تصویر…";
+   try{
+     const response=await fetch("/api/messenger/profile/avatar",{method:"POST",headers:{"Authorization":"Bearer "+token(),"Content-Type":"application/octet-stream","X-File-Name":encodeURIComponent(file.name),"X-File-Type":file.type},body:file});
+     const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"بارگذاری تصویر انجام نشد.");
+     const preview=$("profileAvatarPreview");preview.src=data.avatarUrl+"?v="+Date.now();preview.classList.remove("hidden");status.textContent="تصویر پروفایل با موفقیت ذخیره شد.";
+   }catch(e){status.textContent=e.message}
+   finally{button.disabled=false}
+ });
  async function loadConversations(){try{const data=await api("/api/messenger/conversations"),list=$("conversationList");list.textContent="";if(!data.conversations.length){list.textContent="هنوز گفت‌وگویی ندارید. یک گفت‌وگو یا گروه بسازید.";return}data.conversations.forEach(item=>{const b=document.createElement("button");b.type="button";b.style.display="block";b.style.width="100%";b.style.margin="5px 0";b.textContent=(item.type==="group"?"👥 "+item.title:"💬 "+(item.peer_display_name||"عضو نور")+(item.peer_username?" · @"+item.peer_username:""))+" · "+(item.last_message||"بدون پیام");b.addEventListener("click",()=>selectConversation(item));list.appendChild(b)})}catch(e){$("conversationList").textContent=e.message}}
  async function selectConversation(item){activeConversation=item;$("activeTitle").textContent=item.title||(item.peer_display_name||"گفت‌وگوی خصوصی")+(item.peer_username?" · @"+item.peer_username:"");$("blockActiveUser").classList.toggle("hidden",item.type!=="private"||!item.peer_user_id);$("blockActiveUser").textContent=item.blocked_either_way?"وضعیت مسدودی فعال است":"مسدود کردن کاربر";$("blockActiveUser").disabled=Boolean(item.blocked_either_way);$("groupCallPanel").classList.toggle("hidden",item.type!=="group");await loadMessages();if(item.type==="group")await refreshGroupCallState()}
  async function loadMessages(){if(!activeConversation)return;try{const data=await api("/api/messenger/conversations/"+encodeURIComponent(activeConversation.id)+"/messages"),area=$("messages");area.textContent="";if(!data.messages.length){area.textContent="هنوز پیامی در این گفت‌وگو نیست.";return}data.messages.forEach(item=>{
